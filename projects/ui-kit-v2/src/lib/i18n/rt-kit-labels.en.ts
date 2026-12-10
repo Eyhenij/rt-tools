@@ -127,6 +127,8 @@ export const RT_KIT_LABELS_EN = {
     chatWidgetOpen: 'Open chat',
     chatWidgetQuickLead: 'Common questions',
     chatWidgetRetry: 'Try again',
+    chatWidgetSignIn: 'Sign in',
+    chatWidgetSignInLead: 'Have you written to us before? Sign in — the whole conversation will be here.',
     chatWidgetSubmit: 'Send',
     chatWidgetTitle: 'Support',
     chatWidgetUnavailable: 'The conversation did not load',

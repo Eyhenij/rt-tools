@@ -358,6 +358,25 @@ test.describe('раздел чата', () => {
         await expect(qa(page, 'chat-message-text').last()).toHaveText(ARRIVED_NEXT);
     });
 
+    test('SC-UKV-2248 — длинная реплика раздела не шире 480 и не сжата до ширины виджета', async ({ page }: { page: Page }) => {
+        // окно шире обычного: лента шире 600, и ширину реплики держит предел 480, а не доля ленты
+        await page.setViewportSize({ width: 1600, height: 900 });
+        await openSection(page, 'chat');
+        await talks(page).first().click();
+        await expect(qa(page, 'chat-message-text').first()).toBeVisible();
+
+        const long: string = 'Реплика длиннее одной строки переписки. '.repeat(8).trim();
+        await qa(page, 'message-composer-input').fill(long);
+        await qa(page, 'message-composer-send').click();
+        await expect(qa(page, 'chat-message-text').last()).toHaveText(long);
+
+        const thread: number = (await qa(page, 'chat-thread').boundingBox())?.width ?? 0;
+        expect(thread * 0.8).toBeGreaterThan(480);
+        await expect
+            .poll(async (): Promise<number> => Math.round((await qa(page, 'chat-message').last().boundingBox())?.width ?? 0))
+            .toBe(480);
+    });
+
     test('SC-CH-44 — вошедший с правом, но не оператор чата, видит пустой список, а не отказ', async ({ page }: { page: Page }) => {
         await page.goto(SECTIONS.chat);
         await signIn(page, PEOPLE.watcher);

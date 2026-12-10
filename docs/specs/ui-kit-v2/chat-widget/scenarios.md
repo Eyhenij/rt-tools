@@ -157,3 +157,59 @@ Then the placeholder is in its error look, titled «The conversation did not loa
 and the refresh sign
 
 Covered: `projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat.component.spec.ts`.
+
+### SC-UKV-2243 — the form offers to sign in
+
+Given the open widget with the form view and `signInPrompt`
+When the person presses the button of the plate
+Then the plate stands first in the form, the widget raises `signIn` and sends no letter; the
+conversation view and a signed-in person show no plate
+
+Covered: `projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-widget.component.spec.ts`.
+
+### SC-UKV-2244 — a signed-in person writes at once
+
+Given the open widget with the form view and `signedIn`
+When the person writes the first letter or presses a quick question
+Then the conversation stands in place of the form, the letter leaves by `send` and the question by
+`ask`, and what was typed in the form before signing in is untouched; the failure view stays
+
+Covered: `projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-widget.component.spec.ts`.
+
+### SC-UKV-2245 — the plate asks to confirm the e-mail
+
+Given the conversation view and a text in `confirmEmail`
+When the widget renders it
+Then the plate with the text stands over the thread and the reply field is open; an empty text, the
+form and the failure view show no plate
+
+Covered: `projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-widget.component.spec.ts`.
+
+### SC-UKV-2246 — the widget without the launcher
+
+Given the widget with `launcher` off and unread replies
+When the consumer's button opens the panel and the person closes it
+Then there is neither the launcher nor the counter, and the focus returns to the consumer's button;
+a button that is gone from the page does not break the closing, and a person already in a field of
+the page stays there when the consumer closes the panel
+
+Covered: `projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-widget.component.spec.ts`.
+
+### SC-UKV-2247 — the sign of the header and of the launcher is the consumer's
+
+Given the widget with `glyph`
+When it is closed, and then opened
+Then the header and the closed launcher draw that sign, the open launcher draws the cross, and an
+empty `glyph` leaves the speech bubble
+
+Covered: `projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-widget.component.spec.ts`.
+
+### SC-UKV-2248 — outside the widget a reply keeps its own width
+
+Given a plain conversation of `rt-chat` outside the widget in a thread wider than 600 pixels, and a
+messenger one on a phone
+When a person reads a reply longer than one line
+Then the plain reply is 480 pixels wide, and the messenger one takes 85% of the thread, as before the
+widget got its own limit
+
+Covered: `apps/message-bus-admin-e2e/src/chat-section.spec.ts`, `apps/auth-example-e2e/src/layout.spec.ts`.
