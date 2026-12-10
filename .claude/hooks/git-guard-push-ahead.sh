@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.49.0 · hooks/git-guard-push-ahead.sh · 1547e719a078 · правится надстройкой, не здесь
+# rt-kit v0.50.0 · hooks/git-guard-push-ahead.sh · 1547e719a078 · правится надстройкой, не здесь
 # The push set run ahead of the push: every check of `rt_push_checks <base>`, a green mark for each
 # that passed. The push guard then reads the marks instead of running the steps again.
 #

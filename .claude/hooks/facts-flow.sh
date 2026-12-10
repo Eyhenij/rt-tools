@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.49.0 · hooks/facts-flow.sh · 0d27e3732e18 · правится надстройкой, не здесь
+# rt-kit v0.50.0 · hooks/facts-flow.sh · 0d27e3732e18 · правится надстройкой, не здесь
 # The facts of the course of work for one edit. NOT a guard: it has no `rt-hook:` declaration and is
 # not attached to any agent event. The work-conduct guards source it after `rt_task_flow_context`,
 # and so does a guard whose refusal names an edit of another file: it asks these facts of that edit

@@ -4,7 +4,7 @@ kind: rule
 law: epics
 description: Rule under epics — the epic as the unit of delivery. Load when an epic is declared, its branch taken, its next task chosen and its PR into the main branch opened. Pattern epic-flow-declare; one task — task-flow.
 ---
-<!-- rt-kit v0.49.0 · rules/epic-flow.md · be5d5d1fc8a1 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.50.0 · rules/epic-flow.md · be5d5d1fc8a1 · правится надстройкой, не здесь -->
 
 # Epics — how it works here
 

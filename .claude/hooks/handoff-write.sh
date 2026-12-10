@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.49.0 · hooks/handoff-write.sh · 232cf3f649bc · правится надстройкой, не здесь
+# rt-kit v0.50.0 · hooks/handoff-write.sh · 232cf3f649bc · правится надстройкой, не здесь
 # rt-hook: PreCompact .*
 # Requires: hooks/profile-check.sh, hooks/facts-start.sh, hooks/push-ahead-run.sh
 # The session handover is written before the context is compacted, not by the hand of the executor.
