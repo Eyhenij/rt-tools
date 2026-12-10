@@ -1,16 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import {
-    afterNextRender,
-    ChangeDetectionStrategy,
-    Component,
-    computed,
-    effect,
-    inject,
-    Injector,
-    Signal,
-    signal,
-    WritableSignal,
-} from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, inject, Injector, linkedSignal, Signal } from '@angular/core';
 import { BreakpointsService } from '@rt-tools/ui-kit-v2';
 import {
     ERtChatMessageStatus,
@@ -61,7 +50,10 @@ export class RtKcSupportComponent {
     protected readonly texts: ISupportTexts = supportTextsOf(this.#language);
 
     /** Whether the window has been opened once: what it loads from outside waits for that. */
-    protected readonly opened: WritableSignal<boolean> = signal<boolean>(false);
+    protected readonly opened: Signal<boolean> = linkedSignal<boolean, boolean>({
+        source: this.store.open,
+        computation: (open: boolean, before?: { readonly value: boolean }): boolean => open || (before?.value ?? false),
+    });
 
     protected readonly loading: Signal<boolean> = computed((): boolean => this.store.load() === EKcSupportLoad.Loading);
 
@@ -106,11 +98,6 @@ export class RtKcSupportComponent {
 
     constructor() {
         afterNextRender((): void => void this.store.start());
-        effect((): void => {
-            if (this.store.open()) {
-                this.opened.set(true);
-            }
-        });
     }
 
     /** A reply of the kit widget carries its id as it was given. */

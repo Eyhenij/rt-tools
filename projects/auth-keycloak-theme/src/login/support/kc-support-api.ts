@@ -1,5 +1,5 @@
 import { frameOf, IKcSupportFrame, KcSupportFrames } from './kc-support-frames';
-import { conversationOf, EKcSupportRefusal, IKcSupport, newsOf, refusalOf, sentMessageOf } from './kc-support.model';
+import { conversationOf, EKcSupportRefusal, IKcSupport, newsOf, sentMessageOf, supportRefusalOf } from './kc-support.model';
 
 /** How long one call may take; the feed has its own measure, the silence between two messages. */
 const CALL_LIMIT_MS: number = 15_000;
@@ -40,7 +40,7 @@ function takeFrame(frame: IKcSupportFrame, take: (news: IKcSupport.News) => void
     }
     const refusal: unknown = Reflect.get(Object(frame.body), 'error');
     if (refusal !== undefined) {
-        throw new KcSupportFailure(refusalOf(refusal));
+        throw new KcSupportFailure(supportRefusalOf(refusal));
     }
 }
 
@@ -80,7 +80,7 @@ export class KcSupportApi {
         try {
             const answer: Response = await this.#post('StreamSupportConversation', 'application/connect+json', frameOf({}), own.signal);
             if (!answer.ok || answer.body === null) {
-                throw new KcSupportFailure(refusalOf(await bodyOf(answer)));
+                throw new KcSupportFailure(supportRefusalOf(await bodyOf(answer)));
             }
             const frames: KcSupportFrames = new KcSupportFrames();
             const reader: ReadableStreamDefaultReader<Uint8Array> = answer.body.getReader();
@@ -101,7 +101,7 @@ export class KcSupportApi {
         const answer: Response = await this.#post(method, 'application/json', JSON.stringify(body), AbortSignal.timeout(CALL_LIMIT_MS));
         const read: unknown = await bodyOf(answer);
         if (!answer.ok) {
-            throw new KcSupportFailure(refusalOf(read));
+            throw new KcSupportFailure(supportRefusalOf(read));
         }
 
         return read;

@@ -5,8 +5,8 @@ import {
     EKcSupportRefusal,
     IKcSupport,
     newsOf,
-    refusalOf,
-    unreadOf,
+    supportRefusalOf,
+    supportUnreadOf,
     withFresh,
 } from './kc-support.model';
 
@@ -48,7 +48,7 @@ describe('the model of the support chat', () => {
         ['resource_exhausted', EKcSupportRefusal.Failed],
         ['', EKcSupportRefusal.Failed],
     ])('SC-AUTH-152 — the code «%s» of the service means «%s»', (code: string, refusal: EKcSupportRefusal) => {
-        expect(refusalOf({ code })).toBe(refusal);
+        expect(supportRefusalOf({ code })).toBe(refusal);
     });
 
     it('SC-AUTH-149 — unread are the replies after the last reading, and none of the own messages', () => {
@@ -59,9 +59,9 @@ describe('the model of the support chat', () => {
         ];
         const conversation: IKcSupport.Conversation = { email: '', emailConfirmed: true, messages, readAt: '' };
 
-        expect(unreadOf(conversation)).toBe(2);
-        expect(unreadOf({ ...conversation, readAt: '2026-12-10T09:41:00Z' })).toBe(1);
-        expect(unreadOf({ ...conversation, readAt: '2026-12-10T09:42:00Z' })).toBe(0);
+        expect(supportUnreadOf(conversation)).toBe(2);
+        expect(supportUnreadOf({ ...conversation, readAt: '2026-12-10T09:41:00Z' })).toBe(1);
+        expect(supportUnreadOf({ ...conversation, readAt: '2026-12-10T09:42:00Z' })).toBe(0);
     });
 
     it('SC-AUTH-156 — the messages stand by their time, once each, and the ones not sent yet stand last', () => {

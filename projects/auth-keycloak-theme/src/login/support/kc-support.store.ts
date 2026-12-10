@@ -1,11 +1,11 @@
-import { computed, DestroyRef, inject, Injectable, signal, Signal, WritableSignal } from '@angular/core';
+import { computed, DestroyRef, inject, Service, signal, Signal, WritableSignal } from '@angular/core';
 
 import { KC_CONTEXT, TKcContext } from '../kc-context';
 import { KC_MESSAGES } from '../kc-i18n';
 import { KcSupportApi, refusalBy } from './kc-support-api';
 import { IKcSupportListener, KcSupportFeed } from './kc-support-feed';
 import { IKcSupportSettings, supportSettingsOf } from './kc-support-settings';
-import { EKcSupportDelivery, EKcSupportRefusal, IKcSupport, laterOf, unreadOf, withFresh } from './kc-support.model';
+import { EKcSupportDelivery, EKcSupportRefusal, IKcSupport, laterOf, supportUnreadOf, withFresh } from './kc-support.model';
 
 /** Whether the conversation of this browser is known yet. */
 export enum EKcSupportLoad {
@@ -30,7 +30,7 @@ export type TKcTypedLetter = Pick<IKcSupport.Letter, 'name' | 'email' | 'message
  * The chat of the entry page: the conversation of this browser, what is unread in it and what is
  * on its way. The window and the headset button of the card read it, and it calls the service.
  */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class KcSupportStore {
     readonly #context: TKcContext = inject(KC_CONTEXT);
     readonly #locale: string = inject(KC_MESSAGES).currentLanguage.languageTag;
@@ -76,7 +76,7 @@ export class KcSupportStore {
     public readonly unread: Signal<number> = computed((): number => {
         const conversation: IKcSupport.Conversation | null = this.#conversation();
 
-        return conversation === null || this.#open() ? 0 : unreadOf(conversation);
+        return conversation === null || this.#open() ? 0 : supportUnreadOf(conversation);
     });
 
     constructor() {
@@ -240,7 +240,7 @@ export class KcSupportStore {
     /** The window shows the conversation, so its replies are read: here at once, on the service by a call. */
     #markRead(): void {
         const conversation: IKcSupport.Conversation | null = this.#conversation();
-        if (this.#api === null || conversation === null || !this.#open() || unreadOf(conversation) === 0) {
+        if (this.#api === null || conversation === null || !this.#open() || supportUnreadOf(conversation) === 0) {
             return;
         }
         const last: string = conversation.messages.reduce(

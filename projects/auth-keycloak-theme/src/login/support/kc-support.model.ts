@@ -110,7 +110,7 @@ const REFUSALS: Readonly<Record<string, EKcSupportRefusal>> = {
 };
 
 /** The reason of a refusal by the body the service sends with it. */
-export function refusalOf(body: unknown): EKcSupportRefusal {
+export function supportRefusalOf(body: unknown): EKcSupportRefusal {
     return REFUSALS[textOf(fieldsOf(body)['code'])] ?? EKcSupportRefusal.Failed;
 }
 
@@ -120,7 +120,7 @@ export function laterOf(left: string, right: string): string {
 }
 
 /** How many replies of the support came after the person last read the conversation. */
-export function unreadOf(conversation: IKcSupport.Conversation): number {
+export function supportUnreadOf(conversation: IKcSupport.Conversation): number {
     const readAt: number = conversation.readAt === '' ? 0 : Date.parse(conversation.readAt);
 
     return conversation.messages.filter(
