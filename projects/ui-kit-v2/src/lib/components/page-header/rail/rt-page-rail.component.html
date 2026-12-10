@@ -4,10 +4,13 @@
         rtElem="burger"
         type="button"
         qa-dataid="rail-burger"
-        [attr.aria-label]="t().uiNavMenu"
+        [attr.aria-label]="burgerLabel()"
         [attr.aria-expanded]="phoneMenuOpen()"
         (click)="openPhoneMenu()">
         <rt-icon name="bars" size="md" />
+        @if (menuUnread()) {
+            <span rtElem="burger-marker" aria-hidden="true" qa-dataid="rail-burger-marker"></span>
+        }
     </button>
 
     <div rtElem="logo"><ng-content select="[rtRailLogo]" /></div>

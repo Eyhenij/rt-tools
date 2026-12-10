@@ -87,6 +87,7 @@ interface IDragState {
         class: BEM_BLOCK,
         '[class.rt-workspace--has-active]': 'hasActive()',
         '[class.rt-workspace--cards]': 'cards()',
+        '[class.rt-workspace--surface]': "background() === 'surface'",
         '[class.rt-workspace--breakpoint]': 'singleColumnBreakpoint() !== null',
         '[class.rt-workspace--single]': 'singleColumn()',
         '[class.rt-workspace--aside-collapsed]': 'asideCollapsed()',
@@ -189,6 +190,12 @@ export class RtWorkspaceComponent implements IRtWorkspace.PanelApi {
     public readonly cards: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
         transform: booleanAttribute,
     });
+
+    /**
+     * Фон под колонками: `surface` ставит белый `bg/surface` вместо подложки страницы. Уже 768 карточки
+     * и так лежат плоско на белом, вход решает фон на планшете и шире.
+     */
+    public readonly background: InputSignal<IRtWorkspace.Background> = input<IRtWorkspace.Background>('page');
 
     public readonly listMinWidth: InputSignalWithTransform<number, number | string> = input<number, number | string>(240, {
         transform: numberAttribute,

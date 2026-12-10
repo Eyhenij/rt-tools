@@ -186,11 +186,11 @@ describe('RtChatWidgetComponent', (): void => {
         expect(textOf(qa(fixture, 'chat-widget-title'))).toBe('Помощь');
     });
 
-    it('SC-UKV-2137 — уже 640 открытое окно во весь экран, кнопка прячется только у открытого', (): void => {
+    it('SC-UKV-2182 —уже 1080 открытое окно во весь экран, кнопка прячется только у открытого', (): void => {
         const narrow: NarrowObserver = new NarrowObserver();
         narrow.matches.next(true);
         const fixture: ComponentFixture<RtChatWidgetComponent> = setup({}, narrow);
-        expect(narrow.queries).toEqual(['(max-width: 639.98px)']);
+        expect(narrow.queries).toEqual(['(max-width: 1079.98px)']);
         expect(hostClasses(fixture)).toContain('rt-chat-widget--fullscreen');
         expect(hostClasses(fixture)).not.toContain('rt-chat-widget--open');
 
@@ -200,6 +200,31 @@ describe('RtChatWidgetComponent', (): void => {
         narrow.matches.next(false);
         fixture.detectChanges();
         expect(hostClasses(fixture)).not.toContain('rt-chat-widget--fullscreen');
+    });
+
+    it('SC-UKV-2168 — письмо не ушло: сообщение под полями, поля заполнены, во время отправки сообщения нет', (): void => {
+        const fixture: ComponentFixture<RtChatWidgetComponent> = setup({ open: true });
+        expect(qa(fixture, 'chat-widget-intake-failed')).toBeNull();
+
+        type(fixture, 'chat-widget-message', 'Сколько стоит второй канал?');
+        set(fixture, { intakeFailed: true });
+        expect(textOf(qa(fixture, 'chat-widget-intake-failed')).length).toBeGreaterThan(0);
+        expect((node(fixture, 'chat-widget-message').querySelector('textarea') as HTMLTextAreaElement).value).toBe(
+            'Сколько стоит второй канал?'
+        );
+
+        set(fixture, { sending: true });
+        expect(qa(fixture, 'chat-widget-intake-failed')).toBeNull();
+    });
+
+    it('SC-UKV-2181 —переписка не загрузилась: заглушка ошибки с заголовком, описанием и повтором', (): void => {
+        const fixture: ComponentFixture<RtChatWidgetComponent> = setup({ open: true, view: ERtChatWidgetView.Unavailable });
+        const state: HTMLElement = node(fixture, 'chat-widget-unavailable-state');
+
+        expect(state.classList).toContain('rt-empty-state--danger');
+        expect(textOf(qa(fixture, 'empty-state-title')).length).toBeGreaterThan(0);
+        expect(textOf(qa(fixture, 'empty-state-description')).length).toBeGreaterThan(0);
+        expect(state.querySelector('[qa-dataid="chat-widget-retry"]')).not.toBeNull();
     });
 
     it('SC-UKV-2138 — текст сбоя проверки стоит над «Отправить», пустой прячет его', (): void => {

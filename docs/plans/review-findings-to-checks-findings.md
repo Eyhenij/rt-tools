@@ -68,7 +68,7 @@
 - **Пункт «Цена» или «Отменено» со словом «превышение» меняет отпечаток плана** — высокая.
     - Предложение: `plan-text.mjs:overrunItems` пропускает пункты «Цена» и «Отменено».
     - Метрика: повторные чтения плана при том же диффе, 1 → 0.
-    - **Address:** rules layer — `checks/task-flow/source/plan-text.mjs`.
+    - **Address:** rules layer — `projects/agent-kit/assets/task-flow/source/plan-text.mjs`.
 - **Роль повторяет ответ из-за формы, а не содержания** — высокая.
     - Предложение: `plan-proof.mjs` засчитывает `blockers 0` и судит только свой файл; `plan-claims`
       печатает текст запроса каждой роли.

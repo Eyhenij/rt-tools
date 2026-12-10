@@ -11,7 +11,7 @@ import { IRtIcon } from '../../../../models';
 @Component({
     selector: 'app-empty-state',
     template: `
-        <rt-empty-state [glyph]="icon" [title]="title" [description]="description" />
+        <rt-empty-state [glyph]="icon" [title]="title" [description]="description" [danger]="danger" />
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
@@ -23,4 +23,5 @@ export class TestRtEmptyStateComponent {
     public icon: IRtIcon.Name | null = null;
     public title: string = 'Заголовок';
     public description: string | null = 'Пояснение к полю';
+    public danger: boolean = false;
 }
