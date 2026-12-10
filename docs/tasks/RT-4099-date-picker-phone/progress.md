@@ -53,11 +53,8 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
   высотой 40 px, как «Применить» (размер md кита), а не 44 px из рекомендации разбора: у кнопки кита
   нет размера 44. Affected stage of the plan: 3.
 - **Превышение:** `projects/ui-kit-v2/src/lib/components/date-picker/panel/rt-date-panel.component.html`
-  плюс 6 строк вместо плюс 3 — строка выбранной даты над «Сегодня» с комментарием пришла с правкой
-  владельца к макету. Affected stage of the plan: 3.
-- `projects/ui-kit-v2/src/lib/components/date-picker/panel/rt-date-panel.component.html` плюс 6 —
-  превышение: строка выбранной даты над «Сегодня» по слову владельца к макету «выбранная дата над
-  сегодня».
+  278 → 284 строк вместо 281 по плану — строка выбранной даты над «Сегодня» с комментарием пришла с
+  правкой владельца к макету «выбранная дата над сегодня». Affected stage of the plan: 3.
 - **Файл добавлен:** `docs/specs/ui-kit-v2/date-panel/implementation.md` — привязка правил шага 4.1
   к коду. Affected stage of the plan: 4.
 - **Файл добавлен:** `docs/specs/ui-kit-v2/date-panel/scenarios.md` — сценарии SC-UKV-2246…2248
