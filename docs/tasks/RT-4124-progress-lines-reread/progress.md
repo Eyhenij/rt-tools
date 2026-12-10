@@ -28,3 +28,44 @@
 ### 2026-12-10
 
 - Задача взята шестой в эпике RT-4105 из находок обзора правил `skill-curator` после RT-4118.
+
+## Handover of the session
+
+Put together by a hook before the compaction of the context (auto).
+
+**Working tree:** /Users/eyhenij/WebstormProjects/rt-tools
+**Branch:** RT-4124-progress-lines-reread
+
+### Where we stand at the minute of the compaction
+
+- **State:** `этапы-кончились`
+- **Stage:** 3 of 3 — План эпика
+- **Next step:** первый круг ревью тремя ролями тем же экземплярам
+- **PR:** not open yet
+
+The progress in full — `docs/tasks/RT-4124-progress-lines-reread/progress.md`; the plan lies next to it.
+
+### Uncommitted
+
+```
+none
+```
+
+### Commits over the main branch
+
+```
+0ef2ff80d docs(rt:agent-kit): записи хода работы ложатся до чтения роли (RT-4124)
+abeca9b51 docs(rt:agent-kit): план записей хода работы сужен до правил после двух чтений с блокерами (RT-4124)
+be8ce330c docs(rt:agent-kit): план пропускает «Цену» во всех читателях снятий и меряет перечтения командой (RT-4124)
+8a9135cd8 docs(rt:agent-kit): разбор и план записей хода работы без лишних перечтений (RT-4124)
+e2bef468c Merge pull request #4122 from Eyhenij/RT-4118-push-ahead-edit-guard
+36a31f89e docs(rt:agent-kit): папка задачи разобрана в запись архива (RT-4118)
+78bbf1cd6 docs(rt:agent-kit): ход работы называет цену и отменённое (RT-4118)
+a2a9b1bd3 docs(rt:agent-kit): ход работы называет связь набора с помощником превышением (RT-4118)
+c35ce6858 docs(rt:agent-kit): ход работы снимает спеку цепочек со следа плана и пишет списания второго круга (RT-4118)
+8fb463813 fix(rt:agent-kit): карта охраны молчит на слове перед вызовом в тексте после второго круга ревью (RT-4118)
+… and 47 more
+```
+
+Written by a hook before the compaction of the context. Everything standing here is checked
+against the tree: a handover retells what was written and describes the minute it was put together.
