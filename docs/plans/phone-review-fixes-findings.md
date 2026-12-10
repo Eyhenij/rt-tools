@@ -77,7 +77,7 @@ repeated.
    read. Metric: gate refusals on a lone `stop`, → 0. Medium.
 5. **The draft guard names another developer's draft** — tree,
    `.claude/hooks/git-guard-draft-ready.sh`: a head with no local branch was made on another machine
-   (#4146) and is skipped. Metric: draft-guard refusals naming a head with no `refs/heads`, → 0. Medium.
+   (#4146) and is skipped. Metric: draft-guard refusals naming a head with no local branch, → 0. Medium.
 6. **The single-spec command replays from the nx cache** — tree, `CLAUDE.md` and the companions of
    `testing`, `component-structure`, `ui-component-tests`: the command gets `--skip-nx-cache
    --output-style=static`. Here a 95 ms run with no jest output read as a pass. Medium.
