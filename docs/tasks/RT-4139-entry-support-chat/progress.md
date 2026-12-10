@@ -2,10 +2,10 @@
 
 ## Where we stand
 
-- **State:** `договорённость-записана`
+- **State:** `этап-идёт`
 - **Stage:** 1 of 4 — Связь с сервисом поддержки
-- **Done:** разбор, описание поддомена, план; план переписан после первого чтения ролями
-- **Next step:** роли читают план второй раз, потом окно одобрения владельцу
+- **Done:** разбор, описание поддомена, план; роли план прочли, владелец ответил «Одобряю план RT-4139»
+- **Next step:** шаг 1.1 — настройки темы
 - **PR:** not open yet
 
 ## Steps
@@ -38,3 +38,38 @@
 
 - Заведены разбор, описание поддомена `support-chat` и план.
 - Роли прочли план: стратег нашёл одно серьёзное, критик цели четыре, инженер качества семь. Всё внесено в разбор, описание и план.
+
+## Handover of the session
+
+Put together by a hook before the compaction of the context (auto).
+
+**Working tree:** /Users/eyhenij/WebstormProjects/rt-tools
+**Branch:** RT-4139-entry-support-chat
+
+### Where we stand at the minute of the compaction
+
+- **State:** `договорённость-записана`
+- **Stage:** 1 of 4 — Связь с сервисом поддержки
+- **Next step:** роли читают план второй раз, потом окно одобрения владельцу
+- **PR:** not open yet
+
+The progress in full — `docs/tasks/RT-4139-entry-support-chat/progress.md`; the plan lies next to it.
+
+### Uncommitted
+
+```
+none
+```
+
+### Commits over the main branch
+
+```
+365a2e198 docs(rt:auth): повтор реплики в чате не принимает прежнюю реплику с тем же текстом за новую (RT-4139)
+0db616dec docs(rt:auth): план чата на страницах входа после второго чтения ролями (RT-4139)
+a17bf7c78 docs(rt:auth): план чата на страницах входа после чтения ролями (RT-4139)
+cb9490a26 docs(rt:auth): план чата на страницах входа называет сценарии своего описания (RT-4139)
+3ed2d3fd9 docs(rt:auth): разбор, описание и план чата поддержки на страницах входа (RT-4139)
+```
+
+Written by a hook before the compaction of the context. Everything standing here is checked
+against the tree: a handover retells what was written and describes the minute it was put together.
