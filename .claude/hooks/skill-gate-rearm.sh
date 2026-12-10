@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.50.0 · hooks/skill-gate-rearm.sh · 106004fbd752 · правится надстройкой, не здесь
+# rt-kit v0.50.0 · hooks/skill-gate-rearm.sh · ed92587e6217 · правится надстройкой, не здесь
 # rt-hook: SessionStart compact|clear
 # rt-start: 45 600
 # Re-arming the gate. SessionStart(compact|clear).
@@ -59,7 +59,7 @@ rm -f "$record" "${record%.loaded}.step-long" 2>/dev/null
 # the gate answers that they were not — and the session spends a turn finding out which of the two
 # is right. A turn was spent that way four times in one session. The line removes the contradiction:
 # the rule text is no longer in the context, which is why it is asked for again.
-context="The rules gate is armed anew: the compaction took the rule texts out. A rule within the host limit comes back by itself at the next edit of its area; past the limit together the gate delivers as many as fit and refuses the rest by name. The rules of the grill and of a plan are the exception: read them by the tool Skill first."
+context="The rules gate is armed anew: the compaction took the rule texts out. A rule within the host limit comes back by itself at the next edit of its area; past the limit together the gate delivers as many as fit and refuses the rest by name. The rules of the grill and of a plan are the exception: those that have not come are read by the tool Skill first."
 
 # The rules of the beginning go first: they come with the first call after the compaction, and a
 # session that loads them by hand pays for the same text twice.

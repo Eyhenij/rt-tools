@@ -160,11 +160,11 @@ refused
 
 Covered: `projects/agent-kit/tests/skill-gate-start.test.sh`.
 
-### SC-AK-2387 — the take-down list is one for the start requirement and the stop of the owner
+### SC-AK-2387 — the take-down list tells a take-down from a call
 
 Given a tool in the shared take-down list, and `Bash` outside it
 When the stop guard asks the list
-Then the tool is a take-down and `Bash` is a call, by the same function the start requirement asks
+Then the tool is a take-down and `Bash` is a call
 
 Covered: `projects/agent-kit/tests/owner-stop-call-guard.test.sh`.
 

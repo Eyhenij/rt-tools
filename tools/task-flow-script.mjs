@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.50.0 · checks/task-flow-script.mjs · 991a3b6333da · правится надстройкой, не здесь
+// rt-kit v0.50.0 · checks/task-flow-script.mjs · e8913bc32aaf · правится надстройкой, не здесь
 /**
  * The engine of the task flow: reads the description `flow.js` through the model and answers about
  * the scenario. The description lies next to the engine as `task-flow/flow.js` where the engine is
@@ -79,6 +79,8 @@ export function stateLines(model) {
 /** The lines of `rules`: the key of the measured state, its pattern, then its rules; «end» when the scenario is over. */
 export function rulesLines(model, result) {
     const state = model.states[result.index - 1];
+    // A reason is a doubt: the hosting was silent, and the step named is only the first unknown one.
+    if (result.reason) return [];
     if (result.state === null || !state) return ['end'];
     return [...new Set([state.key, ...(state.pattern ? [state.pattern] : []), ...(state.rules ?? [])])];
 }
@@ -334,7 +336,7 @@ export function cleanBrokenRun() {
 
 const COMMANDS = ['states', 'measure', 'rules', 'step', 'plan-check', 'plan-red', 'guard', 'verdict', 'forecast', 'stop', 'stop-call', 'monitor-call', 'night-call', 'plan-read', 'plan-run', 'plan-window', 'plan-ask-call', 'plan-claims', 'plan-drift-call', 'plan-diff-read'];
 /** The commands the hooks call: they judge by the package description when the override breaks. */
-const HOOK_COMMANDS = ['guard', 'rules','verdict', 'stop', 'stop-call', 'monitor-call', 'night-call', 'plan-ask-call', 'plan-drift-call'];
+const HOOK_COMMANDS = ['guard', 'rules', 'verdict', 'stop', 'stop-call', 'monitor-call', 'night-call', 'plan-ask-call', 'plan-drift-call'];
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
     const args = process.argv.slice(2);

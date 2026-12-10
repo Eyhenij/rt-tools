@@ -72,6 +72,10 @@ report 'a start without an edit gives only the count' "$(delivered "[[${bash_ok}
 area="$(laid b1 PreToolUse 'Passed by the rules gate' doc-style)"
 report 'a rule of an area laid by the gate is no вложение of the step' "$(delivered "[[${bash_ok},${area},${edit}]]")" '0/1/0/0'
 report 'the main branch gives none' "$(delivered "[[$(use main m2 Edit '{}'),$(result m2 false)]]")" '0/0/0/0'
+# The report knows a delivery by the words of the hook: an edit of either alone would count none in silence.
+hook="$(cat "$TOOLS/../projects/agent-kit/assets/hooks/step-rules.sh")"
+said="$(printf '%s\n' "$hook" | grep -c 'text="Rules of the step «') $(printf '%s\n' "$hook" | grep -c '^=== ${rules_dir}/${name}/SKILL.md ===$')"
+report 'the hook of the step rules says the words the report looks for' "$said" '1 1'
 lines="$(node --input-type=module -e "
     import { deliveryLines } from '$TOOLS/session-time-rules.mjs';
     console.log(deliveryLines({ count: 2, chars: 900, edited: 3, beginning: 2, step: 1 }).join(' | '));")"

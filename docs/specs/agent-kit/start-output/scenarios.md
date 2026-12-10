@@ -19,8 +19,8 @@ Covered: `projects/agent-kit/tests/handoff-write.test.sh`.
 
 Given a task branch with a long next step
 When the context is compacted
-Then the first line of the instructions says the start rules come by themselves, and the state and the
-next step are cut to 300 characters each
+Then the first line of the instructions says the start rules come by themselves, and on the main branch
+that they are loaded by the rules tool, and the state and the next step are cut to 300 characters each
 
 Covered: `projects/agent-kit/tests/handoff-write.test.sh`.
 

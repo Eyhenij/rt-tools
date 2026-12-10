@@ -407,6 +407,10 @@ fl_rules_said() {
 }
 report "engine: SC-AK-2588 — шаг, его паттерн и правила" "$(fl_rules_said задача-взята 1)" 'taken task-flow-start task-flow-plan code-design'
 report "engine: SC-AK-2588 — шаг без правил называет себя" "$(fl_rules_said замысел-записан 2)" 'planned'
+report "engine: SC-AK-2588 — сомнение в шаге правил не называет" "$(node --input-type=module -e "
+    import { rulesLines } from '$CHECKS/task-flow-script.mjs';
+    console.log(rulesLines({ states: [{ key: 'taken', pattern: 'p', rules: ['r'] }] }, { state: 't', index: 1, reason: 'silent' }).length);
+")" 0
 report "engine: SC-AK-2588 — конец сценария" "$(fl_rules_said '' 2)" 'end'
 # Каждое имя карты пакета — ресурс пакета: правило, которого нет, шаг не принёс бы молча.
 absent="$(node --input-type=module -e "

@@ -60,10 +60,12 @@ Not applicable: the session sees the refusal as text in its own turn.
 - **A rule longer than the limit is named by its path, once, and is not recorded as loaded.**
 - **A change of the step brings only the rules the record lacks.**
 - **After an edit nothing comes.** The report of the linter shares the limit, and a cut text would
-  count as read. The rules come with the next call.
+  count as read. An edit by a shell command is seen by its words: `git mv`, `sed -i`, `tee`, `cat >`.
+  The rules come with the next call.
 - **Of two calls of one message that end side by side only one brings the rules.**
 - **The step is measured in the background, and no call waits for it.** The measurement asks the
-  hosting and takes seconds. Until it answers only the start rules come.
+  hosting and takes seconds. Until it answers, and when a silent hosting
+  leaves the step in doubt, only the start rules come.
 - **The step is measured anew when the head or the task folder moved, after a command that talks to
   the server, and every five minutes.** The commands are `gh`, `git push` and `git fetch`. A merge
   changes the step with no trace in the copy.
@@ -94,8 +96,8 @@ Not applicable: the session sees the refusal as text in its own turn.
   background down.
 - **A write of the progress of the current branch passes.** A record of state is never refused; the
   plan of the same folder is.
-- **The take-down list is one shared function, read by the start requirement and by the hook of the
-  stop of the owner.** Two lists diverge at the first tool added to one of them.
+- **The take-down list is one shared function, read by the hook of the stop of the owner.** The start
+  requirement needs no list: none of these tools has an area.
 - **A call that carries `agent_id` is not judged.** A role takes its task from the main session and
   does not run the task.
 - **A call with no session id is not judged.** There is no record to read, and a refusal there could

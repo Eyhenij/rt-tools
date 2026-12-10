@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.50.0 · hooks/skill-gate-start.sh · cfa969bdabc5 · правится надстройкой, не здесь
+# rt-kit v0.50.0 · hooks/skill-gate-start.sh · 0a42a5497122 · правится надстройкой, не здесь
 # NOT a guard: it has no `rt-hook:` declaration. The rules gate sources it as the first line of its
 # judgement, before the maps.
 # The start requirement: on a task branch no edit and no command of an area go on until the rules of
@@ -12,8 +12,8 @@
 # beginning is missing, naming every one; a question, a read and any other command pass.
 #
 # What passes: a role (it has its own context and its own brief), the main branch (work has not
-# started), a call with no session id (there is no record to judge by), a load of a rule of the
-# beginning, the take-down of own background, the write of the progress of the task. A branch the
+# started), a call with no session id (there is no record to judge by), a load of a rule and the
+# take-down of own background (they have no area), the write of the progress of the task. A branch the
 # gate cannot read and a record it cannot write pass too: the gate refuses only what it can judge,
 # and the fault is named by the next start.
 #
@@ -33,23 +33,6 @@ rt_gate_area_tool() {
     case "$1" in
         Edit | Write | MultiEdit | Bash | mcp__webstorm__create_new_file | mcp__webstorm__execute_terminal_command \
             | mcp__webstorm__execute_tool | mcp__claude-in-chrome__* | mcp__figma__use_figma) return 0 ;;
-    esac
-    return 1
-}
-
-# Whether the call loads a rule of the beginning: the tool Skill with its name, or a Read of its file.
-_rt_gate_start_loads() {
-    local name path rule
-    case "$tool" in
-        Skill)
-            name="$(printf '%s' "$input" | jq -r '.tool_input.skill // empty' 2>/dev/null)"
-            for rule in $1; do [ "$name" = "$rule" ] && return 0; done
-            ;;
-        Read)
-            # A read of a part of the file is no load: only a read from its start without a limit.
-            path="$(printf '%s' "$input" | jq -r 'select(.tool_input.limit == null and ((.tool_input.offset // 1) <= 1)) | .tool_input.file_path // empty' 2>/dev/null)"
-            for rule in $1; do case "$path" in */"$rule"/SKILL.md) return 0 ;; esac; done
-            ;;
     esac
     return 1
 }
@@ -75,7 +58,6 @@ rt_gate_start() {
     agent="$(printf '%s' "$input" | jq -r '.agent_id // empty' 2>/dev/null)"
     [ -n "$agent" ] && return 1
     [ -z "$sid" ] || [ "$sid" = nosession ] && return 1
-    rt_takedown_tool "$tool" && return 1
 
     # The branch of the copy the call runs in, not of the copy the session started from.
     copy="$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null)"
@@ -88,7 +70,6 @@ rt_gate_start() {
     rules=""
     for rule in $(rt_start_rules "$root"); do rules="$rules $rule"; done
     [ -n "$rules" ] || return 1
-    _rt_gate_start_loads "$rules" && return 1
     _rt_gate_start_progress "$branch" && return 1
     rt_gate_record_writable "$sid" || return 1
 

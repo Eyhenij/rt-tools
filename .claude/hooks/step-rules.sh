@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.50.0 · hooks/step-rules.sh · 9a021afd2b13 · правится надстройкой, не здесь
+# rt-kit v0.50.0 · hooks/step-rules.sh · 880f440f034e · правится надстройкой, не здесь
 # rt-hook: PostToolUse .*
 # Requires: checks/task-flow-script.mjs, hooks/facts-start.sh, hooks/gate-record.sh
 # The rules of the step come by themselves: after a call that went through on a task branch the rules
@@ -52,7 +52,7 @@ rt_step_measure() {
     key="$branch $(git -C "$copy" rev-parse HEAD 2>/dev/null)"
     top="$(git -C "$copy" rev-parse --show-toplevel 2>/dev/null)" || return 0
     case "$command" in
-        *'gh '* | *'git push'* | *'git fetch'*) rm -f "$stamp" 2>/dev/null ;;
+        'gh '* | */'gh '* | *' gh '* | *'git push'* | *'git fetch'*) rm -f "$stamp" 2>/dev/null ;;
     esac
     if [ -f "$stamp" ] && [ "$(cat "$stamp" 2>/dev/null)" = "$key" ] \
         && [ -z "$(find "$stamp" -mmin +5 2>/dev/null)" ] \
@@ -138,7 +138,10 @@ Too long to come by itself, read by the tool Read: ${long}."
 
 rules_dir="${RT_RULES_DIR:-.claude/skills}"
 rt_step_measure
-case "$tool" in Edit | Write | MultiEdit | NotebookEdit) exit 0 ;; esac
+case "$tool:$command" in
+    Edit:* | Write:* | MultiEdit:* | NotebookEdit:* | mcp__webstorm__create_new_file:*) exit 0 ;;
+    Bash:*'git mv '* | Bash:*'sed -i'* | Bash:*'tee '* | Bash:*'cat >'*) exit 0 ;;
+esac
 
 # Two calls of one message end side by side: one of them gives the rules, the other is silent.
 lock="$step_file-lock"

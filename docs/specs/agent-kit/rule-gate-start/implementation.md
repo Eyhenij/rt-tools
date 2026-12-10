@@ -22,10 +22,10 @@ its judgement; the step delivery lives in `projects/agent-kit/assets/hooks/step-
 - **With one start rule loaded the refusal names only the other.** — `projects/agent-kit/assets/hooks/skill-gate-start.sh:missing` — scenario SC-AK-2360
 - **The start refusal comes before the delivery of an area.** — `projects/agent-kit/assets/hooks/skill-gate.sh:rt_gate_start` — the gate exits on the refusal before it reads a map; scenario SC-AK-2361
 - **A start refusal is written as `gate-deny` with the reason `start`.** — `projects/agent-kit/assets/hooks/skill-gate-start.sh:RT_DECIDE_NOTE` — `why=start`; counted by `projects/agent-kit/assets/checks/record-count.mjs:GATE_REASONS`; scenario SC-AK-2377
-- **A load of a start rule passes: by the rules tool, or a whole read of its `SKILL.md` by the read tool.** — `projects/agent-kit/assets/hooks/skill-gate-start.sh:_rt_gate_start_loads` — scenario SC-AK-2362
+- **A load of a start rule passes: by the rules tool, or a whole read of its `SKILL.md` by the read tool.** — `projects/agent-kit/assets/hooks/skill-gate-start.sh:rt_gate_start` — neither tool is among the calls it judges — scenario SC-AK-2362
 - **The take-down tools pass: `TaskStop`, `KillShell`, `KillBash`, `CronDelete`, `CronList`, `ToolSearch` and `TaskOutput`.** — `projects/agent-kit/assets/hooks/facts-start.sh:rt_takedown_tool` — scenario SC-AK-2363
 - **A write of the progress of the current branch passes.** — `projects/agent-kit/assets/hooks/skill-gate-start.sh:_rt_gate_start_progress` — scenario SC-AK-2363
-- **The take-down list is one shared function, read by the start requirement and by the hook of the stop of the owner.** — `projects/agent-kit/assets/hooks/facts-start.sh:rt_takedown_tool` — read by `projects/agent-kit/assets/hooks/owner-stop-call-guard.sh:rt_takedown_tool`; scenario SC-AK-2387
+- **The take-down list is one shared function, read by the hook of the stop of the owner.** — `projects/agent-kit/assets/hooks/facts-start.sh:rt_takedown_tool` — read by `projects/agent-kit/assets/hooks/owner-stop-call-guard.sh:rt_takedown_tool`; scenario SC-AK-2387
 - **A call that carries `agent_id` is not judged.** — `projects/agent-kit/assets/hooks/skill-gate-start.sh:agent` — scenario SC-AK-2364
 - **A call with no session id is not judged.** — `projects/agent-kit/assets/hooks/skill-gate-start.sh:nosession` — scenario SC-AK-2365
 - **A start rule the tree does not lay out is not demanded.** — `projects/agent-kit/assets/hooks/skill-gate-start.sh:rules` — only the rules whose `SKILL.md` stands in the tree; scenario SC-AK-2370

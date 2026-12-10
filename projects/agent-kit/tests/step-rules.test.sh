@@ -46,6 +46,10 @@ fresh
 report "SC-AK-2579 — уже загруженное не приходит" "$(mkdir -p "$GATE"; echo task-flow > "$GATE/s1.loaded"; names "$READ")" 'task-delivery-loop'
 fresh
 report "SC-AK-2579 — после правки правил нет" "$(names "$(call Edit '{"file_path":"/x"}')")" ''
+for edit_tool in Write MultiEdit NotebookEdit mcp__webstorm__create_new_file; do
+    report "SC-AK-2579 — после $edit_tool правил нет" "$(names "$(call "$edit_tool" '{"file_path":"/x"}')")" ''
+done
+report "SC-AK-2579 — после правки командой правил нет" "$(names "$(call Bash '{"command":"sed -i s/a/b/ x"}')")" ''
 report "SC-AK-2579 — следующий вызов их приносит" "$(names "$READ")" 'task-flow task-delivery-loop'
 fresh
 report "SC-AK-2579 — на главной ветке ничего не приходит" "$(CLAUDE_PROJECT_DIR="$MAIN" hook "$(call Read '' "$MAIN")")" ''
@@ -58,11 +62,13 @@ rmdir "$GATE/s1.step-lock" 2>/dev/null
 fresh
 rule "$TASK" task-flow 600
 rule "$TASK" task-delivery-loop 600
-export RT_GATE_CONTEXT_LIMIT=1300
+# Оба правила влезли бы в предел хоста, но не в него без доли соседних хуков.
+export RT_GATE_CONTEXT_LIMIT=1700
 report "SC-AK-2580 — приходит то, что влезло" "$(names "$READ")" 'task-flow'
 report "SC-AK-2580 — остаток приходит следующим вызовом" "$(names "$READ")" 'task-delivery-loop'
 fresh
 report "SC-AK-2580 — ответ не длиннее предела" "$([ "$(text "$READ" | wc -m)" -le 1300 ] && echo да)" 'да'
+export RT_GATE_CONTEXT_LIMIT=1300
 fresh
 rule "$TASK" task-flow 3000
 first="$(text "$READ")"
@@ -87,11 +93,13 @@ hook "$READ" >/dev/null; wait_engine
 report "SC-AK-2582 — после коммита движок спрошен снова" "$(asked)" 2
 report "SC-AK-2581 — смена шага приносит только новое" "$(names "$READ")" 'task-flow-resume'
 report "SC-AK-2582 — после команды с сервером движок спрошен снова" "$(hook "$(call Bash '{"command":"git fetch -q origin"}')" >/dev/null; wait_engine; asked)" 3
+report "SC-AK-2582 — после команды gh движок спрошен снова" "$(hook "$(call Bash '{"command":"GH_TOKEN=x /bin/gh pr list"}')" >/dev/null; wait_engine; asked)" 4
+report "SC-AK-2582 — слово, которое кончается на gh, замера не зовёт" "$(hook "$(call Bash '{"command":"echo high level"}')" >/dev/null; wait_engine; asked)" 4
 mkdir -p "$TASK/docs/tasks/RT-1-x" && sleep 1.1 && echo x > "$TASK/docs/tasks/RT-1-x/progress.md"
-report "SC-AK-2582 — после правки папки задачи движок спрошен снова" "$(hook "$READ" >/dev/null; wait_engine; asked)" 4
+report "SC-AK-2582 — после правки папки задачи движок спрошен снова" "$(hook "$READ" >/dev/null; wait_engine; asked)" 5
 touch -t 202001010000 "$GATE/s1.step-asked"
-report "SC-AK-2582 — спустя пять минут движок спрошен снова" "$(hook "$READ" >/dev/null; wait_engine; asked)" 5
-report "SC-AK-2582 — при идущем замере второй не начат" "$(mkdir -p "$GATE/s1.step-busy"; rm -f "$GATE/s1.step-asked"; hook "$READ" >/dev/null; rmdir "$GATE/s1.step-busy"; asked)" 5
+report "SC-AK-2582 — спустя пять минут движок спрошен снова" "$(hook "$READ" >/dev/null; wait_engine; asked)" 6
+report "SC-AK-2582 — при идущем замере второй не начат" "$(mkdir -p "$GATE/s1.step-busy"; rm -f "$GATE/s1.step-asked"; hook "$READ" >/dev/null; rmdir "$GATE/s1.step-busy"; asked)" 6
 printf 'setTimeout(() => console.log("taken\\ntask-flow-start"), 3000);\n' > "$ENGINE"
 fresh
 began="$(date +%s)"

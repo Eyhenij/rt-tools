@@ -18,7 +18,8 @@ const START_RULES = ['task-flow', 'task-delivery-loop'];
 
 const EDITS = ['Edit', 'Write', 'MultiEdit', 'NotebookEdit'];
 const FRAME = /^=== \.claude\/skills\/([^/\s]+)\/SKILL\.md ===$/gm;
-const STEP_HEADER = 'Rules of the step «';
+// The dispatcher joins the answers of one event, so the header opens a line and not always the text.
+const STEP_HEADER = /^Rules of the step «/m;
 
 const KINDS = ['launch', 'compaction'];
 const BRANCHES = ['task', 'main', 'other'];
@@ -147,7 +148,7 @@ export function rulesOf(journals, rules = START_RULES) {
 export function deliveriesOf(journals, rules = START_RULES) {
     const sum = { count: 0, chars: 0, edited: 0, beginning: 0, step: 0 };
     for (const start of journals.flatMap(startsOf).filter(({ branch }) => branchKind(branch) === 'task')) {
-        const texts = start.calls.flatMap(({ laid }) => laid).filter((text) => text.startsWith(STEP_HEADER));
+        const texts = start.calls.flatMap(({ laid }) => laid).filter((text) => STEP_HEADER.test(text));
         sum.count += texts.length;
         sum.chars += texts.reduce((total, text) => total + text.length, 0);
         const first = start.calls.findIndex(({ use, refused }) => EDITS.includes(use.name) && !refused);
@@ -156,7 +157,7 @@ export function deliveriesOf(journals, rules = START_RULES) {
         const loaded = new Set(
             before.flatMap(({ use, refused, laid }) => [refused ? null : ruleOf(use, rules), ...laid.flatMap(framesOf)])
         );
-        const own = before.flatMap(({ laid }) => laid).filter((text) => text.startsWith(STEP_HEADER));
+        const own = before.flatMap(({ laid }) => laid).filter((text) => STEP_HEADER.test(text));
         sum.edited += 1;
         if (rules.every((name) => loaded.has(name))) sum.beginning += 1;
         if (own.flatMap(framesOf).some((name) => !rules.includes(name))) sum.step += 1;

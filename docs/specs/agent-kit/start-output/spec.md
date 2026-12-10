@@ -54,7 +54,8 @@ owner sees them as the block at the start of the session.
   instructions.** The instructions tell the summary to carry three things: the line about the
   start rules, the path of the handover, the state and the next step. The summary is the first text
   the session reads after compaction, and it holds only what it was told to keep.
-- **The compaction instructions open with the order line.** The host cuts an answer over its limit
+- **The compaction instructions open with the order line.** On the main branch, where nothing comes by
+  itself, it orders the load. The host cuts an answer over its limit
   and takes the tail; the order stands where a cut never reaches it.
 - **The state and the next step in the instructions are cut to 300 characters each.** That keeps the
   instructions short whatever the progress holds.
