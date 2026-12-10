@@ -1,6 +1,6 @@
 # The chat widget
 
-**Status:** in force · **Revision:** 2026-12-05 · **Scenario prefix:** `SC-UKV`
+**Status:** in force · **Revision:** 2026-12-10 · **Scenario prefix:** `SC-UKV`
 **Depends on:** the correspondence `rt-chat` — the widget shows its thread and reply field
 **Laws:** `frontend-application`, `reuse-first`, `mockups`
 **Procedures:** none
@@ -18,16 +18,19 @@ look and the same states, and the mockups of the consumer are drawn from it.
 
 ## Terminology
 
-| Term             | What it is                                                                           |
-| ---------------- | ------------------------------------------------------------------------------------ |
-| The launcher     | the round button in the corner that opens and closes the panel                       |
-| The panel        | the window over the launcher: header, body and footer                                |
-| The view         | what the body shows: the first-letter form, the conversation, or the load failure    |
-| The intake       | the first-letter form: name, e-mail, message, quick questions, the robot check, send |
-| A quick question | a ready question the person sends with one press instead of typing it                |
-| The robot check  | the consumer's own check that the person is not a robot, put into the form by a slot |
-| The column       | the body of a full-screen panel: no wider than 560 and centred, under a full-width header |
-| The error look   | the kit placeholder with a danger sign on a danger plate, for a load that failed      |
+| Term               | What it is                                                                                |
+| ------------------ | ----------------------------------------------------------------------------------------- |
+| The launcher       | the round button in the corner that opens and closes the panel                            |
+| The panel          | the window over the launcher: header, body and footer                                     |
+| The view           | what the body shows: the first-letter form, the conversation, or the load failure         |
+| The intake         | the first-letter form: name, e-mail, message, quick questions, the robot check, send      |
+| A quick question   | a ready question the person sends with one press instead of typing it                     |
+| The robot check    | the consumer's own check that the person is not a robot, put into the form by a slot      |
+| The column         | the body of a full-screen panel: no wider than 560 and centred, under a full-width header |
+| The error look     | the kit placeholder with a danger sign on a danger plate, for a load that failed          |
+| A signed-in person | a person the consumer already knows: the widget asks them neither name nor e-mail         |
+| The sign-in plate  | the blue plate over the form that offers to sign in                                       |
+| The e-mail plate   | the blue plate over the conversation that asks to confirm the e-mail                      |
 
 ### What it is called in the interface
 
@@ -42,10 +45,21 @@ look and the same states, and the mockups of the consumer are drawn from it.
   the thread, the counter, the view, the sending flag; sending the intake, a reply, a quick question,
   a retry. The robot check is the consumer's template in a slot.
 - **The launcher opens and closes the panel, and the open state is two-way.** The consumer may open
-  the panel itself, for example by a link from a letter.
+  the panel itself, for example by a link from a letter. With `launcher` off there is no round button:
+  the panel stands at the bottom edge of the corner, and a button of the consumer's page opens it.
 - **The counter shows unread replies on a closed panel only.** Zero hides it; an open panel hides it.
+  Without the launcher there is no counter: the consumer shows the number on its own button.
 - **The view is chosen by the consumer.** The form before a correspondence exists, the conversation
   after, the failure while the correspondence cannot be loaded.
+- **A signed-in person has no form.** With `signedIn` the form view shows the conversation at once,
+  empty or not: the first letter leaves by `send`, a quick question by `ask`. The failure view stays
+  as it is for everyone.
+- **The form can offer to sign in.** With `signInPrompt` the sign-in plate stands first in the form
+  and scrolls with it; its button raises `signIn` and sends no letter. A signed-in person does not
+  see it.
+- **A plate over the conversation asks to confirm the e-mail.** The text of `confirmEmail`, the
+  address included, is the consumer's; an empty one shows nothing. The plate stays while the thread
+  scrolls under it, and writing is allowed.
 - **The intake sends only a filled form.** Name, a valid e-mail and a message are required; while the
   consumer says it is sending, or keeps the send closed (the robot check is not passed yet), the button
   does not send.
@@ -56,6 +70,11 @@ look and the same states, and the mockups of the consumer are drawn from it.
 - **The conversation mixes two looks of `rt-chat`.** The plain bubbles (the author name, the grey own
   bubble) with the messenger reply field (a large field, a paperclip, a round send button) by its
   input `promptComposer`; the kit had no such pair, and the mockup draws it.
+- **A bubble of the widget is no wider than 320.** A share of the narrow panel would tear a reply into
+  extra lines, and on a tablet the bubble would stretch over the column
+  (`--rt-chat-widget-bubble-max-width`).
+- **The sign of the header and of the launcher is the consumer's.** `glyph` names it; an empty one
+  leaves the speech bubble. The launcher of an open panel keeps the cross.
 - **The failure view offers «Try again».** The button only raises the output; the consumer reloads.
   The view is the kit placeholder in its error look: «The conversation did not load», a hint to check
   the connection and the button with the refresh sign, centred in the body.
@@ -77,6 +96,8 @@ look and the same states, and the mockups of the consumer are drawn from it.
   thread, the reply field and the failure view stand in a column no wider than 560
   (`--rt-chat-widget-content-max-width`), centred.
 - **Closing returns the focus to the launcher.** The keyboard does not start from the top of the page.
+  Without the launcher the focus goes back to where it stood before the opening; if that element is
+  gone from the page, the browser decides.
 
 ### The kit parts the widget states share
 
@@ -130,6 +151,10 @@ Not applicable: the widget stores nothing.
 | Conversation                | the thread, quick questions in the footer, the reply field               |
 | Reply failed                | the failed reply with its retry                                          |
 | Intake failed               | a danger message under the fields, the typed text kept                   |
+| Intake with the sign-in     | the sign-in plate over the form, scrolling with it                       |
+| Signed in                   | the conversation in place of the form, the reply field at once           |
+| E-mail not confirmed        | the e-mail plate over the thread, the reply field open                   |
+| Without the launcher        | the panel at the bottom edge of the corner, no round button              |
 | Load failed                 | the error placeholder and «Try again», centred                           |
 
 ## Cross-cutting requirements
@@ -158,6 +183,9 @@ Not applicable.
 - **The widget lives in the `rich-editor` entry, beside the correspondence.** The argument: the main
   entry would pull the editor into the start set of the kit. The price: a consumer imports the widget
   from the second entry.
+- **Signed in is an input, not a fourth view.** The argument: the consumer keeps choosing between the
+  form, the conversation and the failure as before, and the widget decides what stands in place of
+  the form. The price: a consumer that already passes the conversation view gains nothing from it.
 - **The quick-question chain of the form is the widget's own.** The argument: putting the text into
   the message field is the same in every consumer. The price: the consumer cannot place it elsewhere.
 
@@ -172,6 +200,8 @@ Not applicable.
 - 2026-12-05 — the full screen moves from 640 to 1080 with a centred column of 560; the first letter
   that did not leave, the error look of the placeholder, the chat and the list; the workspace
   background; the unread dot on the phone menu button.
+- 2026-12-10 — the signed-in person, the sign-in plate and the e-mail plate; the launcher can be turned
+  off; the sign is the consumer's; a bubble is no wider than 320.
 
 ## Scenarios
 

@@ -8,6 +8,7 @@
 
         /* Колонка тела и поля ответа в окне во весь экран: шапка во всю ширину, содержимое по центру. */
         --rt-chat-widget-content-max-width: 560px;
+        --rt-chat-widget-bubble-max-width: 320px;
         --rt-chat-widget-height: 600px;
         --rt-chat-widget-radius: var(--rt-radius-xl);
         --rt-chat-widget-launcher-size: var(--rt-control-height-xl);
@@ -117,6 +118,12 @@
             min-width: 0;
             min-height: 0;
             flex: 1 1 0;
+
+            /* Пузырь в окне шире, чем в переписке на всю страницу: окно узкое, и доля от него
+               рвала бы реплику на лишние строки. На планшете он остаётся той же ширины. */
+            .rt-chat__message-row {
+                max-width: min(100%, var(--rt-chat-widget-bubble-max-width));
+            }
         }
 
         &__intake {
