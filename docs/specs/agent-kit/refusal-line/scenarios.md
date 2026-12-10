@@ -1,0 +1,75 @@
+# Scenarios — the refusal line
+
+The identifier stands at the start of the test title, followed by a dash. The prefix is shared by the
+domain.
+
+### SC-AK-2720 — every source gives its line
+
+Given a journal with a call refused by a hook, a call refused by the permission mode, a refused end of
+a turn, a step that did not match and a push set that ended red
+When the journal is counted
+Then the lines are five, two of them with the source `result`, and each carries the version, the moment,
+the session, the branch, the source and the check
+
+Covered: `projects/agent-kit/tests/refusal-line.test.sh`.
+
+### SC-AK-2721 — what is no refusal gives no line
+
+Given a step that matched, a step with nothing to measure before the PR, a set that ended with the code 0,
+101, 102, 129 or 143, a command that failed, a verdict the permission mode did not give, and three
+commands that print the words of a mismatch without running a step: a heredoc, a `grep` and a `cat`
+When the journal is counted
+Then there are no lines
+
+Covered: `projects/agent-kit/tests/refusal-line.test.sh`.
+
+### SC-AK-2722 — a refusal of a role counts
+
+Given a journal of a session and, in the directory of its roles, a journal with one hook refusal
+When the command is given the journal of the session, and then its directory
+Then both times the refusal is counted on the branch of the role
+
+Covered: `projects/agent-kit/tests/refusal-line.test.sh`.
+
+### SC-AK-2723 — a repeated record counts once
+
+Given two journals that hold the same records, and a notice of a red set written as `user`, `attachment` and
+`queue-operation` entries
+When both are counted
+Then each refusal is counted once
+
+Covered: `projects/agent-kit/tests/refusal-line.test.sh`.
+
+### SC-AK-2724 — a line not by the schema is refused
+
+Given written lines: one by the schema, one without a field, one with an unknown source, one of another
+version, one with a field the schema does not know, and one that is not JSON
+When the command is given each of them
+Then the first is added to the count, the lines `--lines` printed are taken back whole, and for each of the others the command ends with the code 1 and names
+the line and what is wrong
+
+Covered: `projects/agent-kit/tests/refusal-line.test.sh`.
+
+### SC-AK-2725 — a count with nothing to read is refused
+
+Given no journal, or a journal that does not exist
+When the command runs
+Then it ends with the code 1 and prints no count
+
+Covered: `projects/agent-kit/tests/refusal-line.test.sh`.
+
+### SC-AK-2727 — one call is one refusal
+
+Given one command that ran three steps, two of which did not match
+When the journal is counted
+Then the line is one
+
+Covered: `projects/agent-kit/tests/refusal-line.test.sh`.
+
+### SC-AK-2726 — the day metrics stay as they were
+
+Given the journal of the scenario SC-AK-2720 with a hook refusal of a role added
+When the day metrics count it
+Then they answer three refusals: the hook, the permission and the end of a turn of the main session
+
+Covered: `projects/agent-kit/tests/refusal-line.test.sh`.
