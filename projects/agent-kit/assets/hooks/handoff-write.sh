@@ -143,7 +143,7 @@ rt_handoff_instructions() {
             names="${names}${names:+ and }\`$rule\`"
         done
     fi
-    [ -n "$names" ] && printf 'First, before any other call: load the rules %s by the tool Skill.\n' "$names"
+    [ -n "$names" ] && printf 'First, before any other call: nothing is loaded by hand, the rules %s come by themselves with it.\n' "$names"
     printf 'Instructions for the summary of this compaction: open the summary with the line above, word for word. Name the handover `%s` as the first file to read after the compaction' "$1"
     if [ -n "$state" ]; then
         printf '; keep the state «%s»' "${state:0:$cut}"

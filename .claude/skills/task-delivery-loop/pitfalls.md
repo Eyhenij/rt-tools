@@ -29,8 +29,9 @@ The table in `implementation.md` next to it.
 
 ## How the law applies here
 
-- **The skill is loaded as the first action of work on a task.** It comes before the first command
-  of the task: before `task:new`, before the epic is declared and before the branch is taken.
+- **On a task branch the skill comes by itself; on the main one it is loaded before `task:new`.** It
+  stands in `RT_START_RULES`, so a hook brings it with the first call on the branch. On the main branch
+  it is loaded by hand: before the epic is declared and before the branch is taken.
 - **Every task goes through the loop.** A task of texts, a config, a hook or a tool setting goes
   through it like one with screens, and so does the task that opens an epic.
 - **The path of a change is named by the command, not by the executor.** `tools/review-path.mjs`

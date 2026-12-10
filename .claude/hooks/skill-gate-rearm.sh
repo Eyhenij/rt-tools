@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.50.0 · hooks/skill-gate-rearm.sh · b3d83c40ca73 · правится надстройкой, не здесь
+# rt-kit v0.50.0 · hooks/skill-gate-rearm.sh · 106004fbd752 · правится надстройкой, не здесь
 # rt-hook: SessionStart compact|clear
 # rt-start: 45 600
 # Re-arming the gate. SessionStart(compact|clear).
@@ -51,7 +51,7 @@ if [ -s "$record" ]; then
     done < "$record"
 fi
 
-rm -f "$record" 2>/dev/null
+rm -f "$record" "${record%.loaded}.step-long" 2>/dev/null
 
 # The re-arming is told to the session in words.
 #
@@ -61,15 +61,15 @@ rm -f "$record" 2>/dev/null
 # the rule text is no longer in the context, which is why it is asked for again.
 context="The rules gate is armed anew: the compaction took the rule texts out. A rule within the host limit comes back by itself at the next edit of its area; past the limit together the gate delivers as many as fit and refuses the rest by name. The rules of the grill and of a plan are the exception: read them by the tool Skill first."
 
-# The rules of the beginning go first: the start requirement refuses the first call after the
-# compaction until they are loaded, and a line that names them last is read after that call.
+# The rules of the beginning go first: they come with the first call after the compaction, and a
+# session that loads them by hand pays for the same text twice.
 start=""
 if [ -z "$agent" ] && . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/facts-start.sh" 2>/dev/null; then
     for name in $(rt_start_rules); do
         start="${start}${start:+ and }\`$name\`"
     done
 fi
-[ -n "$start" ] && context="First: load ${start} by the tool Skill — on a task branch the first call is refused until then. ${context}"
+[ -n "$start" ] && context="On a task branch ${start} and the rules of the step come by themselves with the first call: load none of them by hand, begin with a read. ${context}"
 if [ -n "$over" ]; then
     context="${context} Over the host limit, so not delivered: ${over}. Load these by the tool Skill before the first edit of their area."
 fi

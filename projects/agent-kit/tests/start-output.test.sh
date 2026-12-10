@@ -22,8 +22,8 @@ cleanup() { rm -rf "$TASK" "$MAIN" "$BARE" "$WORK_TMP"; }
 trap cleanup EXIT
 
 for source in startup resume compact clear; do
-    report "SC-AK-2395 — на ветке задачи ($source) строка называет оба правила и отказ" \
-        "$(RT_START_RULES=task-delivery-loop order "$TASK" "$source" | head -n 1 | grep -c '`task-flow` and `task-delivery-loop`.*refused')" 1
+    report "SC-AK-2395 — на ветке задачи ($source) строка называет оба правила и что они придут сами" \
+        "$(RT_START_RULES=task-delivery-loop order "$TASK" "$source" | head -n 1 | grep -c '`task-flow` and `task-delivery-loop`.*come by themselves')" 1
 done
 report "SC-AK-2396 — без RT_START_RULES строка называет одно task-flow" \
     "$(order "$TASK" | head -n 1 | grep -o '`[a-z-]*`' | tr '\n' ' ')" '`task-flow` '
@@ -54,10 +54,10 @@ printf '# Закон о пробе\n\nТекст.\n' > "$REAL/docs/constitution/
 { printf '# Glossary\n\n## Not written here\n\n| x | y |\n\n## Words\n\n'; i=0; while [ "$i" -lt 3000 ]; do printf -- '- слово словаря номер %s\n' "$i"; i=$((i + 1)); done; } > "$REAL/docs/GLOSSARY.md"
 joined() { printf '{"source":"startup","hook_event_name":"SessionStart","session_id":"start-output"}' | TMPDIR="$WORK_TMP/" LC_ALL="${1:-C}" CLAUDE_PROJECT_DIR="$REAL" RT_START_RULES=task-delivery-loop bash "$ASSETS/hooks/dispatch.sh" SessionStart 2>/dev/null | jq -r '.hookSpecificOutput.additionalContext' 2>/dev/null; }
 OUT="$(joined)"
-report "SC-AK-2380 — первой строкой стоит приказ" "$(printf '%s' "$OUT" | head -n 1 | grep -c '^First, before any other call')" 1
+report "SC-AK-2380 — первой строкой стоит приказ" "$(printf '%s' "$OUT" | head -n 1 | grep -c '^On this task branch the rules')" 1
 report "SC-AK-2380 — части идут: приказ, «Где стоим», передача, карта, законы, словарь" \
-    "$(printf '%s' "$OUT" | grep -noE '^First, before|^WORK STATE|МЕТКА-ПЕРЕДАЧИ|^TURN MAP|turn map — the work states|PROJECT LAWS|^The index of the project laws|^PROJECT GLOSSARY' | cut -d: -f2 | sed -E 's/^(First, before|WORK STATE|МЕТКА-ПЕРЕДАЧИ|PROJECT LAWS|PROJECT GLOSSARY).*/\1/; s/^(TURN MAP|The turn map).*/MAP/; s/^The index.*/PROJECT LAWS/' | tr '\n' '|')" \
-    'First, before|WORK STATE|МЕТКА-ПЕРЕДАЧИ|MAP|PROJECT LAWS|PROJECT GLOSSARY|'
+    "$(printf '%s' "$OUT" | grep -noE '^On this task branch|^WORK STATE|МЕТКА-ПЕРЕДАЧИ|^TURN MAP|turn map — the work states|PROJECT LAWS|^The index of the project laws|^PROJECT GLOSSARY' | cut -d: -f2 | sed -E 's/^(On this task branch|WORK STATE|МЕТКА-ПЕРЕДАЧИ|PROJECT LAWS|PROJECT GLOSSARY).*/\1/; s/^(TURN MAP|The turn map).*/MAP/; s/^The index.*/PROJECT LAWS/' | tr '\n' '|')" \
+    'On this task branch|WORK STATE|МЕТКА-ПЕРЕДАЧИ|MAP|PROJECT LAWS|PROJECT GLOSSARY|'
 report "SC-AK-2382 — порядок частей тот же при другой локали" "$(joined en_US.UTF-8 | head -c 400)" "$(printf '%s' "$OUT" | head -c 400)"
 report "SC-AK-2399 — склеенный вывод старта короче предела старта 9500" \
     "$([ "$(printf '%s' "$OUT" | LC_ALL=en_US.UTF-8 wc -m | tr -d ' ')" -lt 9500 ] && echo да || echo нет)" да

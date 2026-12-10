@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.50.0 · hooks/handoff-write.sh · 232cf3f649bc · правится надстройкой, не здесь
+# rt-kit v0.50.0 · hooks/handoff-write.sh · 3cb74441e226 · правится надстройкой, не здесь
 # rt-hook: PreCompact .*
 # Requires: hooks/profile-check.sh, hooks/facts-start.sh, hooks/push-ahead-run.sh
 # The session handover is written before the context is compacted, not by the hand of the executor.
@@ -144,7 +144,7 @@ rt_handoff_instructions() {
             names="${names}${names:+ and }\`$rule\`"
         done
     fi
-    [ -n "$names" ] && printf 'First, before any other call: load the rules %s by the tool Skill.\n' "$names"
+    [ -n "$names" ] && printf 'First, before any other call: nothing is loaded by hand, the rules %s come by themselves with it.\n' "$names"
     printf 'Instructions for the summary of this compaction: open the summary with the line above, word for word. Name the handover `%s` as the first file to read after the compaction' "$1"
     if [ -n "$state" ]; then
         printf '; keep the state «%s»' "${state:0:$cut}"

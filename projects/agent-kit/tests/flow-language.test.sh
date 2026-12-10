@@ -390,6 +390,31 @@ report "data: SC-AK-1520 — повтор order отказан" "$(fl_model_refu
 d="$(fl_data '' '' "{ a: { when: measure.plan.approved, order: 1.5 } }")"
 report "data: SC-AK-1520 — дробный order отказан" "$(fl_model_refused_with "$d" 'release.a: the order is an integer from 1')" 'да'
 
+# --- SC-AK-2587, SC-AK-2588 — правила шага: список имён, и команда печатает шаг и его правила -----
+fl_rules() { local dir; dir="$(fl_base)"; sed -i.bak "s/title: 'задача-взята',/title: 'задача-взята', pattern: 'task-flow-start', rules: $1,/" "$dir/flow.js"; printf '%s' "$dir"; }
+d="$(fl_rules "['task-flow-plan', 'code-design']")"
+report "model: SC-AK-2587 — список имён правил принят" "$(fl_model_field "$d" "m.states[0].rules.join(',')")" 'task-flow-plan,code-design'
+report "model: SC-AK-2587 — шаг без поля принят" "$(fl_model_field "$d" "'rules' in m.states[1]")" 'false'
+for given in "'task-flow-plan'" "[1]" "['docs/plan.md']"; do
+    report "model: SC-AK-2587 — поле $given отказано" "$(fl_model_refused_with "$(fl_rules "$(printf '%s' "$given" | sed 's:/:\\/:g')")" 'state.taken.rules: a list of rule names')" 'да'
+done
+fl_rules_said() {
+    node --input-type=module -e "
+        import { buildModel } from '$CHECKS/flow-model.mjs';
+        import { rulesLines } from '$CHECKS/task-flow-script.mjs';
+        console.log(rulesLines(buildModel('$d/flow.js'), { state: '$1' || null, index: $2 }).join(' '));
+    " 2>&1
+}
+report "engine: SC-AK-2588 — шаг, его паттерн и правила" "$(fl_rules_said задача-взята 1)" 'taken task-flow-start task-flow-plan code-design'
+report "engine: SC-AK-2588 — шаг без правил называет себя" "$(fl_rules_said замысел-записан 2)" 'planned'
+report "engine: SC-AK-2588 — конец сценария" "$(fl_rules_said '' 2)" 'end'
+# Каждое имя карты пакета — ресурс пакета: правило, которого нет, шаг не принёс бы молча.
+absent="$(node --input-type=module -e "
+    import { buildModel } from '$CHECKS/flow-model.mjs';
+    console.log(buildModel('$ASSETS/task-flow/flow.js').states.flatMap((s) => [s.pattern, ...(s.rules ?? [])]).join('\n'));
+" | sort -u | while IFS= read -r name; do ls "$ASSETS/rules/$name".* "$ASSETS/patterns/$name".* >/dev/null 2>&1 || ls "$ASSETS/rules" "$ASSETS/patterns" | grep -q "^$name\\." || printf '%s ' "$name"; done)"
+report "engine: SC-AK-2588 — каждое имя карты пакета лежит в пакете" "${absent:-нет}" 'нет'
+
 # Надстройка, заготовки и генерация текстов — наборы частей рядом: вместе с ними набор перерос
 # предел длины. Бегун запускает их и отдельно; здесь они подключаются, чтобы набор языка печатал
 # случаи всех своих групп.

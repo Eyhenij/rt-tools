@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # NOT a guard: it has no `rt-hook:` declaration. The rules gate sources it as the first line of its
 # judgement, before the maps.
-# The start requirement: on a task branch no call goes on until the rules of the beginning are loaded.
+# The start requirement: on a task branch no edit and no command of an area go on until the rules of
+# the beginning are loaded.
 #
-# The start output names the rules first, and a session still began work without them: thirty calls
-# in the dark, and the rule of work conduct read only when a guard refused an edit of the task folder.
-# So on a task branch the first call of any tool is refused, once, naming every missing rule; after a
-# compaction the record is cleared by the re-arming and the requirement comes back.
+# The start output named the rules first, and a session still began work without them: thirty calls in
+# the dark. A refusal of every first call cost a round after each launch and compaction, so the rules
+# now come by themselves with the first call that went through — `step-rules.sh`. What is left here is
+# the spare: an edit and a command that needs a rule of its area are refused while a rule of the
+# beginning is missing, naming every one; a question, a read and any other command pass.
 #
 # What passes: a role (it has its own context and its own brief), the main branch (work has not
 # started), a call with no session id (there is no record to judge by), a load of a rule of the
@@ -61,7 +63,13 @@ _rt_gate_start_progress() {
 }
 
 # Judges the call; prints the refusal and answers 0 when the call is refused, answers 1 otherwise.
+# Called before the maps it refuses an edit; with the word `area`, when the maps found the rules the
+# call needs, it refuses any call.
 rt_gate_start() {
+    case "${1:-}:$tool" in
+        area:* | :Edit | :Write | :MultiEdit | :mcp__webstorm__create_new_file) ;;
+        *) return 1 ;;
+    esac
     local agent copy branch main root rules rule missing="" reason
     agent="$(printf '%s' "$input" | jq -r '.agent_id // empty' 2>/dev/null)"
     [ -n "$agent" ] && return 1
@@ -88,7 +96,7 @@ rt_gate_start() {
     done
     [ -n "$missing" ] || return 1
 
-    reason="Refused by the start requirement: on the task branch «${branch}» no call goes on until the rules of the beginning are loaded — ${missing}. Load them by the tool Skill in one turn, then repeat the action. Every rule named is needed; every call is refused until they are loaded, and again after a compaction."
+    reason="Refused by the start requirement: on the task branch «${branch}» an edit and a command that needs a rule of its area wait for the rules of the beginning — ${missing}. They come by themselves with any other call, a read for one; or load them by the tool Skill in one turn. Then repeat the action."
     # shellcheck disable=SC1091
     . "$rt_gate_start_dir/decide.sh" 2>/dev/null
     command -v rt_decide >/dev/null 2>&1 || return 1
