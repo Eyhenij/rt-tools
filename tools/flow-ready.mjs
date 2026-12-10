@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.50.0 · checks/flow-ready.mjs · 57ea204be0f0 · правится надстройкой, не здесь
+// rt-kit v0.50.0 · checks/flow-ready.mjs · 4ce79cf8dcf6 · правится надстройкой, не здесь
 /**
  * Whether the task folder of the checked-out branch can be taken apart: every step done, the
  * footprint of the plan touched, and plan.md as its last commit holds it.
@@ -23,7 +23,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { buildModel } from './flow-model.mjs';
 import { overridePath } from './flow-override.mjs';
-import { StepRefused, changedSincePlan, planOfBranch } from './flow-step.mjs';
+import { readProfile } from './flow-profile.mjs';
+import { StepRefused, changedSincePlan, planOfBranch } from './flow-plan-of.mjs';
 import { flowPath, openReaders, openSources } from './task-flow-script.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -31,8 +32,8 @@ const { footprintRows, LINKS, liftLines, liftsPath, touches } = await import(
     pathToFileURL([join(HERE, 'task-flow/measure/text.mjs'), join(HERE, '../task-flow/measure/text.mjs')].find((path) => existsSync(path))).href
 );
 
-/** The main branch and the directory of tasks the sources of the flow read; a tree names its own. */
-const READS = { RT_MAIN_BRANCH: 'main', RT_TASKS_DIR: 'docs/tasks' };
+/** The directory of tasks the sources of the flow read; a tree names its own. The base is the profile's. */
+const READS = { RT_TASKS_DIR: 'docs/tasks' };
 const gitOk = (...args) => spawnSync('git', args, { stdio: 'ignore' }).status === 0;
 
 /** Why the engine has nothing to judge the folder of the branch by, or an empty string. */
@@ -40,8 +41,9 @@ function unjudged(branch) {
     const other = Object.entries(READS).find(([name, value]) => (process.env[name] || value) !== value);
     if (other) return `the engine reads ${other[1]}, and the tree has ${process.env[other[0]]}`;
     const folder = `docs/tasks/${branch}`;
-    if (!gitOk('rev-parse', '--verify', '--quiet', 'origin/main')) return 'the copy has no origin/main';
-    return gitOk('cat-file', '-e', `origin/main:${folder}/plan.md`) ? `the plan of ${folder} already lies in origin/main` : '';
+    const base = `origin/${readProfile().base}`;
+    if (!gitOk('rev-parse', '--verify', '--quiet', base)) return `the copy has no ${base}`;
+    return gitOk('cat-file', '-e', `${base}:${folder}/plan.md`) ? `the plan of ${folder} already lies in ${base}` : '';
 }
 
 /** The numbers of the steps the progress does not mark done, for the words of the reason. */
@@ -51,13 +53,16 @@ function openSteps({ steps, tree }, plan) {
 }
 
 /** The paths of the footprint that no commit after the plan touched and no committed decision lifts. */
-function untouchedPaths({ git, design }, plan) {
+function untouchedPaths({ git, design, tree }, plan) {
     const commits = git.commits();
     const changed = commits
         .slice(commits.findIndex((c) => c.sha === plan.sha) + 1)
         .flatMap((c) => [...c.added, ...c.deleted, ...c.modified]);
-    const decisions = design.decisions(git.lastVersion(`${plan.folder}/progress.md`) ?? '');
-    const lifted = liftLines([decisions]).filter((item) => !LINKS.test(item));
+    const progress = `${plan.folder}/progress.md`;
+    // A folder of the working copy has no version in the history: its progress lies on disk, and once it is gone the commits lift.
+    const decided = plan.frozen ? tree.read(progress) : (git.lastVersion(progress) ?? '');
+    const own = decided === null ? commits.slice(commits.findIndex((c) => c.sha === plan.sha) + 1).map((c) => c.text ?? '') : [];
+    const lifted = liftLines([design.decisions(decided ?? ''), ...own]).filter((item) => !LINKS.test(item));
     return footprintRows(plan.text)
         .filter((row) => row.edited)
         .flatMap((row) => row.paths)
@@ -74,6 +79,11 @@ function folderReasons(sources, model, read) {
         return [`the task folder holds no plan of a commit: ${error.message}`];
     }
     const reasons = [];
+    // A folder of the working copy off the disk: taken apart once every step is green, lost before that.
+    const gone = plan.frozen !== null && !sources.tree.exists(plan.folder);
+    if (gone && read('measure.progress.done') !== true) {
+        return [`the task folder is off the disk before every step of the plan is green: put it back by \`node tools/task-flow-script.mjs restore\` and finish the steps`];
+    }
     if (read('measure.progress.done') !== true) {
         const open = openSteps(sources, plan);
         reasons.push(
@@ -84,11 +94,11 @@ function folderReasons(sources, model, read) {
     }
     const paths = untouchedPaths(sources, plan);
     if (paths.length > 0) {
-        const lift = 'edit each, or lift it by a committed decision of the progress: the path, «отказ от» and a reason of two words or more';
+        const lift = `edit each, or lift it by a ${plan.frozen ? '' : 'committed '}decision of the progress: the path, «отказ от» and a reason of two words or more`;
         reasons.push(`the footprint of the plan is untouched: ${paths.join(', ')} — ${lift}`);
     }
-    const changed = changedSincePlan(sources.git, plan);
-    if (changed.length > 0) reasons.push(`the task folder differs from the commit of the plan: ${changed.join(', ')} — put each back as that commit holds it`);
+    const changed = gone ? [] : changedSincePlan(sources.git, plan);
+    if (changed.length > 0) reasons.push(`the task folder differs from the ${plan.frozen ? 'frozen copy' : 'commit'} of the plan: ${changed.join(', ')} — put each back as that ${plan.frozen ? 'copy' : 'commit'} holds it`);
     return reasons;
 }
 

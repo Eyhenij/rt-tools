@@ -66,10 +66,10 @@ Every rule below except those about GitHub is about an Azure tree.
   SC-AK-2153, SC-AK-2217.
 - **The reader maps the argument names of the MCP tool in one table.** The table is in the data
   section; a name outside it gives no part. A ref name `refs/heads/<branch>` and a bare `<branch>` give
-  the same branch. SC-AK-2177 … SC-AK-2183, SC-AK-2187 … SC-AK-2190, SC-AK-2214.
+  the same branch. SC-AK-2677 … SC-AK-2683, SC-AK-2687 … SC-AK-2190, SC-AK-2214.
 - **The MCP tool is recognised by `mcp__<any server key>__repo_pull_request_write`, and the delivery
   guards are registered for that pattern.** Every refusal of an `az` call refuses the MCP call of the
-  same meaning. SC-AK-2154, SC-AK-2209.
+  same meaning. SC-AK-2654, SC-AK-2209.
 
 ### The action
 
@@ -77,19 +77,19 @@ Every rule below except those about GitHub is about an Azure tree.
   `autoComplete: true`.** The status is read in any case and in the form `--status=completed`; a bare
   `--auto-complete` is true. An auto-complete set at the opening is a merge too: the hosting completes the
   PR later without a further call. A merge is judged by every merge condition: the run on the tip, the
-  base. SC-AK-2155, SC-AK-2175, SC-AK-2195.
+  base. SC-AK-2655, SC-AK-2675, SC-AK-2195.
 - **The leave of draft is `--draft false` or the MCP update with `isDraft: false`; the MCP update with
-  `isDraft: true` is back to draft and is judged by no condition.** SC-AK-2156, SC-AK-2198.
+  `isDraft: true` is back to draft and is judged by no condition.** SC-AK-2656, SC-AK-2198.
 - **A call that both merges and leaves draft is judged by both sets of conditions.** SC-AK-2197.
 - **Any other update is no merge and no leave of draft.** The title, the description, the base,
   `--status abandoned` or `status: "Abandoned"`, the reviewers. `vote` of the MCP tool is no delivery
-  action. SC-AK-2156, SC-AK-2177, SC-AK-2187.
+  action. SC-AK-2656, SC-AK-2677, SC-AK-2687.
 - **A bypass of the merge conditions is refused.** `--bypass-policy true` of `az` and `bypassPolicy:
-  true` of the MCP tool have no lawful form in the package. SC-AK-2189, SC-AK-2196.
+  true` of the MCP tool have no lawful form in the package. SC-AK-2689, SC-AK-2196.
 - **The merge author condition is silent on Azure.** `az repos pr update` has no author flag, and the
-  owner completes PRs on the served tree. The other merge conditions stay. SC-AK-2174.
+  owner completes PRs on the served tree. The other merge conditions stay. SC-AK-2674.
 - **`update_reviewers` with `reviewerAction: add` and `az repos pr reviewer add` set a reviewer.** The
-  parse of actions gives them the class `set_reviewer`. SC-AK-2188.
+  parse of actions gives them the class `set_reviewer`. SC-AK-2688.
 
 ### The opening
 
@@ -101,12 +101,12 @@ Every rule below except those about GitHub is about an Azure tree.
   SC-AK-2225.
 - **The title of a PR on Azure is `[<Category>] <text>` and carries no task number.** The title starts
   with one group of words in square brackets, and a text that is not empty follows it. A title without
-  the brackets, or with nothing after them, refuses the opening and names the form. SC-AK-2157,
+  the brackets, or with nothing after them, refuses the opening and names the form. SC-AK-2657,
   SC-AK-2221.
 - **A PR on Azure carries exactly one linked work item, and it is the number of the branch of the call.**
   An opening without one is refused and names `--work-items <number>`. Another number, several numbers,
-  an empty `workItems` or one that is not a number is refused and names what it found. SC-AK-2157,
-  SC-AK-2158, SC-AK-2159, SC-AK-2215, SC-AK-2216.
+  an empty `workItems` or one that is not a number is refused and names what it found. SC-AK-2657,
+  SC-AK-2658, SC-AK-2659, SC-AK-2215, SC-AK-2216.
 - **`az repos pr work-item add` is judged as a link.** It is refused when the PR would carry more than
   one work item or one other than the number of its branch. SC-AK-2211.
 - **A `gh` or `glab` PR call in an Azure tree is refused.** The refusal says: «this tree's hosting is
@@ -121,8 +121,8 @@ Every rule below except those about GitHub is about an Azure tree.
 - **Every refusal of a PR about the task folder fires on `az` and on the MCP tool.** The folder on disk
   and an unmerged directory under `proposed/` the plan named refuse the opening, the leave of draft and
   the merge; a commit of the branch that ever added a file under the folder refuses them too, as
-  SC-AK-2137 says for `gh`. The base those refusals speak of is the base of the tree, `flow.base`, not
-  `main`. SC-AK-2168, SC-AK-2202.
+  SC-AK-2637 says for `gh`. The base those refusals speak of is the base of the tree, `flow.base`, not
+  `main`. SC-AK-2668, SC-AK-2202.
 
 ### The MCP path
 

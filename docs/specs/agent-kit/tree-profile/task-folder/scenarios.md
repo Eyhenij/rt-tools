@@ -41,29 +41,29 @@ calls and the owner's «Одобряю» after them
 When `plan-red` runs and later the plan on disk is edited
 Then the approval mark names the fingerprint of every frozen file and the approval head, the frozen
 copy lies at `rt-kit/approval/<branch>/`, the checks ran on the approval head with the script in place,
-and the measure of the approval and the command `step` keep reading the frozen copy after the edit
+and after the edit the approval does not hold, while the steps are still read from the frozen copy
 
 ### SC-AK-2123 — a step is refused when a frozen file changed
 
 Given a tree with the folder in the working copy and an approved plan
-When the grill on disk is edited and `step 1.1` runs
-Then the step is refused and names the grill as differing from the frozen copy
+When the grill and the script of the check on disk are edited and `step 1.1` runs
+Then the step is refused and names the script alone as differing from the frozen copy
 
-### SC-AK-2124 — an answer before the last write of the plan does not approve it
+### SC-AK-2624 — an answer before the last write of the plan does not approve it
 
 Given a tree with the folder in the working copy, `planRolesCommand` answering `none`, the owner's
 «Одобряю» and a write of the plan file after it with the same text
 When `plan-red` runs
-Then no approval mark is written, and the refusal names the plan as written after the answer
+Then no approval mark is written, and `plan-red` asks for the window of the plan
 
-### SC-AK-2125 — the footprint counts the commits after the approval head
+### SC-AK-2625 — the footprint counts the commits after the approval head
 
 Given a tree with the folder in the working copy, a plan whose footprint row marks a path as edited,
 one commit touching the path before the approval and none after it
 When the engine measures the footprint
 Then the footprint is not met; after a commit touching the path past the approval head it is met
 
-### SC-AK-2126 — the measures outlive the folder
+### SC-AK-2626 — the measures outlive the folder
 
 Given a tree with the folder in the working copy, every step of the frozen copy marked done on disk and
 green by its own mark
@@ -71,7 +71,7 @@ When the folder is removed from disk and the engine measures the work
 Then the grill, the agreement line, the mirrored and the done progress stay met, the `proposed/` path is
 read from the frozen copy, and the work stands at the state after the stages
 
-### SC-AK-2127 — the folder is taken apart by its removal
+### SC-AK-2627 — the folder is taken apart by its removal
 
 Given a tree with the folder in the working copy, every step green, no record in `docs/archive/` and no
 commit that removed the folder
@@ -79,14 +79,14 @@ When the folder is removed from disk, the branch is pushed and the PR gets a rev
 Then the measure of the taken-apart folder is met, and the work is handed once the card left the work
 column
 
-### SC-AK-2128 — the guard of the course of work asks no commit
+### SC-AK-2628 — the guard of the course of work asks no commit
 
 Given a tree with the folder in the working copy, the folder on disk outside the index, a plan and a
 declared state of code
 When a code file is edited
 Then the edit passes, and no refusal names `git add` of the folder
 
-### SC-AK-2129 — the PR waits for the removal, not for an archive record
+### SC-AK-2629 — the PR waits for the removal, not for an archive record
 
 Given a tree with the folder in the working copy and the folder of the named branch on disk of the copy
 that runs the command
@@ -98,13 +98,13 @@ Given the same tree with the folder removed from disk and no record in `docs/arc
 When a PR is opened
 Then no condition about the folder or the archive refuses it
 
-### SC-AK-2130 — the session start reads the done progress
+### SC-AK-2630 — the session start reads the done progress
 
 Given a tree with the folder in the working copy and a task branch without the folder on disk
 When the session starts with every step green, and again without an approval mark
 Then the first start reads the work as closing, and the second as work that went past the rule
 
-### SC-AK-2131 — the rerun before a PR reads the frozen copy
+### SC-AK-2631 — the rerun before a PR reads the frozen copy
 
 Given a tree with the folder in the working copy, a script in the frozen copy, the folder removed from
 disk and every step green
@@ -112,20 +112,20 @@ When the rerun before a PR runs
 Then every step of the frozen copy runs with the script on disk, the script is gone after the run, and
 nothing is restored from the history
 
-### SC-AK-2132 — the queue audit is silent about an untracked folder
+### SC-AK-2632 — the queue audit is silent about an untracked folder
 
 Given a tree with the folder in the working copy and a task branch whose folder lies on disk outside
 the index and never entered the branch
 When the work queue audit runs
 Then it writes no line about the folder of that task
 
-### SC-AK-2133 — a code edit after taking apart passes
+### SC-AK-2633 — a code edit after taking apart passes
 
 Given a tree with the folder in the working copy, every step green and the folder removed from disk
 When a code file is edited
 Then the guard of the course of work lets the edit through
 
-### SC-AK-2134 — a folder lost in the middle of the stages
+### SC-AK-2634 — a folder lost in the middle of the stages
 
 Given a tree with the folder in the working copy, an approved plan of three steps and one green mark
 When the folder is removed from disk, the engine measures the work and the session starts
@@ -151,7 +151,7 @@ When a code edit is asked, the check before a push runs, the session starts and 
 Then the edit is refused, the check names `restore`, the session start counts one of three steps green,
 and the PR is refused by the rerun of every step of the frozen plan
 
-### SC-AK-2135 — the rerun keeps a replaced check
+### SC-AK-2635 — the rerun keeps a replaced check
 
 Given a tree with the folder in the working copy, a step whose check the owner replaced in the progress,
 its green mark measured by the replacement, and the folder removed from disk
@@ -164,7 +164,7 @@ When the engine starts again
 Then it removes the frozen script that still matches its fingerprint, keeps the file the person wrote,
 and the folder measure reads the folder as gone only when nothing else stands there
 
-### SC-AK-2136 — the clean of ignored files spares the folder
+### SC-AK-2636 — the clean of ignored files spares the folder
 
 Given a tree with the folder in the working copy, ignored by the tree, with files in it
 When `git clean -xdf`, `git clean -dxf` or `git clean -fdX` is called
@@ -188,14 +188,14 @@ Given the same tree with a tracked template of the folder edited
 When `git clean -fd -e docs/tasks` is called
 Then it is refused as in a tree whose folder lives in the history
 
-### SC-AK-2137 — a branch that once committed the folder is refused
+### SC-AK-2637 — a branch that once committed the folder is refused
 
 Given a tree with the folder in the working copy and a branch where one commit added a file under the
 folder and a later commit removed it
 When the check before a push runs, and when a PR is opened
 Then both refuse and name dropping the commit that added the folder
 
-### SC-AK-2138 — the push marks ignore the task folder
+### SC-AK-2638 — the push marks ignore the task folder
 
 Given a tree with the folder in the working copy, untracked and not ignored, a second untracked task
 folder of a set-aside task and a draft folder on disk, and a clean copy otherwise
@@ -210,7 +210,7 @@ Given the same tree with the two untracked task folders and nothing else changed
 When the session-closing command and the night command check the copy
 Then neither stops on them
 
-### SC-AK-2139 — the approval holds while its head is an ancestor
+### SC-AK-2639 — the approval holds while its head is an ancestor
 
 Given a tree with the folder in the working copy and an approval mark
 When the branch is rebased so that the approval head is no longer an ancestor of HEAD
@@ -220,7 +220,7 @@ Given the same mark and a new approval of the branch while the old approval head
 When `plan-red` writes the new mark
 Then the new mark keeps the old approval head
 
-### SC-AK-2140 — the coupling check reads the approved plan from the frozen copy
+### SC-AK-2640 — the coupling check reads the approved plan from the frozen copy
 
 Given a tree with the folder in the working copy, the coupling check laid out, other task folders on
 disk, an approved plan that names an outgoing link growing from 1 to 2, and that growth in the code
@@ -236,14 +236,14 @@ Given the same tree and a growth the plan did not name
 When the check runs
 Then it refuses and names the growth
 
-### SC-AK-2141 — the draft line of a PR is read from the frozen copy
+### SC-AK-2641 — the draft line of a PR is read from the frozen copy
 
 Given a tree with the folder in the working copy, a plan whose draft line names a directory under
 `proposed/`, the directory still in HEAD and the folder removed from disk
 When a PR into the main branch is opened
 Then it is refused and names the unmerged agreement, as for a tree with the folder in history
 
-### SC-AK-2142 — the stage command measures without the plan in HEAD
+### SC-AK-2642 — the stage command measures without the plan in HEAD
 
 Given a tree with the folder in the working copy, the branch of the form `<type>/<KEY>-<n>`, an
 approved plan and the folder on disk
@@ -251,7 +251,7 @@ When `step 1` runs from the root of the tree
 Then it measures the steps of the stage by the frozen copy and does not answer that the folder is
 taken apart
 
-### SC-AK-2143 — the forecast reads the plan from the frozen copy
+### SC-AK-2643 — the forecast reads the plan from the frozen copy
 
 Given a tree with the folder in the working copy, an approved plan and a finished task whose folder
 is removed from disk
@@ -279,7 +279,60 @@ Then it names nothing: a removed folder does not differ from its frozen copy
 
 ### SC-AK-2145 — the package writes no ignore file over the whole scenario
 
-Given a tree with `flow.taskFolder: "workcopy"` and the fingerprints of its `.gitignore` and of
-`info/exclude` under its git directory taken before the layout
+Given a tree with `flow.taskFolder: "workcopy"`, its `.gitignore` and the fingerprint of `info/exclude`
+under its git directory taken before the layout
 When the layout runs and the work goes from the grill to a PR, as in SC-AK-2075
-Then both fingerprints are the same as before, a missing file stays missing
+Then `.gitignore` has no line about the task directory, and the fingerprint is the same as before
+
+### SC-AK-2700 — a role and the window take the plan from disk
+
+Given a tree with the folder in the working copy, a branch `fix/AB-1` and its plan on disk with no
+commit
+When a role calls `plan-read` and the session calls `plan-window`
+Then both give the whole text on disk, and the window asks about the plan AB-1
+
+### SC-AK-2701 — no window before a role read the plan on disk
+
+Given the same tree, a role of the path on the main branch and no reading by it
+When `plan-red` runs and the window about the plan is opened
+Then no ready record is written, and both refusals name the role
+
+### SC-AK-2702 — the window stands after the readings and the red run
+
+Given the same tree and the plan on disk read and run by the role
+When the window is opened before `plan-red` and after it
+Then the first is refused for the missing ready record, and the second stands
+
+### SC-AK-2703 — the answer of the window gives the mark
+
+Given the same tree and the approving answer of the window
+When `plan-red` runs
+Then the mark carries the fingerprint of the text on disk and the head of the branch, the plan is
+approved, and a second window about the same text is refused
+
+### SC-AK-2704 — an edit of the plan on disk takes the approval off
+
+Given the same tree with the plan approved
+When the plan on disk is edited, and then the former text is put back
+Then after the edit there is no approval and the window waits for a new reading with no word about a
+commit; after the return the approval holds again
+
+### SC-AK-2705 — a folder off the disk is held by the frozen copy
+
+Given the same tree with the plan approved and the task folder removed from disk
+When the approval is measured, and measured again after the frozen plan is edited past the engine
+Then the first measure is met and the second is not
+
+### SC-AK-2706 — a hand mark of a step is judged by the approved plan
+
+Given the same tree with the plan approved and the checks of the steps stripped from the plan on disk
+When a step of the progress is marked done by hand
+Then the engine and the native binary both refuse the mark by the frozen copy
+
+### SC-AK-2707 — a decision of the progress is read without a commit of the folder
+
+Given the same tree with a path of the footprint no commit touched and a decision of the progress on
+disk that lifts it
+When the check before a push runs, and the plan is read again after the folder is gone and a commit
+carries the line of an added file
+Then the first does not name the path, and the second holds the line

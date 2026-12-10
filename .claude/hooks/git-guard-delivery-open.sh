@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.44.0 · hooks/git-guard-delivery-open.sh · ca5f693e543f · правится надстройкой, не здесь
+# rt-kit v0.50.0 · hooks/git-guard-delivery-open.sh · ca5f693e543f · правится надстройкой, не здесь
 # Requires: hooks/pr-call.sh, hooks/git-guard-delivery-pipeline.sh, hooks/git-guard-delivery-identity.sh, hooks/git-guard-delivery-body.sh, hooks/git-guard-delivery-rerun.sh
 # The opening of a PR — the tier of the delivery guard sourced by `git-guard-delivery.sh`. NOT a guard:
 # it has no `rt-hook:` declaration. It lives apart because the guard grew up to the length limit, and

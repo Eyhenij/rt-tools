@@ -1,6 +1,6 @@
 # The task folder in the working copy
 
-**Status:** in force · **Revision:** 3 December 2026 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 10 December 2026 · **Scenario prefix:** `SC-AK`
 **Depends on:** `tree-profile` (the field `flow.taskFolder`), `turn-guards/flow-script`, `push-ready`
 **Laws:** `work-conduct`, `delivery`
 **Procedures:** none
@@ -54,8 +54,9 @@ Every rule below except the first is about a tree with `flow.taskFolder: "workco
 - **The package writes no ignore file for the task folder.** Neither `.gitignore` nor `info/exclude` is
   created or edited for the task directory by the layout or by any command: the tree keeps the folder
   out of git by its own means. The owner decided so. The ignore file the package keeps inside its own
-  directory of observations is not about the task folder and stays. The fingerprints of `.gitignore`
-  and `info/exclude` are the same before and after the whole scenario of the sample tree. SC-AK-2145.
+  directory of observations and its lines about the binary in `.gitignore` are not about the task folder
+  and stay. Over the whole scenario of the sample tree `.gitignore` gains no line about the task
+  directory, and the fingerprint of `info/exclude` stays the same. SC-AK-2145.
 - **The task is taken when the folder of the branch lies on disk and the card left the first column.**
   The commit that added the folder is not asked. Once met, the exit is kept for the life of the branch,
   as today. SC-AK-2121.
@@ -69,121 +70,129 @@ Every rule below except the first is about a tree with `flow.taskFolder: "workco
 - **The roles are waited for as today.** An answer with no calls of the roles the plan names before it
   writes no mark, and the refusal names the roles. The owner decided so: the critics always read the
   plan. SC-AK-2144.
+- **The plan of a window, of a reading and of the run is the text on disk.** `plan-read`, `plan-run`,
+  `plan-window` and the hook of the window take it from there, and the task key from the branch form of
+  the tree. The window stands after the readings and the red run, as in a tree with the folder in
+  history; no refusal asks for a commit of the plan. SC-AK-2700, SC-AK-2701, SC-AK-2702, SC-AK-2703.
+- **An edit of the plan on disk takes the approval off.** The mark holds the fingerprint of the plan text;
+  the same text put back brings the approval back, and a folder off the disk is held by the frozen copy.
+  SC-AK-2704, SC-AK-2705.
+- **The native binary judges such a tree as the engine does.** It reads the base, the branch form and the
+  place of the folder from the same config. SC-AK-2703, SC-AK-2704.
 - **A mark holds only while its approval head is an ancestor of HEAD, and its copy matches its
   fingerprints.** A rebase that drops the approval head withdraws the approval. A new mark of the branch
-  keeps the approval head of the mark it replaces while that head is an ancestor. SC-AK-2139.
+  keeps the approval head of the mark it replaces while that head is an ancestor. SC-AK-2639.
 - **The checks of `plan-red` run on the approval head.** In place when no tracked file differs from it,
   otherwise in a detached worktree of that commit, as today for the plan commit. The frozen files that
   are no `.md` are copied into that worktree before the checks run. SC-AK-2122.
 - **The time of the answer is judged as today: only when the roles are lifted.** Today the answer must
   then be later than the commit of the plan. Here it must be later than the last write of the plan file,
   the larger of its modification and change times. A later write refuses the mark; a rewrite with the
-  same text asks the answer again. The time can only refuse, never grant. SC-AK-2124.
+  same text asks the answer again. The time can only refuse, never grant. SC-AK-2624.
 
 ### Reading the folder
 
 - **After the approval the frozen copy is the plan.** Its readers are the measures of the approval, the
   progress, the footprint and the design, the command `step`, the rerun before a PR, the draft line of a
-  PR, the guard of the progress marks and the guard of the protected paths. A plan edited on disk changes
-  nothing they measure until the owner approves it again. SC-AK-2122.
+  PR, the guard of the progress marks and the guard of the protected paths. SC-AK-2122.
 - **Once the folder is taken apart, every measure that read a file of the folder reads the frozen
   copy.** The grill, the agreement line, the `proposed/` path of the footprint and the plan are read from
-  it; the exits they met stay met. SC-AK-2126.
-- **A step is refused while the plan, the grill or a file of the folder that is no `.md` differs from
-  the frozen copy.** Today the same files are frozen by the commit of the plan. SC-AK-2123.
+  it; the exits they met stay met. SC-AK-2626.
+- **A step is refused while the plan or a file of the folder that is no `.md` differs from the frozen
+  copy.** The grill grows, as in a tree with the folder in history. SC-AK-2123.
 - **The footprint counts the commits after the approval head.** A commit before the approval does not
-  count, as a commit before the plan commit does not count today. SC-AK-2125.
+  count, as a commit before the plan commit does not count today. SC-AK-2625.
 - **The progress is read from disk, and its measures stay met after the folder is taken apart.** The
   mirrored and the done progress read the progress on disk; once met they are kept for the life of the
   branch. Without the folder the done progress is judged by the green marks of every step of the frozen
-  copy. SC-AK-2126.
+  copy. SC-AK-2626.
 - **The coupling check before a push reads the approved plan from the frozen copy.** The growth the
   plan named is the growth of the frozen plan; the later names are the decisions of the progress on
   disk and the texts of the own commits. A removed folder does not make every growth unnamed. The
   growth is counted from the approval head itself, not from its parent: its own code stood before the
-  plan. SC-AK-2140.
+  plan. SC-AK-2640.
 - **The draft line a PR is judged by is read from the frozen copy.** An unmerged directory under
-  `proposed/` the plan named refuses a PR into the main branch, as today. SC-AK-2141.
+  `proposed/` the plan named refuses a PR into the main branch, as today. SC-AK-2641.
 - **The stage command measures the steps by the frozen copy.** It does not ask for the plan in HEAD;
-  it refuses only when the folder is gone from disk. SC-AK-2142.
+  it refuses only when the folder is gone from disk. SC-AK-2642.
 - **The forecast reads the plan of a branch from its frozen copy, and the moment its folder was taken
-  apart from the mark the engine writes when the folder measure is first met.** SC-AK-2143.
+  apart from the mark the engine writes when the folder measure is first met.** SC-AK-2643.
 - **The decisions of the progress are read for the design from disk while the folder lies there.** After
-  it is taken apart the texts of the branch's own commits lift a design finding, as today. SC-AK-2126.
+  it is taken apart the texts of the branch's own commits lift a design finding, as today. SC-AK-2626.
 
 ### Taking apart and handing
 
 - **The folder is taken apart by its removal from disk; no archive record is written.** It counts as
   taken apart only when the done progress is met by the green marks. Nothing from the folder reaches
   the history. The PR is made from the task and the changes of the branch; the package asks nothing of
-  its body beyond what it asks today. The owner decided so. SC-AK-2127.
+  its body beyond what it asks today. The owner decided so. SC-AK-2627.
 - **A folder gone before the done progress is lost, not taken apart.** The engine stays at the state of
   the stages, and the session start names the move: the engine command `restore`.
-  SC-AK-2134.
+  SC-AK-2634.
 - **The work is handed when the folder is taken apart, the head of the branch is on the server, the PR
   has a reviewer and the card left the work column.** The commit that took the folder apart is not
-  asked. SC-AK-2127.
+  asked. SC-AK-2627.
 - **Where a move today reverts the commit that took the folder apart, here it copies the frozen copy
   back to disk.** The move names the engine command `restore`, which writes the copy back itself, and a
   progress whose steps are those of the frozen plan, marked done where a green mark lies: the
   marks directory is written only by the engine, and a shell copy out of it is refused by the guard of
   the marks. This holds for the step command, the verdict of the engine, the rerun before a PR and the
-  session start. SC-AK-2134.
+  session start. SC-AK-2634.
 
 ### The guards
 
 - **The guard of the course of work never asks to commit the folder.** The fact "the folder is
   committed" holds `yes`, so the facts of the agreement are asked as today. Once the folder is taken
-  apart the guard is silent, as for a folder taken apart today. SC-AK-2128, SC-AK-2133.
+  apart the guard is silent, as for a folder taken apart today. SC-AK-2628, SC-AK-2633.
 - **A PR is refused while the task folder lies on disk, and no archive record is demanded.** The folder
   judged is the folder of the branch the command names, on the disk of the copy that runs it. The opening
   of a PR, the leave of draft and a merge by command refuse while it lies there; the move is its removal.
-  SC-AK-2129.
+  SC-AK-2629.
 - **A branch whose commit ever added a file under the folder is refused before the push and at the PR.**
   This holds when HEAD holds the folder or `git log <base>..HEAD --diff-filter=A -- <folder>` is not
   empty, even after a later commit removed it. The move is to drop that commit from the branch. No guard
-  at the commit is added. SC-AK-2137.
+  at the commit is added. SC-AK-2637.
 - **The check before a push judges the folder on disk and the frozen copy, not the history.**
   Where the frozen copy is absent, as in the pipeline, a check that needs the plan says the plan is
   absent and does not refuse, as the coupling check does today without a task directory. A folder taken
   off the disk before every step of the frozen plan is green is named lost, with the command `restore`.
   SC-AK-2148.
 - **The session-closing command does not stop on the task folders.** Its check of an unclean copy
-  leaves out every folder under the task directory, as the push marks do. SC-AK-2138.
+  leaves out every folder under the task directory, as the push marks do. SC-AK-2638.
 - **The push marks and the sign of the copy do not count any folder under the task directory.** The
   folder of the branch, the folder of a set-aside task and a draft folder stay on disk across a
   checkout; untracked, they otherwise make the copy unclean for every mark, and their edits change the
-  sign. The template of the task folder is tracked and counts as before. SC-AK-2138.
+  sign. The template of the task folder is tracked and counts as before. SC-AK-2638.
 - **The delivery refusals about the folder come from rows of the decision table of their own.** In such
   a tree the fact of the folder in the branch holds `no` and the fact of a gained archive record holds
   `yes`, so no row asks for an archive record or a commit of the folder. Two new facts answer instead:
   the folder lies on disk, with the move to remove it, and a commit of the branch added a file under
   it, with the move to drop that commit. The rows of today whose move is the opening of a PR get the
   lawful `no` of both new facts in their condition, as rows got a new fact before, and nothing else
-  of them changes: otherwise the walk of the table names them as denied by the new rows. SC-AK-2129,
-  SC-AK-2137.
+  of them changes: otherwise the walk of the table names them as denied by the new rows. SC-AK-2629,
+  SC-AK-2637.
 - **A `git clean` that reaches a file under the task directory is refused by a text that names the
   exclusion, never a commit.** With `-x` or `-X` it reaches the ignored files of the folders, without
   them the untracked ones of a tree that does not ignore them; the files are read from git, and no
   ignore file is written. The flags are recognised in any combined spelling, `-xdf`, `-dxf`, `-fdX`
   among them. The move is the same call with `-e <task directory>`, which the guard lets through. The
   text of today, «commit or stash them by name first», is not given in such a tree: a commit of the
-  folder is what the tree forbids, and a stash takes the folder off the disk. SC-AK-2136.
+  folder is what the tree forbids, and a stash takes the folder off the disk. SC-AK-2636.
 - **The night command does not stop on the task folders.** Its check of uncommitted work leaves out
-  every folder under the task directory, as the session-closing command does. SC-AK-2138.
+  every folder under the task directory, as the session-closing command does. SC-AK-2638.
 - **The session start tells a taken-apart folder from a lost one by the done progress.** A taken-apart
   folder reads as work closing. A lost one names the move to restore the frozen copy. A missing folder
   without an approval mark reads as work that went past the rule. The history of the branch is not
-  asked. SC-AK-2130, SC-AK-2134.
+  asked. SC-AK-2630, SC-AK-2634.
 - **The rerun before a PR measures every step of the frozen copy by the check its green mark was
   measured by.** The step mark carries that check, so a check the owner replaced survives the removal of
   the progress. The frozen files that are no `.md` are put back on disk for the run and removed after
   it, under the record of a live run the engine keeps today. A run cut short leaves the record; the next
   start of the engine removes only the files of that record that still match their fingerprints, and
-  never a file a person wrote there after the run. Nothing is restored from the history. SC-AK-2131,
-  SC-AK-2135.
+  never a file a person wrote there after the run. Nothing is restored from the history. SC-AK-2631,
+  SC-AK-2635.
 - **The work queue audit writes no line about a folder outside the index or outside the branch.** Both
-  lines ask for a commit the tree forbids. SC-AK-2132.
+  lines ask for a commit the tree forbids. SC-AK-2632.
 
 ### The texts
 
@@ -320,3 +329,6 @@ None.
 - 2026-12-03 — in force: the agreement of RT-3870 merged as a subdomain of the tree profile; the
   scenarios and the binding lie next to it. The sample run found that a folder in the working copy
   keeps no earlier progress, and the mirrored progress takes the progress with every step done.
+- 2026-12-10 — RT-3942: the approval of a plan on disk follows the approval by the text of the plan. An
+  edit of the plan takes it off, the grill grows, the window stands last, the binary knows the tree.
+  The scenarios SC-AK-2124…2143 moved to SC-AK-2624…2643: their numbers were taken by the main branch.

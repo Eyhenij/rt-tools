@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.50.0 · hooks/git-guard-delivery-merge.sh · 8f41ae66b034 · правится надстройкой, не здесь
+# rt-kit v0.50.0 · hooks/git-guard-delivery-merge.sh · ecdd77da4454 · правится надстройкой, не здесь
 # The run on the tip of a PR being merged, its author and its base, for the delivery guard.
 #
 # NOT a guard: it has no `rt-hook:` declaration and hooks into no agent event. The delivery guard
@@ -37,18 +37,33 @@ rt_delivery_merge_number() {
 }
 
 # The request of the merge and its state, asked of the host once. Without the declared email the
-# number is read where it always was: the first word after `merge`.
+# number is the PR number the PR call reader gives.
 rt_delivery_merge_pull() {
     [ -n "${rt_merge_read:-}" ] && return 0
     rt_merge_read=1 rt_merge_ref='' rt_merge_pull=''
-    if [ -n "${RT_COMMIT_EMAIL:-}" ]; then
+    # On Azure the merge has no author form: the PR number is the one the reader gives.
+    if [ -n "${RT_COMMIT_EMAIL:-}" ] && [ "$(rt_merge_host)" != azure ]; then
         rt_merge_ref="$(rt_delivery_merge_number)"
     else
-        rt_merge_ref="$(printf '%s' "$cmd" | sed -nE 's/.*(gh[[:space:]]+pr[[:space:]]+merge)[[:space:]]+([^[:space:];&|-][^[:space:];&|]*).*/\2/p' | head -1)"
+        command -v rt_pr_call >/dev/null 2>&1 && rt_pr_call "$cmd" merge && rt_merge_ref="$pr_number"
+        # An auto-complete set at the opening merges a PR that has no number yet: its branch names it.
+        [ -z "$rt_merge_ref" ] && rt_pr_is open && rt_merge_ref="${pr_head:-$(rt_fact_branch 2>/dev/null)}"
     fi
     [ -n "$rt_merge_ref" ] && command -v rt_pull_state >/dev/null 2>&1 \
         && rt_merge_pull="$(cd "$root" && rt_pull_state "$rt_merge_ref" 2>/dev/null)"
     return 0
+}
+
+# The hosting of the tree, `github` where the profile does not say.
+rt_merge_host() {
+    if command -v rt_tree_host >/dev/null 2>&1; then rt_tree_host; else printf github; fi
+}
+
+# A bypass of the merge conditions has no lawful form: `--bypass-policy true` of `az`, `bypassPolicy:
+# true` of the MCP tool. It is refused with or without a merge in the same call.
+rt_delivery_merge_bypass() {
+    [ "${pr_bypass:-0}" = 1 ] || return 0
+    unmet merge_bypass yes "the call bypasses the merge conditions of the hosting (--bypass-policy, bypassPolicy). The run on the tip, the review and the base are what a merge is judged by, and a bypass merges past all of them. Drop the bypass and repeat; what blocks the merge is fixed in the branch."
 }
 
 rt_delivery_merge_run() {
@@ -57,7 +72,9 @@ rt_delivery_merge_run() {
     #
     # A red and an unfinished run refuse. `none` passes: a PR into an epic branch gets no run at
     # all. No answer from the host — no demand here.
-    local run name
+    local run name read='gh run list --commit <tip>'
+    # On Azure the run of a PR policy carries the tip in `pr.sourceSha`, a branch run in `sourceVersion`.
+    [ "$(rt_merge_host)" = azure ] && read='az pipelines runs list --top 100, the run built from <tip>, then az pipelines runs show --id <run>'
     rt_delivery_merge_pull
     printf '%s' "$rt_merge_pull" | jq -e '.exists' >/dev/null 2>&1 || return 0
     run="$(printf '%s' "$rt_merge_pull" | jq -r '.run // empty' 2>/dev/null)"
@@ -65,7 +82,7 @@ rt_delivery_merge_run() {
     name="${name:-$rt_merge_ref}"
     case "$run" in
         failure)
-            unmet pr_tip_run failure "the run on the tip of the request${name:+ #${name}} is red. A merge over red carries the breakage into the branch, and every next request into it turns red. Read the run — gh run list --commit <tip> — fix it in the branch and repeat." ;;
+            unmet pr_tip_run failure "the run on the tip of the request${name:+ #${name}} is red. A merge over red carries the breakage into the branch, and every next request into it turns red. Read the run — ${read} — fix it in the branch and repeat." ;;
         running)
             unmet pr_tip_run running "the run on the tip of the request${name:+ #${name}} has not finished. A merge before its end carries what it has not checked yet. Wait for its end and read the result by a command." ;;
     esac
@@ -80,7 +97,9 @@ rt_delivery_merge_who() {
     local base
     printf '%s' "$cmd" | grep -qE '^[[:space:]]*(/[^[:space:]]*/)?gh[[:space:]]+pr[[:space:]]+merge[[:space:]]+(--help|-h)[[:space:]]*$' && return 0
     rt_delivery_merge_pull
-    if [ -n "${RT_COMMIT_EMAIL:-}" ] && [ -z "$rt_merge_ref" ]; then
+    # On Azure the merge author condition is silent: `az repos pr update` has no author flag, and the
+    # owner completes PRs there. The base condition below stays.
+    if [ -n "${RT_COMMIT_EMAIL:-}" ] && [ -z "$rt_merge_ref" ] && [ "$(rt_merge_host)" != azure ]; then
         unmet merge_author_declared no "the executor merges in one form only, as the whole command: ${pull_token_hint:+${pull_token_hint} }gh pr merge <number> --merge --author-email ${RT_COMMIT_EMAIL}. Without the author the host signs the merge commit by the merging account's private email; without the token it merges as the logged-in account; another form is not read, and a merge into the main branch could pass unseen."
         return 0
     fi

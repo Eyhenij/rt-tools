@@ -6,8 +6,6 @@
 import { stepsOfProgress } from './work-steps-lib.mjs';
 
 export const [DEFERRED, OWNER_STEP] = ['отложено', 'шаг владельца'];
-// A replacement line of a step check: the guard asks the owner's word in the window on its edit.
-const REPLACEMENT_START = /^-\s+\*\*(?:Проверка шага|Check of step)\s+(\d+\.\d+)\s+(?:заменена|replaced):\*\*/u;
 export const EDITED_ROW = '(правится)';
 const STATE_LINE = /^-\s+\*\*(?:State|Состояние):\*\*\s+`([^`]+)`/mu;
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -49,9 +47,6 @@ export function deferChanges(before, after, key) {
 
 /** The lines of the text after the edit that match the sign and did not stand in the text before. */
 const newLines = (before, after, sign) => ((was) => (after ?? '').split('\n').filter((line) => sign(line) && !was.has(line.trim())))(new Set((before ?? '').split('\n').map((line) => line.trim())));
-
-/** The step numbers whose replacement line the edit adds or changes; dropping one needs no owner's word. */
-export const replacementChanges = (before, after) => [...new Set(newLines(before, after, (line) => REPLACEMENT_START.test(line)).map((line) => line.match(REPLACEMENT_START)[1]))];
 
 /** The tasks of the epic plan rows the edit marks «шаг владельца» (refused: the step is the executor's). */
 export function ownerRowChanges(before, after, key) {

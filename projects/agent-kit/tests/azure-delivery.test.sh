@@ -20,21 +20,21 @@ trap 'rm -rf "$WORK"' EXIT
 . "$(dirname "${BASH_SOURCE[0]}")/lib-azure.sh"
 
 if want profile; then
-    report 'SC-AK-2169 — GitLab отказан проверкой профиля и назван с github и azure' \
+    report 'SC-AK-2669 — GitLab отказан проверкой профиля и назван с github и azure' \
         "$(names "$(cfg '{"variants":{"host":"gitlab"}}')" 'variants.host' github azure)" yes
-    report 'SC-AK-2169 — файлы варианта GitLab на месте, init его предлагает' \
+    report 'SC-AK-2669 — файлы варианта GitLab на месте, init его предлагает' \
         "$(grep -c '"gitlab"' "$ASSETS/variants.json" | awk '{print ($1 > 0)}')" 1
 
     AZ='"variants":{"host":"azure"}'
     for pair in 'states|{"review":"For review"}' 'states|{"in-review":3}' 'pipeline|"ci"' 'pipeline|0' 'area|5' 'key|"rt"' 'key|"R2"'; do
         field="${pair%%|*}" value="${pair#*|}"
         json="{$AZ,\"flow\":{\"epics\":false,\"$field\":$value}}"
-        report "SC-AK-2185 — неверное flow.$field ($value) отказывает и называет поле" \
+        report "SC-AK-2685 — неверное flow.$field ($value) отказывает и называет поле" \
             "$(names "$(cfg "$json")" "flow.$field")" yes
     done
     # Текст собран заранее: bash 3.2 раскрывает фигурные скобки внутри вложенной подстановки.
     json="{$AZ,\"flow\":{\"epics\":false,\"key\":\"RT\",\"states\":{\"in-review\":\"For review\"},\"pipeline\":5,\"workItemType\":\"Bug\",\"area\":\"Shop\",\"iteration\":\"Shop\\\\Sprint 1\",\"assignee\":\"dev@example.test\"}}"
-    report 'SC-AK-2185 — верные поля Azure раскладку не держат' "$(cfg "$json")" ok
+    report 'SC-AK-2685 — верные поля Azure раскладку не держат' "$(cfg "$json")" ok
     for pair in 'states|{"in-review":"For review"}' 'pipeline|5' 'workItemType|"Bug"' 'area|"Shop"' 'iteration|"Shop"' 'assignee|"dev@example.test"' 'key|"RT"'; do
         field="${pair%%|*}" value="${pair#*|}"
         json="{\"flow\":{\"$field\":$value}}"
@@ -45,12 +45,12 @@ if want profile; then
     # Ветка типа `release`: профиль, хуки и движок читают задачу RT-7 и папку `docs/tasks/release/RT-7`.
     T="$WORK/release"
     mkdir -p "$T/.claude" && printf '{"flow":{"branch":"type/key-number"}}\n' > "$T/.claude/rt-kit.json"
-    report 'SC-AK-2164 — профиль читает задачу ветки release/RT-7' \
+    report 'SC-AK-2664 — профиль читает задачу ветки release/RT-7' \
         "$(node --input-type=module -e "import * as p from '$CHECKS/flow-profile.mjs'; console.log(p.taskKeyOfBranch('release/RT-7', 'type/key-number'), p.taskFolderOf('docs/tasks', 'release/RT-7', 'type/key-number'))")" \
         'RT-7 docs/tasks/release/RT-7'
-    report 'SC-AK-2164 — хуки читают номер ветки release/RT-7' \
+    report 'SC-AK-2664 — хуки читают номер ветки release/RT-7' \
         "$(cd "$T" && CLAUDE_PROJECT_DIR="$T" bash -c ". '$DEFAULTS/project.sh'; . '$DEFAULTS/branch.sh'; rt_task_branch_ok release/RT-7 && rt_task_branch_number release/RT-7")" 7
-    report 'SC-AK-2164 — список типов хуков ролей знает release' "$(grep -c 'release' "$ASSETS/hooks/role-calls.sh" | awk '{print ($1 > 0)}')" 1
+    report 'SC-AK-2664 — список типов хуков ролей знает release' "$(grep -c 'release' "$ASSETS/hooks/role-calls.sh" | awk '{print ($1 > 0)}')" 1
 
     # Ключ задачи: `flow.key`, иначе `board.taskKey` блока очереди.
     K="$WORK/key"
@@ -72,12 +72,12 @@ if want profile; then
             try { console.log(JSON.stringify(reads(() => 'https://dev.azure.com/acme/Shop/_git/shop').issue(1).status)); }
             catch (error) { console.log('отказ: ' + error.message); }"
     }
-    report 'SC-AK-2163 — состояние читается с версией 6.0 и ложится в колонку' "$(card)" '"in-progress"'
-    report 'SC-AK-2163 — чтение состояний названо с --api-version 6.0' "$(grep -c -- '--api-version 6.0$\|--api-version 6.0 ' "$WORK/az.calls" | awk '{print ($1 > 0)}')" 1
+    report 'SC-AK-2663 — состояние читается с версией 6.0 и ложится в колонку' "$(card)" '"in-progress"'
+    report 'SC-AK-2663 — чтение состояний названо с --api-version 6.0' "$(grep -c -- '--api-version 6.0$\|--api-version 6.0 ' "$WORK/az.calls" | awk '{print ($1 > 0)}')" 1
     : > "$WORK/az.rules"
     az_rule 'workItemTypeStates' FAIL
     az_rule 'work-item show --id 1' '{"id":1,"fields":{"System.State":"Active","System.WorkItemType":"Bug"}}'
-    report 'SC-AK-2163 — отказ клиента на чтении состояний назван' "$(card | grep -c 'az')" 1
+    report 'SC-AK-2663 — отказ клиента на чтении состояний назван' "$(card | grep -c 'az')" 1
 fi
 
 if want helper; then
@@ -156,21 +156,21 @@ if want helper; then
     az_rule 'work-item update --id 7' '{"id":7}'
     TREE="$(az_tree '"states":{"in-review":"For review"}')"
     board move 7 in-review >/dev/null
-    report 'SC-AK-2173 — flow.states называет For review' "$(grep -c -- '--state For review' "$WORK/az.calls")" 1
+    report 'SC-AK-2673 — flow.states называет For review' "$(grep -c -- '--state For review' "$WORK/az.calls")" 1
     : > "$WORK/az.calls"
     TREE="$(az_tree)"
     board move 7 in-review >/dev/null
-    report 'SC-AK-2173 — без flow.states первое состояние Resolved по порядку' "$(grep -c -- '--state Resolved ' "$WORK/az.calls")" 1
+    report 'SC-AK-2673 — без flow.states первое состояние Resolved по порядку' "$(grep -c -- '--state Resolved ' "$WORK/az.calls")" 1
     : > "$WORK/az.calls"
     TREE="$(az_tree '"states":{"in-review":"Closed"}')"
     out="$(board move 7 in-review)"
-    report 'SC-AK-2173 — Closed для in-review отказан с категорией' "$(names "$out" Closed Completed in-review) $(updates)" 'yes 0'
+    report 'SC-AK-2673 — Closed для in-review отказан с категорией' "$(names "$out" Closed Completed in-review) $(updates)" 'yes 0'
 
     TREE="$(az_tree)"
     : > "$WORK/az.rules"
     process 'New:Proposed' 'Active:InProgress' 'Closed:Completed'
     item 7 Active 'Чистая правка без номера'
-    report 'SC-AK-2186 — задача без номера в заголовке и без области: numbered и onBoard' "$(field '[.numbered, .onBoard]' task 7)" '[true,true]'
+    report 'SC-AK-2686 — задача без номера в заголовке и без области: numbered и onBoard' "$(field '[.numbered, .onBoard]' task 7)" '[true,true]'
 
     item 9 Active 'Девятая' owner@example.test
     report 'SC-AK-2203 — карточка без System.AssignedTo не назначена, с ним назначена' \
@@ -246,11 +246,11 @@ if want create; then
     }
     out="$(create --kind fix --title 'x' --slug x)"
     call="$(grep 'work-item create' "$WORK/az.calls")"
-    report 'SC-AK-2167 — команда печатает только строку ветки' "$(printf '%s' "$out" | grep -v '^code\|^err' )" 'fix/RT-7'
-    report 'SC-AK-2167 — заводится Task в состоянии backlog с областью, итерацией и исполнителем' \
+    report 'SC-AK-2667 — команда печатает только строку ветки' "$(printf '%s' "$out" | grep -v '^code\|^err' )" 'fix/RT-7'
+    report 'SC-AK-2667 — заводится Task в состоянии backlog с областью, итерацией и исполнителем' \
         "$(names "$call" '--type Task' 'System.State=New' '--area Shop' '--iteration Shop\Sprint 1' '--assigned-to dev@example.test')" yes
-    report 'SC-AK-2167 — тело без строки эпика' "$(printf '%s' "$call" | grep -ci 'epic\|эпик')" 0
-    report 'SC-AK-2167 — помощник подтвердил карточку' "$(grep -c 'work-item show --id 7' "$WORK/az.calls")" 1
+    report 'SC-AK-2667 — тело без строки эпика' "$(printf '%s' "$call" | grep -ci 'epic\|эпик')" 0
+    report 'SC-AK-2667 — помощник подтвердил карточку' "$(grep -c 'work-item show --id 7' "$WORK/az.calls")" 1
 
     : > "$WORK/az.rules"
     : > "$WORK/az.calls"
@@ -258,7 +258,7 @@ if want create; then
     az_rule 'work-item create' '{"id":7}'
     az_rule 'work-item show --id 7' 'FAIL:TF401232: Work item 7 does not exist, or you do not have permissions to read it.'
     out="$(create --kind fix --title 'x')"
-    report 'SC-AK-2167 — карточку не нашёл помощник: отказ называет 7 и запрещает завести снова' \
+    report 'SC-AK-2667 — карточку не нашёл помощник: отказ называет 7 и запрещает завести снова' \
         "$(names "$out" 'code 1' ' 7 ' 'Do not create the task again') $(printf '%s' "$out" | grep -c '^fix/RT-7$')" 'yes 0'
 
     : > "$WORK/az.calls"
@@ -308,7 +308,7 @@ JS
 
     runs "$(run_json 41 inProgress '')" "$(run_json 40 completed failed older0000000)"
     out="$(ci_hold 0)"
-    report 'SC-AK-2161 — идущий запуск головы держит ход, ход — цикл az pipelines runs show без gh' \
+    report 'SC-AK-2661 — идущий запуск головы держит ход, ход — цикл az pipelines runs show без gh' \
         "$(printf '%s' "$out" | cut -d' ' -f1-3) $(names "$out" 'az pipelines runs show --id 41')" 'running 41 no-gh yes'
     # Готовый цикл ожидания из хода при отказе `az` (нет входа) кончается кодом 1, а не ждёт вечно.
     watch_cmd="$(printf '%s' "$out" | sed -n 's/.*watch it in the background: `\([^`]*\)`.*/\1/p')"
@@ -316,25 +316,25 @@ JS
     (PATH="$WORK/sbin:$PATH" perl -e 'alarm 20; exec @ARGV' bash -c "$watch_cmd" >/dev/null 2>&1); code=$?
     report 'SC-AK-2237 — цикл ожидания кончается кодом 1 на отказе az' "$code" 1
     runs "$(run_json 41 postponed '')"
-    report 'SC-AK-2161 — postponed на голове тоже держит' "$(ci_hold 0 | cut -d' ' -f1-2)" 'running 41'
-    report 'SC-AK-2161 — красный запуск старого коммита не держит' "$(runs "$(run_json 40 completed failed older0000000)"; ci_hold 0 | cut -d' ' -f1)" none
+    report 'SC-AK-2661 — postponed на голове тоже держит' "$(ci_hold 0 | cut -d' ' -f1-2)" 'running 41'
+    report 'SC-AK-2661 — красный запуск старого коммита не держит' "$(runs "$(run_json 40 completed failed older0000000)"; ci_hold 0 | cut -d' ' -f1)" none
 
     for result in failed partiallySucceeded canceled; do
         runs "$(run_json 42 completed "$result")"
         out="$(ci_hold 0)"
-        report "SC-AK-2162 — $result держит до чтения, ход — чтение через az" \
+        report "SC-AK-2662 — $result держит до чтения, ход — чтение через az" \
             "$(printf '%s' "$out" | cut -d' ' -f1-3) $(names "$out" 'az pipelines runs show --id 42')" 'red 42 no-gh yes'
-        report "SC-AK-2162 — $result: после az pipelines runs show --id 42 не держит" \
+        report "SC-AK-2662 — $result: после az pipelines runs show --id 42 не держит" \
             "$(ci_hold 0 "[$(call 'az pipelines runs show --id 42')]" | cut -d' ' -f1)" none
     done
     runs "$(run_json 42 completed succeeded)"
-    report 'SC-AK-2162 — succeeded не держит' "$(ci_hold 0 | cut -d' ' -f1)" none
+    report 'SC-AK-2662 — succeeded не держит' "$(ci_hold 0 | cut -d' ' -f1)" none
 
     : > "$WORK/az.rules"
     az_rule 'pipelines runs list --org https://dev.azure.com/acme --project Shop --top 100 --pipeline-ids 2' "[$(run_json 44 completed succeeded "$HEAD_SHA" 2)]"
     az_rule 'pipelines runs list' "[$(run_json 43 completed failed "$HEAD_SHA" 5),$(run_json 44 completed succeeded "$HEAD_SHA" 2)]"
-    report 'SC-AK-2184 — без flow.pipeline красный запуск конвейера 5 держит' "$(ci_hold 0 | cut -d' ' -f1-2)" 'red 43'
-    report 'SC-AK-2184 — с flow.pipeline 2 не держит' "$(ci_hold 2 | cut -d' ' -f1)" none
+    report 'SC-AK-2684 — без flow.pipeline красный запуск конвейера 5 держит' "$(ci_hold 0 | cut -d' ' -f1-2)" 'red 43'
+    report 'SC-AK-2684 — с flow.pipeline 2 не держит' "$(ci_hold 2 | cut -d' ' -f1)" none
 
     runs "$(run_json 41 inProgress '')"
     watch='{"kind":"background","id":"b1","command":"until [ \"$(az pipelines runs show --id 41 --query status -o tsv)\" = completed ]; do sleep 30; done","output":"/tmp/b1.output"}'
@@ -363,16 +363,16 @@ if want nogh; then
     # Умолчания профиля в дереве: выражение оболочки над ними.
     in_profile() { (cd "$1" && CLAUDE_PROJECT_DIR="$1" PATH="$WORK/sbin:$PATH" bash -c ". '$DEFAULTS/project.sh'; $2" 2>&1); }
 
-    report 'SC-AK-2166 — начало сессии без прогона main молчит' \
+    report 'SC-AK-2666 — начало сессии без прогона main молчит' \
         "$(cd "$TREE" && printf '{"hook_event_name":"SessionStart"}' | CLAUDE_PROJECT_DIR="$TREE" bash "$HOOKS/main-run-context.sh" 2>&1 | grep -c .)" 0
-    report 'SC-AK-2166 — отказ о карточке на Azure называет az, не проверку очереди' \
+    report 'SC-AK-2666 — отказ о карточке на Azure называет az, не проверку очереди' \
         "$(in_profile "$TREE" 'printf %s "$RT_BOARD_CHECK_CMD"')" 'az boards work-item show --id <number>'
 
-    report 'SC-AK-2172 — тело PR для обхода не спрашивается у gh' "$(in_profile "$TREE" 'rt_report_body_default 12; echo $?')" 1
-    report 'SC-AK-2172 — исходы PR для метрик: «некого спросить»' "$(in_profile "$TREE" 'rt_pull_outcomes_default 2026-12-01; echo $?')" 3
-    report 'SC-AK-2172 — слияния для метрик: «некого спросить»' "$(in_profile "$TREE" 'rt_merge_facts_default 2026-12-01; echo $?')" 3
-    report 'SC-AK-2172 — запись gh пуста' "$(grep -c . "$WORK/gh.calls")" 0
-    report 'SC-AK-2172 — на дереве GitHub исходы спрашивают gh' \
+    report 'SC-AK-2672 — тело PR для обхода не спрашивается у gh' "$(in_profile "$TREE" 'rt_report_body_default 12; echo $?')" 1
+    report 'SC-AK-2672 — исходы PR для метрик: «некого спросить»' "$(in_profile "$TREE" 'rt_pull_outcomes_default 2026-12-01; echo $?')" 3
+    report 'SC-AK-2672 — слияния для метрик: «некого спросить»' "$(in_profile "$TREE" 'rt_merge_facts_default 2026-12-01; echo $?')" 3
+    report 'SC-AK-2672 — запись gh пуста' "$(grep -c . "$WORK/gh.calls")" 0
+    report 'SC-AK-2672 — на дереве GitHub исходы спрашивают gh' \
         "$(in_profile "$GH_TREE" 'rt_pull_outcomes_default 2026-12-01 >/dev/null; echo $?') $(grep -c 'pr list' "$WORK/gh.calls")" '0 1'
 
     report 'SC-AK-2213 — клиент хостинга дерева Azure — az' "$(in_profile "$TREE" 'printf %s "$RT_HOST_CLI"')" az
@@ -386,13 +386,13 @@ if want layout; then
     mkdir -p "$L/.claude" && git -C "$L" init -q 2>/dev/null
     printf '{"variants":{"host":"azure"},"flow":{"epics":false,"branch":"type/key-number"},"skip":[]}\n' > "$L/.claude/rt-kit.json"
     out="$(cd "$L" && node "$DIST_BIN" sync 2>&1)"; code=$?
-    report 'SC-AK-2165 — раскладка дерева Azure с пустым skip идёт без отказа' "$code $(printf '%s' "$out" | grep -c 'нет вида\|требует')" '0 0'
+    report 'SC-AK-2665 — раскладка дерева Azure с пустым skip идёт без отказа' "$code $(printf '%s' "$out" | grep -c 'нет вида\|требует')" '0 0'
     silent="$(jq -r '.host.options[] | select(.value == "azure") | .silent[]' "$ASSETS/variants.json" | sed -n 's#^checks/##p')"
     laid=0; for name in $silent; do [ -e "$L/tools/$name.mjs" ] && laid=$((laid + 1)); done
-    report 'SC-AK-2165 — ни один ресурс, молчащий на Azure, не разложен' "$laid" 0
-    report 'SC-AK-2165 — формы Azure легли под общими именами' \
+    report 'SC-AK-2665 — ни один ресурс, молчащий на Azure, не разложен' "$laid" 0
+    report 'SC-AK-2665 — формы Azure легли под общими именами' \
         "$(grep -l 'Azure DevOps' "$L/tools/board.mjs" "$L/tools/task-new.mjs" 2>/dev/null | grep -c .) $(grep -q 'Closes AB#' "$L/.claude/skills/git-workflow-pr-body/SKILL.md" 2>/dev/null && echo 1)" '2 1'
-    report 'SC-AK-2165 — модуль папок задач разложен один раз' "$(find "$L/tools" -name 'board-task-dirs*' | grep -c .)" 1
+    report 'SC-AK-2665 — модуль папок задач разложен один раз' "$(find "$L/tools" -name 'board-task-dirs*' | grep -c .)" 1
 
     # Вложенная папка fix/RT-7: шаг отмечен сделанным без своей проверки, каталог типа fix — не папка.
     N="$WORK/nested"
@@ -403,10 +403,10 @@ if want layout; then
     printf '# Plan\n\n## Stages\n\n### 1. Первый\n\n- **Steps:**\n    1. поставить ярус\n    2. завести пробы\n- **Readiness sign:** ярус\n- **Verified by:** `true`\n' > "$N/docs/tasks/fix/RT-7/plan.md"
     printf '# Progress\n\n## Steps\n\n- [x] 1.1 поставить ярус\n- [x] 1.2 завести пробы\n- [>] 1.3 лишний шаг\n' > "$N/docs/tasks/fix/RT-7/progress.md"
     out="$(cd "$N" && node tools/check-work-steps.mjs 2>&1)"
-    report 'SC-AK-2170 — расхождение шагов fix/RT-7 названо' "$(printf '%s' "$out" | grep -c '^  fix/RT-7: ')" "$(printf '%s' "$out" | grep -c '^  ')"
-    report 'SC-AK-2170 — fix/RT-7 найдена и отказана, fix не судится как папка' \
+    report 'SC-AK-2670 — расхождение шагов fix/RT-7 названо' "$(printf '%s' "$out" | grep -c '^  fix/RT-7: ')" "$(printf '%s' "$out" | grep -c '^  ')"
+    report 'SC-AK-2670 — fix/RT-7 найдена и отказана, fix не судится как папка' \
         "$(cd "$N" && node tools/check-work-steps.mjs >/dev/null 2>&1; echo $?) $(printf '%s' "$out" | grep -c '^  fix/RT-7: ' | awk '{print ($1 > 0)}') $(printf '%s' "$out" | grep -c '^  fix: ')" '1 1 0'
-    report 'SC-AK-2170 — очередь читает папку RT-7, каталог fix — нет' \
+    report 'SC-AK-2670 — очередь читает папку RT-7, каталог fix — нет' \
         "$(cd "$N" && node --input-type=module -e "import { taskDirs } from './tools/board-task-dirs.mjs'; console.log(JSON.stringify(taskDirs()))")" '["fix/RT-7"]'
 fi
 
@@ -419,10 +419,10 @@ if want texts; then
     has() { printf '%s' "$1" | grep -qF -- "$2" && echo yes || echo no; }
 
     body="$(skill git-workflow-pr-body)"
-    report 'SC-AK-2160 — образец тела называет Closes AB#<id> и <id> как номер ветки' \
+    report 'SC-AK-2660 — образец тела называет Closes AB#<id> и <id> как номер ветки' \
         "$(has "$body" 'Closes AB#<id>') $(has "$body" '`<id>` is the number of the branch')" 'yes yes'
     pr="$(skill git-workflow-pr)"
-    report 'SC-AK-2192 — образец PR называет [<Category>] и --work-items, без [<номер>]' \
+    report 'SC-AK-2692 — образец PR называет [<Category>] и --work-items, без [<номер>]' \
         "$(has "$pr" '[<Category>] <текст>') $(has "$pr" '--work-items') $(has "$pr" '[<номер>]')" 'yes yes no'
     hosting="$(skill git-workflow-hosting)"
     report 'SC-AK-2193 — правило хостинга называет базу flow.base, эпик — только с эпиками' \
@@ -465,17 +465,17 @@ if want sample; then
     open_call="az repos pr create --source-branch fix/AB-1 --target-branch develop --title '[Fix] Письмо уходит' --description 'Closes AB#1' --work-items 1"
     decision="$(jq -n --arg c "$open_call" --arg d "$S" '{session_id:"s",hook_event_name:"PreToolUse",tool_name:"Bash",tool_input:{command:$c},cwd:$d}' \
         | in_s bash .claude/hooks/git-guard-delivery.sh 2>/dev/null | jq -r '.hookSpecificOutput.permissionDecision // "PASS"' 2>/dev/null)"
-    report 'SC-AK-2171 — в образце нет своих файлов, кроме конфига' "$own" 1
-    report 'SC-AK-2171 — открытие с --work-items 1 и без рецензента пропущено' "${decision:-PASS}" PASS
+    report 'SC-AK-2671 — в образце нет своих файлов, кроме конфига' "$own" 1
+    report 'SC-AK-2671 — открытие с --work-items 1 и без рецензента пропущено' "${decision:-PASS}" PASS
     # Пара пропуску: тот же хук в том же образце отказывает чужой карточке — он работал, а не упал.
     foreign="$(jq -n --arg c "${open_call% 1}2" --arg d "$S" '{session_id:"s",hook_event_name:"PreToolUse",tool_name:"Bash",tool_input:{command:$c},cwd:$d}' \
         | in_s bash .claude/hooks/git-guard-delivery.sh 2>/dev/null | jq -r '.hookSpecificOutput.permissionDecision // "PASS"' 2>/dev/null)"
-    report 'SC-AK-2171 — открытие с чужой карточкой 2 в том же образце отказано' "${foreign:-PASS}" deny
+    report 'SC-AK-2671 — открытие с чужой карточкой 2 в том же образце отказано' "${foreign:-PASS}" deny
     in_s node tools/board.mjs move 1 in-review >/dev/null 2>&1
-    report 'SC-AK-2171 — карточка 1 ушла в состояние Resolved' "$(grep -c 'work-item update --id 1 --state Resolved' "$WORK/az.calls")" 1
+    report 'SC-AK-2671 — карточка 1 ушла в состояние Resolved' "$(grep -c 'work-item update --id 1 --state Resolved' "$WORK/az.calls")" 1
     runs_read="$(in_s node --input-type=module -e "import { open } from './tools/task-flow/source/host.mjs'; const h = open(); console.log(h.kind(), h.runs('$HEAD_OF_S').map((r) => r.conclusion).join(','));" 2>&1)"
-    report 'SC-AK-2171 — движок читает запуски головы через az' "$runs_read $(grep -c 'pipelines runs list' "$WORK/az.calls")" 'azure success 1'
-    report 'SC-AK-2171 — gh не позван ни разу' "$(grep -c . "$WORK/gh.calls")" 0
+    report 'SC-AK-2671 — движок читает запуски головы через az' "$runs_read $(grep -c 'pipelines runs list' "$WORK/az.calls")" 'azure success 1'
+    report 'SC-AK-2671 — gh не позван ни разу' "$(grep -c . "$WORK/gh.calls")" 0
 
     # Свой PR в конфликте: движение карточки в работу помощником, через az и через MCP отказано.
     cp "$WORK/az.rules" "$WORK/az.rules.keep"

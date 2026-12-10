@@ -15,6 +15,8 @@ pub const PROTECTED: [&str; 8] = [r"^projects/agent-kit/assets/task-flow/", r"^t
 pub struct ShellCtx<'a> {
     pub tasks_dir: String, pub plans_dir: String, pub marks_dir: String, pub override_path: String,
     pub plan_path: String,
+    /// The task folder of the branch where its name holds a slash, empty for none; None — any folder under the tasks.
+    pub own_folder: Option<String>,
     pub read: &'a dyn Fn(&str) -> Option<String>,
     pub chooses_side: &'a dyn Fn(&[Option<String>]) -> bool,
     pub protected: &'a dyn Fn(Option<&str>) -> String,
@@ -145,7 +147,7 @@ fn guards<'c>(ctx: &'c ShellCtx<'c>) -> Vec<Guard<'c>> {
     let progress = (ri(r#"(?:^|[^\w.-])(?:progress|plan)\.md"#), ri(&format!(r"{}/\S*[*?\[]", esc(&ctx.tasks_dir))));
     let override_dir = dirname(&ctx.override_path);
     vec![
-        Guard { sign: found(re(&format!("rt-kit/(?:steps|approval|ready)|{}", esc(&marks)))), areas: vec![format!("{marks}/"), "rt-kit/steps/".into(), "rt-kit/approval/".into(), "rt-kit/ready/".into()], reason: fixed("the marks of the steps and of the approval and the ready record are written only by the engine `task-flow-script.mjs`, never by a shell command".into()) },
+        Guard { sign: found(re(&format!("rt-kit/(?:steps|approval|ready)|{}", esc(&marks)))), areas: vec![format!("{marks}/"), "rt-kit/steps/".into(), "rt-kit/approval/".into(), "rt-kit/ready/".into()], reason: fixed("the marks of the steps and of the approval and the ready record are written only by the engine `task-flow-script.mjs`, never by a shell command; a task folder lost from disk comes back from its frozen copy by the engine command `restore`".into()) },
         Guard { sign: found(re(r"\.claude/projects/\S*(?:\.jsonl\b|\*)")), areas: vec![".claude/projects/".into()], reason: fixed("the session records are written only by the harness, never by a shell command: an approval is read from them".into()) },
         Guard { sign: Box::new(|t: &str| re(PLAN_COPY_SIGN).find_iter(t).find(|m| !t[m.end()..].chars().next().is_some_and(|c| c.is_ascii_alphanumeric() || "_.-".contains(c))).map(|m| m.as_str().to_string())), areas: vec![".claude/handoff/".into()], reason: fixed(PLAN_COPY_REASON.into()) },
         Guard { sign: Box::new(move |t: &str| progress.0.find_iter(t).find(|m| !t[m.end()..].chars().next().is_some_and(|c| c.is_ascii_alphanumeric() || "_.-".contains(c))).or_else(|| progress.1.find(t)).map(|m| m.as_str().to_string())), areas: vec![format!("{}/", ctx.tasks_dir)], reason: fixed(format!("the progress and the plan are edited {shell}: the guard judges an edit, and a shell write passes it unseen")) },
@@ -246,7 +248,8 @@ pub fn judge_shell(command: &str, ctx: &ShellCtx, level: usize, mut vars: HashMa
         let loose = redirects.iter().chain([into.clone().unwrap_or_default()].iter()).chain(argv.iter().filter(|a| !a.starts_with('-'))).map(|w| expand(w, &vars)).find(|w| re(DYNAMIC).is_match(w));
         let refuse = |g: &Guard, path: Option<&str>| { let reason = (g.reason)(path.map(String::from).or_else(|| (g.sign)(&text)).as_deref()); match &loose { Some(l) if !reason.is_empty() => format!("{reason} — `{l}` is not a literal path: write the path as a literal"), _ => reason } };
         let tasks = esc(&ctx.tasks_dir);         let place = |w: &str| { let e = expand(w, &vars); if re(DYNAMIC).is_match(&e) { Some(e) } else { at(w, &base, &vars) } };
-        let task_folder = |w: &str| place(w).and_then(|p| re(&format!(r"(?:^|/){tasks}/([^/]+)$")).captures(&p).map(|c| &c[1] != "_template")).unwrap_or(false);
+        let one_folder = |w: &str| place(w).and_then(|p| re(&format!(r"(?:^|/){tasks}/([^/]+)$")).captures(&p).map(|c| &c[1] != "_template")).unwrap_or(false);
+        let task_folder = |w: &str| match &ctx.own_folder { None => one_folder(w), Some(own) => !own.is_empty() && place(w).is_some_and(|p| re(&format!(r"(?:^|/){}/?$", esc(own))).is_match(&p)) };
         let template = |w: &str| place(w).is_some_and(|p| re(&format!(r"(?:^|/){tasks}/_template(?:/|$)")).is_match(&p));
         let sources: Vec<String> = operands.iter().filter(|w| Some(*w) != into.as_ref()).cloned().collect();
         if name == "cp" && into.as_deref().is_some_and(|i| !i.is_empty() && task_folder(i)) && sources.iter().all(|w| template(w)) && (ctx.read)(&format!("{}/progress.md", at(into.as_deref().unwrap_or(""), &base, &vars).unwrap_or_else(|| "null".into()))).is_none_or(|t| t.is_empty()) { continue; }

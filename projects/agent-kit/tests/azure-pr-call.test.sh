@@ -77,35 +77,35 @@ line two|owner|7|true"
     report 'SC-AK-2234 — открытие MCP с автозавершением это и слияние' \
         "$(rd $MCP '{"action":"create","sourceRefName":"fix/RT-7","targetRefName":"develop","autoComplete":true}' 'r.actions')" 'open,merge'
 
-    report 'SC-AK-2177 — create это открытие' "$(rd $MCP '{"action":"create","sourceRefName":"fix/RT-7","targetRefName":"develop"}' 'r.actions')" 'open'
-    report 'SC-AK-2177 — update только с заголовком это иная правка' "$(rd $MCP '{"action":"update","pullRequestId":12,"title":"[Fix] y"}' 'r.actions')" 'edit'
-    report 'SC-AK-2177 — update_reviewers с add назначает рецензента' "$(rd $MCP '{"action":"update_reviewers","pullRequestId":12,"reviewerAction":"add","reviewerIds":["owner-id"]}' 'r.actions')" 'reviewer'
-    report 'SC-AK-2177 — vote без действия сдачи' "$(rd $MCP '{"action":"vote","pullRequestId":12,"vote":10}' 'r.actions.length')" '0'
+    report 'SC-AK-2677 — create это открытие' "$(rd $MCP '{"action":"create","sourceRefName":"fix/RT-7","targetRefName":"develop"}' 'r.actions')" 'open'
+    report 'SC-AK-2677 — update только с заголовком это иная правка' "$(rd $MCP '{"action":"update","pullRequestId":12,"title":"[Fix] y"}' 'r.actions')" 'edit'
+    report 'SC-AK-2677 — update_reviewers с add назначает рецензента' "$(rd $MCP '{"action":"update_reviewers","pullRequestId":12,"reviewerAction":"add","reviewerIds":["owner-id"]}' 'r.actions')" 'reviewer'
+    report 'SC-AK-2677 — vote без действия сдачи' "$(rd $MCP '{"action":"vote","pullRequestId":12,"vote":10}' 'r.actions.length')" '0'
 
-    report 'SC-AK-2178 — sourceRefName даёт голову' "$(rd $MCP '{"action":"create","sourceRefName":"refs/heads/fix/RT-7"}' 'r.head')" 'fix/RT-7'
-    report 'SC-AK-2179 — targetRefName даёт базу при create' "$(rd $MCP '{"action":"create","targetRefName":"refs/heads/develop"}' 'r.base')" 'develop'
-    report 'SC-AK-2179 — targetRefName даёт базу при update' "$(rd $MCP '{"action":"update","pullRequestId":12,"targetRefName":"refs/heads/develop"}' 'r.base')" 'develop'
-    report 'SC-AK-2180 — workItems «7»' "$(rd $MCP '{"action":"create","workItems":"7"}' 'r.workItems')" '7'
-    report 'SC-AK-2180 — workItems «7 8»' "$(rd $MCP '{"action":"create","workItems":"7 8"}' 'r.workItems')" '7,8'
-    report 'SC-AK-2180 — пустые workItems названы и пусты' "$(rd $MCP '{"action":"create","workItems":""}' 'r.workItems !== null, r.workItems.length')" 'true|0'
-    report 'SC-AK-2181 — title и description' \
+    report 'SC-AK-2678 — sourceRefName даёт голову' "$(rd $MCP '{"action":"create","sourceRefName":"refs/heads/fix/RT-7"}' 'r.head')" 'fix/RT-7'
+    report 'SC-AK-2679 — targetRefName даёт базу при create' "$(rd $MCP '{"action":"create","targetRefName":"refs/heads/develop"}' 'r.base')" 'develop'
+    report 'SC-AK-2679 — targetRefName даёт базу при update' "$(rd $MCP '{"action":"update","pullRequestId":12,"targetRefName":"refs/heads/develop"}' 'r.base')" 'develop'
+    report 'SC-AK-2680 — workItems «7»' "$(rd $MCP '{"action":"create","workItems":"7"}' 'r.workItems')" '7'
+    report 'SC-AK-2680 — workItems «7 8»' "$(rd $MCP '{"action":"create","workItems":"7 8"}' 'r.workItems')" '7,8'
+    report 'SC-AK-2680 — пустые workItems названы и пусты' "$(rd $MCP '{"action":"create","workItems":""}' 'r.workItems !== null, r.workItems.length')" 'true|0'
+    report 'SC-AK-2681 — title и description' \
         "$(rd $MCP '{"action":"create","title":"[Fix] x","description":"one\ntwo"}' 'r.title, r.body')" '[Fix] x|one
 two'
-    report 'SC-AK-2182 — create с isDraft true это черновик' "$(rd $MCP '{"action":"create","isDraft":true}' 'r.draft')" 'true'
-    report 'SC-AK-2182 — create без isDraft не черновик' "$(rd $MCP '{"action":"create"}' 'r.draft')" 'false'
-    report 'SC-AK-2182 — update с isDraft false снимает черновик' "$(rd $MCP '{"action":"update","pullRequestId":12,"isDraft":false}' 'r.actions')" 'ready'
-    report 'SC-AK-2182 — update без isDraft это иная правка' "$(rd $MCP '{"action":"update","pullRequestId":12}' 'r.actions')" 'edit'
-    report 'SC-AK-2182 — update с isDraft true возвращает черновик' "$(rd $MCP '{"action":"update","pullRequestId":12,"isDraft":true}' 'r.actions')" 'unready'
+    report 'SC-AK-2682 — create с isDraft true это черновик' "$(rd $MCP '{"action":"create","isDraft":true}' 'r.draft')" 'true'
+    report 'SC-AK-2682 — create без isDraft не черновик' "$(rd $MCP '{"action":"create"}' 'r.draft')" 'false'
+    report 'SC-AK-2682 — update с isDraft false снимает черновик' "$(rd $MCP '{"action":"update","pullRequestId":12,"isDraft":false}' 'r.actions')" 'ready'
+    report 'SC-AK-2682 — update без isDraft это иная правка' "$(rd $MCP '{"action":"update","pullRequestId":12}' 'r.actions')" 'edit'
+    report 'SC-AK-2682 — update с isDraft true возвращает черновик' "$(rd $MCP '{"action":"update","pullRequestId":12,"isDraft":true}' 'r.actions')" 'unready'
     ALL='r.actions, r.base, r.head, r.title, r.body, r.workItems, r.draft, r.bypass, r.reviewers'
-    report 'SC-AK-2183 — аргументы вне сдачи при create не меняют частей' \
+    report 'SC-AK-2683 — аргументы вне сдачи при create не меняют частей' \
         "$(rd $MCP '{"action":"create","sourceRefName":"fix/RT-7","repositoryId":"r","project":"p","labels":["a"]}' "$ALL")" \
         "$(rd $MCP '{"action":"create","sourceRefName":"fix/RT-7"}' "$ALL")"
-    report 'SC-AK-2183 — аргументы вне сдачи при update не меняют частей' \
+    report 'SC-AK-2683 — аргументы вне сдачи при update не меняют частей' \
         "$(rd $MCP '{"action":"update","pullRequestId":12,"mergeStrategy":"squash","deleteSourceBranch":true,"transitionWorkItems":true,"bypassReason":"x"}' "$ALL")" \
         "$(rd $MCP '{"action":"update","pullRequestId":12}' "$ALL")"
-    report 'SC-AK-2187 — status Abandoned не слияние и не снятие черновика' \
+    report 'SC-AK-2687 — status Abandoned не слияние и не снятие черновика' \
         "$(rd $MCP '{"action":"update","pullRequestId":12,"status":"Abandoned"}' 'r.actions')" 'edit'
-    report 'SC-AK-2187 — --status abandoned на az тоже иная правка' \
+    report 'SC-AK-2687 — --status abandoned на az тоже иная правка' \
         "$(sh_rd 'az repos pr update --id 12 --status abandoned' 'r.actions')" 'edit'
     report 'SC-AK-2190 — pullRequestId даёт номер PR' \
         "$(rd $MCP '{"action":"update","pullRequestId":12}' 'r.number')|$(rd $MCP '{"action":"update_reviewers","pullRequestId":12,"reviewerAction":"add"}' 'r.number')|$(rd $MCP '{"action":"vote","pullRequestId":12}' 'r.number')" \
@@ -146,15 +146,15 @@ if want classes; then
     }
     sh_cls() { cls Bash "$(node -e 'console.log(JSON.stringify({ command: process.argv[1] }))' "$1")" "$2"; }
 
-    report 'SC-AK-2176 — смена состояния карточки на az это движение карточки' \
+    report 'SC-AK-2676 — смена состояния карточки на az это движение карточки' \
         "$(sh_cls 'az boards work-item update --id 7 --state Active')" 'task_move'
-    report 'SC-AK-2176 — правка карточки без состояния не движение' \
+    report 'SC-AK-2676 — правка карточки без состояния не движение' \
         "$(sh_cls "az boards work-item update --id 7 --title 'x'")" ''
-    report 'SC-AK-2188 — update_reviewers с add даёт set_reviewer' \
+    report 'SC-AK-2688 — update_reviewers с add даёт set_reviewer' \
         "$(cls $MCP '{"action":"update_reviewers","pullRequestId":12,"reviewerAction":"add","reviewerIds":["owner-id"]}')" 'set_reviewer'
-    report 'SC-AK-2188 — az repos pr reviewer add даёт set_reviewer с рецензентом' \
+    report 'SC-AK-2688 — az repos pr reviewer add даёт set_reviewer с рецензентом' \
         "$(sh_cls 'az repos pr reviewer add --id 12 --reviewers owner')|$(sh_rd 'az repos pr reviewer add --id 12 --reviewers owner' 'r.reviewers')" 'set_reviewer|owner'
-    report 'SC-AK-2188 — рецензент MCP в записи разбора' \
+    report 'SC-AK-2688 — рецензент MCP в записи разбора' \
         "$(rd $MCP '{"action":"update_reviewers","pullRequestId":12,"reviewerAction":"add","reviewerIds":["owner-id"]}' 'r.reviewers')" 'owner-id'
     report 'SC-AK-2220 — MCP смена System.State это движение карточки' \
         "$(cls $WIT '{"action":"update","id":7,"updates":[{"op":"add","path":"/fields/System.State","value":"Active"}]}')" 'task_move'
@@ -236,19 +236,19 @@ if want guards; then
     no_night
     RED="$(az_tree "printf '%s' '{\"exists\":true,\"number\":12,\"run\":\"failure\",\"draft\":false,\"reviewed\":true}';")"
     red() { said "$(sh_guard "$RED" "az repos pr update --id 12 $1")" 'is red'; }
-    report 'SC-AK-2155 — --status completed по красному запуску отказан' "$(red '--status completed')" 'deny:yes'
+    report 'SC-AK-2655 — --status completed по красному запуску отказан' "$(red '--status completed')" 'deny:yes'
     report 'SC-AK-2195 — --status Completed, --status=completed и голый --auto-complete отказаны' \
         "$(red '--status Completed')|$(red '--status=completed')|$(red '--auto-complete')" 'deny:yes|deny:yes|deny:yes'
-    report 'SC-AK-2175 — --auto-complete true по красному запуску отказан' "$(red '--auto-complete true')" 'deny:yes'
-    report 'SC-AK-2175 — автозавершение при открытии это слияние' \
+    report 'SC-AK-2675 — --auto-complete true по красному запуску отказан' "$(red '--auto-complete true')" 'deny:yes'
+    report 'SC-AK-2675 — автозавершение при открытии это слияние' \
         "$(said "$(sh_guard "$RED" 'az repos pr create -t main --title x --work-items 98 --auto-complete true')" 'is red')" 'deny:yes'
-    report 'SC-AK-2175 — MCP autoComplete это слияние' \
+    report 'SC-AK-2675 — MCP autoComplete это слияние' \
         "$(said "$(guard "$RED" $MCP '{"action":"update","pullRequestId":12,"autoComplete":true}')" 'is red')" 'deny:yes'
-    report 'SC-AK-2154 — инструмент MCP судится как az' \
+    report 'SC-AK-2654 — инструмент MCP судится как az' \
         "$(said "$(guard "$RED" $MCP '{"action":"update","pullRequestId":12,"autoComplete":true}')" 'is red')|$(said "$(sh_guard "$RED" 'az repos pr update --id 12 --auto-complete true')" 'is red')" 'deny:yes|deny:yes'
-    report 'SC-AK-2156 — смена заголовка и брошенный PR не слияние' \
+    report 'SC-AK-2656 — смена заголовка и брошенный PR не слияние' \
         "$(said "$(sh_guard "$RED" "az repos pr update --id 12 --title '[Fix] y'")" .)|$(said "$(sh_guard "$RED" 'az repos pr update --id 12 --status abandoned')" .)" 'PASS:no|PASS:no'
-    report 'SC-AK-2187 — MCP status Abandoned не судится ни слиянием, ни снятием черновика' \
+    report 'SC-AK-2687 — MCP status Abandoned не судится ни слиянием, ни снятием черновика' \
         "$(said "$(guard "$RED" $MCP '{"action":"update","pullRequestId":12,"status":"Abandoned"}')" .)" 'PASS:no'
     report 'SC-AK-2198 — возврат в черновик не судится ничем' \
         "$(said "$(guard "$RED" $MCP '{"action":"update","pullRequestId":12,"isDraft":true}')" .)" 'PASS:no'
@@ -256,23 +256,23 @@ if want guards; then
 
     MAIL="$(az_tree "printf '%s' '{\"exists\":true,\"number\":12,\"run\":\"success\",\"draft\":false,\"reviewed\":true}';")"
     printf 'RT_COMMIT_EMAIL=bot@example.com\n' >> "$MAIL/.claude/rt-kit/project.sh"
-    report 'SC-AK-2174 — на Azure автор слияния не спрашивается' \
+    report 'SC-AK-2674 — на Azure автор слияния не спрашивается' \
         "$(said "$(sh_guard "$MAIL" 'az repos pr update --id 12 --status completed')" 'author')" 'PASS:no'
     GH_MAIL="$(az_tree "printf '%s' '{\"exists\":true,\"number\":12,\"run\":\"success\"}';" RT-98-ready github)"
     printf 'RT_COMMIT_EMAIL=bot@example.com\n' >> "$GH_MAIL/.claude/rt-kit/project.sh"
-    report 'SC-AK-2174 — на GitHub автор слияния спрашивается как прежде' \
+    report 'SC-AK-2674 — на GitHub автор слияния спрашивается как прежде' \
         "$(said "$(sh_guard "$GH_MAIL" 'gh pr merge 12 --merge')" 'author')" 'deny:yes'
     report 'SC-AK-2196 — --bypass-policy отказан как обход' \
         "$(said "$(sh_guard "$MAIL" 'az repos pr update --id 12 --status completed --bypass-policy true')" 'bypass')" 'deny:yes'
-    report 'SC-AK-2189 — bypassPolicy с автозавершением отказан' \
+    report 'SC-AK-2689 — bypassPolicy с автозавершением отказан' \
         "$(said "$(guard "$MAIL" $MCP '{"action":"update","pullRequestId":12,"autoComplete":true,"bypassPolicy":true}')" 'bypass')" 'deny:yes'
-    report 'SC-AK-2189 — bypassPolicy без автозавершения отказан' \
+    report 'SC-AK-2689 — bypassPolicy без автозавершения отказан' \
         "$(said "$(guard "$MAIL" $MCP '{"action":"update","pullRequestId":12,"bypassPolicy":true}')" 'bypass')" 'deny:yes'
     rm -rf "$MAIL" "$GH_MAIL"
 
     BOTH="$(az_tree "printf '%s' '{\"exists\":true,\"number\":12,\"draft\":true,\"reviewed\":false,\"conflicting\":true,\"run\":\"failure\"}';")"
     r="$(sh_guard "$BOTH" 'az repos pr update --id 12 --draft false')"
-    report 'SC-AK-2156 — снятие черновика на az отказано по конфликту и не по слиянию' \
+    report 'SC-AK-2656 — снятие черновика на az отказано по конфликту и не по слиянию' \
         "$(said "$r" 'conflicts')|$(said "$r" 'is red')" 'deny:yes|deny:no'
     report 'SC-AK-2191 — на Azure снятие черновика не спрашивает рецензента' "$(said "$r" 'no review')" 'deny:no'
     r="$(sh_guard "$BOTH" 'az repos pr update --id 12 --draft false --status completed')"
@@ -316,12 +316,12 @@ if want open; then
     }
     T="$(open_tree)"
     op() { said "$(sh_guard "$T" "az repos pr create --target-branch develop $1")" "$2"; }
-    report 'SC-AK-2157 — заголовок без номера с карточкой ветки не отказан' "$(op "--title '[Fix] text' --work-items 7" .)" 'PASS:no'
-    report 'SC-AK-2158 — PR без карточки отказан и называет --work-items 7' "$(op "--title '[Fix] text'" 'work-items 7')" 'deny:yes'
-    report 'SC-AK-2158 — MCP create без workItems отказан' \
+    report 'SC-AK-2657 — заголовок без номера с карточкой ветки не отказан' "$(op "--title '[Fix] text' --work-items 7" .)" 'PASS:no'
+    report 'SC-AK-2658 — PR без карточки отказан и называет --work-items 7' "$(op "--title '[Fix] text'" 'work-items 7')" 'deny:yes'
+    report 'SC-AK-2658 — MCP create без workItems отказан' \
         "$(said "$(guard "$T" $MCP '{"action":"create","sourceRefName":"refs/heads/fix/RT-7","targetRefName":"refs/heads/develop","title":"[Fix] text"}')" 'work-items 7')" 'deny:yes'
-    report 'SC-AK-2159 — карточка другого номера отказана и названы 7 и 8' "$(op "--title '[Fix] t' --work-items 8" '«8».*— 7')" 'deny:yes'
-    report 'SC-AK-2159 — две карточки отказаны и названы обе' "$(op "--title '[Fix] t' --work-items 7 8" '«7 8».*— 7')" 'deny:yes'
+    report 'SC-AK-2659 — карточка другого номера отказана и названы 7 и 8' "$(op "--title '[Fix] t' --work-items 8" '«8».*— 7')" 'deny:yes'
+    report 'SC-AK-2659 — две карточки отказаны и названы обе' "$(op "--title '[Fix] t' --work-items 7 8" '«7 8».*— 7')" 'deny:yes'
     report 'SC-AK-2215 — пустые и нечисловые workItems отказаны с найденным и 7' \
         "$(said "$(guard "$T" $MCP '{"action":"create","sourceRefName":"fix/RT-7","targetRefName":"develop","title":"[Fix] t","workItems":""}')" '«».*— 7')|$(said "$(guard "$T" $MCP '{"action":"create","sourceRefName":"fix/RT-7","targetRefName":"develop","title":"[Fix] t","workItems":"seven"}')" '«seven».*— 7')" \
         'deny:yes|deny:yes'
@@ -407,8 +407,8 @@ if want folder; then
     T="$(wc_tree "$PULL")"
     AZ_OPEN="az repos pr create --target-branch develop --title '[Fix] t' --work-items 7"
     MCP_OPEN='{"action":"create","sourceRefName":"fix/RT-7","targetRefName":"develop","title":"[Fix] t","workItems":"7"}'
-    report 'SC-AK-2168 — открытие az отказано за папку на диске' "$(said "$(sh_guard "$T" "$AZ_OPEN")" 'rm -rf docs/tasks/fix/RT-7')" 'deny:yes'
-    report 'SC-AK-2168 — открытие MCP отказано за папку на диске' "$(said "$(guard "$T" $MCP "$MCP_OPEN")" 'rm -rf docs/tasks/fix/RT-7')" 'deny:yes'
+    report 'SC-AK-2668 — открытие az отказано за папку на диске' "$(said "$(sh_guard "$T" "$AZ_OPEN")" 'rm -rf docs/tasks/fix/RT-7')" 'deny:yes'
+    report 'SC-AK-2668 — открытие MCP отказано за папку на диске' "$(said "$(guard "$T" $MCP "$MCP_OPEN")" 'rm -rf docs/tasks/fix/RT-7')" 'deny:yes'
     report 'SC-AK-2202 — снятие черновика на az отказано за папку' "$(said "$(sh_guard "$T" 'az repos pr update --id 12 --draft false')" 'docs/tasks/fix/RT-7')" 'deny:yes'
     report 'SC-AK-2202 — слияние автозавершением MCP отказано за папку' \
         "$(said "$(guard "$T" $MCP '{"action":"update","pullRequestId":12,"autoComplete":true}')" 'docs/tasks/fix/RT-7')" 'deny:yes'
@@ -419,8 +419,8 @@ if want folder; then
     printf '# y\n' > "$T/docs/specs/x/proposed/y/spec.md"
     (cd "$T" && "${G[@]}" add docs/specs && "${G[@]}" commit -qm 'docs: черновик')
     rm -rf "${T:?}/docs/tasks"
-    report 'SC-AK-2168 — открытие az отказано за несведённое соглашение' "$(said "$(sh_guard "$T" "$AZ_OPEN")" 'unmerged agreement')" 'deny:yes'
-    report 'SC-AK-2168 — открытие MCP отказано за несведённое соглашение' "$(said "$(guard "$T" $MCP "$MCP_OPEN")" 'unmerged agreement')" 'deny:yes'
+    report 'SC-AK-2668 — открытие az отказано за несведённое соглашение' "$(said "$(sh_guard "$T" "$AZ_OPEN")" 'unmerged agreement')" 'deny:yes'
+    report 'SC-AK-2668 — открытие MCP отказано за несведённое соглашение' "$(said "$(guard "$T" $MCP "$MCP_OPEN")" 'unmerged agreement')" 'deny:yes'
     rm -rf "$T"
 
     # Коммит ветки добавил файл под папку: открытие MCP называет коммит, который выбросить.

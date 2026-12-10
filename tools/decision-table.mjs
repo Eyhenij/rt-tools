@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.50.0 · checks/decision-table.mjs · dcd6039f2376 · правится надстройкой, не здесь
+// rt-kit v0.50.0 · checks/decision-table.mjs · 64f1de2a8d56 · правится надстройкой, не здесь
 /**
  * The decision table of the package hooks: the facts of the tree and an action give «allow»,
  * «deny» or «ask». Every hook is described here by rows or by a mark, and five modes read it.
@@ -30,19 +30,25 @@
  * FAIL-OPEN: no hooks directory — coverage has nothing to count and says so; no test harness next
  * to the package — conformance has nothing to run with and says so. Both exit zero.
  *
+ * The answers of the probes are kept by `decision-probes.mjs`.
+ *
  * Exit: 0 when the mode found nothing, 1 when it found a defect, 2 when the table does not parse.
  */
-import { spawn } from 'node:child_process';
-import { availableParallelism } from 'node:os';
+import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { decide } from './decide.mjs';
+import { keptAnswer, pool } from './decision-probes.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TABLE = process.env.RT_DECISION_TABLE ?? join(HERE, 'decision-table.json');
 const HOOKS = process.env.RT_DECISION_HOOKS ?? [join(HERE, '../hooks'), join(process.cwd(), '.claude/hooks')].find(existsSync);
+// The copy the hooks lie in. A refusal names a path inside it, and the snapshot is taken in a copy under
+// the temporary directory: a path inside the copy reads as `<tmp>` wherever the copy lies.
+const COPY = HOOKS ? (spawnSync('git', ['-C', HOOKS, 'rev-parse', '--show-toplevel'], { encoding: 'utf8' }).stdout ?? '').trim() : '';
+const IN_COPY = COPY ? new RegExp(`${COPY.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/[^\\s'"»),;]*`, 'g') : null;
 const HARNESS = join(HERE, '../../tests/lib.sh');
 const SCENARIOS = process.env.RT_DECISION_SCENARIOS ?? join(process.cwd(), 'docs/specs/agent-kit/decision-table/scenarios.md');
 
@@ -209,16 +215,20 @@ function hookFiles() {
     return readdirSync(HOOKS).filter((file) => /\.(sh|md)$/.test(file)).sort();
 }
 
+// The texts an answer of a probe depends on: the hooks, the checks, the defaults, the engine, the harness.
+const PROBE_TEXTS = { dirs: [HOOKS, HERE, join(HERE, '../defaults'), join(HERE, '../task-flow')], files: [HARNESS, TABLE] };
+
 /**
- * One probe run through the test harness: the decision — «allow», «ask» or «deny» — and the text
- * the hook gave with it. A refusal comes two ways: exit 2 with the reason on stderr, or JSON with a
- * decision and its reason.
- */
-/**
- * Runs the hook of a row on the fixture of its facts. Each probe keeps its stderr in a file of its
- * own: the probes run side by side, and a shared file would hand one probe the text of another.
+ * One probe run through the test harness, or its kept answer: the decision — «allow», «ask» or «deny»
+ * — and the text the hook gave with it. A refusal comes two ways: exit 2 with the reason on stderr, or
+ * JSON with a decision and its reason. Each probe keeps its stderr in a file of its own: the probes run
+ * side by side, and a shared file would hand one probe the text of another.
  */
 function runProbe(row, extraEnv = {}) {
+    return keptAnswer(PROBE_TEXTS, [row.hook, row.probe, extraEnv, HOOKS, process.cwd()], () => probeRun(row, extraEnv));
+}
+
+function probeRun(row, extraEnv = {}) {
     const script = [
         `. "${HARNESS}"`,
         // The harness drops every RT_ variable of the environment; the flipped row comes under another name.
@@ -252,20 +262,6 @@ function runProbe(row, extraEnv = {}) {
             resolve({ decision: lines[0]?.trim() || 'allow', text: lines.slice(1).join(' ') });
         });
     });
-}
-
-/** Maps the items through an async function, as many at once as the machine has cores. */
-async function pool(items, fn) {
-    const results = new Array(items.length);
-    let next = 0;
-    const worker = async () => {
-        while (next < items.length) {
-            const index = next++;
-            results[index] = await fn(items[index]);
-        }
-    };
-    await Promise.all(Array.from({ length: Math.max(1, availableParallelism()) }, worker));
-    return results;
 }
 
 function coverage(table) {
@@ -331,7 +327,7 @@ export const rowKey = (row) =>
  * fixture differ from run to run, and a refusal that names one would read as changed on every run.
  */
 export const steadyText = (text) =>
-    text
+    (IN_COPY ? text.replace(IN_COPY, '<tmp>') : text)
         .replace(/\/(?:private\/)?(?:var\/folders|tmp)\/[^\s'"»),;]*/g, '<tmp>')
         .replace(/\b(?=[0-9a-f]*\d)[0-9a-f]{7,40}\b/g, '<sha>')
         // A hash of letters only is told from a word by its place: after «commit» or a dash, before «<».

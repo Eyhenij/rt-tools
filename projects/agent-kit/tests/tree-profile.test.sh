@@ -423,11 +423,10 @@ SH
         '| What | Where |' '| --- | --- |' '| Code (правится) | `README.md` |' '' '## Stages' '' '### 1. Форма' '' '- **Steps:**' \
         '    1. Форма сохраняется' '       Check: `grep -c saved README.md` → `1`' > "$F/plan.md"
     commit 'AB-1: план'
-    printf '%s\n' \
-        '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Agent","input":{"subagent_type":"product-strategist"}}]}}' \
-        '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Agent","input":{"subagent_type":"goal-critic"}}]}}' \
-        '{"type":"user","uuid":"u-1","toolUseResult":{"answers":{"Одобряешь план AB-1?":"Одобряю план AB-1"}},"message":{"content":[]}}' \
-        > "$REC/session.jsonl"
+    # Окно точной формы о плане ветки и выбранное в нём одобрение; файлов ролей у образца нет.
+    jq -c '{type:"assistant",message:{content:[{type:"tool_use",id:"w-1",name:"AskUserQuestion",input:.}]}},
+        {type:"user",uuid:"u-1",timestamp:"2099-01-01T00:00:00Z",message:{content:[{type:"tool_result",tool_use_id:"w-1",content:"answered"}]},
+        toolUseResult:{answers:{"Одобряете план AB-1?":"Одобряю план AB-1"}}}' <<< "$(engine plan-window)" > "$REC/session.jsonl"
     report 'SC-AK-2079 — plan-red ставит метку одобрения ветке fix/AB-1' "$(engine plan-red | grep -c 'the approval mark is written')" '1'
     report 'SC-AK-2079 — план одобрен' "$(state)" 'замысел-записан'
 

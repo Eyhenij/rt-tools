@@ -113,7 +113,7 @@ const cases = {
         rmSync(join(process.cwd(), 'docs'), { recursive: true, force: true });
         return `${first} ${taken()} ${g('ls-files', 'docs').length === 0}`;
     },
-    // SC-AK-2125 — the footprint counts the commits after the approval head
+    // SC-AK-2625 — the footprint counts the commits after the approval head
     footprint() {
         lay(' ');
         commit('src/a.ts', 'export const a = 1;\n', 'feat: до одобрения');
@@ -122,7 +122,7 @@ const cases = {
         commit('src/b.ts', 'export const b = 2;\n', 'feat: после одобрения');
         return `${before} ${measure.footprint.touched(ports())()}`;
     },
-    // SC-AK-2126 — the measures outlive the folder
+    // SC-AK-2626 — the measures outlive the folder
     outlive() {
         write('docs/specs/x/proposed/y/spec.md', '# Проба\n');
         lay('x');
@@ -138,7 +138,7 @@ const cases = {
             p.folder.current(BRANCH, 'plan.md') === PLAN,
         ].join(' ');
     },
-    // SC-AK-2127 — the folder is taken apart by its removal, and the work is handed
+    // SC-AK-2627 — the folder is taken apart by its removal, and the work is handed
     archived() {
         lay('x');
         approve();

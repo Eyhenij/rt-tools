@@ -43,7 +43,8 @@ const history = ({ before = {}, text, after = [], branch = B, planBranch = B }) 
     commits: [{ sha: 'b', files: before }, { sha: 'p', files: { [`docs/tasks/${planBranch}/plan.md`]: text } }, ...[after].flat().map((commit, at) => ({ sha: `c${at}`, ...(commit.files ? commit : { files: commit }) }))],
 });
 // Ответ о зацеплении — готовый или по списку модулей, которые мерило просит счесть поштучно.
-const found = (spec) => gaps({ git: history(spec), design: openDesign(), coupling: { from: (sha, modules) => (typeof spec.coupling === 'function' ? spec.coupling(modules) : spec.coupling ?? SILENT) } })();
+const foundIn = (git, spec) => gaps({ git, folder: git.taskFolder, design: openDesign(), coupling: { from: (sha, modules) => (typeof spec.coupling === 'function' ? spec.coupling(modules) : spec.coupling ?? SILENT) } })();
+const found = (spec) => foundIn(history(spec), spec);
 // Случай: чего ждут — «чисто» или кусок названного расхождения.
 const check = (label, spec, want = 'чисто') => {
     const all = found(spec).join('; ');
