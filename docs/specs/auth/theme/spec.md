@@ -41,7 +41,7 @@ the entry is not sure the page belongs to the admin.
 - **The texts of a page are the Keycloak messages in the page locale, and the kit labels follow it.**
   Otherwise a page mixes two languages, and the realm mails use other words than the screen. One
   text is the theme's own in place of a Keycloak message: the text of the logout page, by the rule
-  below.
+  below. The support chat has no Keycloak messages and keeps texts of its own.
 - **A Keycloak message is shown as plain text, its HTML entities turned into characters.** The
   messages carry entities such as `&laquo;`; markup in a message is not inserted.
 - **Every field of a form keeps the line for its error, so an error does not move the form.**

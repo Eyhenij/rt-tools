@@ -65,15 +65,18 @@ describe('RtKcSupportComponent', () => {
     it.each([
         ['en', 'We reply within an hour', 'How much does it cost?', 'Send'],
         ['ru', 'Отвечаем в течение часа', 'Сколько стоит?', 'Отправить'],
-        ['de', 'Wir antworten', '', ''],
-        ['th', '', '', ''],
-        ['zh-CN', '', '', ''],
-        ['zh-TW', '', '', ''],
+        ['de', 'Wir antworten innerhalb einer Stunde', 'Was kostet es?', 'Senden'],
+        ['th', 'เราตอบกลับภายในหนึ่งชั่วโมง', 'ราคาเท่าไร', 'ส่ง'],
+        ['zh-CN', '我们会在一小时内回复', '费用是多少？', '发送'],
+        ['zh-TW', '我們會在一小時內回覆', '費用是多少？', '傳送'],
         ['fr', 'We reply within an hour', 'How much does it cost?', 'Send'],
     ])('SC-AUTH-161 — the form speaks «%s», the language of the page', async (languageTag: string, ...texts: string[]) => {
         const fixture: ComponentFixture<RtKcSupportComponent> = await openChat(languageTag);
 
-        texts.forEach((text: string): void => expect(textOf(fixture)).toContain(text));
+        texts.forEach((text: string): void => {
+            expect(text).not.toBe('');
+            expect(textOf(fixture)).toContain(text);
+        });
     });
 
     it('SC-AUTH-161 — a conversation with a message that did not go out speaks the language of the page whole', async () => {
@@ -108,6 +111,20 @@ describe('RtKcSupportComponent', () => {
         const fixture: ComponentFixture<RtKcSupportComponent> = await openChat();
 
         expect(textOf(fixture)).not.toContain('anna@example.com');
+    });
+
+    it('SC-AUTH-154 — a conversation on its way offers no question, for there is nowhere to ask it', async () => {
+        const answered: typeof fetch = globalThis.fetch;
+        Object.assign(globalThis, { fetch: (): Promise<unknown> => new Promise((): void => undefined) });
+        const fixture: ComponentFixture<RtKcSupportComponent> = await openChat();
+        expect(textOf(fixture)).toContain('We reply within an hour');
+        expect(textOf(fixture)).not.toContain('How much does it cost?');
+
+        Object.assign(globalThis, { fetch: answered });
+        service.take('GetSupportConversation', conversationAnswer([ASKED]));
+        await TestBed.inject(KcSupportStore).start();
+        await fixture.whenStable();
+        expect(textOf(fixture)).toContain('How much does it cost?');
     });
 
     it.each<TKcPageId>(['login.ftl', 'register.ftl'])(

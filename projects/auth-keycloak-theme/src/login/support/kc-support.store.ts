@@ -18,6 +18,8 @@ export enum EKcSupportLoad {
 export enum EKcLetterFailure {
     /** The robot check did not pass. */
     Captcha = 'captcha',
+    /** The check itself broke before any letter; it may still pass by itself. */
+    CaptchaBroken = 'captcha-broken',
     /** The robot check did not load at all: only another page load asks for it again. */
     CaptchaMissing = 'captcha-missing',
     Other = 'other',
@@ -122,6 +124,12 @@ export class KcSupportStore {
         }
     }
 
+    /** The robot check passed, so what it complained of itself is over. */
+    public captchaPassed(token: string): void {
+        this.captchaToken.set(token);
+        this.#letterFailure.update((why: EKcLetterFailure | null) => (why === EKcLetterFailure.CaptchaBroken ? null : why));
+    }
+
     /** The robot check could not be loaded or passed. */
     public captchaFailed(why: EKcLetterFailure): void {
         this.captchaToken.set('');
@@ -160,10 +168,14 @@ export class KcSupportStore {
         }
     }
 
+    #messageBy(id: string): IKcSupport.Message | undefined {
+        return this.#conversation()?.messages.find((message: IKcSupport.Message): boolean => message.id === id);
+    }
+
     #failedOne(id: string): IKcSupport.Message | undefined {
-        return this.#conversation()?.messages.find(
-            (message: IKcSupport.Message): boolean => message.id === id && message.delivery === EKcSupportDelivery.Failed
-        );
+        const message: IKcSupport.Message | undefined = this.#messageBy(id);
+
+        return message?.delivery === EKcSupportDelivery.Failed ? message : undefined;
     }
 
     async #deliver(message: IKcSupport.Message): Promise<void> {
@@ -178,7 +190,11 @@ export class KcSupportStore {
         } catch (error) {
             if (refusalBy(error) === EKcSupportRefusal.NoConversation) {
                 this.#forget();
-            } else {
+
+                return;
+            }
+            // The feed may have brought the message while its answer was being lost.
+            if (this.#messageBy(message.id) !== undefined) {
                 this.#merge([{ ...message, delivery: EKcSupportDelivery.Failed }]);
             }
         }

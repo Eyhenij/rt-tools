@@ -110,8 +110,9 @@ without a chat and sends no request. Three conditions switch the chat on:
 
 Every other Keycloak page keeps the standard Keycloakify layout.
 
-- **The texts are the Keycloak messages** in the locale of the page. The theme adds no words of its
-  own, so the screens say what the realm mails say. The kit labels follow the same locale.
+- **The texts are the Keycloak messages** in the locale of the page, so the screens say what the
+  realm mails say. Words of the theme's own stand only in the support chat and on the logout page.
+  The kit labels follow the same locale.
 - **The forms post the fields of the standard theme** — `username`, `password`, `password-new` and
   the rest. The kit inputs hold the values, and named hidden fields carry them in a plain submit.
 - **The theme follows the system** until a person switches it. The choice lives in the browser

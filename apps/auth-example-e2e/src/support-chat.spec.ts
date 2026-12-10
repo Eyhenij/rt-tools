@@ -114,11 +114,13 @@ async function openFromCard(page: Page, width: number): Promise<void> {
     const headset: Locator = page.getByTestId('kc-support-open');
     await expect(headset).toBeVisible();
     await expect(page.getByTestId('chat-widget-launcher')).toHaveCount(0);
+    await expect(headset.getByTestId('icon-button-indicator')).toBeVisible();
 
     await headset.click();
     const panel: Locator = page.getByTestId('chat-widget-panel');
     await expect.poll(async (): Promise<number> => (await panel.boundingBox())?.width ?? 0).toBe(width);
     await expect(panel).toContainText('Hello');
+    await expect(headset.getByTestId('icon-button-indicator')).toHaveCount(0);
 }
 
 test.describe('the support chat of the entry screens', () => {

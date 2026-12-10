@@ -24,7 +24,6 @@ export interface ITurnstileParams {
 /** The part of the script the theme calls. */
 export interface ITurnstileApi {
     render(container: HTMLElement, params: ITurnstileParams): string;
-    reset(widget: string): void;
     remove(widget: string): void;
 }
 

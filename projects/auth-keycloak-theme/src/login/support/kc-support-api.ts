@@ -22,7 +22,7 @@ export function refusalBy(error: unknown): EKcSupportRefusal {
     return error instanceof KcSupportFailure ? error.refusal : EKcSupportRefusal.Failed;
 }
 
-/** The JSON of an answer; a proxy on the way may answer with a page of its own. */
+/** The JSON of an answer, or null: a proxy may answer with a page of its own, and a connection may break midway. */
 async function bodyOf(answer: Response): Promise<unknown> {
     try {
         return await answer.json();
@@ -94,13 +94,15 @@ export class KcSupportApi {
         } finally {
             clearTimeout(silence);
             stop.removeEventListener('abort', end);
+            // A frame that could not be read ends the reading, and the connection goes with it.
+            end();
         }
     }
 
     async #call(method: string, body: unknown): Promise<unknown> {
         const answer: Response = await this.#post(method, 'application/json', JSON.stringify(body), AbortSignal.timeout(CALL_LIMIT_MS));
         const read: unknown = await bodyOf(answer);
-        if (!answer.ok) {
+        if (!answer.ok || read === null) {
             throw new KcSupportFailure(supportRefusalOf(read));
         }
 

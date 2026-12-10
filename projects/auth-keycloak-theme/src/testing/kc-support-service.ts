@@ -93,6 +93,11 @@ export class KcSupportServiceFake {
         this.#answers.set(method, { ok: false, body: { code, message: 'refused' } });
     }
 
+    /** The service answers the call the way it did before it refused. */
+    public restore(method: string): void {
+        this.#answers.delete(method);
+    }
+
     /** The service writes into every open feed. */
     public say(body: unknown): void {
         this.#feeds.forEach((feed: Feed): void => feed.push({ done: false, value: feedFrame(body) }));

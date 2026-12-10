@@ -72,15 +72,20 @@ export class RtKcSupportCaptchaComponent {
 
     #draw(api: ITurnstileApi, theme: ETurnstileTheme): void {
         this.#clear();
-        this.#widget = api.render(this.place().nativeElement, {
-            theme,
-            sitekey: this.#store.settings?.captchaKey ?? '',
-            language: this.#language.toLowerCase(),
-            size: 'flexible',
-            callback: (token: string): void => this.#store.captchaToken.set(token),
-            'expired-callback': (): void => this.#store.captchaToken.set(''),
-            'error-callback': (): void => this.#store.captchaFailed(EKcLetterFailure.Captcha),
-        });
+        try {
+            this.#widget = api.render(this.place().nativeElement, {
+                theme,
+                sitekey: this.#store.settings?.captchaKey ?? '',
+                language: this.#language.toLowerCase(),
+                size: 'flexible',
+                callback: (token: string): void => this.#store.captchaPassed(token),
+                'expired-callback': (): void => this.#store.captchaToken.set(''),
+                'error-callback': (): void => this.#store.captchaFailed(EKcLetterFailure.CaptchaBroken),
+            });
+        } catch {
+            // The script refuses a key it does not know, and without its check no letter goes.
+            this.#store.captchaFailed(EKcLetterFailure.CaptchaMissing);
+        }
     }
 
     #clear(): void {

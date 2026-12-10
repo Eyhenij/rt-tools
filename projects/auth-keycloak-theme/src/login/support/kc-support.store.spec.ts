@@ -216,6 +216,51 @@ describe('KcSupportStore', () => {
         expect(deliveriesOf(store)).toEqual(['sent', 'sent']);
     });
 
+    it('SC-AUTH-156 — a message the feed brought while its answer was lost is sent already', async () => {
+        const store: KcSupportStore = await chatWith(ASKED);
+        const answered: typeof fetch = globalThis.fetch;
+        Object.assign(globalThis, {
+            fetch: (address: string, init: RequestInit): Promise<unknown> =>
+                address.endsWith('SendSupportMessage')
+                    ? new Promise((_: unknown, lose: (error: Error) => void): unknown =>
+                          setTimeout((): void => lose(new TypeError('no answer')), 15_000)
+                      )
+                    : answered(address, init),
+        });
+        const sending: Promise<void> = store.sendMessage('Ещё вопрос');
+        expect(deliveriesOf(store)).toEqual(['sent', 'sending']);
+        service.say({ messages: [messageAnswer('m-9', 'Ещё вопрос', '2026-12-10T09:50:00Z')] });
+        await settle(15_000);
+        await sending;
+
+        expect(textsOf(store)).toEqual(['Сколько стоит?', 'Ещё вопрос']);
+        expect(deliveriesOf(store)).toEqual(['sent', 'sent']);
+    });
+
+    it('SC-AUTH-156 — a message with the text of an older one is sent again on request', async () => {
+        const store: KcSupportStore = await chatWith(ASKED);
+        service.refuse('SendSupportMessage', 'unavailable');
+        await store.sendMessage('Сколько стоит?');
+        await store.resend(store.conversation()?.messages[1].id ?? '');
+
+        expect(service.callsOf('SendSupportMessage')).toHaveLength(2);
+        expect(deliveriesOf(store)).toEqual(['sent', 'failed']);
+    });
+
+    it('SC-AUTH-162 — a check that broke and passed by itself is no longer named, a refused letter is', async () => {
+        const store: KcSupportStore = chat();
+        await store.start();
+        store.captchaFailed(EKcLetterFailure.CaptchaBroken);
+        store.captchaPassed('passed');
+        expect(store.letterFailure()).toBeNull();
+        expect(store.captchaToken()).toBe('passed');
+
+        service.refuse('StartSupportConversation', 'permission_denied');
+        await store.sendLetter(LETTER);
+        store.captchaPassed('again');
+        expect(store.letterFailure()).toBe(EKcLetterFailure.Captcha);
+    });
+
     it('SC-AUTH-157 — a feed refused as no longer ours returns the form', async () => {
         const store: KcSupportStore = await chatWith(ASKED);
         service.close('not_found');

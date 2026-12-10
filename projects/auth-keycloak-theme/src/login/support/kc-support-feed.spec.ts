@@ -83,6 +83,34 @@ describe('KcSupportFeed', () => {
         expect(moments).toEqual([1, 3, 7, 15, 31, 61, 91, 121]);
     });
 
+    it('SC-AUTH-155 — a feed that opens and breaks at once is asked more and more rarely too', async () => {
+        for (let second: number = 0; second < 60; second += 1) {
+            service.say({});
+            service.break();
+            await pass(1_000);
+        }
+
+        expect(readings()).toBeLessThanOrEqual(7);
+    });
+
+    it('SC-AUTH-155 — a feed that lived a minute is asked again at once', async () => {
+        service.refuse('StreamSupportConversation', 'unavailable');
+        await pass();
+        service.break();
+        await pass(20_000);
+        service.restore('StreamSupportConversation');
+        await pass(30_000);
+        const asked: number = readings();
+        for (let beat: number = 0; beat < 3; beat += 1) {
+            await pass(25_000);
+            service.say({});
+        }
+        service.break();
+        await pass(1_000);
+
+        expect(readings()).toBe(asked + 1);
+    });
+
     it('SC-AUTH-157 — a conversation no longer ours ends the feed', async () => {
         await pass();
         service.close('not_found');

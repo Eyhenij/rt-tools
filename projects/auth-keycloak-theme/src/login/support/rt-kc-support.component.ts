@@ -57,11 +57,14 @@ export class RtKcSupportComponent {
         return this.store.conversation() === null && !this.loading() ? ERtChatWidgetView.Intake : ERtChatWidgetView.Conversation;
     });
 
-    protected readonly questions: Signal<readonly IRtChatWidget.QuickQuestion[]> = computed((): readonly IRtChatWidget.QuickQuestion[] =>
-        this.texts.questions
-            .slice(0, this.view() === ERtChatWidgetView.Conversation ? QUESTIONS_OF_TALK : undefined)
-            .map((text: string, id: number): IRtChatWidget.QuickQuestion => ({ id, text }))
-    );
+    /** While the conversation loads there is nowhere to ask a question. */
+    protected readonly questions: Signal<readonly IRtChatWidget.QuickQuestion[]> = computed((): readonly IRtChatWidget.QuickQuestion[] => {
+        const count: number = this.view() === ERtChatWidgetView.Conversation ? QUESTIONS_OF_TALK : this.texts.questions.length;
+
+        return this.texts.questions
+            .slice(0, this.loading() ? 0 : count)
+            .map((text: string, id: number): IRtChatWidget.QuickQuestion => ({ id, text }));
+    });
 
     protected readonly messages: Signal<readonly IRtChat.Message[]> = computed((): readonly IRtChat.Message[] =>
         (this.store.conversation()?.messages ?? []).map((message: IKcSupport.Message): IRtChat.Message => this.#shown(message))
@@ -82,7 +85,7 @@ export class RtKcSupportComponent {
             return this.texts.captchaMissing;
         }
 
-        return why === EKcLetterFailure.Captcha ? this.texts.captchaFailed : '';
+        return why === EKcLetterFailure.Captcha || why === EKcLetterFailure.CaptchaBroken ? this.texts.captchaFailed : '';
     });
 
     /** On a narrow screen the chat opens from the card, and the corner of the window stays empty. */
@@ -112,6 +115,9 @@ export class RtKcSupportComponent {
     /** The time of a message of today, with its day for an older one. */
     #timeOf(createdAt: string): string {
         const date: Date = new Date(createdAt);
+        if (Number.isNaN(date.getTime())) {
+            return '';
+        }
         const today: boolean = date.toDateString() === new Date().toDateString();
 
         return new Intl.DateTimeFormat(this.#language, today ? { timeStyle: 'short' } : { dateStyle: 'short', timeStyle: 'short' }).format(

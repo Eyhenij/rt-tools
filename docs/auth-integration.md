@@ -279,8 +279,8 @@ The theme is a JAR, not an npm package. It is attached to the GitHub release
 2. Name the theme in the realm: `"loginTheme": "rt"`.
 3. Restart Keycloak: it reads providers only at start.
 
-The screens take the texts of Keycloak in the page language and add no words of their own, so the
-realm languages (`internationalizationEnabled`, `supportedLocales`) set the language list. The
+The screens take the texts of Keycloak in the page language; words of their own stand only in the
+support chat and on the logout page. So the realm languages (`internationalizationEnabled`, `supportedLocales`) set the language list. The
 Google button appears when the realm holds the Google provider switched on.
 
 The entry pages load GA4 and Yandex Metrika when the variable `COUNTERS_BY_REALM` of the Keycloak

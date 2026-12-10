@@ -52,7 +52,8 @@ the very entry they cannot pass. The chat stands on the entry page itself and as
 - **A browser that already holds a conversation shows it in place of the form.**
 - **A reply appears without a reload, and a broken feed comes back by itself.** After a break the
   conversation is read whole, so nothing written meanwhile is lost. The pause between the attempts
-  grows to half a minute, and a feed silent for a minute counts as broken.
+  grows to half a minute and starts over after a feed that lived a minute; a feed silent for a minute
+  counts as broken.
 - **A message that did not go out stays in the conversation, and the person sends it again.** Before
   the repeat the conversation is read anew: the service may have taken the message and only its
   answer was lost. The service holds no key of a repeat, so a message of the person with the same text

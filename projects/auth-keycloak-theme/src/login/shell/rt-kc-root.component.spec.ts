@@ -197,8 +197,13 @@ describe('RtKcRootComponent', () => {
             expect(button?.previousElementSibling ?? button?.parentElement?.previousElementSibling).toBe(kcNode(fixture, 'kc-theme'));
             expect(kcNode(fixture, 'chat-widget-launcher')).toBeNull();
             expect(isOpen(fixture)).toBe(false);
+            expect(button?.querySelector('[qa-dataid="icon-button-indicator"]')).not.toBeNull();
+            expect(button?.querySelector('button')?.getAttribute('aria-label')).toBe('Open chat. Unread replies: 1');
+
             await press(fixture, 'kc-support-open');
             expect(isOpen(fixture)).toBe(true);
+            expect(button?.querySelector('[qa-dataid="icon-button-indicator"]')).toBeNull();
+            expect(button?.querySelector('button')?.getAttribute('aria-label')).toBe('Open chat');
         }
 
         it('SC-AUTH-147 — the round button in the corner opens the chat of the sign-in page', () => checkWide('login.ftl'));

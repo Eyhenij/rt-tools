@@ -5,6 +5,9 @@ import { EKcSupportRefusal, IKcSupport } from './kc-support.model';
 const FIRST_PAUSE_MS: number = 1_000;
 const LAST_PAUSE_MS: number = 30_000;
 
+/** A feed that lived this long was a sound one, and the pauses after it start over. */
+const SOUND_MS: number = 60_000;
+
 /** Who the feed tells its news to. */
 export interface IKcSupportListener {
     /** New messages or a moved mark of reading. */
@@ -51,13 +54,13 @@ export class KcSupportFeed {
         if (this.#end.signal.aborted) {
             return null;
         }
+        const opened: number = Date.now();
         let first: boolean = true;
         try {
             await this.#api.follow(this.#end.signal, (news: IKcSupport.News): void => {
                 if (this.#end.signal.aborted) {
                     return;
                 }
-                this.#pause = FIRST_PAUSE_MS;
                 this.#listener.hear(news);
                 if (first) {
                     // What was written between the last reading of the conversation and the opening
@@ -70,6 +73,10 @@ export class KcSupportFeed {
             return null;
         } catch (error) {
             return refusalBy(error);
+        } finally {
+            if (Date.now() - opened >= SOUND_MS) {
+                this.#pause = FIRST_PAUSE_MS;
+            }
         }
     }
 

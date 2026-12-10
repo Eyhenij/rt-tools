@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, Signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, Signal } from '@angular/core';
 import { BreakpointsService, rtKitLabel, RtIconButtonComponent } from '@rt-tools/ui-kit-v2';
 
 import { SUPPORT_LABEL_PROVIDERS } from './kc-support-texts';
@@ -18,5 +18,14 @@ const BEM_BLOCK: string = 'rt-kc-support-button';
 export class RtKcSupportButtonComponent {
     protected readonly store: KcSupportStore = inject(KcSupportStore);
     protected readonly narrow: Signal<boolean> = inject(BreakpointsService).belowNarrow;
-    protected readonly label: Signal<string> = rtKitLabel('chatWidgetOpen');
+    readonly #open: Signal<string> = rtKitLabel('chatWidgetOpen');
+    readonly #unread: Signal<string> = rtKitLabel(
+        'chatWidgetUnread',
+        computed((): Record<string, number> => ({ count: this.store.unread() }))
+    );
+
+    /** The mark of an unread reply is seen alone, so the name of the button says it too. */
+    protected readonly label: Signal<string> = computed((): string =>
+        this.store.unread() > 0 ? `${this.#open()}. ${this.#unread()}` : this.#open()
+    );
 }

@@ -75,12 +75,16 @@ describe('KcSupportApi', () => {
         expect(await reasonOf(api.start(LETTER))).toBe(EKcSupportRefusal.Failed);
     });
 
-    it('SC-AUTH-160 — a page of a proxy in place of an answer is a failure', async () => {
-        const page: () => Promise<never> = (): Promise<never> => Promise.reject(new SyntaxError('not JSON'));
-        Object.assign(globalThis, { fetch: (): Promise<unknown> => Promise.resolve({ ok: false, body: null, json: page }) });
+    it.each([true, false])(
+        'SC-AUTH-160 — a page of a proxy in place of an answer is a failure, with success «%s» too',
+        async (ok: boolean) => {
+            const page: () => Promise<never> = (): Promise<never> => Promise.reject(new SyntaxError('not JSON'));
+            Object.assign(globalThis, { fetch: (): Promise<unknown> => Promise.resolve({ ok, body: null, json: page }) });
 
-        expect(await reasonOf(api.load())).toBe(EKcSupportRefusal.Failed);
-    });
+            expect(await reasonOf(api.load())).toBe(EKcSupportRefusal.Failed);
+            expect(await reasonOf(api.send('Вопрос', 'ru'))).toBe(EKcSupportRefusal.Failed);
+        }
+    );
 
     it('SC-AUTH-155 — the feed asks in the stream type, gives the news and ends with the service', async () => {
         const heard: IKcSupport.News[] = [];
