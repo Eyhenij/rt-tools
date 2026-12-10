@@ -65,10 +65,28 @@ describe('RtChatComponent', (): void => {
             expect(qaAll(fixture, 'chat-message-skeleton').length).toBeGreaterThan(0);
         });
 
-        it('пустая переписка рисует подсказку', (): void => {
-            const fixture: ComponentFixture<RtChatComponent> = setup();
+        it('SC-UKV-2178 —пустая переписка рисует заглушку кита: значок, заголовок, описание только при поле ответа', (): void => {
+            const fixture: ComponentFixture<RtChatComponent> = setup({ canReply: true });
+            const empty: HTMLElement = qa(fixture, 'chat-empty-thread')?.nativeElement as HTMLElement;
+            const readonly: HTMLElement = qa(setup(), 'chat-empty-thread')?.nativeElement as HTMLElement;
 
-            expect(qa(fixture, 'chat-empty-thread')).not.toBeNull();
+            expect(empty.classList).toContain('rt-empty-state');
+            expect(empty.querySelector('[qa-dataid="empty-state-icon"]')).not.toBeNull();
+            expect(empty.querySelector('[qa-dataid="empty-state-title"]')?.textContent?.trim()).toBe('No messages yet');
+            expect(empty.querySelector('[qa-dataid="empty-state-description"]')?.textContent?.trim()).toBe(
+                'Write the first message — the reply will come here.'
+            );
+            expect(readonly.querySelector('[qa-dataid="empty-state-title"]')?.textContent?.trim()).toBe('No messages yet');
+            expect(readonly.querySelector('[qa-dataid="empty-state-description"]')).toBeNull();
+        });
+
+        it('SC-UKV-2176 — ошибка разговора без своего текста: заглушка ошибки с заголовком по умолчанию', (): void => {
+            const fixture: ComponentFixture<RtChatComponent> = setup({ error: '' });
+            const error: HTMLElement = qa(fixture, 'chat-error')?.nativeElement as HTMLElement;
+
+            expect(error.classList).toContain('rt-empty-state--danger');
+            expect(error.querySelector('[qa-dataid="empty-state-title"]')?.textContent?.trim()).toBe('The conversation did not load');
+            expect(textOf(qa(fixture, 'chat-retry'))).toBe('Try again');
         });
 
         it('удалённое сообщение показывается отдельной пометкой, а не текстом', (): void => {
