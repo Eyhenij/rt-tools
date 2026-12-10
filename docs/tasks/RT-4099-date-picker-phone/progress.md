@@ -5,9 +5,9 @@
 Rewritten by every session, not appended to.
 
 - **State:** `этап-идёт`
-- **Stage:** 2 of 4 — the field opens the sheet
-- **Done:** the grill, the plan approved, the Figma frame approved by the owner
-- **Next step:** the specs SC-UKV-2246 in `rt-date-picker-sheet.spec.ts`
+- **Stage:** 3 of 4 — the calendar of the sheet and «Сегодня»
+- **Done:** the grill, the plan, the Figma frame approved; the field opens the sheet (SC-UKV-2246, 20 passed)
+- **Next step:** the specs SC-UKV-2247 and SC-UKV-2248 in `rt-date-panel.component.spec.ts`
 - **PR:** not open yet
 
 ## Steps
@@ -17,9 +17,9 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 - `[x]` done · `[>]` going on right now · `[ ]` not begun
 
 - [x] 1.1 Draw the phone sheet of the date field at the width 375 in the Figma file of the second kit, measure it and record the owner's approval with the frame link in the approvals of the task
-- [>] 2.1 Write the specs SC-UKV-2246: where the sheet is in use a press on the field opens the sheet for each of the three types and the field is read-only with no keyboard mode, the icon and the cross work as before; on a phone with the sheet input off and wider than a phone the field takes typing
-- [ ] 2.2 Let `RtDatePickerComponent` make the field read-only where the sheet is in use and open the sheet on a press of the field
-- [ ] 3.1 Write the specs SC-UKV-2247 and SC-UKV-2248: «Сегодня» after paging shows the days of the current month and marks today with no chosen day, with today chosen, with another day of the current month chosen and from the months view, and stays disabled with today out of the bounds; in the sheet «Сегодня» takes the outlined look
+- [x] 2.1 Write the specs SC-UKV-2246: where the sheet is in use a press on the field opens the sheet for each of the three types and the field is read-only with no keyboard mode, the icon and the cross work as before; on a phone with the sheet input off and wider than a phone the field takes typing
+- [x] 2.2 Let `RtDatePickerComponent` make the field read-only where the sheet is in use and open the sheet on a press of the field
+- [>] 3.1 Write the specs SC-UKV-2247 and SC-UKV-2248: «Сегодня» after paging shows the days of the current month and marks today with no chosen day, with today chosen, with another day of the current month chosen and from the months view, and stays disabled with today out of the bounds; in the sheet «Сегодня» takes the outlined look
 - [ ] 3.2 Let `pickToday` return the view to the days and set the shown month and the active key to today, declare the two calendar properties, give «Сегодня» the outlined look across the width in the sheet and make the days of the sheet square across the width, matching the frame
 - [ ] 4.1 Write SC-UKV-2246…SC-UKV-2248 and the rules into the spec of the date panel
 - [ ] 4.2 Measure the stories «Molecules/Forms/DateSheet» at the width 375 against the frame, show them to the owner and record the match and the showcase approval

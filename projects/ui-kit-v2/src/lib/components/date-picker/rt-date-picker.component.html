@@ -7,9 +7,10 @@
             rtElem="field"
             qa-dataid="date-picker-control"
             type="text"
-            inputmode="numeric"
             autocomplete="off"
             spellcheck="false"
+            [attr.inputmode]="useSheet() ? 'none' : 'numeric'"
+            [readOnly]="useSheet()"
             [value]="text()"
             [disabled]="isDisabled()"
             [attr.placeholder]="shape()"
@@ -18,6 +19,7 @@
             [attr.id]="effectiveControlId()"
             [attr.aria-label]="ariaLabel()"
             [attr.aria-invalid]="isInvalid() || textInvalid() || null"
+            (click)="onFieldPress()"
             (input)="onTyped($event)"
             (blur)="onBlur()" />
         @if (showClearButton()) {
