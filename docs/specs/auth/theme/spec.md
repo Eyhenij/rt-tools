@@ -1,6 +1,6 @@
 # The entry screens of the module
 
-**Status:** in force · **Revision:** 2026-12-01 · **Scenario prefix:** `SC-AUTH`
+**Status:** in force · **Revision:** 2026-12-10 · **Scenario prefix:** `SC-AUTH`
 **Depends on:** none
 **Laws:** `reuse-first`, `verifiability`
 **Procedures:** none
@@ -63,7 +63,8 @@ the entry is not sure the page belongs to the admin.
   The owner asked for it on the mockup. The wide screen starts at the wide threshold: below it the
   margin beside the card is narrower than the pad, and the pad would lie over the card.
 - **On a narrow screen the language list and the theme switch stand in the first row of the card, on its right edge.**
-  The corner of the window is the corner of the card there.
+  The corner of the window is the corner of the card there. A page with the support chat adds its
+  headset icon after them, by the subdomain `support-chat`.
 - **The language list keeps one width for every language.** The switches do not jump on a change.
 - **Every language in the list is named by its own name in itself, with a capital letter.**
   Keycloak names some by its message in lower case and some by the tag alone.
@@ -240,3 +241,4 @@ None.
   main branch took that number, task RT-3706.
 - 2026-12-01 — the logout text on the axis of the card, the placeholders of the new password,
   task RT-3811.
+- 2026-12-10 — the headset icon of the support chat in the first row of the card, task RT-4139.

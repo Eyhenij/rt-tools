@@ -303,6 +303,18 @@ the default one whole:
 
 A realm whose policy already lists other frame hosts adds `https://mc.yandex.ru` next to them.
 
+The sign-in and the registration page carry the chat with the support of a product when three
+conditions hold:
+
+1. the Keycloak container holds both variables with an entry of the realm, `realm=value` separated by
+   commas: `SUPPORT_API_BY_REALM` — the address of the support service over `https`, without the name
+   of a call; `SUPPORT_CAPTCHA_BY_REALM` — the site key of Cloudflare Turnstile. Without either of
+   the two there is no chat, and the entry stays as it was;
+2. the realm adds `https://challenges.cloudflare.com` to `frame-src` the same way: a block without it
+   leaves the robot check empty, and a first letter cannot go;
+3. the support service allows the origin of the entry host with credentials, and its cookie stands on
+   the base domain of the entry host and the service.
+
 ## 5. Moving existing people: `@rt-tools/auth-import`
 
 Run once per application, from a terminal, never from the application code.

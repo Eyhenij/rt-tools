@@ -74,6 +74,27 @@ Four settings live outside the theme:
   `frame-src`; the realm `rt` of this tree does, and the connection guide shows the block for a
   product realm.
 
+## The support chat
+
+The sign-in and the registration page carry the chat with the support of a product: a round button in
+the corner of a wide window, a headset icon in the card on a narrow one. Two variables of the
+Keycloak container switch it on, each with an entry per realm, separated by commas:
+
+| Variable                   | What it holds                                                                   |
+| -------------------------- | ------------------------------------------------------------------------------- |
+| `SUPPORT_API_BY_REALM`     | `realm=address` of the support service: `rt=https://api.example.com/support.v1.SupportService` |
+| `SUPPORT_CAPTCHA_BY_REALM` | `realm=key`, the site key of Cloudflare Turnstile: `rt=0x4AAA…`                  |
+
+The theme adds the name of a call to the address: `<address>/StartSupportConversation`. An address
+that is neither `https` nor local counts as absent. A realm without either of the two draws the page
+without a chat and sends no request. Three conditions switch the chat on:
+
+1. both variables hold an entry of the realm, and Keycloak was restarted after that;
+2. the security policy of the realm lists `https://challenges.cloudflare.com` in `frame-src`: without
+   it the robot check draws nothing and a first letter cannot go;
+3. the support service lets the origin of the entry host in with credentials, and its cookie lives on
+   the base domain of both.
+
 ## What the theme draws
 
 | Page                        | What a person does there                      |
