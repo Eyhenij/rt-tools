@@ -88,3 +88,12 @@ fn parity_with_the_engine() {
     eprintln!("parity: {count} commands, {bad} diverging");
     assert_eq!(bad, 0);
 }
+
+#[test]
+fn plan_copy_written_by_shell_is_refused_with_the_window() {
+    let window = |c: &str| verdict(c).is_some_and(|r| r.contains("plan window"));
+    assert!(window("git show HEAD:docs/tasks/RT-1-x/plan.md > .claude/handoff/plan-abcdc0997a08.md"));
+    assert!(window("cp /tmp/a.md .claude/handoff/plan-abcdc0997a08.md"));
+    assert_eq!(verdict("cat .claude/handoff/plan-abcdc0997a08.md"), None);
+    assert_eq!(verdict("echo x > .claude/handoff/plan-x.md"), None);
+}

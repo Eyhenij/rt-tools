@@ -45,6 +45,10 @@ an order is no order: two tasks whose order rested on understanding went into wo
 round, and the second was redone under the first. The assigned order holds to the end of the epic; a
 revision is the owner's decision.
 
+A task whose premise is a run of the pipeline is checked against the setting of the step and the
+`git log` of its files, each task before its card. A step can hide the output of its targets: two
+tasks filed from one such run had a false premise, and a card made is taken off only by an administrator.
+
 The row of the table of assignments that gives the epic to this working copy is the owner's, and it
 is asked for right after the epic card is created, before the task cards: the assignment guard
 counts a call with `--epic-of` as taking work and refuses a number other than the assigned epic.

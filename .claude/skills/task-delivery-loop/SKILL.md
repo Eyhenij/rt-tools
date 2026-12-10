@@ -78,4 +78,5 @@ Tree rule under `work-conduct`, over `task-flow`. Cold part, steps whole: `pitfa
 
 ## Patterns
 
-- `task-delivery-loop-run` — ready commands.
+- `task-delivery-loop-run` — ready commands up to the push.
+- `task-delivery-loop-ship` — ready commands of closing, the push set, the push, the PR and after the merge.

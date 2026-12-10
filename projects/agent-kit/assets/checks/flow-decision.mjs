@@ -169,7 +169,7 @@ export function causeProblem(text, exists, { whole = false } = {}) {
     const lost = paths.find((path) => !exists(path));
     if (lost) return `the cause line names \`${lost}\`, and there is no such file on disk`;
     const source = paths.length > 0 || /(?:[Сс]лов[оа] владельца|[Oo]wner['’]s word)[^«»]{0,30}«[^«»<>]+»|(?<![\w&/])#\d+\b|(?<![\w-])[A-Z]{2,}-\d+\b/u.test(tail.replace(/<[^<>]*>/g, ''));
-    if (!/\p{L}{2,}/u.test(head) || isBlank(head) || !source) return 'the cause line names no source: a path in backticks to a file on disk, «#N», a task key «RT-N», or the owner\'s word in «»; a placeholder is none';
+    if (!/\p{L}{2,}/u.test(head) || isBlank(head) || !source) return 'the cause line names no source: the cause stands before the first « — », the source after the first « — » — a path in backticks to a file on disk, «#N», a task key «RT-N», or the owner\'s word in «»; a placeholder is none';
     return null;
 }
 
