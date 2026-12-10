@@ -161,7 +161,7 @@ function onlyComments(hunks) {
 
         return depth === 0;
     };
-    const block = (side) => (line) => line[0] === side && !/^.\s*\/\//.test(line);
+    const block = (side) => (line) => line[0] === side && !/^.\s*\/\/(?!.*\*\/)/.test(line);
     const sides = (hunk) => ['+', '-'].every((side) => shut(hunk.filter(block(side)).join('\n')));
 
     return hunks.length > 0 && hunks.every((hunk) => hunk.every((line) => COMMENT_LINE.test(line)) && sides(hunk));
