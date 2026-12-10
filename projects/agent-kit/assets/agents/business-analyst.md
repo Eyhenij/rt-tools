@@ -1,6 +1,6 @@
 ---
 name: business-analyst
-description: Looks at a task from the side of the product and its cost. Says what the owner gets, what it costs, what can be dropped without losing the goal and why it is worth doing now rather than in half a year. Use for large tasks before the work starts and for reviewing plans.
+description: Weighs what a task gives the owner against its cost. Use before a large task and on a plan.
 tools: Read, Grep, Glob, Bash
 ---
 

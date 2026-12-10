@@ -1,6 +1,6 @@
 # The start output and the compaction instructions
 
-**Status:** in force · **Revision:** 2026-12-06 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 2026-12-09 · **Scenario prefix:** `SC-AK`
 **Depends on:** `dispatch` (the start hooks answer as one joined string), `turn-entry` (the handover
 and the map of the turn), `rule-gate-start` (the start requirement the order line names)
 **Laws:** `work-conduct`, `verifiability`
@@ -128,6 +128,9 @@ owner sees them as the block at the start of the session.
   already makes for the fresher handover.
 - **The map of the turn arrives as text within the rest of the ceiling of its hook, and as its path
   over it.** The handover takes its share first.
+- **A tree lowers the ceiling of the map by `RT_START_MAP`; zero gives the map as its path.** The
+  rest of the ceiling stays the upper bound; an empty or non-numeric value is no setting. The map
+  names what a turn ends with, and a tree that keeps its entry short reads it from the file.
 
 ### The laws and the glossary
 
@@ -252,6 +255,9 @@ its own.
 None.
 
 ## History of changes
+
+- 2026-12-09 — a tree lowers the ceiling of the map by `RT_START_MAP`, zero gives its path,
+  scenarios SC-AK-2541…2543 (RT-4115, epic RT-4054).
 
 - 2026-12-06 — merged from the agreement `start-context-rules-load` of RT-3965, scenario numbers
   SC-AK-2331…2339 moved to SC-AK-2391…2399, the main branch had issued them; the decisions of the plan replace the agreement where they differ: the map of the turn
