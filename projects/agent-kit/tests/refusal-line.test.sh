@@ -1,0 +1,121 @@
+#!/usr/bin/env bash
+# Сценарии строки отказа: `checks/refusal-line.mjs` и команда `checks/refusal-read.mjs`.
+#
+# Журналы собраны здесь из записей того вида, какой пишет Claude Code: запрет хука, запрет режима,
+# отказ конца хода, шаг плана с ответом и фоновый набор, о конце которого говорит уведомление.
+. "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+
+echo "строка отказа"
+
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+
+# Заготовка записи журнала: вид, номер, содержимое.
+entry() {
+    jq -nc --arg t "$1" --arg u "$2" --argjson c "$3" \
+        '{type:$t,uuid:$u,sessionId:"s1",gitBranch:"RT-1-a",timestamp:"2026-12-10T10:00:00.000Z",message:{content:$c}}'
+}
+# Вызов оболочки и его ответ: номер, команда, ответ, отказ ли это.
+call() {
+    entry assistant "a-$1" "$(jq -nc --arg i "$1" --arg c "$2" '[{type:"tool_use",id:$i,name:"Bash",input:{command:$c}}]')"
+    entry user "u-$1" "$(jq -nc --arg i "$1" --arg t "$3" --argjson e "${4:-false}" '[{type:"tool_result",tool_use_id:$i,content:$t,is_error:$e}]')"
+}
+notice() { printf '<task-notification>\n<tool-use-id>%s</tool-use-id>\n<status>failed</status>\n<summary>failed with exit code %s</summary>\n</task-notification>' "$1" "$2"; }
+set_run() {
+    call "$1" 'bash .claude/hooks/git-guard-push-ahead.sh > log 2>&1' 'Command running in background with ID: b1'
+    entry user "n-$1" "$(notice "$1" "$2" | jq -Rs .)"
+}
+read_at() { node "$CHECKS/refusal-read.mjs" "$@" 2>"$WORK/err"; }
+
+MISS='1.1 ожидалось = 3 · получено 2 · не совпало'
+HOOK='PreToolUse:Bash hook error: BLOCKED by task-flow: there is no plan'
+
+{
+    call h1 'ls' "$HOOK" true
+    call p1 'ls' 'Permission for this action was denied by the Claude Code auto mode classifier.' true
+    entry user st1 '"Stop hook feedback:\nBLOCKED by turn-exit-guard: x"'
+    call t1 'for n in 1.1; do node tools/task-flow-script.mjs step $n; done; echo ok' "$MISS
+ok"
+    set_run g1 1
+} > "$WORK/all.jsonl"
+report "SC-AK-2720 — каждый источник даёт строку" "$(read_at "$WORK/all.jsonl")" \
+    "RT-1-a: 5 — hook 1, permission 1, stop 1, result 2, orchestrator 0"
+report "SC-AK-2720 — строка несёт версию, время, сессию, ветку, источник и проверку" \
+    "$(read_at --lines "$WORK/all.jsonl" | tail -1)" \
+    '{"v":1,"at":"2026-12-10T10:00:00.000Z","session":"s1","branch":"RT-1-a","source":"result","check":"push-set"}'
+report "SC-AK-2720 — набор, красный на переднем плане, тоже отказ" \
+    "$(call f1 'bash .claude/hooks/git-guard-push-ahead.sh' 'Exit code 1
+red' true > "$WORK/front.jsonl"; read_at --lines "$WORK/front.jsonl" | jq -r .check)" "push-set"
+
+{
+    call ok1 'node tools/task-flow-script.mjs step 1.1' '1.1 ожидалось = 3 · получено 3 · совпало'
+    call pr1 'node tools/task-flow-script.mjs step 1.1 --pr' 'step: the plan is read, nothing to measure before the PR'
+    for code in 0 101 102 129 143; do set_run "s$code" "$code"; done
+    call e1 'npm test' 'Exit code 1
+npm ERR!' true
+    call v1 'ls' 'The server-side auto mode classifier gave no verdict on this action.' true
+    call w1 'python3 - <<'"'"'E'"'"'
+node tools/task-flow-script.mjs step 1.1
+E' "$MISS"
+    call w2 'grep -rn "task-flow-script.mjs step" docs' "$MISS"
+    call w3 'cat notes/task-flow-script.mjs step' "$MISS"
+} > "$WORK/none.jsonl"
+report "SC-AK-2721 — заготовка полна" "$(jq -s length "$WORK/none.jsonl")" "29"
+report "SC-AK-2721 — что не отказ, строки не даёт" "$(read_at "$WORK/none.jsonl" | wc -l | tr -d ' ')" "0"
+
+mkdir -p "$WORK/dir/s1/subagents"
+entry user m1 '"делай"' > "$WORK/dir/s1.jsonl"
+call r1 'ls' "$HOOK" true | jq -c '. + {isSidechain:true,gitBranch:"RT-2-b"}' > "$WORK/dir/s1/subagents/agent-1.jsonl"
+for path in "$WORK/dir/s1.jsonl" "$WORK/dir"; do
+    report "SC-AK-2722 — отказ роли считается: $(basename "$path")" "$(read_at "$path")" \
+        "RT-2-b: 1 — hook 1, permission 0, stop 0, result 0, orchestrator 0"
+done
+
+{
+    set_run g1 1
+    jq -nc --arg p "$(notice g1 1)" '{type:"attachment",uuid:"x1",sessionId:"s1",gitBranch:"RT-1-a",timestamp:"2026-12-10T10:05:00.000Z",attachment:{type:"queued_command",prompt:$p}}'
+    jq -nc --arg p "$(notice g1 1)" '{type:"queue-operation",operation:"enqueue",content:$p}'
+} > "$WORK/twice.jsonl"
+report "SC-AK-2723 — красный набор, названный тремя записями, один отказ" "$(read_at "$WORK/twice.jsonl")" \
+    "RT-1-a: 1 — hook 0, permission 0, stop 0, result 1, orchestrator 0"
+cp "$WORK/all.jsonl" "$WORK/copy.jsonl"
+report "SC-AK-2723 — повторённый журнал не удваивает счёт" "$(read_at "$WORK/all.jsonl" "$WORK/copy.jsonl")" \
+    "$(read_at "$WORK/all.jsonl")"
+
+GOOD='{"v":1,"at":"2026-12-10T11:00:00Z","session":"s9","branch":"RT-1-a","source":"orchestrator","check":"stage"}'
+printf '%s\n' "$GOOD" > "$WORK/good.jsonl"
+report "SC-AK-2724 — строка по схеме прибавлена" "$(read_at --written "$WORK/good.jsonl" "$WORK/all.jsonl")" \
+    "RT-1-a: 6 — hook 1, permission 1, stop 1, result 2, orchestrator 1"
+read_at --lines "$WORK/all.jsonl" > "$WORK/own.jsonl"
+: > "$WORK/empty.jsonl"
+report "SC-AK-2724 — строки команды принимаются обратно" "$(read_at --written "$WORK/own.jsonl" "$WORK/empty.jsonl")" \
+    "$(read_at "$WORK/all.jsonl")"
+refused() {
+    printf '%s\n%s\n' "$GOOD" "$2" > "$WORK/bad.jsonl"
+    read_at --written "$WORK/bad.jsonl" "$WORK/all.jsonl" > "$WORK/out"
+    report "SC-AK-2724 — отклонена: $1" "$?:$(wc -c < "$WORK/out" | tr -d ' '):$(grep -cF "bad.jsonl:2 $3" "$WORK/err")" "1:0:1"
+}
+refused "без поля" "$(jq -c 'del(.branch)' <<< "$GOOD")" 'lacks «branch»'
+refused "чужой источник" "$(jq -c '.source="other"' <<< "$GOOD")" 'holds a wrong «source»: "other"'
+refused "другая версия" "$(jq -c '.v=2' <<< "$GOOD")" 'holds a wrong «v»: 2'
+refused "незнакомое поле" "$(jq -c '.text="x"' <<< "$GOOD")" 'holds an unknown «text»'
+refused "не JSON" '{"v":1' 'is not JSON'
+
+read_at > "$WORK/out"; report "SC-AK-2725 — без журнала отказ" "$?:$(wc -c < "$WORK/out" | tr -d ' ')" "1:0"
+read_at "$WORK/absent.jsonl" > "$WORK/out"
+report "SC-AK-2725 — журнала нет на диске" "$?:$(grep -c 'no such journal' "$WORK/err")" "1:1"
+
+{ cat "$WORK/all.jsonl"; cat "$WORK/dir/s1/subagents/agent-1.jsonl"; } > "$WORK/metrics.jsonl"
+report "SC-AK-2726 — метрики дня считают главную сессию и три класса" "$(node --input-type=module -e '
+import { readFileSync } from "node:fs";
+const { eventsOf } = await import(process.argv[1]);
+const entries = readFileSync(process.argv[2], "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
+process.stdout.write(eventsOf(entries).filter((e) => e.ev === "refusal").map((e) => e.kind).join(" "));' \
+    "$CHECKS/record-count.mjs" "$WORK/metrics.jsonl")" "hook permission stop"
+
+call three 'node tools/task-flow-script.mjs step 1.1; node tools/task-flow-script.mjs step 1.2; node tools/task-flow-script.mjs step 1.3' "$MISS
+1.2 ожидалось = 1 · получено 1 · совпало
+1.3 ожидалось = 3 · получено 2 · не совпало" > "$WORK/three.jsonl"
+report "SC-AK-2727 — один вызов — один отказ" "$(read_at --lines "$WORK/three.jsonl" | wc -l | tr -d ' ')" "1"
+
+suite_result "строка отказа"

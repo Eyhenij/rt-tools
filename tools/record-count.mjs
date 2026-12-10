@@ -1,4 +1,4 @@
-// rt-kit v0.51.0 · checks/record-count.mjs · afe4ea8ed601 · правится надстройкой, не здесь
+// rt-kit v0.51.0 · checks/record-count.mjs · 5ccd25fb1b65 · правится надстройкой, не здесь
 /**
  * The counter of a session record: what the owner said and what the agent was refused, read from the
  * conversation record Claude Code keeps per session.
@@ -187,11 +187,11 @@ export function refusalClass(text) {
     return null;
 }
 
-/** The refusals of the entries, oldest first. */
-export function refusals(entries) {
+/** The refusals of the entries, oldest first; `roles` lets in the entries of the roles. */
+export function refusals(entries, { roles = false } = {}) {
     const out = [];
     for (const entry of unique(entries)) {
-        if (entry?.type !== 'user' || !mainThread(entry)) continue;
+        if (entry?.type !== 'user' || !(roles || mainThread(entry))) continue;
         const where = { at: entry.timestamp ?? null, session: entry.sessionId ?? null, branch: entry.gitBranch ?? null };
         const content = entry.message?.content;
         const typed = typeof content === 'string' ? content : Array.isArray(content) && !content.some((p) => p?.type === 'tool_result') ? resultText(content) : null;

@@ -73,9 +73,8 @@ Not applicable: the command prints to the terminal of the executor.
 
 ### Refusal codes
 
-| Code | When |
-| ---- | ---- |
-| 1    | no journal is named, a journal cannot be read, or a written line is not by the schema |
+Not applicable: there are no procedures. The command ends with the code 1 when no journal is named, a
+journal cannot be read, or a refusal line is not by the schema.
 
 ## Data
 
