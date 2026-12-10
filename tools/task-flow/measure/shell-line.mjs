@@ -1,4 +1,4 @@
-// rt-kit v0.44.0 · task-flow/measure/shell-line.mjs · d49ef3210cc5 · правится надстройкой, не здесь
+// rt-kit v0.50.0 · task-flow/measure/shell-line.mjs · d49ef3210cc5 · правится надстройкой, не здесь
 /**
  * The commands of a shell line, for the PR call reader: the words of every command with the quotes
  * taken off, the commands inside substitutions and `bash -c`, and the call a runner word stands

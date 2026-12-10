@@ -24,7 +24,7 @@ printf -- '---\nname: qa-engineer\n---\n' >.claude/agents/qa-engineer.md
 git add -A && "${G[@]}" commit -qm base && git update-ref refs/remotes/origin/main HEAD
 git checkout -qb "$B" && mkdir -p "$F"
 printf '%s\n' '# Plan' '' '**Cause:** the probe broke — #1' '**Behaviour:** unchanged — probe fixture' '' '## Decision' '' \
-    'No decision: probe fixture' '' '## Stages' '' '### 1. Probe' '' '- **Steps:**' '    1. A probe' \
+    'No decision: probe fixture' '' '## Task footprint' '' '| What | Where |' '| --- | --- |' '| Code (правится) | `tools/flow-x.mjs` |' '' '## Stages' '' '### 1. Probe' '' '- **Steps:**' '    1. A probe' \
     '       Check: `test -f made.txt` → exit 0' >"$F/plan.md"
 cd - >/dev/null || exit 1
 PLAN="$W/$F/plan.md" MARK="$W/.git/rt-kit/approval/$B.json" READY="$W/.git/rt-kit/ready/$B.json"
@@ -77,6 +77,15 @@ const marks = (await import('$ASSETS/task-flow/source/marks.mjs')).open();
 console.log(approvalFault(marks.approval('$B'), 'AB-1') === null);" 2>&1)
 }
 
+# Охрана правки файла движка, названного планом: бинарник и движок на node; одинаковый ответ — одно слово.
+guards() {
+    local input node_said bin_said
+    input="$(jq -cn --arg f "$W/tools/flow-x.mjs" --arg d "$W" '{session_id:"s",hook_event_name:"PreToolUse",tool_name:"Write",tool_input:{file_path:$f,content:"x"},cwd:$d}')"
+    node_said="$(cd "$W" && RT_FLOW_RECORDS_HOME="$HOME_R" node "$ENGINE" guard <<<"$input" 2>/dev/null)"
+    bin_said="$(cd "$W" && RT_FLOW_RECORDS_HOME="$HOME_R" "$RT_KIT_BIN" guard "$ENGINE" <<<"$input" 2>/dev/null)"
+    if [ "$node_said" != "$bin_said" ]; then echo "node: $node_said; rt-kit: $bin_said"; elif [ -z "$bin_said" ]; then echo пускает; else echo отказ; fi
+}
+
 # --- SC-AK-2700 — роль и окно берут текст плана с диска -----------------------------------------------
 talk
 H1="$(hash_now)"
@@ -101,12 +110,14 @@ answers
 eng plan-red >/dev/null
 report "SC-AK-2703 — отметка держит отпечаток текста и голову ветки" "$(jq -r '"\(.planSha256) \(.head)"' "$MARK")" "$H1 $(git -C "$W" rev-parse HEAD)"
 report "SC-AK-2703 — план одобрен" "$(approved)" true
+report "SC-AK-2703 — бинарник и движок пускают правку, названную планом" "$(guards)" пускает
 report "SC-AK-2703 — второе окно о том же тексте отказано" "$(has "$(asks)" 'already holds this plan text')" названо
 
 # --- SC-AK-2704 — правка плана на диске снимает одобрение, возврат текста возвращает ------------------
 cp "$PLAN" "$TMP/plan.keep"
 printf '\nправка\n' >>"$PLAN"
 report "SC-AK-2704 — план правлен на диске — одобрения нет" "$(approved)" false
+report "SC-AK-2704 — бинарник и движок правку отказывают" "$(guards)" отказ
 OUT="$(asks)"
 report "SC-AK-2704 — окно о новом тексте ждёт нового чтения" "$(has "$OUT" 'qa-engineer — no canonical reading')" названо
 report "SC-AK-2704 — отказ не просит коммита плана" "$(grep -c 'коммит плана\|last commit' <<<"$OUT")" 0
@@ -119,6 +130,7 @@ cp "$TMP/plan.keep" "$PLAN"
 # --- SC-AK-2705 — папка снята с диска: план держит замороженная копия ----------------------------------
 mv "$W/docs/tasks" "$TMP/tasks.keep"
 report "SC-AK-2705 — папки нет — одобрение держит копия" "$(approved)" true
+report "SC-AK-2705 — бинарник и движок без папки судят одинаково" "$(guards)" отказ
 printf 'подделка\n' >>"$W/.git/rt-kit/approval/$B/plan.md"
 report "SC-AK-2705 — копия правлена мимо движка — одобрения нет" "$(approved)" false
 

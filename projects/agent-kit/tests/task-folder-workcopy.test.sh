@@ -106,10 +106,10 @@ engine_case() {
 if want engine; then
     report 'SC-AK-2121 — задача взята по папке на диске и остаётся взятой без неё; в индексе папки нет' \
         "$(engine_case taken)" 'true true true'
-    report 'SC-AK-2125 — след считает только коммиты после головы одобрения' "$(engine_case footprint)" 'false true'
-    report 'SC-AK-2126 — разбор, договорённость, ход работы и план держатся без папки' \
+    report 'SC-AK-2625 — след считает только коммиты после головы одобрения' "$(engine_case footprint)" 'false true'
+    report 'SC-AK-2626 — разбор, договорённость, ход работы и план держатся без папки' \
         "$(engine_case outlive)" 'true true true true true'
-    report 'SC-AK-2127 — папка разобрана удалением, работа сдана без записи архива' \
+    report 'SC-AK-2627 — папка разобрана удалением, работа сдана без записи архива' \
         "$(engine_case archived)" 'false true true false'
 fi
 
@@ -205,31 +205,31 @@ if want approval; then
     report 'SC-AK-2122 — правка плана на диске: шаги читают замороженный план' \
         "$(folder_in "$REPO" 'folder.plan("RT-7-probe").includes("правка после")')" 'false'
 
-    # SC-AK-2139 — новое одобрение держит прежнюю голову, пока она предок
+    # SC-AK-2639 — новое одобрение держит прежнюю голову, пока она предок
     commit_in "$REPO" two
     said "$REPO" yes 2099-01-01T00:00:00Z
     OUT="$(flow_in "$REPO" plan-red)"
-    report 'SC-AK-2139 — новое одобрение записано' "$(grep -c 'the approval mark is written' <<< "$OUT")" '1'
-    report 'SC-AK-2139 — новая отметка держит прежнюю голову одобрения' "$(mark_of "$REPO" .head)" "$HEAD_X"
-    report 'SC-AK-2139 — замороженный план — новый' "$(folder_in "$REPO" 'folder.plan("RT-7-probe").includes("правка после")')" 'true'
+    report 'SC-AK-2639 — новое одобрение записано' "$(grep -c 'the approval mark is written' <<< "$OUT")" '1'
+    report 'SC-AK-2639 — новая отметка держит прежнюю голову одобрения' "$(mark_of "$REPO" .head)" "$HEAD_X"
+    report 'SC-AK-2639 — замороженный план — новый' "$(folder_in "$REPO" 'folder.plan("RT-7-probe").includes("правка после")')" 'true'
     FROZEN_SH="$REPO/.git/rt-kit/approval/RT-7-probe/check.sh"
     cp "$FROZEN_SH" "$WORK/check.keep" && printf 'echo done\n' > "$FROZEN_SH"
-    report 'SC-AK-2139 — копия расходится с отпечатками: одобрения нет' "$(approved_in "$REPO")" 'false'
+    report 'SC-AK-2639 — копия расходится с отпечатками: одобрения нет' "$(approved_in "$REPO")" 'false'
     cp "$WORK/check.keep" "$FROZEN_SH"
-    report 'SC-AK-2139 — копия совпала: одобрение есть' "$(approved_in "$REPO")" 'true'
+    report 'SC-AK-2639 — копия совпала: одобрение есть' "$(approved_in "$REPO")" 'true'
     (cd "$REPO" && git reset -q --hard origin/main)
     commit_in "$REPO" three
-    report 'SC-AK-2139 — rebase убрал голову одобрения: одобрения нет' "$(approved_in "$REPO")" 'false'
+    report 'SC-AK-2639 — rebase убрал голову одобрения: одобрения нет' "$(approved_in "$REPO")" 'false'
 
-    # SC-AK-2124 — роли сняты командой дерева: ответ раньше последней записи плана не одобряет
+    # SC-AK-2624 — роли сняты командой дерева: ответ раньше последней записи плана не одобряет
     REPO="$(approval_tree appr-time)"
     mkdir -p "$REPO/.claude/rt-kit" && printf '{"planRolesCommand":"echo none; true"}\n' > "$REPO/.claude/rt-kit/checks.json"
     said "$REPO" no 2020-01-01T00:00:00Z
     OUT="$(flow_in "$REPO" plan-red)"
-    report 'SC-AK-2124 — ответ раньше записи плана: отметки нет' "$(mark_of "$REPO" .answer || echo none)" 'none'
-    report 'SC-AK-2124 — ответа после записи плана нет — отметки ждут окна' "$(grep -c 'no approval mark yet' <<< "$OUT")" '1'
+    report 'SC-AK-2624 — ответ раньше записи плана: отметки нет' "$(mark_of "$REPO" .answer || echo none)" 'none'
+    report 'SC-AK-2624 — ответа после записи плана нет — отметки ждут окна' "$(grep -c 'no approval mark yet' <<< "$OUT")" '1'
     said "$REPO" no 2099-01-01T00:00:00Z
-    report 'SC-AK-2124 — ответ после записи плана: отметка есть' "$(flow_in "$REPO" plan-red | grep -c 'the approval mark is written')" '1'
+    report 'SC-AK-2624 — ответ после записи плана: отметка есть' "$(flow_in "$REPO" plan-red | grep -c 'the approval mark is written')" '1'
 fi
 
 # Одобренный план в дереве вида `workcopy`: plan-red, ход работы на диске, работа шага сделана.
@@ -271,7 +271,7 @@ if want steps; then
         "$(jq -r .check "$REPO/.git/rt-kit/steps/RT-7-probe/1.1.json" 2>/dev/null)" "sh $BRANCH_DIR/check.sh"
     report 'SC-AK-2122 — ход работы отмечен движком' "$(grep -c '^- \[x\] 1.1' "$REPO/$BRANCH_DIR/progress.md")" '1'
 
-    # SC-AK-2142 — команда этапа меряет без плана в HEAD, ветка вида `<type>/<KEY>-<n>`
+    # SC-AK-2642 — команда этапа меряет без плана в HEAD, ветка вида `<type>/<KEY>-<n>`
     REPO="$(tree_of steps-stage '{"flow":{"taskFolder":"workcopy","branch":"type/key-number"}}' feat/AB-1)"
     F="$REPO/docs/tasks/feat/AB-1"
     mkdir -p "$F"
@@ -279,13 +279,13 @@ if want steps; then
     sed -e 's/RT-7/AB-1/; s/RT-7-probe/feat\/AB-1/g' -e "s#$BRANCH_DIR#docs/tasks/feat/AB-1#" "$WORK/plan.keep" > "$F/plan.md"
     printf 'cat result.txt 2>/dev/null || echo notyet\n' > "$F/check.sh"
     said "$REPO" yes 2099-01-01T00:00:00Z
-    report 'SC-AK-2142 — план ветки feat/AB-1 одобрен' "$(flow_in "$REPO" plan-red | grep -c 'the approval mark is written')" '1'
+    report 'SC-AK-2642 — план ветки feat/AB-1 одобрен' "$(flow_in "$REPO" plan-red | grep -c 'the approval mark is written')" '1'
     printf '%s\n' '# Progress' '' '## Steps' '' '- [>] 1.1 Проба сделана' > "$F/progress.md"
     printf 'done\n' > "$REPO/result.txt"
     OUT="$(flow_in "$REPO" step 1)"
-    report 'SC-AK-2142 — этап не называет папку разобранной' "$(grep -c 'taken apart' <<< "$OUT")" '0'
-    report 'SC-AK-2142 — этап меряет шаг замороженного плана' "$(grep -c 'совпало$' <<< "$OUT")" '1'
-    report 'SC-AK-2142 — в истории ветки нет пути папки' "$(git -C "$REPO" log --format=%H -- docs | wc -l | tr -d ' ')" '0'
+    report 'SC-AK-2642 — этап не называет папку разобранной' "$(grep -c 'taken apart' <<< "$OUT")" '0'
+    report 'SC-AK-2642 — этап меряет шаг замороженного плана' "$(grep -c 'совпало$' <<< "$OUT")" '1'
+    report 'SC-AK-2642 — в истории ветки нет пути папки' "$(git -C "$REPO" log --format=%H -- docs | wc -l | tr -d ' ')" '0'
 fi
 
 # Меры хода работы в дереве: «mirrors done».
@@ -302,50 +302,50 @@ progress_in() {
 guard_in() { flow_in "$1" guard <<< "$(input_cmd "$2" Bash "$1")"; }
 
 if want rerun; then
-    # SC-AK-2134 — папка потеряна посреди этапов
+    # SC-AK-2634 — папка потеряна посреди этапов
     REPO="$(approved_tree rerun-lost 3)"
     flow_in "$REPO" step 1.1 > /dev/null
     rm -rf "${REPO:?}/$BRANCH_DIR"
-    report 'SC-AK-2134 — без папки работа стоит на этапах' "$(progress_in "$REPO")" 'true false'
-    report 'SC-AK-2134 — вердикт ждёт шаг 1.2 потерянной папки' "$(cd "$REPO" && node --input-type=module -e "
+    report 'SC-AK-2634 — без папки работа стоит на этапах' "$(progress_in "$REPO")" 'true false'
+    report 'SC-AK-2634 — вердикт ждёт шаг 1.2 потерянной папки' "$(cd "$REPO" && node --input-type=module -e "
         import { stageStep } from '$CHECKS/flow-verdict.mjs';
         import * as git from '$SOURCE_DIR/git.mjs';
         import * as marks from '$SOURCE_DIR/marks.mjs';
         const s = stageStep(git.open(), marks.open(), '$BRANCH_DIR', 'RT-7-probe', null);
         console.log(s?.number, s?.lost);")" '1.2 true'
-    report 'SC-AK-2134 — step на потерянной папке называет restore' "$(flow_in "$REPO" step 1.2 | grep -c 'restore')" '1'
-    report 'SC-AK-2134 — step не называет отката коммита' "$(flow_in "$REPO" step 1.2 | grep -c 'git revert')" '0'
-    report 'SC-AK-2134 — копия оболочкой отказана и называет restore' \
+    report 'SC-AK-2634 — step на потерянной папке называет restore' "$(flow_in "$REPO" step 1.2 | grep -c 'restore')" '1'
+    report 'SC-AK-2634 — step не называет отката коммита' "$(flow_in "$REPO" step 1.2 | grep -c 'git revert')" '0'
+    report 'SC-AK-2634 — копия оболочкой отказана и называет restore' \
         "$(guard_in "$REPO" "cp -r .git/rt-kit/approval/RT-7-probe $BRANCH_DIR" | grep -c 'restore')" '1'
-    report 'SC-AK-2134 — вызов restore проверка пропускает' \
+    report 'SC-AK-2634 — вызов restore проверка пропускает' \
         "$(guard_in "$REPO" "node $CHECKS/task-flow-script.mjs restore" | wc -w | tr -d ' ')" '0'
     OUT="$(flow_in "$REPO" restore)"
-    report 'SC-AK-2134 — restore вернул папку из замороженной копии' \
+    report 'SC-AK-2634 — restore вернул папку из замороженной копии' \
         "$(cmp -s "$REPO/$BRANCH_DIR/check.sh" "$REPO/.git/rt-kit/approval/RT-7-probe/check.sh" && cmp -s "$REPO/$BRANCH_DIR/plan.md" "$REPO/.git/rt-kit/approval/RT-7-probe/plan.md" && echo same)" 'same'
-    report 'SC-AK-2134 — ход работы по зелёным отметкам' \
+    report 'SC-AK-2634 — ход работы по зелёным отметкам' \
         "$(grep -E '^- \[[ x>]\] 1\.[0-9]' "$REPO/$BRANCH_DIR/progress.md" | cut -c1-9 | tr '\n' '|')" '- [x] 1.1|- [>] 1.2|- [ ] 1.3|'
-    report 'SC-AK-2134 — после restore этап меряется снова' "$(progress_in "$REPO")" 'true false'
-    report 'SC-AK-2134 — restore на стоящей папке отказан' "$(flow_in "$REPO" restore | grep -c 'stands on disk')" '1'
+    report 'SC-AK-2634 — после restore этап меряется снова' "$(progress_in "$REPO")" 'true false'
+    report 'SC-AK-2634 — restore на стоящей папке отказан' "$(flow_in "$REPO" restore | grep -c 'stands on disk')" '1'
 
-    # SC-AK-2131 — повтор перед PR читает замороженную копию
+    # SC-AK-2631 — повтор перед PR читает замороженную копию
     REPO="$(approved_tree rerun-pr)"
     flow_in "$REPO" step 1.1 > /dev/null
     rm -rf "${REPO:?}/$BRANCH_DIR"
     OUT="$(flow_in "$REPO" step --done --pr)"
-    report 'SC-AK-2131 — повтор перед PR: шаг совпал по скрипту копии' "$(grep -c 'steps re-measured 1, matched 1' <<< "$OUT")" '1'
-    report 'SC-AK-2131 — после повтора скрипта на диске нет' "$([ -e "$REPO/$BRANCH_DIR" ] && echo есть || echo нет)" 'нет'
-    report 'SC-AK-2131 — запись прогона снята' "$([ -e "$REPO/.git/rt-kit-restored.json" ] && echo есть || echo нет)" 'нет'
+    report 'SC-AK-2631 — повтор перед PR: шаг совпал по скрипту копии' "$(grep -c 'steps re-measured 1, matched 1' <<< "$OUT")" '1'
+    report 'SC-AK-2631 — после повтора скрипта на диске нет' "$([ -e "$REPO/$BRANCH_DIR" ] && echo есть || echo нет)" 'нет'
+    report 'SC-AK-2631 — запись прогона снята' "$([ -e "$REPO/.git/rt-kit-restored.json" ] && echo есть || echo нет)" 'нет'
 
-    # SC-AK-2135 — повтор держит замену проверки
+    # SC-AK-2635 — повтор держит замену проверки
     REPO="$(approved_tree rerun-replaced)"
     rm -f "$REPO/result.txt"
     printf '\n## Decisions along the way\n\n- **Проверка шага 1.1 заменена:** `echo done` → /^done$/\n' >> "$REPO/$BRANCH_DIR/progress.md"
     flow_in "$REPO" step 1.1 > /dev/null
-    report 'SC-AK-2135 — отметка шага по замене' "$(jq -r .check "$REPO/.git/rt-kit/steps/RT-7-probe/1.1.json" 2>/dev/null)" 'echo done'
+    report 'SC-AK-2635 — отметка шага по замене' "$(jq -r .check "$REPO/.git/rt-kit/steps/RT-7-probe/1.1.json" 2>/dev/null)" 'echo done'
     rm -rf "${REPO:?}/$BRANCH_DIR"
-    report 'SC-AK-2135 — повтор меряет шаг заменой' "$(flow_in "$REPO" step --done --pr | grep -c 'steps re-measured 1, matched 1')" '1'
+    report 'SC-AK-2635 — повтор меряет шаг заменой' "$(flow_in "$REPO" step --done --pr | grep -c 'steps re-measured 1, matched 1')" '1'
 
-    # SC-AK-2135 — оборванный прогон: снят только свой файл
+    # SC-AK-2635 — оборванный прогон: снят только свой файл
     mkdir -p "$REPO/$BRANCH_DIR"
     cp "$REPO/.git/rt-kit/approval/RT-7-probe/check.sh" "$REPO/$BRANCH_DIR/check.sh"
     printf 'заметка\n' > "$REPO/$BRANCH_DIR/note.txt"
@@ -354,11 +354,11 @@ if want rerun; then
     jq -n --arg root "$ROOT" --arg f "$BRANCH_DIR" --arg s "$SUM" \
         '{pid: 999999, root: $root, folder: $f, frozen: true, files: {($f + "/check.sh"): [$s]}}' > "$REPO/.git/rt-kit-restored.json"
     flow_in "$REPO" states > /dev/null
-    report 'SC-AK-2135 — обрыв: свой скрипт снят' "$([ -e "$REPO/$BRANCH_DIR/check.sh" ] && echo есть || echo нет)" 'нет'
-    report 'SC-AK-2135 — обрыв: файл человека остался' "$([ -e "$REPO/$BRANCH_DIR/note.txt" ] && echo есть || echo нет)" 'есть'
-    report 'SC-AK-2135 — папка с файлом человека не разобрана' "$(folder_in "$REPO" 'folder.gone("RT-7-probe")')" 'false'
+    report 'SC-AK-2635 — обрыв: свой скрипт снят' "$([ -e "$REPO/$BRANCH_DIR/check.sh" ] && echo есть || echo нет)" 'нет'
+    report 'SC-AK-2635 — обрыв: файл человека остался' "$([ -e "$REPO/$BRANCH_DIR/note.txt" ] && echo есть || echo нет)" 'есть'
+    report 'SC-AK-2635 — папка с файлом человека не разобрана' "$(folder_in "$REPO" 'folder.gone("RT-7-probe")')" 'false'
     rm -rf "${REPO:?}/$BRANCH_DIR"
-    report 'SC-AK-2135 — пустая папка разобрана' "$(folder_in "$REPO" 'folder.gone("RT-7-probe")')" 'true'
+    report 'SC-AK-2635 — пустая папка разобрана' "$(folder_in "$REPO" 'folder.gone("RT-7-probe")')" 'true'
 fi
 
 # Дерево вида `workcopy` с разложенной проверкой связей: `a.mjs` импортирует `b.mjs` в main.
@@ -398,13 +398,13 @@ approve_here() {
 coupling_code() { (cd "$1" && node tools/check-coupling.mjs --base=origin/main > "$WORK/coupling.out" 2>&1; echo $?); }
 
 if want coupling; then
-    # SC-AK-2140 — проверка связей читает одобренный план из замороженной копии
+    # SC-AK-2640 — проверка связей читает одобренный план из замороженной копии
     REPO="$(coupling_tree coupling-named)"
     approve_here "$REPO"
     (cd "$REPO" && printf "import './b.mjs';\nimport './c.mjs';\n" > libs/a.mjs && "${G[@]}" commit -qam 'feat: a читает c')
     rm -rf "${REPO:?}/$BRANCH_DIR"
-    report 'SC-AK-2140 — рост, названный замороженным планом, проходит' "$(coupling_code "$REPO")" '0'
-    report 'SC-AK-2140 — движок не находит расхождений с решением плана' "$(cd "$REPO" && node --input-type=module -e "
+    report 'SC-AK-2640 — рост, названный замороженным планом, проходит' "$(coupling_code "$REPO")" '0'
+    report 'SC-AK-2640 — движок не находит расхождений с решением плана' "$(cd "$REPO" && node --input-type=module -e "
         import { gaps } from '$ASSETS/task-flow/measure/design.mjs';
         import * as git from '$SOURCE_DIR/git.mjs';
         import * as design from '$SOURCE_DIR/design.mjs';
@@ -413,26 +413,26 @@ if want coupling; then
         const s = { git: git.open(), design: design.open(), coupling: coupling.open(), folder: folder.open() };
         console.log(s.design.rows(s.folder.plan('RT-7-probe')).state, gaps(s)().length);")" 'table 0'
     (cd "$REPO" && printf "import './c.mjs';\n" > libs/e.mjs && "${G[@]}" commit -qam 'feat: e читает c')
-    report 'SC-AK-2140 — рост, не названный планом, отказан' "$(coupling_code "$REPO")" '1'
-    report 'SC-AK-2140 — отказ называет рост' "$(grep -q 'libs/e.mjs.*0 → 1' "$WORK/coupling.out" && echo есть)" 'есть'
+    report 'SC-AK-2640 — рост, не названный планом, отказан' "$(coupling_code "$REPO")" '1'
+    report 'SC-AK-2640 — отказ называет рост' "$(grep -q 'libs/e.mjs.*0 → 1' "$WORK/coupling.out" && echo есть)" 'есть'
 
     REPO="$(coupling_tree coupling-head)"
     (cd "$REPO" && printf "import './b.mjs';\nimport './c.mjs';\n" > libs/a.mjs && "${G[@]}" commit -qam 'feat: a читает c до плана')
     printf '# Plan\n\nсвязи не растут\n' > "$REPO/$BRANCH_DIR/plan.md"
     approve_here "$REPO"
-    report 'SC-AK-2140 — код головы одобрения стоит до плана' "$(coupling_code "$REPO")" '0'
+    report 'SC-AK-2640 — код головы одобрения стоит до плана' "$(coupling_code "$REPO")" '0'
 
-    # SC-AK-2143 — прогноз читает план из копии и момент разбора из отметки
+    # SC-AK-2643 — прогноз читает план из копии и момент разбора из отметки
     REPO="$(approved_tree coupling-forecast)"
     flow_in "$REPO" step 1.1 > /dev/null
     rm -rf "${REPO:?}/$BRANCH_DIR"
-    report 'SC-AK-2143 — мера разбора папки выполнена' "$(folder_in "$REPO" 'folder.archived("RT-7-probe") !== null')" 'true'
-    report 'SC-AK-2143 — прогноз: план из копии, момент разбора из отметки' "$(cd "$REPO" && node --input-type=module -e "
+    report 'SC-AK-2643 — мера разбора папки выполнена' "$(folder_in "$REPO" 'folder.archived("RT-7-probe") !== null')" 'true'
+    report 'SC-AK-2643 — прогноз: план из копии, момент разбора из отметки' "$(cd "$REPO" && node --input-type=module -e "
         import { historyOf } from '$CHECKS/flow-forecast.mjs';
         const h = historyOf(process.cwd(), 'docs/tasks');
         console.log(h.plan('RT-7-probe')?.includes('Проба сделана'), Number.isFinite(h.removedAt('RT-7-probe')));")" 'true true'
     OUT="$(cd "$REPO" && RT_FLOW_RECORDS="$WORK/records" node "$CHECKS/task-flow-script.mjs" forecast --days 30 2>&1; echo "exit $?")"
-    report 'SC-AK-2143 — прогноз отвечает и его вывод не пуст' "$(tail -1 <<< "$OUT")|$(($(wc -l <<< "$OUT") > 1))" 'exit 0|1'
+    report 'SC-AK-2643 — прогноз отвечает и его вывод не пуст' "$(tail -1 <<< "$OUT")|$(($(wc -l <<< "$OUT") > 1))" 'exit 0|1'
 fi
 
 if want action; then

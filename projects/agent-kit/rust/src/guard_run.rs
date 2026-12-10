@@ -8,7 +8,7 @@ use std::{cell::OnceCell, fs, path::{Path, PathBuf}, process::{Command, Stdio}};
 use regex::Regex;
 use serde_json::Value;
 
-use crate::{approval, flow_model::Model, flow_syntax::Flow, guard_rules::{self, Call, Ctx, Verdict}, merge_block::{self, Merge}, owner_words, places::Places};
+use crate::{approval, flow_model::Model, flow_syntax::Flow, guard_rules::{self, Call, Ctx, Verdict}, merge_block::{self, Merge}, owner_words, places::Places, tree_profile::TreeProfile};
 
 const OVERRIDE: &str = ".claude/rt-kit/overrides/task-flow/flow.js";
 
@@ -58,12 +58,12 @@ pub fn call_of(input: &Value, root: &str) -> Option<Call> {
 }
 
 /// The merge in progress of a reviewed base, as `reviewedMerge`: every merged head lies in the remote
-/// main branch or in the remote branch of an epic a plan committed at HEAD names.
-pub fn reviewed_merge(root: &str, git_dir: &Path, plans_dir: &str) -> Option<Merge> {
+/// base branch or in the remote branch of an epic a plan committed at HEAD names.
+pub fn reviewed_merge(root: &str, git_dir: &Path, plans_dir: &str, base: &str) -> Option<Merge> {
     let heads: Vec<String> = fs::read_to_string(git_dir.join("MERGE_HEAD")).ok()?.split('\n').map(|l| l.trim().to_string()).filter(|l| !l.is_empty()).collect();
     if heads.is_empty() { return None; }
     let holds = |r: &str| heads.iter().all(|h| ok(root, &["merge-base", "--is-ancestor", h, r]));
-    let mains: Vec<String> = git(root, &["symbolic-ref", "-q", "refs/remotes/origin/HEAD"]).filter(|s| !s.is_empty()).into_iter().chain(["refs/remotes/origin/main".to_string()]).collect();
+    let mains: Vec<String> = git(root, &["symbolic-ref", "-q", "refs/remotes/origin/HEAD"]).filter(|s| !s.is_empty()).into_iter().chain([base.to_string()]).collect();
     let epics = || {
         let named = git(root, &["grep", "-h", "-E", r"\*\*(Ветка эпика|Epic branch):\*\*", "HEAD", "--", &format!("{plans_dir}/*.md")]).unwrap_or_default();
         Regex::new(r"\*\*(?:Ветка эпика|Epic branch):\*\*\s*`([^`]+)`").expect("epic").captures_iter(&named).map(|c| format!("refs/remotes/origin/{}", &c[1])).collect::<Vec<_>>()
@@ -108,11 +108,15 @@ pub fn judge(input: &Value, places: &Places, model: &Model) -> Option<Verdict> {
     let env = |k: &str, d: &str| std::env::var(k).ok().filter(|v| !v.is_empty()).unwrap_or_else(|| d.into());
     let (tasks_dir, plans_dir) = (env("RT_FLOW_TASKS_DIR", "docs/tasks"), env("RT_FLOW_PLANS_DIR", "docs/plans"));
     let transcript = input.get("transcript_path").and_then(Value::as_str).filter(|t| !t.is_empty()).map(String::from).or_else(|| std::env::var("RT_FLOW_TRANSCRIPT").ok()).unwrap_or_default();
-    let task = Regex::new(r"^([A-Z]+-\d+)-").expect("task").captures(&branch).map_or(branch.clone(), |c| c[1].to_string());
+    let profile = TreeProfile::read(Path::new(root));
+    let own = profile.task_key(&branch);
+    let task = own.clone().unwrap_or_else(|| branch.clone());
+    // In a tree of branches `fix/RT-7` the folder of the branch is the one task folder, a level deeper.
+    let own_folder = profile.typed.then(|| own.as_ref().map_or(String::new(), |_| format!("{tasks_dir}/{branch}")));
     let legacy = match model.words.get("legacyBranches") { Some(Flow::List(l)) => l.iter().filter_map(|b| b.as_str().map(String::from)).collect(), _ => Vec::new() };
     let states: Vec<String> = model.states.iter().filter_map(|(_, s)| s.get("title").and_then(Flow::as_str).map(String::from)).collect();
     let merge: OnceCell<Option<Merge>> = OnceCell::new();
-    let merged = || merge.get_or_init(|| reviewed_merge(root, &places.git_dir, &plans_dir)).as_ref();
+    let merged = || merge.get_or_init(|| reviewed_merge(root, &places.git_dir, &plans_dir, &profile.remote_base())).as_ref();
     let dirs: OnceCell<Vec<PathBuf>> = OnceCell::new();
     let read = |p: &str| fs::read_to_string(Path::new(root).join(p)).ok();
     let committed = |p: &str| git(root, &["log", "--diff-filter=AM", "--format=%H", "-1", "HEAD", "--", p]).filter(|s| !s.is_empty()).and_then(|sha| git(root, &["show", &format!("{sha}:{p}")]));
@@ -123,9 +127,9 @@ pub fn judge(input: &Value, places: &Places, model: &Model) -> Option<Verdict> {
     let index = |s: &str| states.iter().position(|t| t == s).map_or(-1, |i| i as i64 + 1);
     let resolves = |c: &Call| merge_block::resolves_block(&c.tool, &c.path, &c.edits, merged(), read(&c.path).as_deref());
     let side = |paths: &[Option<String>]| merge_block::chooses_side(paths, merged());
-    let key = Regex::new(r"^([A-Z]+)-\d+").expect("key").captures(&branch).map(|c| c[1].to_string());
+    let key = own.as_deref().or(Some(branch.as_str())).and_then(|b| Regex::new(r"^([A-Z]+)-\d+").expect("key").captures(b).map(|c| c[1].to_string()));
     let ctx = Ctx {
-        branch: branch.clone(), key, tasks_dir, plans_dir: plans_dir.clone(), marks_dir, override_path: OVERRIDE.into(), legacy,
+        branch: branch.clone(), key, tasks_dir, plans_dir: plans_dir.clone(), marks_dir, override_path: OVERRIDE.into(), legacy, own_folder,
         read: &read, committed: &committed, approval_fault: &fault, is_record: &record, owner_last: &last, state_index: &index, resolves: &resolves, chooses_side: &side,
     };
     Some(guard_rules::judge_call(&call, &ctx))

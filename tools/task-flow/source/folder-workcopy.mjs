@@ -1,4 +1,4 @@
-// rt-kit v0.44.0 · task-flow/source/folder-workcopy.mjs · eee858de487c · правится надстройкой, не здесь
+// rt-kit v0.50.0 · task-flow/source/folder-workcopy.mjs · eee858de487c · правится надстройкой, не здесь
 /**
  * The reads of a task folder that lives in the working copy only, `flow.taskFolder: "workcopy"`: no
  * commit of the branch adds it. The folder is read from disk; the approved plan from the frozen copy

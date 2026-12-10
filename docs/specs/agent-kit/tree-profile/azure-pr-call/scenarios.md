@@ -1,6 +1,6 @@
 # Scenarios — the PR call on Azure DevOps
 
-SC-AK-2137 of the task folder spec keeps its promise for `gh`; this spec adds `az` and the MCP tool by
+SC-AK-2637 of the task folder spec keeps its promise for `gh`; this spec adds `az` and the MCP tool by
 SC-AK-2202.
 
 ### SC-AK-2151 — the reader takes an `az` opening apart
@@ -31,7 +31,7 @@ Then they pass without a changed expectation
 
 Covered: `projects/agent-kit/tests/azure-pr-call.test.sh`.
 
-### SC-AK-2154 — the MCP tool is guarded like `az`
+### SC-AK-2654 — the MCP tool is guarded like `az`
 
 Given an Azure tree and a branch whose base is not merged into it
 When the agent calls `mcp__azure-devops__repo_pull_request_write` with `action: create` into the base
@@ -39,7 +39,7 @@ Then the delivery guard refuses it with the same reason it gives `az repos pr cr
 
 Covered: `projects/agent-kit/tests/azure-pr-call.test.sh`.
 
-### SC-AK-2155 — the completed status merges
+### SC-AK-2655 — the completed status merges
 
 Given an Azure tree and an open PR 12 whose run on the tip is red
 When `az repos pr update --id 12 --status completed` runs
@@ -47,7 +47,7 @@ Then it is refused as a merge over a red run
 
 Covered: `projects/agent-kit/tests/azure-pr-call.test.sh`.
 
-### SC-AK-2156 — the leave of draft and the other updates
+### SC-AK-2656 — the leave of draft and the other updates
 
 Given an Azure tree and a draft PR 12 that conflicts with its base and has a red run on its tip
 When `az repos pr update --id 12 --draft false` runs
@@ -60,7 +60,7 @@ Then neither is judged as a merge or as the leave of draft
 
 Covered: `projects/agent-kit/tests/azure-pr-call.test.sh`.
 
-### SC-AK-2157 — a title without a number with its work item
+### SC-AK-2657 — a title without a number with its work item
 
 Given an Azure tree on the branch `fix/RT-7`
 When `az repos pr create --target-branch develop --title '[Fix] text' --work-items 7` runs
@@ -68,7 +68,7 @@ Then no refusal names the title or the task number
 
 Covered: `projects/agent-kit/tests/azure-pr-call.test.sh`.
 
-### SC-AK-2158 — a PR without a linked work item is refused
+### SC-AK-2658 — a PR without a linked work item is refused
 
 Given an Azure tree on the branch `fix/RT-7`
 When `az repos pr create --target-branch develop --title '[Fix] text'` runs, or the MCP create without
@@ -77,7 +77,7 @@ Then the opening is refused, and the move names `--work-items 7`
 
 Covered: `projects/agent-kit/tests/azure-pr-call.test.sh`.
 
-### SC-AK-2159 — a work item of another number is refused
+### SC-AK-2659 — a work item of another number is refused
 
 Given an Azure tree on the branch `fix/RT-7`
 When the PR opens with `--work-items 8`, and with `--work-items 7 8`
@@ -85,7 +85,7 @@ Then each opening is refused and names the branch number 7 and the linked number
 
 Covered: `projects/agent-kit/tests/azure-pr-call.test.sh`.
 
-### SC-AK-2168 — the folder refusals fire on an `az` and an MCP opening
+### SC-AK-2668 — the folder refusals fire on an `az` and an MCP opening
 
 Given an Azure tree with `flow.taskFolder: "workcopy"`, `flow.base: "develop"`, the folder of the branch
 on disk, and a plan that names an unmerged directory under `proposed/`
@@ -94,7 +94,7 @@ Then each is refused for the folder on disk and for the unmerged agreement, as `
 
 Covered: `projects/agent-kit/tests/azure-pr-call.test.sh`.
 
-### SC-AK-2174 — no merge author on Azure
+### SC-AK-2674 — no merge author on Azure
 
 Given an Azure tree whose profile names `RT_COMMIT_EMAIL`, and an open PR 12 with a green run on its tip
 When `az repos pr update --id 12 --status completed` runs without any author
@@ -102,7 +102,7 @@ Then no refusal names the merge author
 
 Covered: `projects/agent-kit/tests/azure-pr-call.test.sh`.
 
-### SC-AK-2175 — auto-complete is a merge
+### SC-AK-2675 — auto-complete is a merge
 
 Given an Azure tree and an open PR 12 whose run on the tip is red
 When `az repos pr update --id 12 --auto-complete true` runs, `az repos pr create … --auto-complete true`
@@ -111,7 +111,7 @@ Then each is refused as a merge over a red run
 
 Covered: `projects/agent-kit/tests/azure-pr-call.test.sh`.
 
-### SC-AK-2177 — the MCP `action` gives the action
+### SC-AK-2677 — the MCP `action` gives the action
 
 Given MCP calls with `action` `create`, `update` with only a title, `update_reviewers` with
 `reviewerAction: add`, and `vote`
@@ -120,7 +120,7 @@ Then the actions are open, other edit, set reviewer and none; the `vote` call is
 
 Covered: `projects/agent-kit/tests/azure-pr-call.test.sh`.
 
-### SC-AK-2178 — `sourceRefName` gives the head
+### SC-AK-2678 — `sourceRefName` gives the head
 
 Given an MCP create with `sourceRefName: "refs/heads/fix/RT-7"`
 When the reader takes it apart
@@ -128,7 +128,7 @@ Then the head is `fix/RT-7`
 
 Covered: `projects/agent-kit/tests/azure-pr-call.test.sh`.
 
-### SC-AK-2179 — `targetRefName` gives the base
+### SC-AK-2679 — `targetRefName` gives the base
 
 Given an MCP create with `targetRefName: "refs/heads/develop"`, and an MCP update with the same
 When the reader takes them apart
@@ -136,7 +136,7 @@ Then the base of each is `develop`
 
 Covered: `projects/agent-kit/tests/azure-pr-call.test.sh`.
 
-### SC-AK-2180 — `workItems` gives the linked work items
+### SC-AK-2680 — `workItems` gives the linked work items
 
 Given an MCP create with `workItems: "7"`, and one with `workItems: "7 8"`
 When the reader takes them apart
@@ -144,7 +144,7 @@ Then the linked work items are 7, and 7 and 8
 
 Covered: `projects/agent-kit/tests/azure-pr-call.test.sh`.
 
-### SC-AK-2181 — `title` and `description` give the title and the body
+### SC-AK-2681 — `title` and `description` give the title and the body
 
 Given an MCP create with `title: "[Fix] x"` and a `description` of two lines
 When the reader takes it apart
@@ -152,7 +152,7 @@ Then the title is `[Fix] x` and the body is the two lines
 
 Covered: `projects/agent-kit/tests/azure-pr-call.test.sh`.
 
-### SC-AK-2182 — `isDraft` gives the draft and the leave of draft
+### SC-AK-2682 — `isDraft` gives the draft and the leave of draft
 
 Given an MCP create with `isDraft: true`, one without it, an MCP update with `isDraft: false` and one
 without it
@@ -162,7 +162,7 @@ other edit
 
 Covered: `projects/agent-kit/tests/azure-pr-call.test.sh`.
 
-### SC-AK-2183 — the arguments outside the delivery give no part
+### SC-AK-2683 — the arguments outside the delivery give no part
 
 Given an MCP create with `repositoryId`, `project` and `labels`, and an MCP update with
 `mergeStrategy`, `deleteSourceBranch`, `transitionWorkItems` and `bypassReason`
@@ -171,7 +171,7 @@ Then none of these arguments changes a part of the call
 
 Covered: `projects/agent-kit/tests/azure-pr-call.test.sh`.
 
-### SC-AK-2187 — `status: "Abandoned"` is no merge and no leave of draft
+### SC-AK-2687 — `status: "Abandoned"` is no merge and no leave of draft
 
 Given an Azure tree and an open draft PR 12 whose run on the tip is red
 When the MCP call `action: update`, `pullRequestId: 12`, `status: "Abandoned"` is made
@@ -179,7 +179,7 @@ Then no condition of a merge or of the leave of draft refuses it
 
 Covered: `projects/agent-kit/tests/azure-pr-call.test.sh`.
 
-### SC-AK-2188 — `update_reviewers` sets a reviewer
+### SC-AK-2688 — `update_reviewers` sets a reviewer
 
 Given the MCP call `action: update_reviewers`, `pullRequestId: 12`, `reviewerAction: add`,
 `reviewerIds: ["owner-id"]`, and `az repos pr reviewer add --id 12 --reviewers owner`
@@ -188,7 +188,7 @@ Then each is set reviewer with its reviewer, and the class is `set_reviewer`
 
 Covered: `projects/agent-kit/tests/azure-pr-call.test.sh`.
 
-### SC-AK-2189 — `bypassPolicy` is refused
+### SC-AK-2689 — `bypassPolicy` is refused
 
 Given an Azure tree and an open PR 12 whose run on the tip is green
 When the MCP call `action: update`, `pullRequestId: 12`, `bypassPolicy: true` is made, with and without

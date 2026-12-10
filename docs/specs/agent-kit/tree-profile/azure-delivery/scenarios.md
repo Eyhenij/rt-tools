@@ -27,7 +27,7 @@ the third names item 8; `az` receives no update
 
 Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
-### SC-AK-2160 — the body sample closes the work item
+### SC-AK-2660 — the body sample closes the work item
 
 Given an Azure tree with the task key `RT` after `agent-kit sync`
 When the laid-out pattern `git-workflow-pr-body` is read
@@ -35,7 +35,7 @@ Then its body sample carries the line `Closes AB#<id>` and names `<id>` as the n
 
 Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
-### SC-AK-2161 — a running head run holds the turn
+### SC-AK-2661 — a running head run holds the turn
 
 Given an Azure tree, an open PR, and a stand-in `az pipelines runs list` that answers a run
 `inProgress` on the head commit, a run `postponed` on it in a second tree, and a failed run on an older
@@ -46,7 +46,7 @@ Then the turn is held for the head run, the move names a loop that polls `az pip
 
 Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
-### SC-AK-2162 — a red head run holds until it is read
+### SC-AK-2662 — a red head run holds until it is read
 
 Given an Azure tree and a head run that ended `failed`, a second tree with `partiallySucceeded`, and a
 third with `canceled`
@@ -56,7 +56,7 @@ a `succeeded` head run holds nothing
 
 Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
-### SC-AK-2163 — the states of a type are read with `6.0`
+### SC-AK-2663 — the states of a type are read with `6.0`
 
 Given an Azure tree and a stand-in `az` that fails on `--api-version 6.0-preview.1`
 When the engine reads a work item and maps its state
@@ -68,7 +68,7 @@ Then the measure names the refusal of the client on its line `hosting:`
 
 Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
-### SC-AK-2164 — `release` is a branch type
+### SC-AK-2664 — `release` is a branch type
 
 Given a tree with `flow.branch: "type/key-number"` and the branch of the type `release`, the key `RT`
 and the number 7
@@ -77,7 +77,7 @@ Then each reads the task `RT-7` and the folder `docs/tasks/<type>/<KEY>-<n>` wit
 
 Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
-### SC-AK-2165 — the layout of an Azure tree needs no skip
+### SC-AK-2665 — the layout of an Azure tree needs no skip
 
 Given a tree with `variants.host: "azure"`, `flow.epics: false` and an empty `skip`
 When `agent-kit sync` runs
@@ -86,7 +86,7 @@ with an Azure form is laid out under its common name, and the task folders modul
 
 Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
-### SC-AK-2166 — a caller of a silent resource stays silent
+### SC-AK-2666 — a caller of a silent resource stays silent
 
 Given an Azure tree laid out without the run of the main branch and the queue audit
 When the session starts and the guards that call them run
@@ -94,7 +94,7 @@ Then no line names a missing file, and no call is refused for it
 
 Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
-### SC-AK-2167 — a task is created on Azure Boards
+### SC-AK-2667 — a task is created on Azure Boards
 
 Given an Azure tree with `flow.key: "RT"`, `flow.area`, `flow.iteration`, `flow.assignee`, and a
 stand-in `az` that issues the id 7
@@ -109,7 +109,7 @@ Then it fails, names 7 and says not to create the task again
 
 Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
-### SC-AK-2169 — GitLab is refused by the profile check
+### SC-AK-2669 — GitLab is refused by the profile check
 
 Given a tree with `variants.host: "gitlab"`
 When `agent-kit sync` runs
@@ -118,7 +118,7 @@ Then `flowFault` refuses before the first file and names `variants.host` with `g
 
 Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
-### SC-AK-2170 — a nested task folder is seen
+### SC-AK-2670 — a nested task folder is seen
 
 Given a tree with `flow.branch: "type/key-number"`, the folder `docs/tasks/fix/RT-7` with a plan whose
 step is marked done without its check, and the type directory `docs/tasks/<type>/` itself
@@ -128,7 +128,7 @@ not read as a task folder
 
 Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
-### SC-AK-2171 — a sample Azure tree passes delivery
+### SC-AK-2671 — a sample Azure tree passes delivery
 
 Given a tree with the base `develop`, the branch `fix/AB-1`, no epics, the task folder in the working
 copy, Azure DevOps through a stand-in `az`, and no file of its own besides the config
@@ -138,16 +138,16 @@ a `Resolved` state, and the read of the head runs; the turn is released as the e
 
 Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
-### SC-AK-2172 — no call of `gh` in an Azure tree
+### SC-AK-2672 — no call of `gh` in an Azure tree
 
-Given the run of SC-AK-2171 with a stand-in `gh` that records every call
+Given the run of SC-AK-2671 with a stand-in `gh` that records every call
 When the scenario ends, a session starts, the push sign is taken, and the outcomes of PRs and the
 merges are read for the metrics
 Then the record of `gh` is empty, and the two metric reads answer "nobody to ask"
 
 Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
-### SC-AK-2173 — the state a move word writes
+### SC-AK-2673 — the state a move word writes
 
 Given an Azure tree whose process has the `Resolved` states `Resolved`, `For review` and `Review
 approved` in that order, and `flow.states: {"in-review": "For review"}`
@@ -160,7 +160,7 @@ Then the move refuses, names `Closed`, `Completed` and `in-review`, and `az` rec
 
 Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
-### SC-AK-2176 — a work item state update is a card move
+### SC-AK-2676 — a work item state update is a card move
 
 Given an Azure tree
 When the parse of actions reads `az boards work-item update --id 7 --state Active`
@@ -168,7 +168,7 @@ Then it gives the class `task_move` and no other class of delivery
 
 Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
-### SC-AK-2184 — the pipelines whose runs count
+### SC-AK-2684 — the pipelines whose runs count
 
 Given an Azure tree without `flow.pipeline`, a failed head run of pipeline 5 and a succeeded one of
 pipeline 2
@@ -177,7 +177,7 @@ Then the failed run holds the turn; with `flow.pipeline: 2` it holds nothing
 
 Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
-### SC-AK-2185 — a wrong Azure field refuses the layout
+### SC-AK-2685 — a wrong Azure field refuses the layout
 
 Given an Azure tree with, in turn, `flow.states: {"review": "For review"}`, `flow.states: {"in-review":
 3}`, `flow.pipeline: "ci"`, `flow.pipeline: 0`, `flow.area: 5`, `flow.key: "rt"` and `flow.key: "R2"`
@@ -186,7 +186,7 @@ Then the layout refuses each time and names the field
 
 Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
-### SC-AK-2186 — the task answer on Azure
+### SC-AK-2686 — the task answer on Azure
 
 Given an Azure tree, work item 7 of the project of `origin` without an area, with a title that does not
 carry 7
@@ -195,7 +195,7 @@ Then the answer has `numbered: true` and `onBoard: true`
 
 Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
-### SC-AK-2192 — the Azure PR pattern names the category title and the work item
+### SC-AK-2692 — the Azure PR pattern names the category title and the work item
 
 Given an Azure tree after `agent-kit sync`
 When the laid-out pattern `git-workflow-pr` is read

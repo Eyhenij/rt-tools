@@ -1,4 +1,4 @@
-// rt-kit v0.44.0 · task-flow/source/frozen.mjs · 5fee1d33d3bf · правится надстройкой, не здесь
+// rt-kit v0.50.0 · task-flow/source/frozen.mjs · 5fee1d33d3bf · правится надстройкой, не здесь
 /**
  * The frozen copy of a task folder that lives in the working copy only: the files `plan-red` froze
  * at the approval, kept inside the marks directory at `rt-kit/approval/<branch>/`, the branch name

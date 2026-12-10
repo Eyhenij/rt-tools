@@ -62,7 +62,7 @@ Every rule below is about an Azure tree unless it names another.
   state of the category `Completed`, `Closed` among them, is closed. SC-AK-2223.
 - **On Azure the task is always numbered, it is in the queue when it exists in the project of `origin`,
   and it is assigned when it has `System.AssignedTo`.** The id is the item itself, so `numbered` is true;
-  an area is not asked; any account counts as the assignee. SC-AK-2186, SC-AK-2203.
+  an area is not asked; any account counts as the assignee. SC-AK-2686, SC-AK-2203.
 - **A refusal about a work item on Azure names the command of `az` that shows or fixes it.**
   `az boards work-item show --id <n>` to read it, `az boards work-item update --id <n> --assigned-to
   <account>` to assign it; never `npm run check:board`, which is silent here. SC-AK-2203.
@@ -81,9 +81,9 @@ Every rule below is about an Azure tree unless it names another.
   not exist, refuses and names the word and the category or the item; the card stays. SC-AK-2150.
 - **A move writes the state the tree names for its move word in `flow.states`, or else the first state
   of the category in the process order.** A named state of another category refuses the move and names
-  the state, its category and the move word. SC-AK-2173.
+  the state, its category and the move word. SC-AK-2673.
 - **`az boards work-item update --state` is a card move.** The parse of actions gives it the class
-  `task_move`, as `npm run task:move`, and nothing else judges it. SC-AK-2176.
+  `task_move`, as `npm run task:move`, and nothing else judges it. SC-AK-2676.
 - **The MCP call `mcp__<any server key>__wit_work_item_write` with `action: update` and an update of
   `/fields/System.State` is a card move.** It is classed as `task_move` and judged by nothing else. The
   same tool without an update of the state, and the other MCP tools that write a work item, are out of
@@ -96,14 +96,14 @@ Every rule below is about an Azure tree unless it names another.
   the iteration and the assignee are `flow.area`, `flow.iteration` and `flow.assignee` where the tree
   names them. The body carries no line of an epic and no line of work outside one. The command prints
   only the branch line `<kind>/<KEY>-<id>`: the kind from `--kind`, the key from the task key, the id
-  the hosting issued. SC-AK-2167.
+  the hosting issued. SC-AK-2667.
 - **The task key of an Azure tree is `flow.key`, or else `board.taskKey` of `.claude/rt-kit/checks.json`
-  as today.** SC-AK-2167, SC-AK-2222.
+  as today.** SC-AK-2667, SC-AK-2222.
 - **`--kind` is required on Azure and is one of the branch types.** Without it, or with another word,
   the command refuses before `az` is called and lists the types. SC-AK-2204.
 - **A creation is confirmed by the answer of the work queue helper.** An item the helper does not find
   after `az` created it refuses, names the issued id and says not to create the task again. A refusal of
-  `az` is printed whole, and nothing is created. SC-AK-2167, SC-AK-2205.
+  `az` is printed whole, and nothing is created. SC-AK-2667, SC-AK-2205.
 
 ### CI runs
 
@@ -111,14 +111,14 @@ Every rule below is about an Azure tree unless it names another.
   head commit.** A run of another commit of the branch is not a head run. The run
   gives the shape the engine reads on GitHub: number, attempt, status, conclusion, end time.
   `notStarted`, `inProgress`, `cancelling` and `postponed` are running; `succeeded` is green; `failed`,
-  `canceled` and `partiallySucceeded` are red. SC-AK-2161, SC-AK-2162.
+  `canceled` and `partiallySucceeded` are red. SC-AK-2661, SC-AK-2662.
 - **Every head run counts, of any pipeline, unless the tree names one in `flow.pipeline`.** With the
-  field only the runs of that pipeline id count. No base is filtered. SC-AK-2184.
+  field only the runs of that pipeline id count. No base is filtered. SC-AK-2684.
 - **The CI hold works on Azure, and its moves name `az`.** A running head run is watched by a background
   call that polls `az pipelines runs show --id <run>` in an `until` or `while` loop; the measure counts
   such a call as the watch. A red head run is read by `az pipelines runs show --id <run>` or by
   `az devops invoke --area build --resource logs` naming the run id; the measure counts such a call after
-  the end of the run as the read. No move names `gh`. SC-AK-2161, SC-AK-2162, SC-AK-2218.
+  the end of the run as the read. No move names `gh`. SC-AK-2661, SC-AK-2662, SC-AK-2218.
 - **On Azure a head with no run holds nothing unless the tree names `flow.pipeline`.** Without the field
   there is no wait for a fresh head: a pipeline that runs only on long branches never gives a PR head a
   run. With the field a run is expected, and a fresh head without one holds the turn for the minutes of
@@ -128,17 +128,17 @@ Every rule below is about an Azure tree unless it names another.
 
 - **The states of a work item type are read with the API version `6.0`.** `6.0-preview.1` makes `az`
   2.62.0 fail before the request. A refusal of the client is named aloud, as today. The rule of the tree
-  profile about this read changes with this agreement. SC-AK-2163.
+  profile about this read changes with this agreement. SC-AK-2663.
 - **`release` is a branch type.** The list of types of the tree profile and its scenario SC-AK-2074
-  change with this agreement. SC-AK-2164.
+  change with this agreement. SC-AK-2664.
 - **`variants.host: "gitlab"` is refused by `flowFault` while the engine reads only GitHub and Azure
   DevOps.** It is the same combination check that refuses Azure with epics; `agent-kit init` and the
   GitLab variant files stay as they are. Otherwise the profile reads such a tree as GitHub, and the
-  engine calls `gh` against a GitLab remote. SC-AK-2169.
+  engine calls `gh` against a GitLab remote. SC-AK-2669.
 - **The Azure fields of the block `flow` are checked by the layout.** `flow.states` takes only the four
   move words as keys and strings as values; `flow.pipeline` is a positive whole number;
   `flow.workItemType`, `flow.area`, `flow.iteration` and `flow.assignee` are strings; `flow.key` is
-  uppercase Latin letters only. A wrong one refuses and names the field. SC-AK-2185.
+  uppercase Latin letters only. A wrong one refuses and names the field. SC-AK-2685.
 - **On a GitHub tree the Azure fields of the block `flow` are refused by the layout.** `flow.states`,
   `flow.pipeline`, `flow.workItemType`, `flow.area`, `flow.iteration`, `flow.assignee` and `flow.key`
   are named as fields of Azure only. A field read by nothing reads as set while it does nothing. SC-AK-2206.
@@ -148,30 +148,30 @@ Every rule below is about an Azure tree unless it names another.
 - **Every resource of the package has one of three forms on Azure: a form for Azure, a declared mark
   silent on this hosting, or none at all where it reads no hosting.** The decision of each is in the
   table below. `agent-kit sync` in an Azure tree with an empty `skip` lays out without a refusal.
-  SC-AK-2165.
+  SC-AK-2665.
 - **A caller of a resource silent on the hosting stays silent.** It prints nothing about the resource
-  and refuses nothing for its absence. SC-AK-2166.
+  and refuses nothing for its absence. SC-AK-2666.
 - **No hook, check or default calls `gh` in an Azure tree.** The session start, the push sign, the
   outcomes of PRs and the merges for the metrics answer "nobody to ask" as on a machine without the
-  client. SC-AK-2172.
+  client. SC-AK-2672.
 - **The rerun guard takes `az` as the hosting client by default in an Azure tree.** SC-AK-2213.
 - **The laid-out Azure texts say what the package does on Azure.** Rewritten in this task:
   `projects/agent-kit/assets/patterns/git-workflow-pr.azure.md` gives the title `[<Category>] <text>`
   and the link by `--work-items`; `projects/agent-kit/assets/rules/git-workflow-hosting.azure.md` gives
   the base of a PR as the base of the tree, `flow.base`, and the epic branch only where epics are on;
   `projects/agent-kit/assets/rules/git-workflow-queue.azure.md` says an Azure tree has no epics, and its
-  line about a lagging state names the read of the card by `az`, not the queue audit. SC-AK-2192,
+  line about a lagging state names the read of the card by `az`, not the queue audit. SC-AK-2692,
   SC-AK-2193, SC-AK-2194.
 - **The PR body sample of an Azure tree carries the line `Closes AB#<id>`.** `AB#` is the literal
   mention prefix of Azure Boards, whatever the task key of the tree; `<id>` is the number of the branch.
-  The guard of the closing line judges it as today: only when the tree names the sample. SC-AK-2160.
+  The guard of the closing line judges it as today: only when the tree names the sample. SC-AK-2660.
 - **`check-work-steps.mjs` and `board-folders.mjs` see a task folder nested one level deeper.** With the
   branch form `<type>/<KEY>-<n>` the folder `docs/tasks/<type>/<KEY>-<n>/` is read as a folder
-  `docs/tasks/<KEY>-<n>-<slug>/` is today; a type directory is not a task folder. SC-AK-2170.
+  `docs/tasks/<KEY>-<n>-<slug>/` is today; a type directory is not a task folder. SC-AK-2670.
 - **A sample Azure tree passes delivery without a single override.** The package suite runs a tree with
   `variants.host: "azure"`, a stand-in `az` and no file of its own besides the config: the PR opens with
   its work item, the card moves to review, the head run is read, and the turn is released. The MCP path
-  is the scenario of the sibling agreement. SC-AK-2171.
+  is the scenario of the sibling agreement. SC-AK-2671.
 
 ### The GitHub-only resources and their decision
 
