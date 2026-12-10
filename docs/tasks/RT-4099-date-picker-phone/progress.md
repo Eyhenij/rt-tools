@@ -109,6 +109,22 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
   времени. Affected stage of the plan: 4.
 - **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/date-picker/stories/component/test-date-panel-opening.component.html`
   — та же правка подвала в обёртке открытия панели. Affected stage of the plan: 4.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/molecules-forms-datepanel--sheet.png`
+  — эталон снят заново под одобренный вид шторки. Affected stage of the plan: 4.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/molecules-forms-datepanelopening--bottom-sheet.png`
+  — эталон снят заново под одобренный вид шторки. Affected stage of the plan: 4.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/molecules-forms-datepanelopening--bottom-sheet-date-time.png`
+  — эталон снят заново под одобренный вид шторки. Affected stage of the plan: 4.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/molecules-forms-datepanelopening--bottom-sheet-time.png`
+  — шторка вкладки «Время» выше на 18 px: панель держит высоту календаря. Affected stage of the plan: 4.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/molecules-forms-datepanelopening--bottom-sheet-without-today.png`
+  — эталон снят заново под одобренный вид шторки. Affected stage of the plan: 4.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/molecules-forms-datesheet--date-chosen.png`
+  — эталон снят заново под одобренный вид шторки. Affected stage of the plan: 4.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/molecules-forms-datesheet--date-marked.png`
+  — эталон снят заново под одобренный вид шторки. Affected stage of the plan: 4.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/molecules-forms-datesheet--date-time.png`
+  — эталон снят заново под одобренный вид шторки. Affected stage of the plan: 4.
 
 ## Sessions
 
