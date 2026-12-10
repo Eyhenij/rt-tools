@@ -56,8 +56,8 @@ the very entry they cannot pass. The chat stands on the entry page itself and as
   grows to half a minute, and a feed silent for a minute counts as broken.
 - **A message that did not go out stays in the conversation, and the person sends it again.** Before
   the repeat the conversation is read anew: the service may have taken the message and only its
-  answer was lost. The service holds no key of a repeat, so the same text is taken for the same
-  message.
+  answer was lost. The service holds no key of a repeat, so a message of the person with the same text
+  that was not in the conversation before the sending is taken for the same one.
 - **A conversation the service no longer gives to the browser returns the form.** The service moves a
   conversation to an account or joins it with another.
 - **The plate above the form calls the person who wrote before to sign in.** On the sign-in page it

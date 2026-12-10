@@ -81,7 +81,8 @@ Then the reply appears in the window without a reload, once
 Given a conversation
 When the person sends a message, the service does not take it, and the person presses «send again»
 Then the message stays in the conversation as not sent and then as delivered, once, and one the
-service took while its answer was lost does not go out a second time
+service took while its answer was lost does not go out a second time; an earlier message with the same
+text does not stand for it
 
 ### SC-AUTH-157 — a conversation the service no longer gives returns the form
 
