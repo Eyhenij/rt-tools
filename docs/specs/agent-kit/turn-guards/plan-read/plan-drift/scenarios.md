@@ -132,7 +132,7 @@ Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 
 ### SC-AK-2566 — a push that waits for the role alone has a code of its own
 
-Given a task branch with an approved plan and a code commit inside it, and no answer of the role about this diff
+Given a task branch with an approved plan and a code commit inside it, and no answer of the role that counts about this diff. There is none, or the reading is still going, judged a former diff, left a part unread or went through a pipe
 When `plan-drift-call --push` runs
 Then it exits 8; with an answer `drift`, or with a file outside the plan beside the lacking answer, it exits 1, and with `match` it exits 0
 

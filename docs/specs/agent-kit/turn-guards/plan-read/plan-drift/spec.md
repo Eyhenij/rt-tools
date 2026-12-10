@@ -57,8 +57,9 @@ silent.
   The role reads every part of `plan-diff-read` and ends with `PLAN-DIFF <D> <H> match`; a new commit
   changes `D` and asks the check again.
 - **A push that lacks the answer of the role alone is refused with a code of its own.** The code is 8
-  while no finished turn judged this diff; a found edit, a cause not named as removed and any other
-  refusal beside it give 1. The run ahead of the push goes on past the 8.
+  while no answer that counts judged this diff: none, a reading still going, an answer about a former
+  diff or plan, a part left unread, a reading that is not bare. A found edit, a cause not named as removed
+  and any other refusal beside it give 1. The run ahead of the push goes on past the 8.
 
 ## What is out of scope
 
@@ -116,6 +117,7 @@ Every file of the branch is judged by itself.
 
 ## History of changes
 
+- 2026-12-10 — RT-4141: the 8 covers every reading of the role that does not count, each with its own text.
 - 2026-12-10 — RT-4128: a push that lacks the answer of the role alone ends with 8.
 - 2026-12-07 — RT-3961: a file outside the history is no file of the branch; the refusal names the form of
   the line «Файл добавлен» and the window only where the mark does not hold; a repeated stop is released.
