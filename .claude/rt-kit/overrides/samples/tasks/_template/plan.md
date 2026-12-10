@@ -6,10 +6,12 @@ is named here is read twice — before the work and after it.>
 
 | What              | Where                         |
 | ----------------- | ----------------------------- |
-| Specs (правится)  | `docs/specs/<domain>/`        |
+| Specs (правится)  | `docs/specs/<domain>/spec.md` |
 | Laws              | `docs/constitution/<name>.md` |
 | Rules             | `.claude/skills/<name>/`      |
-| Code (правится)   | `projects/<package>/`         |
+| Code (правится)   | `projects/<package>/<file>`   |
+
+An edited row names files, each by its path: a directory or a mask names none of them.
 
 A row the work edits carries the mark «(правится)» after its name; a row read only for context
 carries none. The engine measures the end of the stages by the marked rows, and a path the code
