@@ -62,6 +62,8 @@ describe('Пункт меню — код диалога подтверждени
 
         click(fixture);
         expect(dialog()).toBeNull();
+        // Пока код не пришёл, меню об ожидании не знает: шторка меню стоит до окна.
+        expect(pending).toEqual([]);
         await flushDialogCode(fixture);
         expect(dialog()).not.toBeNull();
         press('menu-confirm-accept');
@@ -125,7 +127,7 @@ describe('Пункт меню — код диалога подтверждени
         expect(pending).toEqual([true, false]);
     });
 
-    it('снос пункта до прихода кода не открывает диалога и не даёт выбора', async (): Promise<void> => {
+    it('снос пункта до прихода кода не открывает диалога, не даёт выбора и меню ничего не сообщает', async (): Promise<void> => {
         const { fixture, picks, pending } = setup();
 
         click(fixture);
@@ -134,8 +136,8 @@ describe('Пункт меню — код диалога подтверждени
 
         expect(dialog()).toBeNull();
         expect(picks).not.toHaveBeenCalled();
-        // Меню не остаётся в ожидании ответа, которого уже не будет.
-        expect(pending).toEqual([true, false]);
+        // Ожидание объявляется с окном: окна не было, и меню ждать нечего.
+        expect(pending).toEqual([]);
     });
 
     it('предзагрузка приносит код заранее, и щелчок после неё открывает диалог сразу', async (): Promise<void> => {
