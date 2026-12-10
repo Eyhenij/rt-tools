@@ -44,6 +44,12 @@ report "SC-AK-2366 — незаписанная запись названа ст
 report "SC-AK-2366 — отметка незаписанной записи называется один раз" \
     "$(order "$TASK" | grep -c 'could not be written')" 0
 
+# Путь временной папки входит в строку: с длинным путём обе строки остаются в потолке хука.
+long_tmp="$WORK_TMP/$(printf 'x%.0s' $(seq 1 90))"
+mkdir -p "$long_tmp" && : > "$long_tmp/$(basename "$(mark_of "$TASK")")"
+report "SC-AK-2366 — с длинным путём временной папки строка названа целиком" \
+    "$(WORK_TMP="$long_tmp" RT_START_RULES=task-delivery-loop order "$TASK" | grep -c 'could not be written')" 1
+
 # Настоящие хуки старта пакета, собранные диспетчером: порядок частей, локаль и предел.
 REAL="$(order_tree RT-3-real task-flow task-delivery-loop)"
 mkdir -p "$REAL/docs/tasks/RT-3-real" "$REAL/docs/constitution" "$REAL/.claude/rt-kit/defaults"

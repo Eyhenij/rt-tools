@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.50.0 · hooks/start-order.sh · 3eb216556b09 · правится надстройкой, не здесь
+# rt-kit v0.50.0 · hooks/start-order.sh · 06d70bdb4291 · правится надстройкой, не здесь
 # rt-hook: SessionStart startup|resume|compact|clear
 # rt-start: 10 500
 # Requires: hooks/facts-start.sh, hooks/gate-record.sh, hooks/start-fit.sh
@@ -39,7 +39,7 @@ rt_start_order_line() {
     branch="$(git -C "$root" symbolic-ref --quiet --short HEAD 2>/dev/null)"
     main="$(rt_fact_main_branch "$root")"
     if [ -n "$branch" ] && [ "$branch" != "$main" ]; then
-        printf 'On this task branch the rules %s and those of the current step come by themselves with the first call, and again after every compaction: load none of them by hand. Begin with a read, not an edit.' "$1"
+        printf 'On this task branch the rules %s and those of the step come by themselves with the first call and after a compaction: load none by hand, begin with a read.' "$1"
     else
         printf 'When work starts: load the rules %s by the Skill tool before the first edit. This is the main branch; on a task branch they come by themselves.' "$1"
     fi
@@ -49,7 +49,7 @@ line="$(rt_start_order_line "$names")"
 mark="$(rt_gate_unwritten_file)"
 if [ -f "$mark" ]; then
     line="$line
-At the previous start the record of loaded rules could not be written under ${TMPDIR:-/tmp}: the gate of the start judged nothing. Load the rules yourself; the owner frees the disk or fixes TMPDIR."
+At the previous start the record of loaded rules could not be written under ${TMPDIR:-/tmp}: load the rules yourself; the owner frees the disk or fixes TMPDIR."
     rm -f "$mark" 2>/dev/null
 fi
 
