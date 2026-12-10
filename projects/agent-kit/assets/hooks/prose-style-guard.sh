@@ -182,7 +182,7 @@ done
 tmp="$(mktemp "${TMPDIR:-/tmp}/prose.XXXXXX")" || exit 0
 printf '%s\n' "$added" > "$tmp"
 # The check names the file it read; the reader gets the line of the new text instead of a temporary path.
-found="$(node "$check" "$tmp" 2>&1 | grep -- '—' | awk -v p="$tmp:" '(i = index($0, p)) { $0 = "  line " substr($0, i + length(p)); sub(/^  line [0-9]+/, "& of the new text") } 1' | head -8)"
+found="$(node "$check" "$tmp" 2>&1 | grep -- '—' | RT_PROSE_TMP="$tmp:" awk '{ p = ENVIRON["RT_PROSE_TMP"] } (i = index($0, p)) { $0 = "  line " substr($0, i + length(p)); sub(/^  line [0-9]+/, "& of the new text") } 1' | head -8)"
 rm -f "$tmp"
 [ -z "$found" ] && exit 0
 

@@ -42,7 +42,7 @@ expect_no_reason "SC-AK-2550 — путь временного файла в о�
     "$(edit_in /репозиторий/docs/x.md 'Данный этап является закрытым.')" 'prose\.'
 # Шаблон временного файла несёт X: mktemp busybox и GNU без них падает, и гард пропускал всё.
 STRICT="$(mktemp -d)"
-printf '#!/bin/sh\ncase "$*" in *XXXXXX*) exec /usr/bin/mktemp "$@" ;; esac\necho "mktemp: too few X'"'"'s in template" >&2\nexit 1\n' > "$STRICT/mktemp"
+printf '#!/bin/sh\ncase "$*" in *XXXXXX*) exec %s "$@" ;; esac\necho "mktemp: too few X'"'"'s in template" >&2\nexit 1\n' "$(command -v mktemp)" > "$STRICT/mktemp"
 chmod +x "$STRICT/mktemp"
 PATH="$STRICT:$PATH" expect_decision "SC-AK-2549 — mktemp, требующий X, гард не выключает" prose-style-guard.sh \
     "$(edit_in /репозиторий/docs/x.md 'Данный этап является закрытым.')" deny

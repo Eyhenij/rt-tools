@@ -144,10 +144,12 @@ console.log(diffProofFault([{ agentType: 'qa-engineer', finished: true, calls: [
 BARE='node tools/task-flow-script.mjs plan-diff-read'
 report "SC-AK-2547 — ответ о прежнем диффе — отказ велит читать заново после коммита" "$(has "$(answered "$BARE" old-diff)" 'ответ сверил прежний дифф: коммит после чтения его сдвинул')" названо
 report "SC-AK-2547 — ответ о прежнем плане — отказ называет план" "$(has "$(answered "$BARE" old-plan)" 'ответ сверил прежний план')" названо
-report "SC-AK-2547 — ответ о прежнем диффе — шаблон формы не печатается" "$(lacks "$(answered "$BARE" old-diff)" 'Cause removed: <как снята причина>')" 'не названо'
+report "SC-AK-2547 — ответ о прежнем диффе — шаблон формы не печатается" "$(lacks "$(answered "$BARE" old-diff)" 'по всем частям')" 'не названо'
 report "SC-AK-2548 — чтение через конвейер, ответ о текущем диффе (форма RT-4124) — отказ называет голую команду" "$(has "$(answered "$BARE | grep DIFF" current)" 'текущий дифф прочитан не голой командой')" названо
 report "SC-AK-2548 — чтение с приставкой — тот же отказ, прежняя фраза на месте" "$(has "$(answered "cd . && $BARE" current)" 'роль не сверила итог с планом — текущий дифф прочитан не голой командой')" названо
 report "SC-AK-2548 — голое чтение одной части из двух — отказ велит дочитать части" "$(has "$(answered "$BARE" current 2)" 'прочитаны не все части текущего диффа')" названо
+report "SC-AK-2547 — план с причиной — отказ называет строку «Cause removed:» и последнюю строку ответа" "$(has "$(answered "$BARE" old-diff)" 'в ответе строка `Cause removed:')" названо
+report "SC-AK-2548 — план с причиной — отказ о конвейере тоже называет строку «Cause removed:»" "$(has "$(answered "$BARE | grep DIFF" current)" 'в ответе строка `Cause removed:')" названо
 report "SC-AK-2548 — полное голое чтение и верный ответ — отправка проходит" "$(answered "$BARE" current)" PASS
 
 suite_result "причина на каждом шаге"
