@@ -98,11 +98,25 @@
 
         /* Ноль по обеим осям: переписка лежит в ячейке грида, и без него ячейка тянулась бы по
            строке поля ответа, а не по окну. */
-        &__thread {
+        &__talk {
+            display: flex;
             min-width: 0;
             min-height: 0;
             box-sizing: border-box;
+            flex-direction: column;
             padding: var(--rt-space-4);
+            gap: var(--rt-space-4);
+        }
+
+        /* Плашка о почте стоит на месте, прокручивается лента под ней. */
+        &__confirm {
+            flex: 0 0 auto;
+        }
+
+        &__thread {
+            min-width: 0;
+            min-height: 0;
+            flex: 1 1 0;
         }
 
         &__intake {
@@ -122,6 +136,21 @@
             margin-inline: calc(var(--rt-space-1) * -1);
             overflow-y: auto;
             padding-inline: var(--rt-space-1);
+        }
+
+        &__sign-in {
+            display: flex;
+            align-items: center;
+            gap: var(--rt-space-3);
+        }
+
+        &__sign-in-lead {
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+
+        &__sign-in-button {
+            flex: 0 0 auto;
         }
 
         &__lead {
@@ -179,7 +208,13 @@
             }
         }
 
-        /* Уже 640 пикселей окно — сама переписка во весь экран, а не окошко поверх страницы. Размер
+        /* Без кнопки в углу окно опускается на её место, к нижнему краю. */
+        &--no-launcher &__panel {
+            bottom: var(--rt-chat-widget-inset);
+            height: min(var(--rt-chat-widget-height), 100dvh - 2 * var(--rt-chat-widget-inset));
+        }
+
+        /* Уже 1080 пикселей окно — сама переписка во весь экран, а не окошко поверх страницы. Размер
            задают четыре края: закреплённое окно растёт с видимой областью, когда панель браузера
            телефона прячется, а высота в `dvh` мерила бы окно браузера, а не блок, в котором оно стоит. */
         &--fullscreen &__panel {
@@ -194,7 +229,7 @@
         /* Во весь экран тело окна и поле ответа — колонка по центру не шире свойства блока, шапка
            остаётся во всю ширину: строка длиной в экран планшета не читается. Колонка мерится
            вместе с полями тела, как в макете: на 768 содержимое 528, на 375 поля 16 не теряются. */
-        &--fullscreen &__thread,
+        &--fullscreen &__talk,
         &--fullscreen &__intake {
             width: 100%;
             max-width: var(--rt-chat-widget-content-max-width);
