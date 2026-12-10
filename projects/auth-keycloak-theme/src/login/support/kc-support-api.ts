@@ -56,15 +56,15 @@ export class KcSupportApi {
     }
 
     public async start(letter: IKcSupport.Letter): Promise<IKcSupport.Conversation> {
-        return conversationOf(await this.#call('StartSupportConversation', letter));
+        return conversationOf(await this.#call('StartSupportConversation', letter, 'conversation'));
     }
 
     public async load(): Promise<IKcSupport.Conversation> {
-        return conversationOf(await this.#call('GetSupportConversation', {}));
+        return conversationOf(await this.#call('GetSupportConversation', {}, 'conversation'));
     }
 
     public async send(text: string, locale: string): Promise<IKcSupport.Message> {
-        return sentMessageOf(await this.#call('SendSupportMessage', { text, locale }));
+        return sentMessageOf(await this.#call('SendSupportMessage', { text, locale }, 'message'));
     }
 
     public async markRead(): Promise<void> {
@@ -99,10 +99,11 @@ export class KcSupportApi {
         }
     }
 
-    async #call(method: string, body: unknown): Promise<unknown> {
+    /** One call; an answer without the field it is made for is no answer of the service. */
+    async #call(method: string, body: unknown, field?: string): Promise<unknown> {
         const answer: Response = await this.#post(method, 'application/json', JSON.stringify(body), AbortSignal.timeout(CALL_LIMIT_MS));
         const read: unknown = await bodyOf(answer);
-        if (!answer.ok || read === null) {
+        if (!answer.ok || (field !== undefined && Reflect.get(Object(read), field) === undefined)) {
             throw new KcSupportFailure(supportRefusalOf(read));
         }
 

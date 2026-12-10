@@ -86,6 +86,14 @@ describe('KcSupportApi', () => {
         }
     );
 
+    it('SC-AUTH-160 — JSON of another service in place of an answer is a failure', async () => {
+        service.take('GetSupportConversation', {});
+        service.take('SendSupportMessage', { status: 'ok' });
+
+        expect(await reasonOf(api.load())).toBe(EKcSupportRefusal.Failed);
+        expect(await reasonOf(api.send('Вопрос', 'ru'))).toBe(EKcSupportRefusal.Failed);
+    });
+
     it('SC-AUTH-155 — the feed asks in the stream type, gives the news and ends with the service', async () => {
         const heard: IKcSupport.News[] = [];
         const reading: Promise<void> = api.follow(new AbortController().signal, (news: IKcSupport.News): void => void heard.push(news));

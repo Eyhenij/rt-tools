@@ -12,6 +12,9 @@ jest.mock('quill', (): unknown => ({ __esModule: true, default: jest.fn() }));
 const ASKED: unknown = messageAnswer('m-1', 'Сколько стоит?', '2026-12-10T09:40:00Z');
 const TURNSTILE: string = 'script[src^="https://challenges.cloudflare.com"]';
 
+/** The first test of the file draws the whole window of the kit: on a busy machine it takes longer than the rest. */
+const FIRST_DRAW_MS: number = 20_000;
+
 let service: KcSupportServiceFake;
 
 /** The chat of a page in a language, with its window open. */
@@ -70,14 +73,18 @@ describe('RtKcSupportComponent', () => {
         ['zh-CN', '我们会在一小时内回复', '费用是多少？', '发送'],
         ['zh-TW', '我們會在一小時內回覆', '費用是多少？', '傳送'],
         ['fr', 'We reply within an hour', 'How much does it cost?', 'Send'],
-    ])('SC-AUTH-161 — the form speaks «%s», the language of the page', async (languageTag: string, ...texts: string[]) => {
-        const fixture: ComponentFixture<RtKcSupportComponent> = await openChat(languageTag);
+    ])(
+        'SC-AUTH-161 — the form speaks «%s», the language of the page',
+        async (languageTag: string, ...texts: string[]) => {
+            const fixture: ComponentFixture<RtKcSupportComponent> = await openChat(languageTag);
 
-        texts.forEach((text: string): void => {
-            expect(text).not.toBe('');
-            expect(textOf(fixture)).toContain(text);
-        });
-    });
+            texts.forEach((text: string): void => {
+                expect(text).not.toBe('');
+                expect(textOf(fixture)).toContain(text);
+            });
+        },
+        FIRST_DRAW_MS
+    );
 
     it('SC-AUTH-161 — a conversation with a message that did not go out speaks the language of the page whole', async () => {
         service.take('GetSupportConversation', conversationAnswer([ASKED]));
@@ -159,6 +166,41 @@ describe('RtKcSupportComponent', () => {
         await fixture.whenStable();
 
         expect(textOf(fixture)).toContain('The robot check did not load');
+    });
+
+    it('SC-AUTH-162 — a check that breaks is named beside the form until it passes by itself', async () => {
+        const drawn: ITurnstileParams[] = [];
+        Object.assign(window, {
+            turnstile: {
+                render: (_place: HTMLElement, params: ITurnstileParams): string => `check-${drawn.push(params)}`,
+                remove: jest.fn(),
+            },
+        });
+        const fixture: ComponentFixture<RtKcSupportComponent> = await openChat();
+        drawn[0]['error-callback']();
+        await fixture.whenStable();
+        expect(textOf(fixture)).toContain('The robot check did not pass');
+
+        drawn[0].callback('passed');
+        await fixture.whenStable();
+        expect(textOf(fixture)).not.toContain('The robot check did not pass');
+    });
+
+    it('SC-AUTH-162 — a check the script refuses to draw is named beside the form', async () => {
+        const refuse: jest.Mock = jest.fn((): never => {
+            throw new Error('invalid sitekey');
+        });
+        Object.assign(window, { turnstile: { render: refuse, remove: jest.fn() } });
+        const fixture: ComponentFixture<RtKcSupportComponent> = await openChat();
+
+        expect(refuse).toHaveBeenCalled();
+        expect(textOf(fixture)).toContain('The robot check did not load');
+    });
+
+    it('SC-AUTH-154 — a message without a time is shown without it', async () => {
+        service.take('GetSupportConversation', conversationAnswer([messageAnswer('m-1', 'Сколько стоит?', '')]));
+
+        expect(textOf(await openChat())).toContain('Сколько стоит?');
     });
 
     it('SC-AUTH-162 — a passed check lets the letter go, and a spent or lost one is asked for anew', async () => {

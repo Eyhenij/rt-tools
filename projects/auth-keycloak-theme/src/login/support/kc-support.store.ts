@@ -18,7 +18,7 @@ export enum EKcSupportLoad {
 export enum EKcLetterFailure {
     /** The robot check did not pass. */
     Captcha = 'captcha',
-    /** The check itself broke before any letter; it may still pass by itself. */
+    /** The check itself broke; it may still pass by itself. */
     CaptchaBroken = 'captcha-broken',
     /** The robot check did not load at all: only another page load asks for it again. */
     CaptchaMissing = 'captcha-missing',
@@ -133,7 +133,8 @@ export class KcSupportStore {
     /** The robot check could not be loaded or passed. */
     public captchaFailed(why: EKcLetterFailure): void {
         this.captchaToken.set('');
-        this.#letterFailure.set(why);
+        // A check that breaks anew does not take the place of the reason a letter was refused by.
+        this.#letterFailure.update((shown: EKcLetterFailure | null) => (why === EKcLetterFailure.CaptchaBroken ? (shown ?? why) : why));
     }
 
     public renewCaptcha(): void {
@@ -185,8 +186,7 @@ export class KcSupportStore {
         this.#merge([message]);
         try {
             const taken: IKcSupport.Message = await this.#api.send(message.text, this.#locale);
-            this.#drop(message.id);
-            this.#merge([taken]);
+            this.#replace(message.id, taken);
         } catch (error) {
             if (refusalBy(error) === EKcSupportRefusal.NoConversation) {
                 this.#forget();
@@ -245,12 +245,15 @@ export class KcSupportStore {
         );
     }
 
-    #drop(id: string): void {
-        this.#conversation.update((conversation: IKcSupport.Conversation | null): IKcSupport.Conversation | null =>
-            conversation === null
-                ? null
-                : { ...conversation, messages: conversation.messages.filter((message: IKcSupport.Message): boolean => message.id !== id) }
-        );
+    /** The message on its way became the one the service took. */
+    #replace(id: string, taken: IKcSupport.Message): void {
+        this.#conversation.update((conversation: IKcSupport.Conversation | null): IKcSupport.Conversation | null => {
+            const messages: IKcSupport.Message[] = (conversation?.messages ?? []).map((message: IKcSupport.Message): IKcSupport.Message =>
+                message.id === id ? taken : message
+            );
+
+            return conversation === null ? null : { ...conversation, messages: withFresh(messages, [taken]) };
+        });
     }
 
     /** The window shows the conversation, so its replies are read: here at once, on the service by a call. */

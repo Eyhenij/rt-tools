@@ -247,6 +247,32 @@ describe('KcSupportStore', () => {
         expect(deliveriesOf(store)).toEqual(['sent', 'failed']);
     });
 
+    it('SC-AUTH-156 — of two messages alike the one not taken stays as not sent', async () => {
+        const store: KcSupportStore = await chatWith(ASKED);
+        const answered: typeof fetch = globalThis.fetch;
+        let lost: number = 0;
+        Object.assign(globalThis, {
+            fetch: (address: string, init: RequestInit): Promise<unknown> => {
+                const first: boolean = address.endsWith('SendSupportMessage') && lost === 0;
+                lost += first ? 1 : 0;
+
+                return first
+                    ? new Promise((_: unknown, lose: (error: Error) => void): unknown =>
+                          setTimeout((): void => lose(new TypeError('no answer')), 15_000)
+                      )
+                    : answered(address, init);
+            },
+        });
+        service.take('SendSupportMessage', { message: messageAnswer('m-9', 'Ещё вопрос', '2026-12-10T09:50:00Z') });
+        const first: Promise<void> = store.sendMessage('Ещё вопрос');
+        await store.sendMessage('Ещё вопрос');
+        await settle(15_000);
+        await first;
+
+        expect(textsOf(store)).toEqual(['Сколько стоит?', 'Ещё вопрос', 'Ещё вопрос']);
+        expect(deliveriesOf(store)).toEqual(['sent', 'sent', 'failed']);
+    });
+
     it('SC-AUTH-162 — a check that broke and passed by itself is no longer named, a refused letter is', async () => {
         const store: KcSupportStore = chat();
         await store.start();
@@ -257,6 +283,7 @@ describe('KcSupportStore', () => {
 
         service.refuse('StartSupportConversation', 'permission_denied');
         await store.sendLetter(LETTER);
+        store.captchaFailed(EKcLetterFailure.CaptchaBroken);
         store.captchaPassed('again');
         expect(store.letterFailure()).toBe(EKcLetterFailure.Captcha);
     });
