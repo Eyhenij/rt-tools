@@ -36,7 +36,9 @@ The traps of the course of work, this part included, stand in the cold part of `
   check that measures something else, and nobody marks the step by hand. A commit text after the plan
   commit that says «превышение», «отказ от», «overrun» or «waived» is a revision too: the mark stops
   holding until the roles read it. Those words are written only for a real lifting; a commit body that
-  tells of the work names none of them.
+  tells of the work names none of them. An item of the decisions of the progress is read the same way,
+  «Цена» included: every reader of a lifting takes the word wherever it stands, so the price tells of a
+  refusal in other words, and the reading of `qa-engineer`, keyed by the plan's fingerprint, holds.
 - **The checks of a plan run as one foreground call under 150 s.** `plan-run` gives that much in all to
   the step checks and to the suites the Input row names, and prints `timeout` past it: the host moves a
   call longer than 180 s to the background whatever its timeout, its output never reaches the call

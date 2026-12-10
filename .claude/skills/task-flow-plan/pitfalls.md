@@ -1,4 +1,4 @@
-<!-- rt-kit v0.49.0 · pitfalls/task-flow-plan.md · 40a98dd6acd8 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.49.0 · pitfalls/task-flow-plan.md · 8e63f3014b01 · правится надстройкой, не здесь -->
 # Work conduct — the folder, the plan and the progress — cold part
 
 This part of the rule `task-flow` keeps its statements hot and its explanation in the cold part
@@ -37,7 +37,9 @@ The traps of the course of work, this part included, stand in the cold part of `
   check that measures something else, and nobody marks the step by hand. A commit text after the plan
   commit that says «превышение», «отказ от», «overrun» or «waived» is a revision too: the mark stops
   holding until the roles read it. Those words are written only for a real lifting; a commit body that
-  tells of the work names none of them.
+  tells of the work names none of them. An item of the decisions of the progress is read the same way,
+  «Цена» included: every reader of a lifting takes the word wherever it stands, so the price tells of a
+  refusal in other words, and the reading of `qa-engineer`, keyed by the plan's fingerprint, holds.
 - **The checks of a plan run as one foreground call under 150 s.** `plan-run` gives that much in all to
   the step checks and to the suites the Input row names, and prints `timeout` past it: the host moves a
   call longer than 180 s to the background whatever its timeout, its output never reaches the call

@@ -48,6 +48,14 @@ The table in `implementation.md` next to it.
 - **Every change is read by one review round before the push.** The round reads the whole diff of
   the branch against its base, by readers who get the diff and their inputs and never the
   executor's conclusions. On the light path these are `qa-engineer` and `goal-critic`.
+  Before the first reading of the roles the lines the set will ask for anyway are settled in the
+  decisions of the progress by one commit: every violation of `node tools/check-coupling.mjs --base=origin/<base>`
+  as an overrun line, and every untouched path of the footprint printed by
+  `bash -c '. .claude/rt-kit/defaults/project.sh; . .claude/rt-kit/project.sh; . .claude/hooks/git-guard-push-ready.sh; rt_push_ready_unmet origin/<base>'`
+  as «отказ от» or «Файл добавлен». «Цена» and «Отменено» are written before the reading the set starts on,
+  with the price known by then and without a word of a lifting; a price that comes later goes into the
+  body of the PR. Each such line joins the plan the reading is keyed by, and one written after it costs
+  a reading again: on RT-4118 four.
 - **A role is launched once per task, and every later round goes to the same instance.** On
   3 December 2026 one plan of RT-3887 cost 176 launches of roles, 168 of them repeats on the same
   branch: every round started each role anew, each new instance read the tree from scratch and found
