@@ -54,7 +54,7 @@ There is no interface: the description is read by the engine and by the executor
   A name is lower-case letters, digits and dashes. A rule belongs to a state when its action cannot be
   done, or its exit checked, without it.
 - **The command `rules` prints the key of the measured state, its pattern and its rules, a line each.**
-  Past the last state it prints `end`.
+  Past the last state it prints `end`; when a silent hosting leaves the state in doubt, nothing.
 - **The exit of a state and the `when` of a release case are a condition over the measurers of the description.**
 - **A condition object has exactly one key — `all`, `any` or `not` — and a reference in it names a measurer capability of the description.**
 - **A condition is met by the results of the measurers, and an absent result counts as unmet.**

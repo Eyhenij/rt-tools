@@ -78,9 +78,9 @@ export function stateLines(model) {
 /** The lines of `rules`: the key of the measured state, its pattern, then its rules; «end» when the scenario is over. */
 export function rulesLines(model, result) {
     const state = model.states[result.index - 1];
-    // A reason is a doubt: the hosting was silent, and the step named is only the first unknown one.
-    if (result.reason) return [];
     if (result.state === null || !state) return ['end'];
+    // A reason beside a state is a doubt: the hosting was silent, and the state is only the first unknown one.
+    if (result.reason) return [];
     return [...new Set([state.key, ...(state.pattern ? [state.pattern] : []), ...(state.rules ?? [])])];
 }
 

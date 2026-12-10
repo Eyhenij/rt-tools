@@ -49,7 +49,9 @@ report "SC-AK-2579 — после правки правил нет" "$(names "$(
 for edit_tool in Write MultiEdit NotebookEdit mcp__webstorm__create_new_file; do
     report "SC-AK-2579 — после $edit_tool правил нет" "$(names "$(call "$edit_tool" '{"file_path":"/x"}')")" ''
 done
-report "SC-AK-2579 — после правки командой правил нет" "$(names "$(call Bash '{"command":"sed -i s/a/b/ x"}')")" ''
+for written in 'sed -i s/a/b/ x' 'git mv a b' 'echo x | tee a' 'cat >a'; do
+    report "SC-AK-2579 — после правки командой «$written» правил нет" "$(names "$(call Bash "$(jq -cn --arg c "$written" '{command:$c}')")")" ''
+done
 report "SC-AK-2579 — следующий вызов их приносит" "$(names "$READ")" 'task-flow task-delivery-loop'
 fresh
 report "SC-AK-2579 — на главной ветке ничего не приходит" "$(CLAUDE_PROJECT_DIR="$MAIN" hook "$(call Read '' "$MAIN")")" ''

@@ -171,7 +171,7 @@ a hook with a decision, and marks a context hook and a git-side hook as helpers.
 | `rule-source-guard.sh` | PreToolUse Edit\|Write\|MultiEdit\|Bash\|create_new_file\|webstorm | guard | path_laid_out, package_source_present, observations_path, rtkit_send_observe_key | Edit:laid-out, Edit:observations, Edit:rt-kit.json | deny |
 | `skill-gate-layers.sh` | — | helper | (adds rule_loaded requirements by path/payload) | — | — |
 | `skill-gate-rearm.sh` | SessionStart compact\|clear | guard·ctx | — (clears rule_loaded) | SessionStart | context-only |
-| `skill-gate.sh` | PreToolUse .* | guard | rule_loaded; the start requirement first: branch_is_task_branch, start_rules_loaded, takedown_tool, session_id, agent_id | on a task branch an edit and a call with an area; Edit:any, Bash:any, mcp:browser, mcp:figma | deny |
+| `skill-gate.sh` | PreToolUse .* | guard | rule_loaded; the start requirement first: branch_is_task_branch, start_rules_loaded, session_id, agent_id | on a task branch an edit and a call with an area; Edit:any, Bash:any, mcp:browser, mcp:figma | deny |
 | `skill-loaded.sh` | PostToolUse Skill | helper (no decision) | — (writes rule_loaded) | — | — |
 | `sql-guard-parse.sh` | — (tier of sql) | helper | — | — | — |
 | `sql-guard-request.sh` | — (tier of sql) | helper | — | — | — |

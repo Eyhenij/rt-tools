@@ -465,9 +465,10 @@ Covered: `projects/agent-kit/tests/flow-language.test.sh`.
 
 ### SC-AK-2588 — the command prints the step, its pattern and its rules
 
-Given a state with a pattern and rules, a state without rules, and the end of the scenario
+Given a state with a pattern and rules, a state without rules, the end of the scenario, and a state in
+doubt
 When the lines of each are printed
-Then they name the key, the pattern and the rules, the key alone, and `end`
+Then they name the key, the pattern and the rules, the key alone, `end`, and nothing
 And every name in the description of the package is a resource of the package
 
 Covered: `projects/agent-kit/tests/flow-language.test.sh`.
