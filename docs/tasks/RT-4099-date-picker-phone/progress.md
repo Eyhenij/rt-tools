@@ -55,6 +55,30 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 - **Превышение:** `projects/ui-kit-v2/src/lib/components/date-picker/panel/rt-date-panel.component.html`
   плюс 6 строк вместо плюс 3 — строка выбранной даты над «Сегодня» с комментарием пришла с правкой
   владельца к макету. Affected stage of the plan: 3.
+- `projects/ui-kit-v2/src/lib/components/date-picker/panel/rt-date-panel.component.html` плюс 6 —
+  превышение: строка выбранной даты над «Сегодня» по слову владельца к макету «выбранная дата над
+  сегодня».
+- **Файл добавлен:** `docs/specs/ui-kit-v2/date-panel/implementation.md` — привязка правил шага 4.1
+  к коду. Affected stage of the plan: 4.
+- **Файл добавлен:** `docs/specs/ui-kit-v2/date-panel/scenarios.md` — сценарии SC-UKV-2246…2248
+  шага 4.1. Affected stage of the plan: 4.
+- **Файл добавлен:** `docs/specs/ui-kit-v2/date-panel/spec.md` — правила шага 4.1. Affected stage of
+  the plan: 4.
+- **Файл добавлен:** `docs/specs/ui-kit-v2/sheet-fields/spec.md` — место строки выбранной даты над
+  «Сегодня» по слову владельца к макету; правило полей шторки говорило «над главной кнопкой».
+  Affected stage of the plan: 4.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/date-picker/panel/rt-date-panel.component.spec.ts`
+  — спеки SC-UKV-2247 и SC-UKV-2248 шага 3.1. Affected stage of the plan: 3.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/date-picker/rt-date-picker-sheet-footer.spec.ts`
+  — справка даты без времени читается в панели; проверка места строки SC-UKV-2248. Affected stage of
+  the plan: 3.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/date-picker/rt-date-picker-sheet.spec.ts`
+  — спеки SC-UKV-2246 шага 2.1. Affected stage of the plan: 2.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/date-picker/rt-date-picker.component.html`
+  — поле только для чтения без клавиатуры и касание поля (шаг 2.2), справка даты без времени уходит
+  из подвала шторки (шаг 3.2). Affected stage of the plan: 2, 3.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/date-picker/stories/date-sheet.stories.ts`
+  — подписи историй DateSheet о новом месте строки выбранной даты. Affected stage of the plan: 4.
 - **Тесты подвала шторки:** `projects/ui-kit-v2/src/lib/components/date-picker/rt-date-picker-sheet-footer.spec.ts`
   читает справку даты без времени в панели, а не в подвале шторки (SC-UKV-1945, SC-UKV-1984), и
   держит проверку SC-UKV-2248 о месте строки: спек панели упёрся в предел 500 строк. Affected stage of
