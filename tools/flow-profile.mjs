@@ -1,4 +1,4 @@
-// rt-kit v0.50.0 · checks/flow-profile.mjs · 6244be21275d · правится надстройкой, не здесь
+// rt-kit v0.51.0 · checks/flow-profile.mjs · 6244be21275d · правится надстройкой, не здесь
 /**
  * The tree profile of the task flow: what kind of tree the engine, the guards and the checks measure.
  *

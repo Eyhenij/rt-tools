@@ -1,4 +1,4 @@
-// rt-kit v0.50.0 · task-flow/measure/pr-call.mjs · f5d5434acb5e · правится надстройкой, не здесь
+// rt-kit v0.51.0 · task-flow/measure/pr-call.mjs · f5d5434acb5e · правится надстройкой, не здесь
 /**
  * The PR call reader: one place that takes a call opening, editing, leaving draft on or merging a PR
  * apart, for `gh`, `glab`, `az` and the MCP tool of Azure DevOps.

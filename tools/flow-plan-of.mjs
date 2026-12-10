@@ -1,4 +1,4 @@
-// rt-kit v0.50.0 · checks/flow-plan-of.mjs · 1ec87dc827fb · правится надстройкой, не здесь
+// rt-kit v0.51.0 · checks/flow-plan-of.mjs · 1ec87dc827fb · правится надстройкой, не здесь
 /**
  * The approved plan of the checked-out branch, the one place that decides where it is read from.
  *

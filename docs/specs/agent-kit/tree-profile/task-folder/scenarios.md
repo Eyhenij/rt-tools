@@ -336,3 +336,36 @@ disk that lifts it
 When the check before a push runs, and the plan is read again after the folder is gone and a commit
 carries the line of an added file
 Then the first does not name the path, and the second holds the line
+
+### SC-AK-2708 — a merged task with an approved plan passes on the epic branch
+
+Given a tree with the folder in the working copy and an epic branch
+When a task whose frozen plan names its file is merged by a text that holds the branch `RT-7-probe` or
+`fix/AB-1`, or its key in the subject
+Then the verdict on the epic branch refuses nothing
+
+### SC-AK-2709 — a merge with no approved plan beneath it is refused
+
+Given the same epic branch with one merged task
+When the mark is gone, the frozen copy is edited, the approval head lies off the task side, two marks
+fit the key, or the key stands only in the body of the merge
+Then the merge is refused as one that names no task with a plan
+
+### SC-AK-2710 — a file outside the frozen plan is refused with the key of the task
+
+Given the same epic branch and the branch form `fix/AB-1`
+When a merged task changed a file its frozen plan does not name
+Then the refusal names the key `AB-1` and the file
+
+### SC-AK-2711 — a file added by a line of a task commit passes
+
+Given the same epic branch
+When a merged task changed a file outside its plan and the text of its commit carries the line
+«Файл добавлен» with that file
+Then the verdict refuses nothing, and the same line in the text of the merge alone lifts nothing
+
+### SC-AK-2712 — the base of a branch comes from the tree profile
+
+Given a tree whose profile names the base `develop`
+When a branch taken from `develop` changes its own files, or `develop` is merged into an epic branch
+Then the files of `develop` are not judged, and an own file outside the plan is refused
