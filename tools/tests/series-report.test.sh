@@ -145,6 +145,10 @@ report 'SC-AK-2730 — the means leave the branch out' "$(line '- денег н�
 report 'SC-AK-2730 — without a base its threshold and numbers are not known' "$(line '- отказов на ветку')" \
     '- отказов на ветку: 0, порог нет данных — нет данных; в базе нет данных'
 report 'SC-AK-2730 — without the built package the entry is not known' "$(line 'Вход в сессию')" 'Вход в сессию: нет данных'
+mkdir -p "$TREE/dist/agent-kit/bin"
+printf 'console.log("старый текст");\n' > "$TREE/dist/agent-kit/bin/agent-kit.js"
+report 'SC-AK-2730 — nor with a package that answers no JSON' "$(asked $WINDOW | grep '^Вход в сессию')" 'Вход в сессию: нет данных'
+rm -rf "$TREE/dist"
 report 'SC-AK-2730 — the model without a price is named' "$(line 'Ответов без цены')" 'Ответов без цены: claude-unknown-9 1'
 
 # SC-AK-2731. The thresholds, judged by a call.
@@ -170,12 +174,14 @@ journal a.jsonl s1 2026-11-30T10:00:00Z on:RT-1-a gate use
 journal b.jsonl s2 2026-12-02T10:00:00Z on:RT-1-a gate gate hook
 journal c.jsonl s3 2026-12-02T10:00:00Z on:RT-2-b ask
 journal m.jsonl s8 2026-12-02T10:00:00Z on:main gate
-gate_line() { asked | grep '^Отказы шлюза'; }
+gate_line() { asked "$@" | grep '^Отказы шлюза'; }
 report 'SC-AK-2732 — two sessions after the release are too few' "$(gate_line)" \
     'Отказы шлюза правил на сессию: в базе 4 (отказов 40, сессий 10); после 0.51.0 данных мало, сессий 2'
 journal d.jsonl s4 2026-11-30T23:58:30Z on:RT-3-c ask ask
 report 'SC-AK-2732 — three are enough, one began before the release' "$(gate_line)" \
     'Отказы шлюза правил на сессию: в базе 4 (отказов 40, сессий 10); после 0.51.0 0.67 (отказов 2, сессий 3)'
+report 'SC-AK-2732 — the end of the window does not cut the time after the release' "$(gate_line --until 2026-11-30 | sed 's/.*; //')" \
+    'после 0.51.0 0.67 (отказов 2, сессий 3)'
 g tag -d rt-agent-kit@0.51.0 >/dev/null
 report 'SC-AK-2732 — a tree without the tag has no such number' "$(gate_line | sed 's/.*; //')" 'после 0.51.0 нет данных'
 
@@ -210,6 +216,9 @@ refused() { asked "${@:2}" >/dev/null; report "SC-AK-2734 — $1" "$? $(grep -c 
 refused 'a window that ends before it begins' --since 2026-12-09 --until 2026-11-10
 refused 'an unknown argument' --sinse 2026-12-09
 refused 'a day that is none' --since 2026-13-45
+report 'SC-AK-2734 — and the day is named' "$(cat "$WORK/err")" 'series-report: not a day: 2026-13-45'
+refused 'a year for a day' --since 2026
+report 'SC-AK-2734 — and it is named too' "$(cat "$WORK/err")" 'series-report: not a day: 2026'
 refused 'a base over a standing one' $WINDOW --write-base "$BASE"
 refused 'a window without time' --since 2026-12-20
 printf '{"numbers":{},"window":{}}\nnot json\n' > "$WORK/broken.jsonl"

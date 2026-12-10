@@ -31,7 +31,8 @@ Covered: `tools/tests/series-report.test.sh`.
 
 ### SC-AK-2730 — what cannot be counted is said in words
 
-Given a branch whose answers carry no price, a tree without a file of the base and without the built package
+Given a branch whose answers carry no price, a tree without a file of the base and without the built package, and
+then with one that answers no JSON
 When the report is asked
 Then the money and the messages of the branch, the base and the entry read «нет данных», the means of the
 money and of the messages leave the branch out, and the model without a price is named
@@ -55,7 +56,8 @@ branch of a task, one of another hook, one on the main branch and a second sessi
 no refusal, and then a third such session
 When the report is asked
 Then the first answer says «данных мало», and the second says 0.67 per session, two on three sessions, beside
-the number of the base; in a tree without the tag it says «нет данных»
+the number of the base. A window that ends before the release changes nothing there. In a tree without the tag
+the line says «нет данных»
 
 Covered: `tools/tests/series-report.test.sh`.
 

@@ -51,7 +51,7 @@ function parseArgs(argv) {
         if (!key || value === '' || value.startsWith('--')) fail(`unknown or incomplete argument ${argv[i - 1]}`);
         args[key] = value;
     }
-    for (const day of [args.since, args.until]) if (day && Number.isNaN(Date.parse(day))) fail(`not a day: ${day}`);
+    for (const day of [args.since, args.until]) if (day && !(/^\d{4}-\d{2}-\d{2}$/.test(day) && Date.parse(day))) fail(`not a day: ${day}`);
     if (args.writeBase && existsSync(args.writeBase)) fail(`${args.writeBase} stands already: a base is not written over`);
     if (args.since && args.until && args.since > args.until) fail(`the window ends before it begins: ${args.since} — ${args.until}`);
     return args;
@@ -130,11 +130,13 @@ async function historyOf(branch) {
     return { rework: lines ? Number(lines) : null, package: manifest ? (JSON.parse(manifest).version ?? null) : null };
 }
 
-/** The weight of the entry now, with its commit and day. */
+/** The weight of the entry now, with its commit and day; an older package answers no JSON and has none. */
 async function entryNow() {
     const bin = join('dist', 'agent-kit', 'bin', 'agent-kit.js');
-    const answer = existsSync(bin) ? await answerOf(process.execPath, [bin, 'cost', '--json']) : null;
-    const chars = answer === null ? null : JSON.parse(answer).entry?.chars;
+    const cost = await answerOf(process.execPath, [bin, 'cost', '--json'])
+        .then(JSON.parse)
+        .catch(() => null);
+    const chars = cost?.entry?.chars;
     return chars ? { chars, commit: await git('rev-parse', '--short', 'HEAD'), day: new Date().toLocaleDateString('sv') } : null;
 }
 
