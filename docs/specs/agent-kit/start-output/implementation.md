@@ -22,7 +22,7 @@ statement: a removed statement is removed together with its line.
 - **Every start answer reaches the host as an object with a context field, and a plain text keeps the place of its branch.** — `projects/agent-kit/rust/src/answers.rs:merge` — one answer of the start is merged too, by `print`; scenario SC-AK-2381
 - **The order line is printed by a start hook of its own, at the first place.** — `projects/agent-kit/assets/hooks/start-order.sh:line` — place 10; scenario SC-AK-2395
 - **The order line names the start rules the tree lays out, and a tree that lays out none gets no line.** — `projects/agent-kit/assets/hooks/start-order.sh:names` — scenarios SC-AK-2396, SC-AK-2397
-- **On a task branch the order line says the first call is refused until the start rules are loaded; on the main branch it says they are loaded when work starts.** — `projects/agent-kit/assets/hooks/start-order.sh:rt_fact_main_branch` — scenarios SC-AK-2395, SC-AK-2398
+- **On a task branch the order line says the start rules and those of the step come by themselves; on the main branch it says they are loaded when work starts.** — `projects/agent-kit/assets/hooks/start-order.sh:rt_fact_main_branch` — scenarios SC-AK-2395, SC-AK-2398
 - **A record of loaded rules that could not be written is named by one line after the order line, at the next start.** — `projects/agent-kit/assets/hooks/start-order.sh:mark` — the mark is removed once named; scenario SC-AK-2366
 - **The section "Where we stand" of the progress arrives as text within the ceiling of its part.** — `projects/agent-kit/assets/hooks/task-context-load.sh:where` — both headings; scenarios SC-AK-2346, SC-AK-2347
 - **Over the ceiling the section arrives as the path of the progress, not as its beginning.** — `projects/agent-kit/assets/hooks/task-context-load.sh:room` — what the paths leave of the ceiling; scenario SC-AK-2349
@@ -38,5 +38,5 @@ statement: a removed statement is removed together with its line.
 - **The section is found under `## Not written here` and `## Так не пишем`.** — `projects/agent-kit/assets/hooks/glossary-load.sh:banned` — scenario SC-AK-2354
 - **A glossary without the section arrives as its path alone.** — `projects/agent-kit/assets/hooks/glossary-load.sh:banned` — an empty section prints no part; scenario SC-AK-2355
 - **An index of the laws over its ceiling arrives as the path of the directory of the laws.** — `projects/agent-kit/assets/hooks/constitution-index.sh:rt_start_fit` — scenario SC-AK-2356
-- **The root `CLAUDE.md` of this tree opens with the line ordering the start rules loaded first, by the rules tool, before any other call.** — `CLAUDE.md:task-delivery-loop` — scenario SC-AK-2357
+- **The root `CLAUDE.md` of this tree opens with the line that the start rules come by themselves on a task branch.** — `CLAUDE.md:task-delivery-loop` — scenario SC-AK-2357
 - **The package documents the line in the pattern `agent-kit-extend` and writes no `CLAUDE.md` of a tree.** — `projects/agent-kit/assets/skills/agent-kit-extend.md:RT_START_RULES` — scenario SC-AK-2357

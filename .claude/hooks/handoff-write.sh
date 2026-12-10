@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.50.0 · hooks/handoff-write.sh · 232cf3f649bc · правится надстройкой, не здесь
+# rt-kit v0.50.0 · hooks/handoff-write.sh · fd1ae88ff1a4 · правится надстройкой, не здесь
 # rt-hook: PreCompact .*
 # Requires: hooks/profile-check.sh, hooks/facts-start.sh, hooks/push-ahead-run.sh
 # The session handover is written before the context is compacted, not by the hand of the executor.
@@ -130,8 +130,8 @@ section='## Handover of the session'
 
 # The answer of the hook is the instructions for the summary of the compaction: the host passes the
 # plain text of a hook before compaction to the summary, and the summary is the first text the session
-# reads after it. It holds only what it was told to keep, so it is told three things: the order to load
-# the rules of the beginning, opening the text; the path of the handover; the state and the next step.
+# reads after it. It holds only what it was told to keep, so it is told three things: how the rules
+# of the beginning come, opening the text; the path of the handover; the state and the next step.
 # A manual compaction gets the same text: the words the owner typed after the command stay theirs, the
 # host adds these to them. The text keeps within its ceiling — the host cuts an answer past its limit
 # and takes the tail — so the state and the next step are cut first.
@@ -144,7 +144,11 @@ rt_handoff_instructions() {
             names="${names}${names:+ and }\`$rule\`"
         done
     fi
-    [ -n "$names" ] && printf 'First, before any other call: load the rules %s by the tool Skill.\n' "$names"
+    if [ -n "$names" ] && { [ -z "$branch" ] || [ "$branch" = "$(rt_fact_main_branch "$root")" ]; }; then
+        printf 'First, before any other call of the work: the rules %s are loaded by the tool Skill.\n' "$names"
+    elif [ -n "$names" ]; then
+        printf 'First, before any other call: nothing is loaded by hand, the rules %s come by themselves with it.\n' "$names"
+    fi
     printf 'Instructions for the summary of this compaction: open the summary with the line above, word for word. Name the handover `%s` as the first file to read after the compaction' "$1"
     if [ -n "$state" ]; then
         printf '; keep the state «%s»' "${state:0:$cut}"

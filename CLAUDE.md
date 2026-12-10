@@ -1,9 +1,8 @@
 # CLAUDE.md
 
-**On a task branch, first action of the session and again after every compaction:
-load the rules `task-flow` and `task-delivery-loop` by the Skill tool before any other call.** A
-question, a read and a one-line edit wait for them too. On the main branch they are loaded when work starts, before
-the first edit. A role the session starts does not load them.
+**On a task branch the rules `task-flow` and `task-delivery-loop` and those of the current step come by themselves with
+the first call, and again after every compaction.** Begin with a read: an edit waits for them. On the main branch they
+are loaded by the Skill tool when work starts, before the first edit. A role the session starts gets none of them.
 
 rt-tools: packages under `@rt-tools` (utilities, signal stores, an Angular 21+ component kit, the
 rules package) and the receiver applications built on them. Nx and pnpm.

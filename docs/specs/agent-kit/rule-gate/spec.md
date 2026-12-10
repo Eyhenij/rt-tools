@@ -133,10 +133,10 @@ The gate has no interface: only the executor sees it — as the text of a refusa
 - **The line of the re-arming names the rules the session had loaded.** The gate asks for one rule
   per refusal, and a session that does not know which rules it had loaded meets them one refusal at
   a time. The hook reads the names from the record before removing it; an empty or missing record
-  gives no names, and the line stays as it was. The line opens with the start rules: the first call
-  after the compaction is refused until they are loaded, see `rule-gate-start`.
-- **On a task branch the gate judges every tool for the start rules before it picks a rule of an
-  area.** The areas, the layers and the delivery of an area are unchanged; the start requirement and
+  gives no names, and the line stays as it was. The line opens with the start rules, which come by
+  themselves with the first call after the compaction, see `rule-gate-start`.
+- **On a task branch the gate judges an edit for the start rules before it picks a rule of an area,
+  and any other call of an area after it.** The areas, the layers and the delivery of an area are unchanged; the start requirement and
   what passes it are the subdomain `rule-gate-start`.
 
 ## What is out of scope

@@ -20,8 +20,8 @@ Tree rule under `work-conduct`, over `task-flow`. Cold part, steps whole: `pitfa
 
 ## How the law applies here
 
-- **The skill is loaded as the first action of work on a task.** Before `task:new`, the epic, the
-  branch; then `task-flow`.
+- **On a task branch the skill comes by itself; on the main one it is loaded before `task:new`.**
+  Before the epic and the branch too; then `task-flow`.
 - **Every task goes through the loop.** Texts, configs, hooks and an epic's first task too.
 - **The path of a change is named by the command, not by the executor.** `tools/review-path.mjs`: up
   to 150 lines of code without its signs — the light path, anything else — the full one. `--plan`

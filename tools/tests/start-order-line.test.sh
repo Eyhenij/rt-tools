@@ -20,8 +20,8 @@ for rule in $want; do
     printf '%s' "$first" | grep -q "\`$rule\`" || missing="$missing $rule"
 done
 report "SC-AK-2357 — the first line of CLAUDE.md names every rule of the beginning" "${missing:-none}" none
-report "SC-AK-2357 — the first line of CLAUDE.md orders them before any other call" \
-    "$(printf '%s' "$first" | grep -c 'before any other call')" 1
+report "SC-AK-2357 — the first line of CLAUDE.md says they come by themselves" \
+    "$(printf '%s' "$first" | grep -c 'come by themselves')" 1
 report "SC-AK-2357 — the pattern of the package names RT_START_RULES" \
     "$(grep -c 'RT_START_RULES' "$ROOT/projects/agent-kit/assets/skills/agent-kit-extend.md")" 1
 
