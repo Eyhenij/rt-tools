@@ -34,6 +34,10 @@ may wait for the chunk.
   `rtPreloadPopoverSheet` in an idle moment. While the code of the first opening is on its way nothing of the sheet is
   drawn, and Escape pressed in that short time does not close the panel: the keyboard watcher of the overlay starts
   with the sheet. The trigger already reports the panel as open in that time, and pressing it again closes it.
+- **The code of the confirmation window of a menu item is asked when the item is drawn.** A menu
+  draws its items when it opens, so a tap on an item with a confirmation opens the window at once; a
+  disabled item and one without a question ask for nothing. A failed early load reports nothing: the
+  tap loads again and reports its own failure once.
 
 ## What is out of scope
 
@@ -91,3 +95,4 @@ None.
 | Date       | What changed                                                              |
 | ---------- | ------------------------------------------------------------------------- |
 | 2026-11-25 | The subdomain is written with scenarios 1782…1784 (RT-3645)               |
+| 2026-12-10 | The code of a menu confirmation window comes with the menu, 2243 (RT-4098) |

@@ -26,3 +26,14 @@ When a panel is opened in the sheet mode
 Then the panel is closed, the failure goes to the error handler of the application, and the next opening tries again
 
 Covered: `projects/ui-kit-v2/src/lib/components/popover/rt-popover-sheet-lazy-failure.spec.ts`.
+
+### SC-UKV-2243 — an item with a confirmation asks for the code of its window when drawn
+
+Given an item of the actions menu with a confirmation, a disabled one and one without a question
+When the menu draws them
+Then the item with a confirmation starts loading the code of its window and opens no window, the
+others ask for nothing; a failed early load reports nothing, and a tap after it reports the error
+once and tells the menu of no waiting
+
+Covered: `projects/ui-kit-v2/src/lib/components/menu/rt-menu-item-confirm-lazy.spec.ts`,
+`projects/ui-kit-v2/src/lib/components/menu/rt-menu-item-confirm-lazy-failure.spec.ts`.

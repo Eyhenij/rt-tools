@@ -15,6 +15,7 @@ paths are given from the root of the tree.
 - **A panel that opens on hover opens in the sheet only by a press, and the pointer leaving does not close the sheet.** — `projects/ui-kit-v2/src/lib/components/popover/rt-popover.directive.ts:#isMouseHover`
 - **A sheet closed by its backdrop, by a drag or by Escape closes the panel the same way a press outside it does.** — `projects/ui-kit-v2/src/lib/components/popover/rt-popover-sheet.component.ts:openChange`
 - **The panel inside the sheet takes the full width of the sheet.** — `projects/ui-kit-v2/src/lib/components/popover/rt-popover-sheet.component.ts:template`
+- **An item with a confirmation in a menu sheet sends the sheet down as its window rises, and the menu stays closed after the answer.** — `projects/ui-kit-v2/src/lib/components/menu/rt-menu.component.ts:onConfirm`, the sheet held by `projects/ui-kit-v2/src/lib/components/popover/rt-popover-sheet.helper.ts:rtHoldPopoverSheet`, the code asked by the constructor of `projects/ui-kit-v2/src/lib/components/menu/rt-menu-item.component.ts:RtMenuItemComponent`
 
 The scenarios of the subdomain are bound to the tests by the number in the title of a test, not by a
 table here: the bond is checked both ways by the checking of the specs.

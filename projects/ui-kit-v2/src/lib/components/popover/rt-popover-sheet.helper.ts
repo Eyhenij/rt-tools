@@ -325,3 +325,15 @@ export function rtClosePopoverSheet(sheet: IRtPopoverSheetOpened, returnFocusTo:
     }
     slideOut(sheet, panel);
 }
+
+/**
+ * Уводит открытую шторку вниз (`held`) или возвращает её, не снимая: содержимое живёт, пока шторка
+ * спрятана. Уехавшая шторка закрыта для фокуса и нажатий, её затемнение погашено. Снимает её
+ * `rtClosePopoverSheet` или снос оверлея.
+ */
+export function rtHoldPopoverSheet(sheet: IRtPopoverSheetOpened, held: boolean): void {
+    const sheetRef: ComponentRef<RtPopoverSheetComponent> | undefined = attachedSheets.get(sheet);
+    if (sheetRef !== undefined && sheet.overlayRef.hasAttached()) {
+        sheetRef.setInput('open', !held);
+    }
+}

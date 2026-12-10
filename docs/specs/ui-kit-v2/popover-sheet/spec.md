@@ -62,6 +62,11 @@ height of a sheet and the question before it closes are the subdomain `sheet-hea
   outside it does.** The part of the kit learns of the close as before.
 - **The panel inside the sheet takes the full width of the sheet.** The width taken from the
   trigger does not apply there.
+- **An item with a confirmation in a menu sheet sends the sheet down as its window rises, and the
+  menu stays closed after the answer.** The code of the window is asked when the item is drawn, so a
+  tap opens the window at once; a tap before the code came keeps the sheet until the window opens,
+  and the page is never blank between them. Changed by task RT-4098: the sheet stood open under the
+  window until the answer and came back after «Отмена».
 
 ## What is out of scope
 
@@ -139,3 +144,4 @@ None.
 | 2026-11-25 | A side panel on a phone is a sheet of its own, subdomain `aside/phone-sheet` (RT-3532)                                                        |
 | 2026-11-25 | The code of the sheet is loaded at the first opening; its rules and scenarios 1782…1784 live in the subdomain `popover-sheet-lazy` (RT-3645)  |
 | 2026-11-28 | A tap marks and the main action writes; the multiselect count above «Done», its reset in the header; scenarios follow their tests (RT-3748)   |
+| 2026-12-10 | An item with a confirmation sends the menu sheet down as its window rises; scenario 1747 rewritten, 2243 added (RT-4098)                      |

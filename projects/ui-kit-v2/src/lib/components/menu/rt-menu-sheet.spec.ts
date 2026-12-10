@@ -7,6 +7,7 @@ import { createRtFixture } from '../../../testing/rt-kit-testing';
 import { BreakpointsService } from '../../platform';
 import { RtDialogService } from '../dialog/rt-dialog.service';
 import { RT_POPOVER_SHEET } from '../popover/rt-popover-sheet.token';
+import { forgetConfirmDialogCode } from './rt-menu-confirm.code';
 import { RtMenuContentDirective } from './rt-menu-content.directive';
 import { RtMenuItemComponent, rtPreloadMenuConfirmDialog } from './rt-menu-item.component';
 import { RtMenuComponent } from './rt-menu.component';
@@ -21,12 +22,12 @@ class BreakpointsStub {
 
 /** Окно подтверждения, ответ которого тест даёт сам. */
 class DialogStub {
-    public readonly answer: Subject<boolean> = new Subject<boolean>();
+    public readonly answer: Subject<boolean | undefined> = new Subject<boolean | undefined>();
     public opened: number = 0;
 
-    public open(): { afterClosed: () => Observable<boolean> } {
+    public open(): { afterClosed: () => Observable<boolean | undefined> } {
         this.opened++;
-        return { afterClosed: (): Observable<boolean> => this.answer };
+        return { afterClosed: (): Observable<boolean | undefined> => this.answer };
     }
 }
 
@@ -82,6 +83,28 @@ function openMenu(fixture: ComponentFixture<MenuSheetHostComponent>): void {
 
 function sheetPanel(): HTMLElement | null {
     return document.querySelector('.rt-popover-sheet [qa-dataid="menu-panel"]');
+}
+
+/** Нажатие пункта «Удалить» — того, что спрашивает подтверждения. */
+function pressConfirmItem(fixture: ComponentFixture<MenuSheetHostComponent>): void {
+    (document.querySelectorAll('.rt-popover-sheet rt-menu-item[role="menuitem"]')[1] as HTMLElement).click();
+    settle(fixture);
+}
+
+/** Окно отвечает и закрывается. */
+function answer(fixture: ComponentFixture<MenuSheetHostComponent>, confirmed: boolean | undefined): void {
+    dialog.answer.next(confirmed);
+    dialog.answer.complete();
+    settle(fixture);
+}
+
+/** Шторка меню стоит на экране: не уехала вниз. */
+function sheetShown(): boolean {
+    return document.querySelector('.rt-popover-sheet .rt-bottom-sheet--open') !== null;
+}
+
+function triggerButton(fixture: ComponentFixture<MenuSheetHostComponent>): HTMLElement | null {
+    return (fixture.nativeElement as HTMLElement).querySelector('[qa-dataid="menu-trigger"] button');
 }
 
 describe('RtMenuComponent — нижняя шторка', (): void => {
@@ -193,93 +216,101 @@ describe('RtMenuComponent — нижняя шторка', (): void => {
         expect(document.querySelectorAll('[qa-dataid="menu-panel"]').length).toBe(1);
     });
 
-    it('SC-UKV-1747: пункт с подтверждением в шторке — «Подтвердить» даёт выбор один раз и закрывает шторку', (): void => {
+    it('SC-UKV-1747: шторка уезжает, когда встаёт окно, и «Подтвердить» даёт выбор один раз', (): void => {
         const fixture: ComponentFixture<MenuSheetHostComponent> = setup(true);
         openMenu(fixture);
 
-        (document.querySelectorAll('.rt-popover-sheet rt-menu-item[role="menuitem"]')[1] as HTMLElement).click();
-        settle(fixture);
-        const whileAsked: [number, boolean, number] = [
+        pressConfirmItem(fixture);
+        const whileAsked: [number, boolean, boolean, boolean, number] = [
             dialog.opened,
-            sheetPanel() !== null,
-            document.querySelectorAll('[qa-dataid="menu-panel"]').length,
+            document.querySelector('.rt-popover-sheet') !== null,
+            sheetShown(),
+            // Уехавшая шторка не берёт ни фокуса, ни нажатий.
+            document.querySelector('.rt-popover-sheet rt-bottom-sheet')?.hasAttribute('inert') ?? false,
+            document.querySelectorAll('[qa-dataid="menu-panel"]:not(.rt-popover-sheet *)').length,
         ];
-        // Шторка уезжает с пунктами: ни шторка, ни её панель не прячутся на пути к закрытию.
-        const watch: MutationObserver = new MutationObserver((): void => undefined);
-        watch.observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true });
-        dialog.answer.next(true);
-        dialog.answer.complete();
-        settle(fixture);
-        const hidden: boolean = watch
-            .takeRecords()
-            .some((record: MutationRecord): boolean =>
-                ['rt-menu__sheet--held', 'rt-menu__panel--held'].some((name: string): boolean =>
-                    (record.target as Element).classList.contains(name)
-                )
-            );
-        watch.disconnect();
+        answer(fixture, true);
 
-        expect(whileAsked).toEqual([1, true, 1]);
-        expect(hidden).toBe(false);
+        expect(whileAsked).toEqual([1, true, false, true, 0]);
+        expect(fixture.componentInstance.opened).toEqual([true, false]);
         expect(fixture.componentInstance.removed).toBe(1);
         expect(document.querySelector('.rt-popover-sheet')).toBeNull();
-        expect(document.querySelector('[qa-dataid="menu-panel"]')).toBeNull();
+        expect(document.activeElement).toBe(triggerButton(fixture));
     });
 
-    it('SC-UKV-1747: «Отмена» в окне пункта шторки выбора не даёт и оставляет шторку с пунктами', (): void => {
+    it('SC-UKV-1747: шторка уезжает и после «Отмена» не возвращается, выбора нет', (): void => {
         const fixture: ComponentFixture<MenuSheetHostComponent> = setup(true);
         openMenu(fixture);
 
-        (document.querySelectorAll('.rt-popover-sheet rt-menu-item[role="menuitem"]')[1] as HTMLElement).click();
-        settle(fixture);
-        dialog.answer.next(false);
-        dialog.answer.complete();
-        settle(fixture);
+        pressConfirmItem(fixture);
+        answer(fixture, false);
 
         expect(fixture.componentInstance.removed).toBe(0);
-        expect(document.querySelectorAll('.rt-popover-sheet rt-menu-item').length).toBe(2);
-        expect(document.querySelectorAll('[qa-dataid="menu-panel"]').length).toBe(1);
+        expect(document.querySelector('.rt-popover-sheet')).toBeNull();
+        expect(document.querySelector('[qa-dataid="menu-panel"]')).toBeNull();
+        expect(document.activeElement).toBe(triggerButton(fixture));
     });
 
-    it('SC-UKV-1747: клавиши у пункта шторки при открытом окне меню не берёт — Escape уходит окну над шторкой', (): void => {
+    it('SC-UKV-1747: шторка уезжает только с окном — пока код окна не пришёл, она стоит', async (): Promise<void> => {
+        const fixture: ComponentFixture<MenuSheetHostComponent> = setup(true);
+        openMenu(fixture);
+        forgetConfirmDialogCode();
+
+        pressConfirmItem(fixture);
+        const beforeCode: [number, boolean] = [dialog.opened, sheetShown()];
+        for (let pass: number = 0; pass < 10; pass += 1) {
+            await Promise.resolve();
+        }
+        settle(fixture);
+        const afterCode: [number, boolean] = [dialog.opened, sheetShown()];
+        answer(fixture, true);
+
+        expect(beforeCode).toEqual([0, true]);
+        expect(afterCode).toEqual([1, false]);
+        expect(fixture.componentInstance.removed).toBe(1);
+    });
+
+    it('SC-UKV-1747: закрытое без ответа окно считается отменой и снимает уехавшую шторку', (): void => {
         const fixture: ComponentFixture<MenuSheetHostComponent> = setup(true);
         openMenu(fixture);
 
-        const item: HTMLElement = document.querySelectorAll<HTMLElement>('.rt-popover-sheet rt-menu-item[role="menuitem"]')[1];
-        item.click();
-        settle(fixture);
-        item.focus();
-        let escapeReachedPage: boolean = false;
-        const onPage: (event: KeyboardEvent) => void = (event: KeyboardEvent): void => {
-            escapeReachedPage = escapeReachedPage || event.key === 'Escape';
-        };
-        document.addEventListener('keydown', onPage);
-        item.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', keyCode: 40, bubbles: true }));
-        const focusAfterArrow: Element | null = document.activeElement;
-        item.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-        document.removeEventListener('keydown', onPage);
+        pressConfirmItem(fixture);
+        // Окно, закрытое подложкой или Escape, отдаёт пустой ответ — так делает `RtDialogRef`.
+        answer(fixture, undefined);
 
-        expect(focusAfterArrow).toBe(item);
-        expect(escapeReachedPage).toBe(true);
+        expect(fixture.componentInstance.removed).toBe(0);
+        expect(document.querySelector('.rt-popover-sheet')).toBeNull();
     });
 
-    it('SC-UKV-1747: меню, закрытое при открытом окне пункта шторки, доводит подтверждённый выбор и не ставит панель у кнопки', (): void => {
+    it('SC-UKV-1747: меню, открытое снова до ответа окна, возвращает ту же шторку, а не строит вторую', (): void => {
         const fixture: ComponentFixture<MenuSheetHostComponent> = setup(true);
         openMenu(fixture);
 
-        (document.querySelectorAll('.rt-popover-sheet rt-menu-item[role="menuitem"]')[1] as HTMLElement).click();
-        settle(fixture);
-        (document.querySelector('.rt-popover-sheet [qa-dataid="bottom-sheet-backdrop"]') as HTMLElement).click();
-        settle(fixture);
-        const panelsWhileAsked: number = document.querySelectorAll('[qa-dataid="menu-panel"]:not(.rt-popover-sheet *)').length;
-        const sheetHidden: boolean = !!document.querySelector('.cdk-overlay-pane.rt-menu__sheet--held .rt-popover-sheet');
-        dialog.answer.next(true);
-        dialog.answer.complete();
-        settle(fixture);
+        pressConfirmItem(fixture);
+        openMenu(fixture);
+        const reopened: [number, boolean, number] = [
+            document.querySelectorAll('.rt-popover-sheet').length,
+            sheetShown(),
+            document.querySelectorAll('.rt-popover-sheet rt-menu-item').length,
+        ];
+        answer(fixture, true);
 
-        expect([panelsWhileAsked, sheetHidden]).toEqual([0, true]);
+        expect(reopened).toEqual([1, true, 2]);
         expect(fixture.componentInstance.removed).toBe(1);
         expect(document.querySelector('.rt-popover-sheet')).toBeNull();
-        expect(document.activeElement).toBe((fixture.nativeElement as HTMLElement).querySelector('[qa-dataid="menu-trigger"] button'));
+    });
+
+    it('SC-UKV-1747: на широком экране панель у кнопки остаётся под окном до ответа', (): void => {
+        const fixture: ComponentFixture<MenuSheetHostComponent> = setup(false);
+        openMenu(fixture);
+
+        (document.querySelectorAll('[qa-dataid="menu-panel"] rt-menu-item[role="menuitem"]')[1] as HTMLElement).click();
+        settle(fixture);
+        const whileAsked: [number, number] = [dialog.opened, document.querySelectorAll('[qa-dataid="menu-panel"]').length];
+        answer(fixture, false);
+
+        expect(whileAsked).toEqual([1, 1]);
+        expect(fixture.componentInstance.opened).toEqual([true]);
+        expect(document.querySelectorAll('[qa-dataid="menu-panel"]').length).toBe(1);
     });
 });
