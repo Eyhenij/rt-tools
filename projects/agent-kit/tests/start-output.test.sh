@@ -45,7 +45,9 @@ report "SC-AK-2366 — отметка незаписанной записи на
     "$(order "$TASK" | grep -c 'could not be written')" 0
 
 # Путь временной папки входит в строку: с длинным путём обе строки остаются в потолке хука.
-long_tmp="$WORK_TMP/$(printf 'x%.0s' $(seq 1 90))"
+# Длина задана всему пути: свою папку бегун набора кладёт глубже, чем одиночный запуск.
+long_tmp="$WORK_TMP/x"
+while [ "${#long_tmp}" -lt 150 ]; do long_tmp="${long_tmp}x"; done
 mkdir -p "$long_tmp" && : > "$long_tmp/$(basename "$(mark_of "$TASK")")"
 report "SC-AK-2366 — с длинным путём временной папки строка названа целиком" \
     "$(WORK_TMP="$long_tmp" RT_START_RULES=task-delivery-loop order "$TASK" | grep -c 'could not be written')" 1
