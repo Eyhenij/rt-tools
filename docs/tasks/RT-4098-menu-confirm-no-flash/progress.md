@@ -4,7 +4,7 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `замысел-записан`
+- **State:** `этап-идёт`
 - **Stage:** 1 of 3 — The sheet leaves as the window rises
 - **Done:** the grill, the plan read by three roles three times, the plan approved by the owner
 - **Next step:** the specs SC-UKV-1747 of the sheet, then the helper and the menu
