@@ -39,7 +39,7 @@ BACKSLASH='\'
 value_in() {
     printf "export const %s = '%s';\n" "$2" "$3" > "$DUPES_TREE/libs/$1/src/value.ts"
 }
-for blank in '\n\n' "${BACKSLASH}u00a0"' ' '\t \x20' '    '; do
+for blank in '\n\n' "${BACKSLASH}u00a0" "${BACKSLASH}u{a0}" "${BACKSLASH}u2003"' ' '\t \x20' '    '; do
     value_in alpha CELL_BREAK "$blank"
     value_in beta TEXT_GAP "$blank"
     report "SC-AK-2563 — «$blank» повтором не считается" "$(dupes_says 'CELL_BREAK')" 0

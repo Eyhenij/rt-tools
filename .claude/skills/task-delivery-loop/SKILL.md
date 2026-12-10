@@ -50,8 +50,8 @@ Tree rule under `work-conduct`, over `task-flow`. Cold part, steps whole: `pitfa
 - **The push set runs beside round two.** It starts in the message of its roles, over closed texts and
   the base merged in once; nobody touches the copy meanwhile. Findings: the run is stopped, the fixes
   land, their texts and the base are asked again, then the set. No fixes: after green only the record
-  of the round and the take-apart commit, then the push. Code 102 only waits for `qa-engineer`. Its `qa-engineer` reads the diff by
-  `plan-diff-read`; the answer ends with `PLAN-DIFF <D> <H> match` and, where the plan names a cause,
+  of the round and the take-apart commit, then the push. The `qa-engineer` of the round reads the diff by
+  `plan-diff-read`, and the code 102 of the set waits for it; the answer ends with `PLAN-DIFF <D> <H> match` and, where the plan names a cause,
   holds `Cause removed: <how> — <proof>`, or the set is refused.
 - **The set waits for the round** where a change of look waits for the owner and where a light plan
   has a full diff. With no round two it runs after the fixes of the first and the answer on the look.

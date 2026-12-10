@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.49.0 · checks/check-dupes.mjs · 2f0181417fbe · правится надстройкой, не здесь
+// rt-kit v0.49.0 · checks/check-dupes.mjs · 1ce462899261 · правится надстройкой, не здесь
 /**
  * A check that a pattern is not written a second time.
  *
@@ -195,7 +195,7 @@ const namesByValue = new Map();
 const tables = [];
 
 /** Escapes a literal spells a blank with: the source holds their letters, the value holds no word. */
-const BLANK_ESCAPE_RE = /\\(?:[nrtvfb0]|x(?:09|0[a-d]|20|a0)|u(?:00a0|20(?:0[0-9a-f]|2[89])|feff))/gi;
+const BLANK_ESCAPE_RE = /\\(?:[nrtvfb0]|x(?:09|0[a-d]|20|a0)|u\{?(?:0*a0|20(?:0[0-9a-f]|2[89f]|5f)|3000|feff|0*20)\}?)/gi;
 
 /** The value without quotes and spaces; a list — as a sorted set of members; blanks alone — empty */
 function valueOf(raw) {

@@ -50,7 +50,7 @@ done
 mkdir -p "$PF/src/dir"
 pf_foot() { pf_write "\`true\` → exit 0
 $(printf '\n## Task footprint\n\n| What | Where |\n| --- | --- |\n| %s | `src/a.mjs`, `%s` |' "$1" "$2")"; }
-for path in 'src/dir' 'src/new/' 'src/*.mjs' 'src/{a,b}.mjs' 'src/?.mjs' 'src/a.mjs:run' 'word'; do
+for path in 'src/dir' 'src/new/' 'src/*.mjs' 'src/{a,b}.mjs' 'src/?.mjs' 'src/[ab].mjs' './src/a.mjs' 'src/a.mjs src/b.mjs' 'src/a.mjs:run' 'word'; do
     report "SC-AK-2565 — «$path» в правимой строке отказано" "$(named "$(pf_foot 'Code (правится)' "$path")" "names no file by \`$path\`")" отказ
 done
 for path in 'src/b.mjs' 'src/new.mjs' 'package.json'; do

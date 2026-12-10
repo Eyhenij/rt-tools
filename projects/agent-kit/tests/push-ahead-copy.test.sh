@@ -116,7 +116,12 @@ report "SC-AK-1981 — marks that cannot be written are named by their own words
 rm -rf "$t"
 
 # --- SC-AK-2562 — a step that waits for the answer of a role ----------------------------------------
-t="$(tree_of 'exit 8 # drift' "touch $BOX/heavy # heavy")"
+t="$(tree_of 'false # red' "touch $BOX/heavy # e2e")"
+run "$t"
+report "SC-AK-2562 — a red step holds the same heavy one" "$([ -e "$BOX/heavy" ] && echo started || echo held)" held
+rm -rf "$t"
+
+t="$(tree_of 'exit 8 # drift' "touch $BOX/heavy # e2e")"
 run "$t"
 report "SC-AK-2562 — a run that only waits ends with its own code" "$code" 102
 report "SC-AK-2562 — a heavy step starts after the waiting one" "$([ -e "$BOX/heavy" ] && echo started || echo held)" started

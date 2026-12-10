@@ -1,4 +1,4 @@
-// rt-kit v0.49.0 · checks/plan-drift.mjs · b349f0983f27 · правится надстройкой, не здесь
+// rt-kit v0.49.0 · checks/plan-drift.mjs · faab5f13fb5c · правится надстройкой, не здесь
 /**
  * Whether the files of a branch stand inside its approved plan.
  *
@@ -63,7 +63,7 @@ export function footprintProblems(text, isDirectory) {
     return footprintOf(text)
         .filter(({ name }) => /\((?:правится|edited)\)/u.test(name))
         .flatMap(({ paths }) => paths)
-        .filter((path) => !exact(path) || /[{}?:]/.test(path) || isDirectory(path))
+        .filter((path) => !exact(path) || /^\.\/|[{}[\]?:\s]/.test(path) || isDirectory(path))
         .map((path) => `the footprint names no file by \`${path}\`: an edited row lists files, each by its path from the root, or plan-drift counts none of them`);
 }
 

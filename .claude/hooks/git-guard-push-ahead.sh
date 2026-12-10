@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.49.0 · hooks/git-guard-push-ahead.sh · 2d1a07067dc1 · правится надстройкой, не здесь
+# rt-kit v0.49.0 · hooks/git-guard-push-ahead.sh · 4fe74a50f8d9 · правится надстройкой, не здесь
 # The push set run ahead of the push: every check of `rt_push_checks <base>`, a green mark for each
 # that passed. The push guard then reads the marks instead of running the steps again.
 #
@@ -323,6 +323,7 @@ while IFS= read -r check; do
         rt_run_note "$sign" "$started" skipped "$check" "$base" "$(rt_push_subject_of "$subjects" "$check")"
         printf '~ nothing to look at: %s\n' "$check"
     elif [ "$status" -eq "$pending_code" ]; then
+        rt_run_note "$sign" "$started" skipped "$check" "$base" "$(rt_push_subject_of "$subjects" "$check")"
         pending="${pending}${pending:+
 }${check}"
         printf '… waits for the answer of a role: %s\n%s\n' "$check" "$(printf '%s' "$out" | tail -n 25)"

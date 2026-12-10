@@ -322,6 +322,7 @@ while IFS= read -r check; do
         rt_run_note "$sign" "$started" skipped "$check" "$base" "$(rt_push_subject_of "$subjects" "$check")"
         printf '~ nothing to look at: %s\n' "$check"
     elif [ "$status" -eq "$pending_code" ]; then
+        rt_run_note "$sign" "$started" skipped "$check" "$base" "$(rt_push_subject_of "$subjects" "$check")"
         pending="${pending}${pending:+
 }${check}"
         printf '… waits for the answer of a role: %s\n%s\n' "$check" "$(printf '%s' "$out" | tail -n 25)"

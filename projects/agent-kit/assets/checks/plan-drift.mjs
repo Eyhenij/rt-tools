@@ -62,7 +62,7 @@ export function footprintProblems(text, isDirectory) {
     return footprintOf(text)
         .filter(({ name }) => /\((?:правится|edited)\)/u.test(name))
         .flatMap(({ paths }) => paths)
-        .filter((path) => !exact(path) || /[{}?:]/.test(path) || isDirectory(path))
+        .filter((path) => !exact(path) || /^\.\/|[{}[\]?:\s]/.test(path) || isDirectory(path))
         .map((path) => `the footprint names no file by \`${path}\`: an edited row lists files, each by its path from the root, or plan-drift counts none of them`);
 }
 

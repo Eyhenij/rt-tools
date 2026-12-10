@@ -234,10 +234,10 @@ what to fix: code 3 is no verdict. A branch not going into a PR yet takes `--no-
 
 The verdict is the code of the notice. The log says it in its last line `push ahead:`; on red the
 lines after it name the red checks, and «not judged» (101) has the changed paths or the steps without
-a mark right above it:
+a mark right above it; 102 waits for `qa-engineer` on the plan:
 
 ```bash
-awk '/^✗ (the copy changed|no mark on the head)/ || /^push ahead: red/ { on = 1 } on' "${TMPDIR:-/tmp}/push-ahead-$(basename "$PWD").log"
+awk '/^✗ (the copy changed|no mark on the head)/ || /^push ahead: (red|waiting)/ { on = 1 } on' "${TMPDIR:-/tmp}/push-ahead-$(basename "$PWD").log"
 ```
 
 Beside a round that found something to fix the run is stopped before the first edit. Its pid stands in

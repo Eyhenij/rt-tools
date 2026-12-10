@@ -144,8 +144,8 @@ The table in `implementation.md` next to it.
    table, as their own line. The instances of round one read the fixes since its tip, by `SendMessage`; step 8
    repeats, and after its commit the copy is made ready again: the texts the fixes touched, the base if it
    moved. The last live check runs on the code that ships. An edit of the progress
-   after `PLAN-DIFF` asks the answer again: the fingerprint covers it, so the progress is closed before
-   `qa-engineer` reads the diff.
+   after `PLAN-DIFF` asks the answer again where it changes the effective plan — a line «Файл добавлен», a
+   replaced check, a decision with «превышение» or «отказ от»; the marks and the record of a round do not.
 10. **Show a screen to the owner before the closing steps.** A kit or admin change of look: the address,
     the screen and the width to look at, and the turn waits for the answer. A change of texts,
     rules or tools has nothing to show: its measurements go into the PR body.
