@@ -20,7 +20,8 @@
 | Движок шага, раскладка (правится) | `tools/flow-step.mjs` |
 | Набор перемера (правится) | `projects/agent-kit/tests/task-flow-script-recheck.test.sh` |
 | Набор шагов (правится) | `projects/agent-kit/tests/task-flow-script-steps.test.sh` |
-| Спека отметки шага (правится) | `docs/specs/agent-kit/turn-guards/flow-script/step-mark/` |
+| Спека отметки шага (правится) | `docs/specs/agent-kit/turn-guards/flow-script/step-mark/spec.md`, `docs/specs/agent-kit/turn-guards/flow-script/step-mark/scenarios.md`, `docs/specs/agent-kit/turn-guards/flow-script/step-mark/implementation.md` |
+| Паттерн сдачи: код 102 (правится) | `.claude/skills/task-delivery-loop-ship/SKILL.md` |
 | Спека чтения плана: привязка и SC-AK-2410 (правится) | `docs/specs/agent-kit/turn-guards/plan-read/implementation.md`, `docs/specs/agent-kit/turn-guards/plan-read/scenarios.md` |
 | План эпика (правится) | `docs/plans/step-engine.md` |
 
@@ -45,8 +46,10 @@
        Check: `set -o pipefail; node tools/check-specs.mjs >/dev/null 2>&1 && ! grep -rq withReplacements docs/specs && grep -cE '^### SC-AK-256[01] ' docs/specs/agent-kit/turn-guards/flow-script/step-mark/scenarios.md` → = 2
     4. Раскладка дерева совпадает с пакетом
        Check: `pnpm -s run agent-kit:check >/dev/null 2>&1 && ! grep -q withReplacements tools/flow-step.mjs` → exit 0
-    5. План эпика называет задачу строкой состава
-       Check: `grep -c '^| 4 .*RT-4129' docs/plans/step-engine.md` → = 1
+    5. План эпика называет RT-4128 влитой, а RT-4129 в работе
+       Check: `grep -cE 'RT-4128 .*влито|RT-4129 .*в работе' docs/plans/step-engine.md` → = 2
+    6. Паттерн сдачи называет код 102 набора: правка RT-4128 потерялась при слиянии, главная ветка перенесла её место в другой файл
+       Check: `grep -cE '102 waits for|red\|waiting' .claude/skills/task-delivery-loop-ship/SKILL.md` → = 2
 - **Readiness sign:** шаг, чья проверка читает строку из коммита своей отметки, совпадает на `step --done --pr` после разбора папки.
 - **Verified by:** `bash projects/agent-kit/tests/task-flow-script-recheck.test.sh` — в последней строке `0 провалов`
 
