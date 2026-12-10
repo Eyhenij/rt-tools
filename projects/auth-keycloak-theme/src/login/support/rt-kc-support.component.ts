@@ -30,6 +30,9 @@ import { RtKcSupportCaptchaComponent } from './rt-kc-support-captcha.component';
 
 const BEM_BLOCK: string = 'rt-kc-support';
 
+/** How many quick questions stand under a conversation: they take one row, and the messages the rest. */
+const QUESTIONS_OF_TALK: number = 2;
+
 /** The first field of the sign-in form: the password where the login is hidden, none without a password form. */
 const FIRST_FIELD: string = '[qa-dataid="kc-username"] input, [qa-dataid="kc-password"] input';
 
@@ -57,10 +60,6 @@ export class RtKcSupportComponent {
     protected readonly store: KcSupportStore = inject(KcSupportStore);
     protected readonly texts: ISupportTexts = supportTextsOf(this.#language);
 
-    protected readonly questions: readonly IRtChatWidget.QuickQuestion[] = this.texts.questions.map(
-        (text: string, index: number): IRtChatWidget.QuickQuestion => ({ id: index, text })
-    );
-
     /** Whether the window has been opened once: what it loads from outside waits for that. */
     protected readonly opened: WritableSignal<boolean> = signal<boolean>(false);
 
@@ -73,6 +72,12 @@ export class RtKcSupportComponent {
 
         return this.store.conversation() === null && !this.loading() ? ERtChatWidgetView.Intake : ERtChatWidgetView.Conversation;
     });
+
+    protected readonly questions: Signal<readonly IRtChatWidget.QuickQuestion[]> = computed((): readonly IRtChatWidget.QuickQuestion[] =>
+        this.texts.questions
+            .slice(0, this.view() === ERtChatWidgetView.Conversation ? QUESTIONS_OF_TALK : undefined)
+            .map((text: string, id: number): IRtChatWidget.QuickQuestion => ({ id, text }))
+    );
 
     protected readonly messages: Signal<readonly IRtChat.Message[]> = computed((): readonly IRtChat.Message[] =>
         (this.store.conversation()?.messages ?? []).map((message: IKcSupport.Message): IRtChat.Message => this.#shown(message))
