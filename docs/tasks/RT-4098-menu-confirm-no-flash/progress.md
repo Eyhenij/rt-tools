@@ -67,7 +67,11 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 - **Файл добавлен:** `docs/specs/ui-kit-v2/popover-sheet-lazy/scenarios.md` — сценарий SC-UKV-2243 той же
   подобласти. Affected stage of the plan: 3.
 - **Файл добавлен:** `docs/specs/ui-kit-v2/popover-sheet-lazy/implementation.md` — привязка нового
-  правила к `loadConfirmDialog`. Affected stage of the plan: 3.
+  правила к конструктору `RtMenuItemComponent`, где эффект зовёт `loadConfirmDialog`. Affected stage
+  of the plan: 3.
+- **Файл добавлен:** `docs/plans/phone-review-fixes-findings.md` — находки разбора правил после RT-4097,
+  записаны рядом с планом эпика по правилу разбора правил до плана этой задачи; к меню не относятся.
+  Affected stage of the plan: нет.
 - **Файл добавлен:** `docs/specs/ui-kit-v2/popover-sheet/implementation.md` — привязка правила об уходе
   шторки к `onConfirm` и `rtHoldPopoverSheet`. Affected stage of the plan: 3.
 
