@@ -6,8 +6,8 @@ import { ETestChatWidgetState, ETestChatWidgetWidth, TestRtChatWidgetComponent }
 const DESKTOP: Readonly<{ width: number; height: number }> = { width: 1440, height: 900 };
 
 /**
- * Виджет чата поддержки по набору «Chat Widget» макета: двенадцать состояний и три ширины. Кадр —
- * страница своей ширины, виджет в её правом нижнем углу; уже 1080 открытое окно во весь экран, тело
+ * Виджет чата поддержки по набору «Chat Widget» макета: шестнадцать состояний и три ширины.
+ * Кадр — страница своей ширины, виджет в её правом нижнем углу; уже 1080 открытое окно во весь экран, тело
  * колонкой не шире 560 по центру.
  */
 export default {
@@ -19,6 +19,8 @@ export default {
             control: 'select',
             options: [ETestChatWidgetWidth.Desktop, ETestChatWidgetWidth.Tablet, ETestChatWidgetWidth.Phone],
         },
+        launcher: { control: 'boolean' },
+        glyph: { control: 'text' },
     },
     parameters: { layout: 'fullscreen', snapshot: { fullPage: true, viewport: DESKTOP } },
 } as Meta<TestRtChatWidgetComponent>;
@@ -135,6 +137,57 @@ export const PhoneUnavailable: TStory = {
     parameters: PHONE,
     args: { state: ETestChatWidgetState.Unavailable, width: ETestChatWidgetWidth.Phone },
 };
+
+/** Плашка «Войти» над формой: человек уже писал и может войти. */
+export const SignIn: TStory = { args: { state: ETestChatWidgetState.SignIn } };
+
+export const TabletSignIn: TStory = {
+    parameters: TABLET,
+    args: { state: ETestChatWidgetState.SignIn, width: ETestChatWidgetWidth.Tablet },
+};
+
+export const PhoneSignIn: TStory = {
+    parameters: PHONE,
+    args: { state: ETestChatWidgetState.SignIn, width: ETestChatWidgetWidth.Phone },
+};
+
+/** Человек вошёл: формы нет, на её месте разговор. */
+export const SignedIn: TStory = { args: { state: ETestChatWidgetState.SignedIn } };
+
+/** Вошедший ещё не писал: лента пустая, поле сообщения стоит сразу. */
+export const SignedInEmpty: TStory = { args: { state: ETestChatWidgetState.SignedInEmpty } };
+
+export const TabletSignedIn: TStory = {
+    parameters: TABLET,
+    args: { state: ETestChatWidgetState.SignedIn, width: ETestChatWidgetWidth.Tablet },
+};
+
+export const PhoneSignedIn: TStory = {
+    parameters: PHONE,
+    args: { state: ETestChatWidgetState.SignedIn, width: ETestChatWidgetWidth.Phone },
+};
+
+/** Почта не подтверждена: плашка над перепиской, писать можно. */
+export const ConfirmEmail: TStory = { args: { state: ETestChatWidgetState.ConfirmEmail } };
+
+export const TabletConfirmEmail: TStory = {
+    parameters: TABLET,
+    args: { state: ETestChatWidgetState.ConfirmEmail, width: ETestChatWidgetWidth.Tablet },
+};
+
+export const PhoneConfirmEmail: TStory = {
+    parameters: PHONE,
+    args: { state: ETestChatWidgetState.ConfirmEmail, width: ETestChatWidgetWidth.Phone },
+};
+
+/** Кнопка в углу выключена: окно стоит у нижнего края, открывает его страница. */
+export const WithoutLauncher: TStory = { args: { state: ETestChatWidgetState.Conversation, launcher: false } };
+
+/** Свой значок в шапке открытого окна. */
+export const OwnGlyph: TStory = { args: { state: ETestChatWidgetState.Conversation, glyph: 'ico-support' } };
+
+/** Свой значок на закрытой кнопке. */
+export const OwnGlyphCollapsed: TStory = { args: { state: ETestChatWidgetState.Collapsed, glyph: 'ico-support' } };
 
 /** Открытая переписка в своём и материальном наборах оформления: окрас окна, шапки и пузырей. */
 export const Presets: TStory = { args: { part: 'presets', state: ETestChatWidgetState.Conversation } };
