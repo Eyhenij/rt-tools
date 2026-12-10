@@ -38,6 +38,26 @@ report "SC-AK-1940 — ноль образцом отказан" "$(named "$(pf_
 for check in 'set -eu -o pipefail; ls | wc -l` → = 3' 'test $(grep -c "(x)" f | tr -d " ") -eq 3` → exit 0' 'diff <(ls | sort) f` → exit 0' 'echo ${a:-b|c}` → exit 0' 'grep -c а a.txt || true` → = 0' 'test $(ls a | wc -l) -eq 3` → exit 0' 'test "$(ls a | wc -l)" -eq 3` → exit 0' 'case $x in a|b) true ;; esac` → exit 0' '[[ $x =~ a|b ]]` → exit 0' 'echo a >| f` → exit 0'; do
     report "SC-AK-1940 — «${check%%\`*}» проходит" "$(pf_write "\`$check")" ''
 done
+# SC-AK-2564 — число или код в обратных кавычках: движок ждёт такую строку текста, и шаг не сойдётся никогда.
+for form in '= 6' '== 6' '>= 12' '<= 3' 'exit 0'; do
+    report "SC-AK-2564 — «$form» в кавычках отказано" "$(named "$(pf_write "\`cat a.txt\` → \`$form\`")" 'step 1.1 is a number or a code in backticks')" отказ
+done
+for form in '= 6' 'exit 0' '`готово`' '`0`' '`exit`'; do
+    report "SC-AK-2564 — «$form» проходит" "$(pf_write "\`cat a.txt\` → $form")" ''
+done
+
+# SC-AK-2565 — след: правимая строка называет файлы; $1 — имя строки, $2 — путь.
+mkdir -p "$PF/src/dir"
+pf_foot() { pf_write "\`true\` → exit 0
+$(printf '\n## Task footprint\n\n| What | Where |\n| --- | --- |\n| %s | `src/a.mjs`, `%s` |' "$1" "$2")"; }
+for path in 'src/dir' 'src/new/' 'src/*.mjs' 'src/{a,b}.mjs' 'src/?.mjs' 'src/a.mjs:run' 'word'; do
+    report "SC-AK-2565 — «$path» в правимой строке отказано" "$(named "$(pf_foot 'Code (правится)' "$path")" "names no file by \`$path\`")" отказ
+done
+for path in 'src/b.mjs' 'src/new.mjs' 'package.json'; do
+    report "SC-AK-2565 — файл «$path» проходит" "$(pf_foot 'Code (правится)' "$path")" ''
+done
+report "SC-AK-2565 — строка без знака не судится" "$(pf_foot 'Laws' 'src/dir')" ''
+
 report "SC-AK-1940 — другой файл не судится" "$(pf_write '`cat a | tail -1` → `б`' "$PF/docs/plan.md")" ''
 
 # Правка плана судится по тексту после неё.
@@ -52,6 +72,10 @@ pf_plan '`cat a.txt 2>/dev/null | tail -1` → `готово`' > "$PLAN"
 git -C "$PF" update-ref refs/remotes/origin/main main
 git -C "$PF" add -A && git -C "$PF" -c user.name=t -c user.email=t@e -c commit.gpgsign=false commit -qm plan
 report "SC-AK-1940 — plan-check называет форму" "$(cd "$PF" && node "$ENGINE" plan-check "$PLAN" | grep -c 'a pipe without')" 1
+pf_plan '`cat a.txt` → `= 1`' > "$PF/both.md"
+printf '\n## Task footprint\n\n| What | Where |\n| --- | --- |\n| Code (edited) | `src/dir` |\n' >> "$PF/both.md"
+report "SC-AK-2565 — plan-check называет число в кавычках и каталог" "$(cd "$PF" && node "$ENGINE" plan-check both.md | grep -cE 'a code in backticks|names no file by')" 2
+rm "$PF/both.md"
 report "SC-AK-1940 — plan-red одобренного плана формы не спрашивает" \
     "$(cd "$PF" && node "$ENGINE" plan-red 2>&1 | grep -cE '^1\.1 red|a pipe without')/$(cd "$PF" && node "$ENGINE" plan-red 2>&1 | grep -c 'a pipe without')" '1/0'
 mkdir -p "$PF/.git/rt-kit/approval" && printf '{}\n' > "$PF/.git/rt-kit/approval/RT-3-forms.json"

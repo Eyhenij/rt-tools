@@ -193,15 +193,20 @@ const namesByValue = new Map();
 /** Lookup tables: the set of pairs under a key, with the name and the lib next to it */
 const tables = [];
 
-/** The value without quotes and spaces; a list — as a sorted set of members */
+/** Escapes a literal spells a blank with: the source holds their letters, the value holds no word. */
+const BLANK_ESCAPE_RE = /\\(?:[nrtvfb0]|x(?:09|0[a-d]|20|a0)|u(?:00a0|20(?:0[0-9a-f]|2[89])|feff))/gi;
+
+/** The value without quotes and spaces; a list — as a sorted set of members; blanks alone — empty */
 function valueOf(raw) {
     if (raw.startsWith('[')) {
         const items = [...raw.matchAll(/'([^']*)'|"([^"]*)"|`([^`]*)`/g)].map((item) => item[1] ?? item[2] ?? item[3]);
 
-        return items.length > 0 ? `[${[...items].sort().join('|')}]` : '';
+        return items.join('').replace(BLANK_ESCAPE_RE, '').trim() ? `[${[...items].sort().join('|')}]` : '';
     }
 
-    return raw.slice(1, -1).trim();
+    const value = raw.slice(1, -1).trim();
+
+    return value.replace(BLANK_ESCAPE_RE, '').trim() ? value : '';
 }
 
 function collectEnums(text, lib) {

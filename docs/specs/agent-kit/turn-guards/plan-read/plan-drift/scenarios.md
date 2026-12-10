@@ -118,7 +118,7 @@ Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 
 Given a task branch with an approved plan and a code commit, and no finished `qa-engineer` turn that read every part of `plan-diff-read` by the bare command and ended with `PLAN-DIFF <D> <H> match` for the current diff
 When `plan-drift-call --push` runs
-Then it exits 1 with «роль не сверила итог с планом» and the ready command; a check of an older diff or a command with a prefix does not count, and the matching check passes
+Then it exits 8 with «роль не сверила итог с планом» and the ready command; a check of an older diff or a command with a prefix does not count, and the matching check passes
 
 Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 
@@ -129,6 +129,14 @@ When `plan-drift-call --push` runs
 Then it exits 1 with «роль нашла правку мимо плана: пересмотр или откат»
 
 Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2566 — a push that waits for the role alone has a code of its own
+
+Given a task branch with an approved plan and a code commit inside it, and no answer of the role about this diff
+When `plan-drift-call --push` runs
+Then it exits 8; with an answer `drift`, or with a file outside the plan beside the lacking answer, it exits 1, and with `match` it exits 0
+
+Covered: `projects/agent-kit/tests/plan-drift-pending.test.sh`.
 
 ### SC-AK-2173 — the end of a turn and the push judge the branch by the same command
 

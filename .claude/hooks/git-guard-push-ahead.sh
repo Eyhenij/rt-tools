@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.49.0 · hooks/git-guard-push-ahead.sh · 83d8c6202bac · правится надстройкой, не здесь
+# rt-kit v0.49.0 · hooks/git-guard-push-ahead.sh · 2d1a07067dc1 · правится надстройкой, не здесь
 # The push set run ahead of the push: every check of `rt_push_checks <base>`, a green mark for each
 # that passed. The push guard then reads the marks instead of running the steps again.
 #
@@ -18,7 +18,9 @@
 #
 # Exit codes: 0 — the set is green; 1…100 — the number of red checks; 3 is also «the run did not
 # start» (no profile, no repository, edits outside the index, a PR that would not open), and the last
-# `push ahead:` line tells the two apart; 101 — the copy changed while the set ran, and the run vouches for nothing; 129,
+# `push ahead:` line tells the two apart; 101 — the copy changed while the set ran, and the run vouches for nothing; 102 —
+# every other check is green and one waits for the answer of a role: a step that ends with 8 waits, is not red, holds no
+# heavy step and gets no mark; the push guard refuses the push until it is green; 129,
 # 130, 143 — the run was stopped by HUP, INT or TERM. Not 2: to a hook that code means "refuse", and this
 # command refuses nothing.
 #
@@ -29,6 +31,9 @@
 # Requires: hooks/git-guard-push-marks.sh, hooks/facts.sh, hooks/git-guard-push-ready.sh
 not_started=3
 not_judged=101
+waiting=102
+# The code of a step that waits for the answer of a role.
+pending_code=8
 
 no_pr=''
 if [ "$#" -gt 0 ]; then
@@ -127,6 +132,7 @@ sign="$(rt_tree_sign .)"
 subjects="$(rt_push_checks "$base" | rt_push_subjects "$base")"
 
 red=""
+pending=""
 marked=""
 asked=""
 changed_at=""
@@ -316,6 +322,10 @@ while IFS= read -r check; do
     elif [ "$status" -eq "$skip_code" ]; then
         rt_run_note "$sign" "$started" skipped "$check" "$base" "$(rt_push_subject_of "$subjects" "$check")"
         printf '~ nothing to look at: %s\n' "$check"
+    elif [ "$status" -eq "$pending_code" ]; then
+        pending="${pending}${pending:+
+}${check}"
+        printf '… waits for the answer of a role: %s\n%s\n' "$check" "$(printf '%s' "$out" | tail -n 25)"
     else
         rt_run_note "$sign" "$started" red "$check" "$base" "$(rt_push_subject_of "$subjects" "$check")"
         red="${red}${red:+
@@ -383,6 +393,11 @@ if [ -n "$changed_at$unmarked" ]; then
     [ -n "$changed_at" ] && why='the copy changed under it'
     printf '\npush ahead: not judged — %s; run the set again\n' "$why"
     exit "$not_judged"
+fi
+if [ -n "$pending" ]; then
+    printf '\n%s\n' "$pending"
+    printf '\npush ahead: waiting — the rest is green, the lines above wait for the answer of a role; run the set again after it\n'
+    exit "$waiting"
 fi
 printf '\npush ahead: the set is green, the push passes from the marks\n'
 exit 0

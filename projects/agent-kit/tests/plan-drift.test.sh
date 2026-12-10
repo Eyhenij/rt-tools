@@ -410,7 +410,7 @@ console.log(out.lines.join('\n'));")"
 report "SC-AK-2168 — чтение начинается строкой с отпечатками и частью" "$(printf '%s\n' "$read_out" | head -1 | grep -cE '^DIFF-SHA256 [0-9a-f]{64} [0-9a-f]{64} 1/1$')" 1
 report "SC-AK-2168 — чтение несёт план и дифф" "$(printf '%s\n' "$read_out" | grep -cE '^=== DIFF ===$|^\+a2$')" 2
 report "SC-AK-2168 — чтение кончается строкой конца" "$(printf '%s\n' "$read_out" | tail -1 | grep -cE '^DIFF-END [0-9a-f]{64} [0-9a-f]{64} 1/1$')" 1
-report "SC-AK-2168 — роли нет — отказ отправки" "$(push_with "$R" none '' | grep -c '^1 .*роль не сверила итог с планом')" 1
+report "SC-AK-2168 — роли нет — отказ отправки" "$(push_with "$R" none '' | grep -c '^8 .*роль не сверила итог с планом')" 1
 report "SC-AK-2168 — роль сверила и нашла совпадение — проход" "$(push_with "$R" match '' | cut -c1)" 0
 report "SC-AK-2168 — команда с приставкой не засчитана" "$(push_with "$R" match 'cd . && ' | grep -c 'роль не сверила итог')" 1
 RC="$TMP/t14c" && (tree "$RC" RT-16-probe '**Cause:** the probe broke — #1') && (cd "$RC" && printf 'a2\n' >src/a.mjs && commit_all code)
@@ -422,7 +422,7 @@ const { runDriftCommand } = await import('$DRIFT');
 const zero = '0'.repeat(64);
 const rec = [{ agentType: 'qa-engineer', finished: true, calls: [], answer: 'PLAN-DIFF ' + zero + ' ' + zero + ' match' }];
 console.log(runDriftCommand('plan-drift-call', ['--push'], { root: process.cwd(), holds: () => true, pathFull: () => false, records: () => rec }).code.toString());")"
-report "SC-AK-2168 — сверка старого итога не засчитана" "$stale" 1
+report "SC-AK-2168 — сверка старого итога не засчитана" "$stale" 8
 
 # --- SC-AK-2169 — роль нашла правку мимо плана — отказ -----------------------------------------------
 report "SC-AK-2169 — ответ drift — отказ отправки" "$(push_with "$R" drift '' | grep -c '^1 .*роль нашла правку мимо плана')" 1

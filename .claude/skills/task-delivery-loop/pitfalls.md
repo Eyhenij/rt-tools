@@ -133,7 +133,7 @@ The table in `implementation.md` next to it.
    checks with `node tools/check-dupes.mjs` and `pnpm run check:unused`, then one commit for the round.
 9. **Make the copy ready on every path, then run the push set beside round two where it is due.** In this
    order: the items «Цена» and «Отменено» into the decisions of the progress, by the commit of
-   the round — the record of step 12 refuses without them; on the full path `--round-two` and, where it says «нужен», the diff
+   the round — the record of step 12 refuses without them, each with a word or a digit: a dash is refused; on the full path `--round-two` and, where it says «нужен», the diff
    of the round — both before the base is merged in, after it the diff carries another branch's content;
    then the base, the agreement into the domain spec, the texts up to date — pattern `task-flow-close` —
    and the expired archive records by `node tools/archive-prune.mjs --apply` in their own commit. No round
@@ -143,7 +143,9 @@ The table in `implementation.md` next to it.
    stays «не запущен» in the table of the role: the executor adds its output after the green under the
    table, as their own line. The instances of round one read the fixes since its tip, by `SendMessage`; step 8
    repeats, and after its commit the copy is made ready again: the texts the fixes touched, the base if it
-   moved. The last live check runs on the code that ships.
+   moved. The last live check runs on the code that ships. An edit of the progress
+   after `PLAN-DIFF` asks the answer again: the fingerprint covers it, so the progress is closed before
+   `qa-engineer` reads the diff.
 10. **Show a screen to the owner before the closing steps.** A kit or admin change of look: the address,
     the screen and the width to look at, and the turn waits for the answer. A change of texts,
     rules or tools has nothing to show: its measurements go into the PR body.
@@ -153,10 +155,12 @@ The table in `implementation.md` next to it.
     that is not going into a PR. A path of the footprint the work turned out not to need is lifted by a decision
     in the progress: «отказ от», the path and the reason. A round without fixes — the run beside it is the one; with fixes, where
     the set waited for the round and where no second round is due, it runs now, in the background. A red
-    is fixed here, while the folder still stands.
+    is fixed here, while the folder still stands. The code 102 is «waiting»: all is green but the answer of
+    `qa-engineer` on the plan; after the answer the set runs again and takes the marks it left.
 12. **Then write the body of the PR whole, take the folder apart by the last commit and push.** The body is
     read by `goal-critic` before the command. The record is built by `npm run task:archive` from the body and the folder (rule `archive-record`); what a requirement
-    of the folder leaves in the spec is there before the call, by `task-flow-archive`. The push reads the
+    of the folder leaves in the spec is there before the call, by `task-flow-archive`. Between the record and
+    the push stands `node tools/task-flow-script.mjs step --done --pr`: it measures every step anew. The push reads the
     marks of the run ahead; a step the last commit reached runs at the push.
 13. **Open the PR by `gh pr create` with the machine account's token.** The body lists what each
     round found and fixed. Reviewer, assignee and labels go in the same call; a PR into `main` is

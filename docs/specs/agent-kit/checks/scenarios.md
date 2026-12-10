@@ -337,6 +337,12 @@ Given two tables in which not one pair matches
 When the repeats check runs
 Then there is no line about a correspondence table
 
+### SC-AK-2563 — a value of blanks alone does not count as a repeat
+
+Given two libs, each with a string setting of one value: line breaks and spaces, also written as escapes
+When the repeats check runs
+Then there is no line about it, and a value with a word, an escape of a letter too, is named
+
 Covered: `projects/agent-kit/tests/checks-dupes.test.sh`.
 
 ### SC-AK-681 — a free scenario number is looked for across all branches

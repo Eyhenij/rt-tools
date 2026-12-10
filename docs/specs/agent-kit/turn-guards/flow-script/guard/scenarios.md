@@ -248,6 +248,24 @@ Then neither asks the form: an approved plan keeps its checks, and `plan-check` 
 
 Covered: `projects/agent-kit/tests/flow-plan-forms.test.sh`.
 
+### SC-AK-2564 — a number or a code in backticks is refused as an expected result
+
+Given a plan of the branch with no mark that holds the text
+When Write or Edit puts a check whose expected result is a comparison with a number or `exit` with a code, in backticks
+Then the write is refused and names the step: the engine waits for that text as a line and the check never
+matches; the same written bare, a word in backticks and a lone number in backticks pass
+
+Covered: `projects/agent-kit/tests/flow-plan-forms.test.sh`.
+
+### SC-AK-2565 — an edited footprint row with a cell that names no file is refused
+
+Given a plan of the branch with no mark that holds the text
+When Write or Edit puts into a row marked «(правится)» or «(edited)» a directory with or without the slash, a
+mask, a path with a symbol or a bare word, or `plan-check` reads such a plan
+Then each cell is named; a file, a file that is not there yet and a row without the mark pass
+
+Covered: `projects/agent-kit/tests/flow-plan-forms.test.sh`.
+
 ### SC-AK-1971 — a plan without the section of the decision is named, and one line with a reason passes
 
 Given a plan text
