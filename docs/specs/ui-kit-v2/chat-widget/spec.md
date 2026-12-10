@@ -34,10 +34,10 @@ look and the same states, and the mockups of the consumer are drawn from it.
 
 ### What it is called in the interface
 
-| In the spec  | On the screen                                     |
-| ------------ | ------------------------------------------------- |
-| The launcher | the round button with the speech-bubble sign      |
-| The intake   | the form «Имя», «Почта», «Сообщение», «Отправить» |
+| In the spec  | On the screen                                                             |
+| ------------ | ------------------------------------------------------------------------- |
+| The launcher | the round button with the speech bubble, or with the sign of the consumer |
+| The intake   | the form «Имя», «Почта», «Сообщение», «Отправить»                         |
 
 ## Rules
 
@@ -59,7 +59,7 @@ look and the same states, and the mockups of the consumer are drawn from it.
   see it.
 - **A plate over the conversation asks to confirm the e-mail.** The text of `confirmEmail`, the
   address included, is the consumer's; an empty one shows nothing. The plate stays while the thread
-  scrolls under it, and writing is allowed.
+  scrolls under it, and writing is allowed; a panel too low for both scrolls them together.
 - **The intake sends only a filled form.** Name, a valid e-mail and a message are required; while the
   consumer says it is sending, or keeps the send closed (the robot check is not passed yet), the button
   does not send.
@@ -90,14 +90,15 @@ look and the same states, and the mockups of the consumer are drawn from it.
 - **A failed robot check is said by the consumer's text above the send button.** An empty text shows
   nothing; the widget does not know why the check failed.
 - **Narrower than 1080 pixels the open panel takes the whole screen without rounding, and the
-  launcher hides while the panel is open.** A closed widget keeps its launcher on every width. From
+  launcher hides while the panel is open.** A closed widget keeps its launcher on every width,
+  unless the consumer turned it off. From
   1080 the panel floats in the corner over the launcher.
 - **A full-screen panel keeps its body in a column.** The header spans the screen; the form, the
   thread, the reply field and the failure view stand in a column no wider than 560
   (`--rt-chat-widget-content-max-width`), centred.
 - **Closing returns the focus to the launcher.** The keyboard does not start from the top of the page.
   Without the launcher the focus goes back to where it stood before the opening; if that element is
-  gone from the page, the browser decides.
+  gone from the page, the browser decides, and a person already in a field of the page stays there.
 
 ### The kit parts the widget states share
 

@@ -336,6 +336,22 @@ describe('RtChatWidgetComponent', (): void => {
         own.remove();
     });
 
+    it('SC-UKV-2246 — человек ушёл в поле страницы: приложение закрывает окно, фокус остаётся в поле', (): void => {
+        const own: HTMLButtonElement = document.createElement('button');
+        const field: HTMLInputElement = document.createElement('input');
+        document.body.append(own, field);
+        const fixture: ComponentFixture<RtChatWidgetComponent> = setup({ launcher: false });
+        own.focus();
+        set(fixture, { open: true });
+        field.focus();
+
+        set(fixture, { open: false });
+        expect(hostClasses(fixture)).not.toContain('rt-chat-widget--open');
+        expect(document.activeElement).toBe(field);
+        own.remove();
+        field.remove();
+    });
+
     it('SC-UKV-2246 — вернуться некуда: кнопка страницы исчезла, закрытие не падает и окно закрыто', (): void => {
         const own: HTMLButtonElement = document.createElement('button');
         document.body.append(own);

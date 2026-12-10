@@ -190,7 +190,8 @@ Covered: `projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-
 Given the widget with `launcher` off and unread replies
 When the consumer's button opens the panel and the person closes it
 Then there is neither the launcher nor the counter, and the focus returns to the consumer's button;
-a button that is gone from the page does not break the closing
+a button that is gone from the page does not break the closing, and a person already in a field of
+the page stays there when the consumer closes the panel
 
 Covered: `projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-widget.component.spec.ts`.
 

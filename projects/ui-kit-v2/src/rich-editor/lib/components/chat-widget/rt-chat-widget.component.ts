@@ -372,9 +372,17 @@ export class RtChatWidgetComponent {
                 this.#focusBefore = this.#doc.activeElement as HTMLElement | null;
             }
             const host: HTMLElement | undefined = (next ? this.panel() : this.launcherButton())?.nativeElement;
-            const target: HTMLElement | null = host ? host.querySelector('button') : this.#focusBefore;
+            const target: HTMLElement | null = host ? host.querySelector('button') : this.#focusToReturn();
             afterNextRender((): void => target?.focus(), { injector: this.#injector });
         }
         this.#wasOpen = next;
+    }
+
+    /** Куда вернуть фокус без кнопки: если человек уже ушёл в поле страницы, он там и остаётся. */
+    #focusToReturn(): HTMLElement | null {
+        const active: Element | null = this.#doc.activeElement;
+        const leftPanel: boolean = active !== null && active !== this.#doc.body && this.panel()?.nativeElement.contains(active) === false;
+
+        return leftPanel ? null : this.#focusBefore;
     }
 }
