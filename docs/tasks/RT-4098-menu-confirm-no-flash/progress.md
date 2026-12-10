@@ -81,6 +81,10 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
     вместе с появлением окна, пустого экрана между ними нет.
   - кадры нажатия: код окна задержан — нажатие 208, шторка с подсвеченным пунктом стоит до 704, окно
     705, первый кадр без шторки 708; пустого экрана и мелькания нет.
+  - движение шторки по меткам записи: без задержки окно и неподвижная шторка — 1,55 с, шторка
+    съезжает на 1,57 и 1,58 с, край виден на 1,60 с, нет её с 1,61 с; с задержкой окно — 23,51 с,
+    шторка съезжает с 23,52 по 23,58 с, нет её с 23,59 с. Шторка не стоит неподвижно под окном
+    ни в одной записи.
 
 ## Handover of the session
 
@@ -91,10 +95,7 @@ Put together by a hook before the compaction of the context (auto).
 
 ### Where we stand at the minute of the compaction
 
-- **State:** `этап-идёт`
-- **Stage:** 1 of 3 — The sheet leaves as the window rises
-- **Next step:** the specs SC-UKV-1747 of the sheet, then the helper and the menu
-- **PR:** not open yet
+Superseded: the section «Where we stand» above holds the current state; this snapshot is older.
 
 The progress in full — `docs/tasks/RT-4098-menu-confirm-no-flash/progress.md`; the plan lies next to it.
 

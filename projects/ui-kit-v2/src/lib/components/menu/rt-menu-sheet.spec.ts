@@ -221,15 +221,17 @@ describe('RtMenuComponent — нижняя шторка', (): void => {
         openMenu(fixture);
 
         pressConfirmItem(fixture);
-        const whileAsked: [number, boolean, boolean, number] = [
+        const whileAsked: [number, boolean, boolean, boolean, number] = [
             dialog.opened,
             document.querySelector('.rt-popover-sheet') !== null,
             sheetShown(),
+            // Уехавшая шторка не берёт ни фокуса, ни нажатий.
+            document.querySelector('.rt-popover-sheet rt-bottom-sheet')?.hasAttribute('inert') ?? false,
             document.querySelectorAll('[qa-dataid="menu-panel"]:not(.rt-popover-sheet *)').length,
         ];
         answer(fixture, true);
 
-        expect(whileAsked).toEqual([1, true, false, 0]);
+        expect(whileAsked).toEqual([1, true, false, true, 0]);
         expect(fixture.componentInstance.opened).toEqual([true, false]);
         expect(fixture.componentInstance.removed).toBe(1);
         expect(document.querySelector('.rt-popover-sheet')).toBeNull();
