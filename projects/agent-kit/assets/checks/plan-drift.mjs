@@ -234,7 +234,7 @@ export function diffReadOf(git, plan, from) {
 
 /** The verdict the last line of a role answer carries: diff, plan and `match` or `drift`. */
 const verdictOf = (record) => String(record.answer ?? '').trim().split('\n').pop().trim().match(/^PLAN-DIFF ([0-9a-f]{64}) ([0-9a-f]{64}) (match|drift)$/);
-const REMOVED =/^[\s>*`-]*(?:Cause removed|Причина снята)[*`]*:[*`]*[^\S\n]*[*`]*[^\s*`<]/mu;
+const REMOVED = /^[\s>*`-]*(?:Cause removed|Причина снята)[*`]*:[*`]*[^\S\n]*[*`]*[^\s*`<]/mu;
 /** Whether `qa-engineer` read every part of this diff and plan by the canonical command and ended with `PLAN-DIFF … match`; a plan with a cause line also takes the line «Cause removed: …». */
 export function diffProofFault(records, { diff, hash, cause = false }) {
     const canonical = (command) => /^\s*node\s+\S*task-flow-script\.mjs\s+plan-diff-read(?:\s+--part\s+\d+)?\s*$/.test(command ?? '');
