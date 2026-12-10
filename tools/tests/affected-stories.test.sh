@@ -337,6 +337,8 @@ report "SC-UKV-2240: a removed lone end of a comment is everything" "$(after_cha
 report "SC-UKV-2240: an added lone start of a comment is everything" "$(after_change add_to $STEP '/*')" 'всё'
 wrap() { perl -pi -e 's#^export const gate#/*\nexport const gate#; s#^(export const gate = 1;)$#$1\n*/#' $STEP; }
 report "SC-UKV-2240: code put under /* and */ is everything" "$(after_change wrap)" 'всё'
+report "SC-UKV-2240: a piece that closes a comment before it opens one is everything" "$(after_change add_to $STEP '*/' '* 2' '/*')" 'всё'
+report "SC-UKV-2240: a line comment naming a glob is no story" "$(after_change add_to $STEP '// reads tools/shot/*.mjs')" 'нечего'
 report "an unknown path is everything" "$(put something/new.txt one; short "$(answer)"; back)" 'всё'
 report "a new file of the copy is judged before it is committed" "$(put $CARD/stories/card-new.stories.ts 'export default { title: "Atoms/New" };'; short "$(answer)"; back)" 'card-new'
 

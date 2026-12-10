@@ -150,8 +150,19 @@ function heirOf(source, path) {
 
 /** Hunks of comment lines alone, each closing on each side the comments it opens: a lone `/*` moves where code starts. */
 function onlyComments(hunks) {
-    const shut = (text) => text.split('/*').length === text.split('*/').length;
-    const sides = (hunk) => ['+', '-'].every((side) => shut(hunk.filter((line) => line[0] === side).join('\n')));
+    const shut = (text) => {
+        let depth = 0;
+
+        for (const [sign] of text.matchAll(/\/\*|\*\//g)) {
+            depth += sign === '/*' ? 1 : -1;
+
+            if (depth < 0) return false;
+        }
+
+        return depth === 0;
+    };
+    const block = (side) => (line) => line[0] === side && !/^.\s*\/\//.test(line);
+    const sides = (hunk) => ['+', '-'].every((side) => shut(hunk.filter(block(side)).join('\n')));
 
     return hunks.length > 0 && hunks.every((hunk) => hunk.every((line) => COMMENT_LINE.test(line)) && sides(hunk));
 }

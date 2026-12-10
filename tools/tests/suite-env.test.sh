@@ -21,7 +21,7 @@ for name in RT_AFFECTED_BASE RT_AFFECTED_HEAD RT_SUITES_BASE; do
 done
 
 # The object from `const env = ` to the line that ends it: a formatter may wrap it over several lines.
-runner_names="$(sed -n '/const env = /,/;$/p' "$TOOLS/test-affected.mjs" | grep -oE 'RT_[A-Z_]+' | sort -u)"
+runner_names="$(awk '/const env = /{on=1} on{print} on && /;$/{exit}' "$TOOLS/test-affected.mjs" | grep -oE 'RT_[A-Z_]+' | sort -u)"
 unset_line="$(grep -E '^unset RT_AFFECTED' "$HERE/lib.sh")"
 missing=''
 for name in $runner_names; do
