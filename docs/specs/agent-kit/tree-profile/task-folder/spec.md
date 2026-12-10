@@ -111,10 +111,12 @@ Every rule below except the first is about a tree with `flow.taskFolder: "workco
   disk and the texts of the own commits. A removed folder does not make every growth unnamed. The
   growth is counted from the approval head itself, not from its parent: its own code stood before the
   plan. SC-AK-2640.
-- **A task merged into an epic branch is judged by its frozen plan.** The merge names the branch, or
-  its subject the task key. The mark of that branch, its copy and its approval head on the task side
-  must hold; a merge with none or with two such branches is refused. A line «Файл добавлен» in the text
-  of a task commit adds its file. SC-AK-2708, SC-AK-2709, SC-AK-2710, SC-AK-2711.
+- **A task merged into an epic branch is judged by its frozen plan.** The first task key in
+  the subject of the merge names the task; a later key and the body name nothing. The mark of its
+  branch, the copy and the approval head on the task side must hold; a merge with none or with two such
+  branches is refused, and the refusal names the cause. A line «Файл добавлен» in the text of a task
+  commit adds its file, as a line of the progress does in a tree with the folder in history; a line that
+  stands only in the progress on disk is refused at the push of the task branch. SC-AK-2708, SC-AK-2709, SC-AK-2710, SC-AK-2711.
 - **The files of a branch are counted from the base the tree profile names.** A file of that base is no
   file of the task, and the base itself is judged by no plan. SC-AK-2712.
 - **The draft line a PR is judged by is read from the frozen copy.** An unmerged directory under

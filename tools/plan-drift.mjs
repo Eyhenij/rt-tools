@@ -1,4 +1,4 @@
-// rt-kit v0.51.0 · checks/plan-drift.mjs · 298f3765f42f · правится надстройкой, не здесь
+// rt-kit v0.51.0 · checks/plan-drift.mjs · fe46eadec926 · правится надстройкой, не здесь
 /**
  * Whether the files of a branch stand inside its approved plan.
  *
@@ -26,7 +26,7 @@ import { handoverMiss } from './work-steps-lib.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const near = (path) => [join(HERE, path), join(HERE, '..', path)].find((one) => existsSync(one));
-const { planOf, LIFT, effectivePlan } = await import(pathToFileURL(near('task-flow/source/plan-text.mjs')).href);
+const { planOf, planTextAt, LIFT, effectivePlan } = await import(pathToFileURL(near('task-flow/source/plan-text.mjs')).href);
 const { open: openGit } = await import(pathToFileURL(near('task-flow/source/git.mjs')).href);
 const frozen = await import(pathToFileURL(near('task-flow/source/frozen.mjs')).href);
 const { marksDir, open: openMarks } = await import(pathToFileURL(near('task-flow/source/marks.mjs')).href);
@@ -42,8 +42,6 @@ const HOOK = '.claude/hooks/plan-drift-stop.sh';
 /** The move where the mark does not hold the plan text: the window, and the guard that judges it with its own move. */
 const WINDOW =
     'роли пути читают текущий план (plan-read, qa-engineer гоняет plan-run), plan-red пишет готовность, затем окно node tools/task-flow-script.mjs plan-window — plan-ask-guard пропускает окно только после этих чтений';
-/** Why a merge has no plan in a tree whose task folder lives in the working copy. */
-const NO_FROZEN = ': замороженной копии одобренного плана на этой машине нет, она правлена, голова одобрения не на стороне задачи или под слияние подходят две ветки';
 /** The main branch of the tree on the server, as its profile names it. */
 const mainRef = () => `origin/${openGit().profile().base}`;
 const KEY = /\b([A-Z]+-\d+)-[\w.-]+/;
@@ -178,6 +176,10 @@ function taskFault(git, root, branch, base, ctx, merge = null) {
     if (code.length > 0 && !ctx.holds(branch)) faults.push(`план изменён после одобрения: ${WINDOW}`);
     if (/\*\*(?:Path|Путь):\*\*\s*(?:лёгкий|light)/iu.test(plan.text) && code.length > 0 && ctx.pathFull(base)) faults.push(`лёгкий план, дифф полного пути: сначала правка plan.md на полный путь и её коммит, затем ${WINDOW}`);
     const outside = files.filter((file) => !named(file));
+    // The merge into the epic branch reads the commits alone: a line of the progress on disk is lost with its folder.
+    const kept = ctx.push && inWorkcopy() ? namedBy(namedOf(effectivePlan(planTextAt(openGit(), `${ctx.tasksDir ?? 'docs/tasks'}/${branch}`).text, bodiesOf(git, `${from}..HEAD`), [])), root) : named;
+    const unsaid = files.filter((file) => named(file) && !kept(file));
+    if (unsaid.length > 0) faults.push(`файл добавлен только ходом работы на диске: ${unsaid.join(', ')} — строка «- **Файл добавлен:** \`<путь>\` — <причина>» в текст коммита ветки`);
     // The merge of the main branch the branch is judged from is its base, out of the range: its own edits are judged too.
     const merges = [...(merge ? [merge] : []), ...lines(git(['rev-list', '--merges', `${from}..HEAD`]))].flatMap((one) => mergeEdits(git, one)).filter((file) => !service(file));
     const inside = [...new Set(merges)].filter((file) => !outside.includes(file));
@@ -204,23 +206,23 @@ function taskFault(git, root, branch, base, ctx, merge = null) {
     return { faults, outside: [...outside, ...inside], pending: pending && faults.length === 1 };
 }
 
+const inWorkcopy = () => openGit().profile().taskFolder === 'workcopy';
+
 /** The plan of the task a merge brought, `{ key, text }`, or `{ fault }`: the kind of the tree says where it lies. */
 function mergedPlan(git, from, sha, side) {
-    const message = git(['log', '-1', '--format=%B', sha]) ?? '';
-    const port = openGit();
-    const workcopy = port.profile().taskFolder === 'workcopy';
-    const found = workcopy ? frozenPlan(git, port, message, sha, side) : historyPlan(git, message, from, side);
-    return found ?? { fault: `слияние ${sha.slice(0, 9)} не называет задачу с планом${workcopy ? NO_FROZEN : ''}` };
+    const found = inWorkcopy() ? frozenPlan(git, sha, side) : historyPlan(git, from, sha, side);
+    return found.key ? found : { fault: `слияние ${sha.slice(0, 9)} не называет задачу с планом${found.why ? `: ${found.why}` : ''}` };
 }
 
 /** The plan of a folder in the history: the last versions of the plan and the progress on the task side. */
-function historyPlan(git, message, from, side) {
+function historyPlan(git, from, sha, side) {
+    const message = git(['log', '-1', '--format=%B', sha]) ?? '';
     // A merge by the button names the task, `[RT-1] … (#N)`, and no branch: the folder is found by the key.
     const keys = [...message.matchAll(/\b([A-Z]+-\d+)\b/g)].map(([, one]) => one);
     const folders = lines(git(['log', '--diff-filter=A', '--name-only', '--format=', `${from}..${side}`, '--', 'docs/tasks/*/plan.md']));
     const branch = message.match(KEY)?.[0] ?? folders.map((file) => file.split('/')[2]).find((one) => keys.some((key) => one.startsWith(`${key}-`)));
     const path = branch && `docs/tasks/${branch}/plan.md`;
-    if (!path || lines(git(['log', '--diff-filter=A', '--format=%H', side, '--', path])).length === 0) return null;
+    if (!path || lines(git(['log', '--diff-filter=A', '--format=%H', side, '--', path])).length === 0) return {};
     // The folder of the task leaves before the merge: its plan and its progress are their last versions on the task side.
     const last = (file) => {
         const touched = git(['log', '-1', '--format=%H', side, '--', file]);
@@ -229,27 +231,36 @@ function historyPlan(git, message, from, side) {
     return { key: branch.match(KEY)[1], text: effectivePlan(last(path), last(`docs/tasks/${branch}/progress.md`), []) };
 }
 
-/**
- * The plan of a folder that lives in the working copy: the frozen copy of a branch whose mark holds its
- * fingerprints, with the approval head on the task side. The merge names the branch, or its subject the
- * key; two branches that fit give none. The lines «Файл добавлен» stand in the commits of the task.
- */
-function frozenPlan(git, port, message, sha, side) {
-    const dir = marksDir();
-    const home = dir && join(dir, 'approval');
-    const names = home && existsSync(home) ? readdirSync(home, { recursive: true }).filter((one) => one.endsWith('.json')).map((one) => one.slice(0, -5)) : [];
-    // A `.json` of a frozen folder and the mark of an epic are no marks of a task branch.
-    const marks = names.map((name) => [name, openMarks().approval(name)]).filter(([name, mark]) => mark?.branch === name && mark.head && mark.files);
-    const words = message.split(/[\s'"`]+/);
-    const keys = message.split('\n')[0].match(/\b[A-Z]+-\d+\b/g) ?? [];
-    const called = marks.filter(([name]) => words.some((word) => word === name || word.endsWith(`/${name}`)));
-    const fit = called.length > 0 ? called : marks.filter(([name]) => keys.includes(port.taskKeyOf(name)));
-    if (fit.length !== 1) return null;
-    const [[branch, mark]] = fit;
-    if (!frozen.held(branch, mark.files) || git(['merge-base', '--is-ancestor', mark.head, side]) === null) return null;
-    const added = lines(git(['log', '--first-parent', '--no-merges', '--format=%B', `${sha}^1..${side}`])).filter((line) => LIFT.added.test(line));
-    return { key: port.taskKeyOf(branch) ?? branch, text: effectivePlan(frozen.read(dir, branch, 'plan.md') ?? '', added.join('\n'), []) };
+/** The approval marks of every branch, `[branch, mark]`. */
+function approvals() {
+    const home = join(marksDir() ?? '', 'approval');
+    const names = existsSync(home) ? readdirSync(home, { recursive: true }).filter((one) => one.endsWith('.json')) : [];
+    return names.map((one) => one.slice(0, -'.json'.length)).map((branch) => [branch, openMarks().approval(branch)]);
 }
+
+/**
+ * The plan of a folder that lives in the working copy, or `{ why }`: the frozen copy of the branch of the
+ * task. The first key of the merge subject names the task: a later key or the body may name another one.
+ */
+function frozenPlan(git, sha, side) {
+    const port = openGit();
+    const subject = git(['log', '-1', '--format=%s', sha]) ?? '';
+    const key = (subject.match(/\b[A-Z]+-\d+\b/g) ?? []).find((one) => !port.profile().key || one.startsWith(`${port.profile().key}-`));
+    if (!key) return { why: 'ключа задачи нет в заголовке слияния' };
+    // The mark of an epic holds no files: it approves no plan of a task.
+    const marks = approvals().filter(([name, mark]) => port.taskKeyOf(name) === key && mark?.head && mark.files);
+    const called = marks.filter(([name]) => subject.split(/[\s'"`]+/).some((word) => word === name || word.endsWith(`/${name}`)));
+    const fit = called.length > 0 ? called : marks;
+    if (fit.length === 0) return { why: `одобренного плана ${key} на этой машине нет, ветка эпика проверяется там, где его одобрили` };
+    if (fit.length > 1) return { why: `под ключ ${key} одобрены две ветки: ${fit.map(([name]) => name).join(', ')}` };
+    const [[branch, mark]] = fit;
+    if (!frozen.held(branch, mark.files)) return { why: `замороженная копия плана ветки ${branch} правлена мимо одобрения` };
+    if (git(['merge-base', '--is-ancestor', mark.head, side]) === null) return { why: `голова одобрения ветки ${branch} не на стороне задачи` };
+    return { key, text: effectivePlan(frozen.read(marksDir(), branch, 'plan.md') ?? '', bodiesOf(git, `${sha}^1..${side}`), []) };
+}
+
+/** The texts of the own commits of a range: the lines «Файл добавлен» of a tree that commits no progress stand there. */
+const bodiesOf = (git, range) => git(['log', '--first-parent', '--no-merges', '--format=%B', range]) ?? '';
 
 /** The verdict on an epic branch: the tasks merged after the hook came, by their plans; its own code commits. */
 function epicFault(git, root) {
