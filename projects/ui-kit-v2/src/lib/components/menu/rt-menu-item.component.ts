@@ -244,6 +244,13 @@ export class RtMenuItemComponent {
     public readonly selected: OutputEmitterRef<void> = output<void>();
 
     constructor() {
+        // Пункт с вопросом просит код окна, когда нарисован, — меню открыто: нажатие откроет окно сразу.
+        // Сбой этой загрузки молчит: о нём скажет нажатие, загрузка которого пойдёт заново.
+        effect((): void => {
+            if (this.confirmMessage().trim() !== '' && !this.disabled() && !this.isLink()) {
+                loadConfirmDialog().catch((): void => undefined);
+            }
+        });
         // `glyph` вне набора кита рисует пункт без значка, и пропуск без предупреждения не заметен.
         if (isDevMode()) {
             effect((): void => {
