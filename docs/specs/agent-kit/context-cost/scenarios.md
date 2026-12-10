@@ -131,3 +131,54 @@ When the counting command prints its machine-readable output
 Then the parts add up to the total, and the line «вес входа» of the metrics takes the same total
 
 Covered: `projects/agent-kit/src/lib/cost.spec.ts`.
+
+### SC-AK-2735 — an entry within its limit passes
+
+Given a built package that answers an entry, and a limit one character above it, and then equal to it
+When the check of the entry runs
+Then it ends with the code 0 both times and prints the entry beside the limit
+
+Covered: `tools/tests/check-entry.test.sh`.
+
+### SC-AK-2736 — an entry over its limit stops the push and names the part that grew
+
+Given an entry one character over its limit, one part of which is above the number written beside the limit,
+and then an entry over a lowered limit with no part above its number
+When the check of the entry runs
+Then it ends with the code 1 and names the entry, the limit and that part with both numbers and no other; the
+second time it names all four parts
+
+Covered: `tools/tests/check-entry.test.sh`.
+
+### SC-AK-2737 — an entry that is not counted stops the push
+
+Given a tree without the built package, then one whose command refuses, answers no JSON, or answers no number
+When the check of the entry runs
+Then it ends with the code 1 each time and says the entry is not counted; the refusal of the command is told
+in its own words
+
+Covered: `tools/tests/check-entry.test.sh`.
+
+### SC-AK-2738 — the limit is not raised by its file
+
+Given a file of the limit that is absent, is not JSON, holds no parts, or holds 8001, a zero, a fraction or a text
+When the check of the entry runs on an entry within 8000
+Then it ends with the code 1 and names the file
+
+Covered: `tools/tests/check-entry.test.sh`.
+
+### SC-AK-2739 — the push set runs the check
+
+Given the push set of this tree
+When its steps are printed
+Then the check of the entry stands among them, after the step that builds the package
+
+Covered: `tools/tests/check-entry.test.sh`.
+
+### SC-AK-2740 — a day without a counted entry sends no number of it
+
+Given the facts of a tree whose entry could not be counted
+When the line of the day is gathered
+Then it holds no field of the entry, and the other facts stand
+
+Covered: `projects/agent-kit/src/lib/metric-lines.spec.ts`.
