@@ -4,10 +4,10 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `этап-идёт`
-- **Stage:** 3 of 3 — The texts and the live check
-- **Done:** stages 1 and 2, step 3.1, the live recordings of step 3.2 with their frame numbers
-- **Next step:** mark 3.2, close the stages (kit weight, quick checks, affected tests), review round 1
+- **State:** `этапы-кончились`
+- **Stage:** all three done
+- **Done:** stages 1–3, the live recordings with their frame numbers
+- **Next step:** close the stages (kit weight, quick checks, affected tests), review round 1
 - **PR:** not open yet
 
 ## Steps
@@ -30,7 +30,7 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 - [x] 2.2 Let `RtMenuItemComponent` ask for the code when it carries a question and is not disabled
 - [x] 3.1 Write SC-UKV-1747 anew and SC-UKV-2243 into the scenarios of the popover sheet and the sentence
   about the leaving sheet into its spec
-- [>] 3.2 Record the tap in the story «MenuSheet / Sheet» in Safari on the iPhone simulator, without a
+- [x] 3.2 Record the tap in the story «MenuSheet / Sheet» in Safari on the iPhone simulator, without a
   delay and with the code delayed 1.5 s and the tap right after the sheet opened, and write a line
   «кадры нажатия: …» with the frame numbers for each into the progress
 
