@@ -30,8 +30,6 @@ type TSupportKitLabel = Extract<
     | 'chatWidgetOpen'
     | 'chatWidgetQuickLead'
     | 'chatWidgetRetry'
-    | 'chatWidgetSignIn'
-    | 'chatWidgetSignInLead'
     | 'chatWidgetSubmit'
     | 'chatWidgetTitle'
     | 'chatWidgetUnavailable'
@@ -142,8 +140,6 @@ const KIT_LABELS: Readonly<Record<Exclude<TSupportLanguage, 'en'>, Readonly<Reco
         chatWidgetOpen: 'Открыть чат',
         chatWidgetQuickLead: 'Частые вопросы',
         chatWidgetRetry: 'Попробовать снова',
-        chatWidgetSignIn: 'Войти',
-        chatWidgetSignInLead: 'Уже писали нам? Войдите — и вся переписка будет здесь.',
         chatWidgetSubmit: 'Отправить',
         chatWidgetTitle: 'Поддержка',
         chatWidgetUnavailable: 'Переписка не загрузилась',
@@ -175,8 +171,6 @@ const KIT_LABELS: Readonly<Record<Exclude<TSupportLanguage, 'en'>, Readonly<Reco
         chatWidgetOpen: 'Chat öffnen',
         chatWidgetQuickLead: 'Häufige Fragen',
         chatWidgetRetry: 'Erneut versuchen',
-        chatWidgetSignIn: 'Anmelden',
-        chatWidgetSignInLead: 'Haben Sie uns schon geschrieben? Melden Sie sich an, dann sehen Sie hier das ganze Gespräch.',
         chatWidgetSubmit: 'Senden',
         chatWidgetTitle: 'Support',
         chatWidgetUnavailable: 'Das Gespräch wurde nicht geladen',
@@ -208,8 +202,6 @@ const KIT_LABELS: Readonly<Record<Exclude<TSupportLanguage, 'en'>, Readonly<Reco
         chatWidgetOpen: 'เปิดแชต',
         chatWidgetQuickLead: 'คำถามที่พบบ่อย',
         chatWidgetRetry: 'ลองอีกครั้ง',
-        chatWidgetSignIn: 'เข้าสู่ระบบ',
-        chatWidgetSignInLead: 'เคยติดต่อเราแล้วใช่ไหม เข้าสู่ระบบเพื่อดูบทสนทนาทั้งหมดที่นี่',
         chatWidgetSubmit: 'ส่ง',
         chatWidgetTitle: 'ฝ่ายสนับสนุน',
         chatWidgetUnavailable: 'โหลดบทสนทนาไม่สำเร็จ',
@@ -241,8 +233,6 @@ const KIT_LABELS: Readonly<Record<Exclude<TSupportLanguage, 'en'>, Readonly<Reco
         chatWidgetOpen: '打开聊天',
         chatWidgetQuickLead: '常见问题',
         chatWidgetRetry: '重试',
-        chatWidgetSignIn: '登录',
-        chatWidgetSignInLead: '之前联系过我们？登录后即可在此查看全部对话。',
         chatWidgetSubmit: '发送',
         chatWidgetTitle: '客服',
         chatWidgetUnavailable: '对话未能加载',
@@ -274,8 +264,6 @@ const KIT_LABELS: Readonly<Record<Exclude<TSupportLanguage, 'en'>, Readonly<Reco
         chatWidgetOpen: '開啟聊天',
         chatWidgetQuickLead: '常見問題',
         chatWidgetRetry: '重試',
-        chatWidgetSignIn: '登入',
-        chatWidgetSignInLead: '之前聯絡過我們？登入後即可在此查看全部對話。',
         chatWidgetSubmit: '傳送',
         chatWidgetTitle: '客服',
         chatWidgetUnavailable: '對話未能載入',

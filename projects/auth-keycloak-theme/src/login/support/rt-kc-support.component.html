@@ -1,6 +1,5 @@
 <rt-chat-widget
     glyph="ico-support"
-    signInPrompt
     qa-dataid="kc-support-widget"
     [open]="store.open()"
     [launcher]="!narrow()"
@@ -20,7 +19,6 @@
     (send)="store.sendMessage($event.text)"
     (ask)="store.sendMessage($event.text)"
     (retryMessage)="resend($event)"
-    (signIn)="signIn()"
     (retry)="store.start()">
     <ng-template rtChatWidgetCaptcha>
         <!-- The check loads its script, so it waits for the window: most people come to sign in -->

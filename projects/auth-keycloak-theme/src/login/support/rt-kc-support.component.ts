@@ -1,5 +1,4 @@
-import { DOCUMENT } from '@angular/common';
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, inject, Injector, linkedSignal, Signal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, inject, linkedSignal, Signal } from '@angular/core';
 import { BreakpointsService } from '@rt-tools/ui-kit-v2';
 import {
     ERtChatMessageStatus,
@@ -10,7 +9,6 @@ import {
     RtChatWidgetComponent,
 } from '@rt-tools/ui-kit-v2/rich-editor';
 
-import { KC_CONTEXT, TKcContext } from '../kc-context';
 import { KC_MESSAGES } from '../kc-i18n';
 import { ISupportTexts, SUPPORT_LABEL_PROVIDERS, supportTextsOf } from './kc-support-texts';
 import { EKcSupportDelivery, IKcSupport } from './kc-support.model';
@@ -21,9 +19,6 @@ const BEM_BLOCK: string = 'rt-kc-support';
 
 /** How many quick questions stand under a conversation: they take one row, and the messages the rest. */
 const QUESTIONS_OF_TALK: number = 2;
-
-/** The first field of the sign-in form: the password where the login is hidden, none without a password form. */
-const FIRST_FIELD: string = '[qa-dataid="kc-username"] input, [qa-dataid="kc-password"] input';
 
 const STATUSES: Readonly<Record<EKcSupportDelivery, ERtChatMessageStatus>> = {
     [EKcSupportDelivery.Sending]: ERtChatMessageStatus.Sending,
@@ -41,9 +36,6 @@ const STATUSES: Readonly<Record<EKcSupportDelivery, ERtChatMessageStatus>> = {
     host: { class: BEM_BLOCK },
 })
 export class RtKcSupportComponent {
-    readonly #context: TKcContext = inject(KC_CONTEXT);
-    readonly #doc: Document = inject(DOCUMENT);
-    readonly #injector: Injector = inject(Injector);
     readonly #language: string = inject(KC_MESSAGES).currentLanguage.languageTag;
 
     protected readonly store: KcSupportStore = inject(KcSupportStore);
@@ -103,23 +95,6 @@ export class RtKcSupportComponent {
     /** A reply of the kit widget carries its id as it was given. */
     protected resend(message: IRtChat.Message): void {
         void this.store.resend(String(message.id));
-    }
-
-    /** The sign-in form stands on the sign-in page; from any other page the person goes there. */
-    protected signIn(): void {
-        if (this.#context.pageId !== 'login.ftl') {
-            this.#doc.location.assign(this.#context.url.loginUrl);
-
-            return;
-        }
-        this.store.show(false);
-        // The window gives its focus back as it closes, so the field takes it after that.
-        afterNextRender(
-            (): void => {
-                setTimeout((): void => this.#doc.querySelector<HTMLElement>(FIRST_FIELD)?.focus());
-            },
-            { injector: this.#injector }
-        );
     }
 
     #shown(message: IKcSupport.Message): IRtChat.Message {

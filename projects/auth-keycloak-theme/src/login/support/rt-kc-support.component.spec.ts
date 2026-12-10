@@ -38,17 +38,6 @@ function textOf(fixture: ComponentFixture<unknown>): string {
     return (root(fixture).textContent ?? '').replace(/\s+/g, ' ');
 }
 
-/** The button of the window with a text. */
-function press(fixture: ComponentFixture<unknown>, label: string): void {
-    const button: HTMLButtonElement | undefined = Array.from(root(fixture).querySelectorAll('button')).find(
-        (node: HTMLButtonElement): boolean => (node.textContent ?? '').includes(label)
-    );
-    if (button === undefined) {
-        throw new Error(`no button «${label}»`);
-    }
-    button.click();
-}
-
 /** Fills in the first letter, so only the robot check holds it. */
 async function fillLetter(fixture: ComponentFixture<unknown>): Promise<void> {
     await typeInto(fixture, 'chat-widget-name', 'Anna');
@@ -121,19 +110,15 @@ describe('RtKcSupportComponent', () => {
         expect(textOf(fixture)).not.toContain('anna@example.com');
     });
 
-    it('SC-AUTH-158 — «sign in» closes the window on the sign-in page and puts the cursor into the first field', async () => {
-        const field: HTMLElement = document.createElement('div');
-        field.innerHTML = '<div qa-dataid="kc-username"><input id="login" /></div>';
-        document.body.append(field);
-        const fixture: ComponentFixture<RtKcSupportComponent> = await openChat();
-        press(fixture, 'Sign in');
-        await fixture.whenStable();
-        await new Promise<void>((done: () => void): unknown => setTimeout(done));
+    it.each<TKcPageId>(['login.ftl', 'register.ftl'])(
+        'SC-AUTH-158 — the window on %s does not call to sign in',
+        async (pageId: TKcPageId) => {
+            const fixture: ComponentFixture<RtKcSupportComponent> = await openChat('en', pageId);
 
-        expect(TestBed.inject(KcSupportStore).open()).toBe(false);
-        expect(document.activeElement?.id).toBe('login');
-        field.remove();
-    });
+            expect(root(fixture).querySelector('[qa-dataid="chat-widget-name"]')).not.toBeNull();
+            expect(root(fixture).querySelector('[qa-dataid="chat-widget-sign-in"]')).toBeNull();
+        }
+    );
 
     it('SC-AUTH-162 — nothing of the check loads before the window is opened, and the letter waits for it', async () => {
         const context: ReturnType<typeof kcContextOf<'login.ftl'>> = kcContextOf('login.ftl', {

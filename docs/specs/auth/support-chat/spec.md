@@ -26,10 +26,9 @@ the very entry they cannot pass. The chat stands on the entry page itself and as
 
 ### What it is called in the interface
 
-| Concept           | On the screen                                         |
-| ----------------- | ----------------------------------------------------- |
-| The chat          | «Поддержка», «Support» and their like in six languages |
-| The sign-in plate | «Уже писали нам?» with the button «Войти»             |
+| Concept  | On the screen                                          |
+| -------- | ------------------------------------------------------ |
+| The chat | «Поддержка», «Support» and their like in six languages |
 
 ## Rules
 
@@ -60,9 +59,8 @@ the very entry they cannot pass. The chat stands on the entry page itself and as
   that was not in the conversation before the sending is taken for the same one.
 - **A conversation the service no longer gives to the browser returns the form.** The service moves a
   conversation to an account or joins it with another.
-- **The plate above the form calls the person who wrote before to sign in.** On the sign-in page it
-  closes the window and puts the cursor into the form; on the registration page it leads to the
-  sign-in.
+- **The window does not call the person to sign in.** The way to the sign-in stands on both pages
+  beside the chat.
 - **A person with an unconfirmed address sees the plate about it above the conversation and writes on.**
 - **A conversation that did not load shows a refusal with «try again», and the entry works on.** A
   service that does not answer in a quarter of a minute counts as not answering.
@@ -119,15 +117,15 @@ container, each with entries `realm=value` separated by commas:
 
 ## Screens and states
 
-| State                        | What the person sees                                              |
-| ---------------------------- | ----------------------------------------------------------------- |
-| no settings for the realm    | the entry page without a chat                                     |
-| no conversation              | the sign-in plate, the quick questions and the first letter       |
-| a conversation               | the messages and the field of a message                           |
-| the address is not confirmed | the plate about the letter above the messages                     |
-| an unread reply              | a mark on the button that opens the chat                          |
-| the first letter refused     | the filled form with the reason                                   |
-| the conversation not loaded  | a refusal with «try again»                                        |
+| State                        | What the person sees                          |
+| ---------------------------- | --------------------------------------------- |
+| no settings for the realm    | the entry page without a chat                 |
+| no conversation              | the quick questions and the first letter      |
+| a conversation               | the messages and the field of a message       |
+| the address is not confirmed | the plate about the letter above the messages |
+| an unread reply              | a mark on the button that opens the chat      |
+| the first letter refused     | the filled form with the reason               |
+| the conversation not loaded  | a refusal with «try again»                    |
 
 ## Cross-cutting requirements
 

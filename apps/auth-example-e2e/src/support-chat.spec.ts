@@ -192,17 +192,13 @@ test.describe('the support chat of the entry screens', () => {
         await expect(page.getByTestId('chat-message').filter({ hasText: 'We can do it today' })).toHaveCount(1);
     });
 
-    test('SC-AUTH-158 — «sign in» closes the window and puts the cursor into the sign-in form', async ({ page }) => {
+    test('SC-AUTH-158 — the window does not call to sign in', async ({ page }) => {
         await page.setViewportSize({ width: 1440, height: 900 });
         await raiseService(page);
         await openEntry(page);
         await page.getByTestId('chat-widget-launcher').click();
-        await page.getByTestId('chat-widget-sign-in-button').click();
 
-        await expect(page.getByTestId('chat-widget-panel')).toBeHidden();
-        await expect(page.getByTestId('kc-username').locator('input')).toBeFocused();
-        // The widget gives the focus back as it closes: the cursor stays after that.
-        await page.evaluate((): Promise<void> => new Promise((done: () => void): unknown => setTimeout(done, 300)));
-        await expect(page.getByTestId('kc-username').locator('input')).toBeFocused();
+        await expect(page.getByTestId('chat-widget-name')).toBeVisible();
+        await expect(page.getByTestId('chat-widget-sign-in')).toHaveCount(0);
     });
 });

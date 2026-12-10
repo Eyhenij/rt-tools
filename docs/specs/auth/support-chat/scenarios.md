@@ -90,12 +90,11 @@ Given an open conversation
 When the feed or a message is refused because the conversation is no longer this browser's
 Then the window shows the form of the first letter
 
-### SC-AUTH-158 — «sign in» on the plate leads to the sign-in form
+### SC-AUTH-158 — the window does not call to sign in
 
-Given the form of the first letter with the plate above it
-When the person presses «sign in»
-Then on the sign-in page the window closes and the cursor stands in the first field of the form, and
-on the registration page the sign-in page opens
+Given the sign-in or the registration page with the chat
+When the window is opened in a browser without a conversation
+Then the form of the first letter stands with no plate about the sign-in
 
 ### SC-AUTH-159 — an unconfirmed address shows the plate and does not stop the conversation
 
