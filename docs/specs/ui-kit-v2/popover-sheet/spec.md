@@ -144,4 +144,4 @@ None.
 | 2026-11-25 | A side panel on a phone is a sheet of its own, subdomain `aside/phone-sheet` (RT-3532)                                                        |
 | 2026-11-25 | The code of the sheet is loaded at the first opening; its rules and scenarios 1782…1784 live in the subdomain `popover-sheet-lazy` (RT-3645)  |
 | 2026-11-28 | A tap marks and the main action writes; the multiselect count above «Done», its reset in the header; scenarios follow their tests (RT-3748)   |
-| 2026-12-10 | An item with a confirmation sends the menu sheet down as its window rises; scenario 1747 rewritten, 2243 added (RT-4098)                      |
+| 2026-12-10 | An item with a confirmation sends the menu sheet down as its window rises; scenario 1747 rewritten, 2249 added (RT-4098)                      |

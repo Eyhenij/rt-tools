@@ -29,11 +29,12 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 
 - **Файл добавлен:** `docs/specs/ui-kit-v2/snapshots/scenarios.md` — слияние главной в ветку эпика
   принесло два сценария с номерами SC-UKV-2240 и SC-UKV-2241, которые эпик взял раньше (RT-4097);
-  сценарии главной перенумерованы в SC-UKV-2244 и SC-UKV-2245. Ремонт слияния идёт в ветку задачи по
+  сценарии главной перенумерованы в SC-UKV-2244 и SC-UKV-2245, после слияния 11.12 — в SC-UKV-2250 и
+  SC-UKV-2251. Ремонт слияния идёт в ветку задачи по
   правилу эпика. Affected stage of the plan: нет.
 - **Файл добавлен:** `tools/tests/affected-stories.test.sh` — заголовки проверок того же сценария
-  перенумерованы в SC-UKV-2244. Affected stage of the plan: нет.
-- **Файл добавлен:** `tools/tests/suite-env.test.sh` — заголовки проверок перенумерованы в SC-UKV-2245.
+  перенумерованы в SC-UKV-2244, после слияния 11.12 — в SC-UKV-2250. Affected stage of the plan: нет.
+- **Файл добавлен:** `tools/tests/suite-env.test.sh` — заголовки проверок перенумерованы в SC-UKV-2245, после слияния 11.12 — в SC-UKV-2251.
   Affected stage of the plan: нет.
 - **Файл добавлен:** `docs/plans/review-findings-to-checks.md` — две строки таблицы того же плана
   называют перенумерованные сценарии. Affected stage of the plan: нет.
@@ -137,6 +138,12 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
   — эталон снят заново под одобренный вид шторки. Affected stage of the plan: 4.
 - **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/molecules-forms-datesheet--date-time.png`
   — эталон снят заново под одобренный вид шторки. Affected stage of the plan: 4.
+- **Проверка шага 2.1 заменена:** `grep -c "SC-UKV-2252" projects/ui-kit-v2/src/lib/components/date-picker/rt-date-picker-sheet.spec.ts` → >= 3
+- **Проверка шага 3.1 заменена:** `grep -cE "SC-UKV-225[34]" projects/ui-kit-v2/src/lib/components/date-picker/panel/rt-date-panel.component.spec.ts` → >= 5
+- **Проверка шага 4.1 заменена:** `grep -cE "^### SC-UKV-225[234]" docs/specs/ui-kit-v2/date-panel/scenarios.md` → = 3
+- **Почему заменены проверки 2.1, 3.1 и 4.1:** главная 11.12 заняла номера SC-UKV-2246…2248 под виджет
+  чата; те же сценарии перенумерованы в SC-UKV-2252…2254, и проверки ищут новые номера с прежними
+  порогами. Affected stage of the plan: 2, 3, 4.
 - **Проверка шага 4.3 заменена:** `set -o pipefail; git show 75cb5dd67:docs/tasks/RT-4099-date-picker-phone/progress.md | grep -cE "кадры касания: .*[0-9]"` → >= 1
 - **Почему заменена проверка 4.3:** строка «кадры касания» записана тем же коммитом 75cb5dd67, что
   отметил шаг, а замер перед PR читает ход работы до отметки, где строки ещё нет. Новая проверка

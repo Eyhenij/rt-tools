@@ -95,4 +95,4 @@ None.
 | Date       | What changed                                                              |
 | ---------- | ------------------------------------------------------------------------- |
 | 2026-11-25 | The subdomain is written with scenarios 1782…1784 (RT-3645)               |
-| 2026-12-10 | The code of a menu confirmation window comes with the menu, 2243 (RT-4098) |
+| 2026-12-10 | The code of a menu confirmation window comes with the menu, 2249 (RT-4098) |
