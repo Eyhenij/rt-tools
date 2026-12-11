@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Сценарии SC-AK-2150…2153: второй запуск роли с файлом в каталоге ролей на той же ветке отказан, пока
+# Сценарии SC-AK-2227…2230: второй запуск роли с файлом в каталоге ролей на той же ветке отказан, пока
 # хост может продолжить прежний экземпляр; отказ называет его id. Встроенный тип, первый запуск,
 # экземпляр, который хост продолжить не может, другая ветка, вызов изнутри роли и сессия без записи
 # проходят.
@@ -45,57 +45,57 @@ call() {
     [ -z "$out" ] && echo PASS || printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecision // "deny"'
 }
 
-# --- SC-AK-2150 — повторный запуск на той же ветке отказан ---------------------------------------
+# --- SC-AK-2227 — повторный запуск на той же ветке отказан ---------------------------------------
 fresh; launch 1 qa-engineer RT-7-x
-report 'SC-AK-2150 — второй запуск той же роли на той же ветке' "$(call qa-engineer)" deny
-report 'SC-AK-2150 — отказ называет экземпляр и SendMessage' "$(grep -c 'a1.*SendMessage\|SendMessage.*a1' "$TMP/reason")" 1
+report 'SC-AK-2227 — второй запуск той же роли на той же ветке' "$(call qa-engineer)" deny
+report 'SC-AK-2227 — отказ называет экземпляр и SendMessage' "$(grep -c 'a1.*SendMessage\|SendMessage.*a1' "$TMP/reason")" 1
 send 1 a1
-report 'SC-AK-2150 — экземпляр, которому писали, держит роль' "$(call qa-engineer)" deny
+report 'SC-AK-2227 — экземпляр, которому писали, держит роль' "$(call qa-engineer)" deny
 fresh; launch 2 qa-engineer RT-7-x; launch 3 qa-engineer RT-7-y; put '{"type":"user","gitBranch":"RT-7-x","message":{"content":"x"}}'
-report 'SC-AK-2150 — ветки одной задачи, имя после ключа другое' "$(call qa-engineer)" deny
+report 'SC-AK-2227 — ветки одной задачи, имя после ключа другое' "$(call qa-engineer)" deny
 fresh; launch 9 qa-engineer feature/x; put '{"type":"user","gitBranch":"feature/x","message":{"content":"x"}}'
-report 'SC-AK-2150 — ветка без ключа сравнивается целиком' "$(call qa-engineer)" deny
+report 'SC-AK-2227 — ветка без ключа сравнивается целиком' "$(call qa-engineer)" deny
 put '{"type":"user","gitBranch":"feature/y","message":{"content":"x"}}'
-report 'SC-AK-2152 — другая ветка без ключа' "$(call qa-engineer)" PASS
+report 'SC-AK-2229 — другая ветка без ключа' "$(call qa-engineer)" PASS
 
 # A call with no result yet: the host writes its line after the hooks, so in a live session it is not
 # there at all; written by hand, it still holds nothing — it has no id to name.
 asked() { put "$(jq -cn --arg id "$1" --arg r "$2" '{type:"assistant",gitBranch:"RT-7-x",message:{id:"m1",content:[{type:"tool_use",id:("p"+$id),name:"Agent",input:{subagent_type:$r,description:"ревью RT-99",prompt:"x"}}]}}')"; }
 fresh; launch 10 goal-critic RT-7-x; asked 1 qa-engineer
-report 'SC-AK-2151 — вызов без результата не держит роль' "$(call qa-engineer)" PASS
+report 'SC-AK-2228 — вызов без результата не держит роль' "$(call qa-engineer)" PASS
 fresh; launch 12 qa-engineer HEAD
-report 'SC-AK-2153 — оторванная голова не судится' "$(call qa-engineer)" PASS
+report 'SC-AK-2230 — оторванная голова не судится' "$(call qa-engineer)" PASS
 fresh; launch 13 qa-engineer RT-7-x; send 13 a13 fail; send 14 a13
-report 'SC-AK-2150 — удачный SendMessage после ошибки снова держит роль' "$(call qa-engineer)" deny
+report 'SC-AK-2227 — удачный SendMessage после ошибки снова держит роль' "$(call qa-engineer)" deny
 
-# --- SC-AK-2151 — встроенный тип и первый запуск проходят ----------------------------------------
+# --- SC-AK-2228 — встроенный тип и первый запуск проходят ----------------------------------------
 fresh; launch 4 qa-engineer RT-7-x
-report 'SC-AK-2151 — встроенный тип без файла' "$(call Explore)$(call general-purpose)" PASSPASS
-report 'SC-AK-2151 — другая роль с файлом, первый запуск' "$(call goal-critic)" PASS
+report 'SC-AK-2228 — встроенный тип без файла' "$(call Explore)$(call general-purpose)" PASSPASS
+report 'SC-AK-2228 — другая роль с файлом, первый запуск' "$(call goal-critic)" PASS
 
-# --- SC-AK-2152 — экземпляр не продолжить, другая ветка ------------------------------------------
+# --- SC-AK-2229 — экземпляр не продолжить, другая ветка ------------------------------------------
 fresh; launch 5 qa-engineer RT-7-x false
-report 'SC-AK-2152 — хост сказал canContinueAgent: false' "$(call qa-engineer)" PASS
+report 'SC-AK-2229 — хост сказал canContinueAgent: false' "$(call qa-engineer)" PASS
 fresh; launch 6 qa-engineer RT-7-x; send 6 a6 fail
-report 'SC-AK-2152 — SendMessage экземпляру отказан' "$(call qa-engineer)" PASS
+report 'SC-AK-2229 — SendMessage экземпляру отказан' "$(call qa-engineer)" PASS
 fresh; launch 7 qa-engineer RT-7-x; put '{"type":"user","gitBranch":"RT-8-y","message":{"content":"x"}}'
-report 'SC-AK-2152 — запуск на ветке другой задачи' "$(call qa-engineer)" PASS
+report 'SC-AK-2229 — запуск на ветке другой задачи' "$(call qa-engineer)" PASS
 
-# --- SC-AK-2153 — вызов изнутри роли, нет записи ---------------------------------------------------
+# --- SC-AK-2230 — вызов изнутри роли, нет записи ---------------------------------------------------
 fresh; launch 8 qa-engineer RT-7-x
-report 'SC-AK-2153 — вызов изнутри роли' "$(call qa-engineer a8)" PASS
-report 'SC-AK-2153 — нет записи сессии' "$(call qa-engineer '' "$TMP/missing.jsonl")" PASS
+report 'SC-AK-2230 — вызов изнутри роли' "$(call qa-engineer a8)" PASS
+report 'SC-AK-2230 — нет записи сессии' "$(call qa-engineer '' "$TMP/missing.jsonl")" PASS
 # A PATH with every command the hook calls but jq.
 mkdir -p "$TMP/nojq"
 for c in dirname cat git grep sed head; do ln -s "$(command -v "$c")" "$TMP/nojq/$c"; done
 nojq_in="$(jq -cn --arg p "$P" '{tool_name:"Agent",tool_input:{subagent_type:"qa-engineer"},transcript_path:$p}')"
-report 'SC-AK-2153 — без jq' "$(printf '%s' "$nojq_in" | (cd "$TMP" && PATH="$TMP/nojq" CLAUDE_PROJECT_DIR="$TMP" /bin/bash "$H" 2>/dev/null) | wc -c | tr -d ' ')" 0
+report 'SC-AK-2230 — без jq' "$(printf '%s' "$nojq_in" | (cd "$TMP" && PATH="$TMP/nojq" CLAUDE_PROJECT_DIR="$TMP" /bin/bash "$H" 2>/dev/null) | wc -c | tr -d ' ')" 0
 
-# --- SC-AK-2150 на строках настоящей записи хоста --------------------------------------------------
+# --- SC-AK-2227 на строках настоящей записи хоста --------------------------------------------------
 cp "$FIXTURE" "$TMP/real.jsonl"
-report 'SC-AK-2150 — настоящая запись: второй product-strategist' "$(call product-strategist '' "$TMP/real.jsonl")" deny
-report 'SC-AK-2150 — настоящая запись: отказ называет его id' "$(grep -c 'a20dff171df2abd45' "$TMP/reason")" 1
-report 'SC-AK-2150 — настоящая запись: второй goal-critic' "$(call goal-critic '' "$TMP/real.jsonl")" deny
-report 'SC-AK-2151 — настоящая запись: qa-engineer ещё не запускался' "$(call qa-engineer '' "$TMP/real.jsonl")" PASS
+report 'SC-AK-2227 — настоящая запись: второй product-strategist' "$(call product-strategist '' "$TMP/real.jsonl")" deny
+report 'SC-AK-2227 — настоящая запись: отказ называет его id' "$(grep -c 'a20dff171df2abd45' "$TMP/reason")" 1
+report 'SC-AK-2227 — настоящая запись: второй goal-critic' "$(call goal-critic '' "$TMP/real.jsonl")" deny
+report 'SC-AK-2228 — настоящая запись: qa-engineer ещё не запускался' "$(call qa-engineer '' "$TMP/real.jsonl")" PASS
 
 suite_result "один экземпляр роли"

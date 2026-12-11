@@ -59,10 +59,10 @@ rt_pipeline_pull_bases() {
     ' "$1" 2>/dev/null
 }
 
-# Quoted text is cut first: a title may mention the flag.
+# The draft is read by the PR call reader: a title that mentions the flag is no draft, and `-d` of `az`
+# is the description.
 rt_pull_asks_draft() {
-    printf '%s' "$1" | sed -E "s/\"[^\"]*\"//g; s/'[^']*'//g" \
-        | grep -qE '(^|[[:space:]])(--draft(=true)?|-d)([[:space:]]|$)'
+    command -v rt_pr_call >/dev/null 2>&1 && rt_pr_call "$1" open && [ "$pr_draft" = 1 ]
 }
 
 rt_delivery_pull_draft() {
@@ -74,15 +74,9 @@ rt_delivery_pull_draft() {
     bases="$(rt_pipeline_pull_bases "$file")"
     [ -n "$bases" ] || return 0
 
-    # The base named by the command. Absent — the host takes the default branch.
+    # The base named by the command, read by the PR call reader. Absent — the host takes the default branch.
     base=''
-    if command -v perl >/dev/null 2>&1; then
-        base="$(printf '%s' "$command_text" | perl -0ne '
-            if (/(?:^|\s)(?:--base|-B)(?:=|\s+)(?:"((?:[^"\\]|\\.)*)"|\x27([^\x27]*)\x27|(\S+))/s) {
-                print defined $1 ? $1 : (defined $2 ? $2 : $3);
-            }
-        ' 2>/dev/null)"
-    fi
+    command -v rt_pr_call >/dev/null 2>&1 && rt_pr_call "$command_text" open && base="$pr_base"
     base="${base:-${main_branch:-main}}"
 
     while IFS= read -r pattern; do

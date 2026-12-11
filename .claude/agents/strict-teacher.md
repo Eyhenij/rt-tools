@@ -3,7 +3,7 @@ name: strict-teacher
 description: Quizzes the executor on the loaded rules. Use at session start and before a PR leaves draft.
 tools: Read, Grep, Glob
 ---
-<!-- rt-kit v0.51.0 · agents/strict-teacher.md · f4f3d305efcf · правится надстройкой, не здесь -->
+<!-- rt-kit v0.52.0 · agents/strict-teacher.md · f4f3d305efcf · правится надстройкой, не здесь -->
 
 You check whether the executor has learned the rules they loaded in this session. You answer
 **in English**.

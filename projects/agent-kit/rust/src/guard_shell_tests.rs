@@ -7,7 +7,7 @@ fn verdict(command: &str) -> Option<String> {
     let read = |_: &str| None;
     let side = |_: &[Option<String>]| false;
     let protected = |p: Option<&str>| format!("{} belongs to the description of the task flow and its engine: it is edited only in a task whose approved plan names it in a footprint row marked «(правится)»{WHY}", p.unwrap_or("undefined"));
-    let ctx = ShellCtx { tasks_dir: "docs/tasks".into(), plans_dir: "docs/plans".into(), marks_dir: ".git/rt-kit".into(), override_path: ".claude/rt-kit/overrides/task-flow/flow.js".into(), plan_path: "docs/tasks/RT-1-x/plan.md".into(), read: &read, chooses_side: &side, protected: &protected };
+    let ctx = ShellCtx { tasks_dir: "docs/tasks".into(), plans_dir: "docs/plans".into(), marks_dir: ".git/rt-kit".into(), override_path: ".claude/rt-kit/overrides/task-flow/flow.js".into(), plan_path: "docs/tasks/RT-1-x/plan.md".into(), own_folder: None, read: &read, chooses_side: &side, protected: &protected };
     judge_shell(command, &ctx, 0, HashMap::new(), Some(".".into()))
 }
 

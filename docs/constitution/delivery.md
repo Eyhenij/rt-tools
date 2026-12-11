@@ -1,4 +1,4 @@
-<!-- rt-kit v0.51.0 · laws/delivery.md · b8618d783592 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.52.0 · laws/delivery.md · b8618d783592 · правится надстройкой, не здесь -->
 # Law on delivery
 
 How a change reaches the running application. The law covers both the history of changes and what

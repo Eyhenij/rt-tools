@@ -273,10 +273,10 @@ git -C "$t" update-ref refs/remotes/origin/master main
 git -C "$t" update-ref -d refs/remotes/origin/main
 printf 'RT_MAIN_BRANCH=master\n' >>"$t/.claude/rt-kit/project.sh"
 run "$t"
-report "SC-AK-1994 — a tree with another main branch: the folder is not judged" "$code:$(said 'not judged: the engine reads main, and the tree has master')" 0:yes
+report "SC-AK-1994 — a tree with another main branch: the folder is judged against it" "$code:$(said 'not judged')" 3:no
 ref "$t" main main
 run "$t"
-report "SC-AK-1994 — another main branch next to a left one: the folder is not judged" "$code:$(said 'the engine reads main, and the tree has master')" 0:yes
+report "SC-AK-1994 — another main branch next to a left one: the folder is judged against it" "$code:$(said 'not judged')" 3:no
 git -C "$t" update-ref -d refs/remotes/origin/main
 printf 'RT_MAIN_BRANCH=main\n' >>"$t/.claude/rt-kit/project.sh"
 run "$t"
@@ -442,7 +442,7 @@ ref "$t" main
 git -C "$t" checkout -q RT-7-probe
 run "$t"
 report "SC-AK-1995 — main moved outside an epic is named" "$code:$(reasons):$(said 'git merge origin/main')" 3:1:yes
-words="$(grep 'unmet branch_has_main_tip no' "$ASSETS/hooks/git-guard-delivery.sh" | sed 's/^ *//')"
+words="$(grep -h 'unmet branch_has_main_tip no' "$ASSETS/hooks/git-guard-delivery.sh" "$ASSETS/hooks/git-guard-delivery-open.sh" | sed 's/^ *//')"
 report "SC-AK-1995 — main moved: the words are those of the delivery guard" \
     "$(printf '%s\n' "$words" | grep -c .):$(sed 's/^ *//' "$ASSETS/hooks/git-guard-push-ready.sh" | grep -cxF -- "$words")" 1:1
 card "$t" ''

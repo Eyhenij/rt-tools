@@ -27,7 +27,7 @@ Pattern of the rule `turn-conduct`. What must be true meanwhile — the law
 The thresholds are watched by the window-fill guard; it takes the window size from the tree's
 setting — it cannot be derived from the session record. The room between the thresholds is what the
 session closes on: write up the progress, write the handover, commit and open the PR if the work is
-finished.
+finished. A `workcopy` tree (`flow.taskFolder`) commits no progress: its handover stays on this machine.
 
 ## The stopping point
 
@@ -64,7 +64,8 @@ What was checked is committed at once, not stored up until the end of the task. 
 It is placed as the section `## Handover of the session` in the task's progress — the same file where "Where
 we stand" stands. It is committed and goes into the branch, so the handover survives a move to
 another machine: work broken off by window fill is picked up where it goes on. The executor commits
-and pushes the section, in the same turn as the rest of the work record.
+and pushes the section, in the same turn as the rest of the work record. A `workcopy` tree
+(`flow.taskFolder`) commits no progress: the section is written to disk only and stays on this machine.
 
 The section is one: a second compaction rewrites the previous one rather than adding a second — two
 truths about one piece of work in one file are worse than one stale truth. The headings inside it go
@@ -116,6 +117,7 @@ for a decision is unclear.
 
 Done: stages 1–3 of the plan are closed and committed.
 Next step: stage 4 — <what exactly>.
+(A `workcopy` tree: the stages are closed by their marks; the folder itself is never committed.)
 
 What to keep in mind in this session:
 
@@ -193,7 +195,8 @@ reply is not needed: the owner will read it anyway, and the room for it is alrea
   entry; the handover retells it but does not replace it.
 - **The handover records a state that lives for hours.** Lag behind main, the course of the run and
   "checks green" the new session reads as true today. What goes into the handover is what does not
-  change without the executor: the tree, the branch, the PR number, what is not committed.
+  change without the executor: the tree, the branch, the PR number, what is not committed — in a
+  `workcopy` tree, besides its task folder.
 - **The uncommitted is not named.** Work lives in the tree for weeks, and the line "what lies
   unsaved and why" is the only thing that makes it visible.
 - **A session that ended in nothing writes a handover too.** "We tried this — it did not work,

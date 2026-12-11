@@ -39,7 +39,7 @@ the owner was offered to merge what they had merged an hour earlier.
 An open PR means the work item awaits review — the state is moved in the same motion:
 
 ```bash
-npm run task:move -- 86 in-review
+node tools/board.mjs move 86 in-review
 ```
 
 ## Answering under remarks
@@ -103,9 +103,9 @@ scenarios are taken by the push gate — below is what it does not know.
     assembled by the sample — the sections "What was done", "Points", "Goal", "What confirms it" and "Remaining
     step". The remaining step section names only what the work leaves to a person's hand, otherwise
     «Ничего». The folder is taken apart before the PR opens.
-11. **The PR title carries the work item number and names the work done:** `[<номер>] <Что
-сделано>`, with the same number as the work item and the branch name.
-12. **The work queue matches** — `npm run check:board`.
+11. **The PR title names its category and the work done:** `[<Category>] <Что сделано>`; the work
+item is bound by `--work-items` with the number of the branch.
+12. **The work item stands in review** — `az boards work-item show --id <номер>`.
 13. **The PR state is read, not derived from return codes.**
 14. **The set is taken from the pipeline file, not assembled from memory.** The push gate is
     never narrower than the pipeline, and a check judges that. The declared exclusions of

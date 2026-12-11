@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.51.0 · hooks/decide.sh · 5680322c47a9 · правится надстройкой, не здесь
+# rt-kit v0.52.0 · hooks/decide.sh · dfba95d267c1 · правится надстройкой, не здесь
 # The call of the decider from a guard. NOT a guard: it has no `rt-hook:` declaration and hooks into
 # no agent event. A guard gathers the facts of the state, sources this file and asks `rt_decide`;
 # the decision, the move a refusal names and its text come from the decision table.
@@ -27,7 +27,7 @@
 rt_decide_cmd() {
     # A path named by the caller wins: a suite that copies hooks apart from the package names it.
     if [ -n "${RT_DECIDE_CMD:-}" ] && [ -f "$RT_DECIDE_CMD" ]; then printf '%s' "$RT_DECIDE_CMD"; return 0; fi
-    _here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    _here="$(case ${BASH_SOURCE[0]} in (*/*) cd "${BASH_SOURCE[0]%/*}" ;; esac && pwd)"
     if [ -f "$_here/../checks/decide.mjs" ]; then printf '%s/../checks/decide.mjs' "$_here"; return 0; fi
     _root="${CLAUDE_PROJECT_DIR:-$PWD}"
     _checks="$(jq -r '.layout.checks // "tools"' "$_root/.claude/rt-kit.json" 2>/dev/null)"
@@ -156,14 +156,14 @@ rt_decide() {
     _dir="$(printf '%s' "$_input" | jq -r '.cwd // empty' 2>/dev/null)"
     [ -d "$_dir" ] || _dir="${CLAUDE_PROJECT_DIR:-.}"
     # shellcheck disable=SC1091
-    command -v rt_fact_branch >/dev/null 2>&1 || . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/facts.sh" 2>/dev/null
+    command -v rt_fact_branch >/dev/null 2>&1 || . "$(case ${BASH_SOURCE[0]} in (*/*) cd "${BASH_SOURCE[0]%/*}" ;; esac && pwd)/facts.sh" 2>/dev/null
     _shared="$(jq -cn --arg b "$(rt_fact_branch "$_dir" 2>/dev/null)" --arg t "${RT_TASKS_DIR:-docs/tasks}" '{branch:$b, tasks_dir:$t}')"
     _params="$(jq -cn --argjson s "$_shared" --argjson p "$_params" '$s + $p' 2>/dev/null || printf '%s' "$_params")"
 
     # A refusal past the window threshold names the numbers of the window, for whichever hook asks.
     if [ "$(printf '%s' "$_facts" | jq -r '.window_over_stop // empty' 2>/dev/null)" = yes ]; then
         # shellcheck disable=SC1091
-        command -v rt_fact_window_params >/dev/null 2>&1 || . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/facts.sh" 2>/dev/null
+        command -v rt_fact_window_params >/dev/null 2>&1 || . "$(case ${BASH_SOURCE[0]} in (*/*) cd "${BASH_SOURCE[0]%/*}" ;; esac && pwd)/facts.sh" 2>/dev/null
         _wp="$(rt_fact_window_params "$(printf '%s' "$_input" | jq -r '.transcript_path // empty' 2>/dev/null)")"
         [ -n "$_wp" ] && _params="$(jq -cn --argjson w "$_wp" --argjson p "$_params" '$w + $p' 2>/dev/null || printf '%s' "$_params")"
     fi
@@ -180,7 +180,7 @@ rt_decide() {
     # Nobody answers a question window at night: the engine is asked for a question before a call.
     if [ "$_event" = PreToolUse ] && [ "$(printf '%s' "$_answer" | jq -r '.decision // empty' 2>/dev/null)" = ask ]; then
         # shellcheck disable=SC1091
-        command -v rt_night_call >/dev/null 2>&1 || . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/night-call.sh" 2>/dev/null
+        command -v rt_night_call >/dev/null 2>&1 || . "$(case ${BASH_SOURCE[0]} in (*/*) cd "${BASH_SOURCE[0]%/*}" ;; esac && pwd)/night-call.sh" 2>/dev/null
         if command -v rt_night_call >/dev/null 2>&1; then
             _night="$(rt_night_call "$([ "$_input" = null ] || printf '%s' "$_input")")"
             case $? in
@@ -198,7 +198,7 @@ rt_decide() {
     # The closing words come from the shared tail; `bypass` names the lawful form of a bypass, `after`
     # a word the hook adds below the whole refusal.
     # shellcheck disable=SC1090
-    command -v rt_deny_tail >/dev/null 2>&1 || . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/deny-tail.sh" 2>/dev/null
+    command -v rt_deny_tail >/dev/null 2>&1 || . "$(case ${BASH_SOURCE[0]} in (*/*) cd "${BASH_SOURCE[0]%/*}" ;; esac && pwd)/deny-tail.sh" 2>/dev/null
     _bypass="$(printf '%s' "$_params" | jq -r '.bypass // empty' 2>/dev/null)"
     _after="$(printf '%s' "$_params" | jq -r '.after // empty' 2>/dev/null)"
     if [ "$(printf '%s' "$_answer" | jq -r '.tail // false' 2>/dev/null)" = true ]; then

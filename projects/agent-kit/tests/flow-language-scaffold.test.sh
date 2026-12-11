@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# rt-suite-part-of: flow-language.test.sh
 # Сценарии генератора заготовок описания task flow. Набор идёт и сам, и подключённым набором
 # языка описания `flow-language.test.sh`: тогда его случаи печатаются и считаются там.
 if [ -z "${FL_DIR:-}" ]; then

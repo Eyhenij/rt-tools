@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.51.0 · hooks/git-guard-delivery-epic.sh · b4fbc59248d1 · правится надстройкой, не здесь
+# rt-kit v0.52.0 · hooks/git-guard-delivery-epic.sh · 0314891904c9 · правится надстройкой, не здесь
 # Delivery conditions about the epic of a task. NOT a guard: it has no `rt-hook:` declaration and
 # it hooks into no agent event. The delivery guard sources it — the same way it sources the task
 # folder conditions and the signature.
@@ -156,16 +156,10 @@ rt_epic_pull_base() {
         '' | *' '*) return 0 ;;
     esac
 
-    # The base named by the command. Absent — the hosting takes the default branch of the
-    # repository, that is the main one: the very case this condition is about.
+    # The base named by the command, read by the PR call reader. Absent — the hosting takes the default
+    # branch of the repository, that is the main one: the very case this condition is about.
     _base=''
-    if command -v perl >/dev/null 2>&1; then
-        _base="$(printf '%s' "$_cmd" | perl -0ne '
-            if (/(?:^|\s)(?:--base|-B)(?:=|\s+)(?:"((?:[^"\\]|\\.)*)"|\x27([^\x27]*)\x27|(\S+))/s) {
-                print defined $1 ? $1 : (defined $2 ? $2 : $3);
-            }
-        ' 2>/dev/null)"
-    fi
+    command -v rt_pr_call >/dev/null 2>&1 && rt_pr_call "$_cmd" open && _base="$pr_base"
 
     # A chain base: the branch of the task below, standing on the epic branch. It is lawful
     # while its history carries the epic branch — the rule puts a chain PR on the previous branch.

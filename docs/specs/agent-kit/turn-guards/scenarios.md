@@ -126,7 +126,7 @@ And the entry of the turn names `TaskStop` of own background once per task and s
 
 Covered: `projects/agent-kit/tests/owner-stop-call-guard.test.sh`.
 
-### SC-AK-2150 — a second launch of a role on the same branch is refused
+### SC-AK-2227 — a second launch of a role on the same branch is refused
 
 Given a session record holding a launch of a role with a file in the agents directory, on a branch, and its result with `agentId`
 When `Agent` is called with the same role on the same branch
@@ -137,7 +137,7 @@ And an instance whose last `SendMessage` succeeded after a failed one holds the 
 
 Covered: `projects/agent-kit/tests/role-once-guard.test.sh`.
 
-### SC-AK-2151 — a built-in type and a first launch pass
+### SC-AK-2228 — a built-in type and a first launch pass
 
 Given a session record holding a launch of `qa-engineer`
 When `Agent` is called with `Explore`, `general-purpose` or another role with a file never launched in the session
@@ -146,7 +146,7 @@ And a call with no result in the record holds nothing: it has no id to name
 
 Covered: `projects/agent-kit/tests/role-once-guard.test.sh`.
 
-### SC-AK-2152 — an instance the host cannot continue and another branch pass
+### SC-AK-2229 — an instance the host cannot continue and another branch pass
 
 Given a launch whose result says `canContinueAgent: false`, or one a `SendMessage` to came back as an error, or one made on another branch
 When `Agent` is called with the same role
@@ -154,7 +154,7 @@ Then the call passes
 
 Covered: `projects/agent-kit/tests/role-once-guard.test.sh`.
 
-### SC-AK-2153 — a call inside a role, no record and no jq are not judged
+### SC-AK-2230 — a call inside a role, no record and no jq are not judged
 
 Given a call whose input carries `agent_id`, a detached head, a record path that does not exist, or a host with no `jq`
 When `Agent` is called with a role already launched
