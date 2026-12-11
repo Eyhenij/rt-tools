@@ -151,7 +151,7 @@ Rewritten by every session, not appended to.
 - **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/molecules-navigation-pageheadervertical--phone-menu.png` — пришёл слиянием ветки эпика из задачи RT-4100; эта ветка его не правит.
 - **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/molecules-navigation-pageheadervertical--tabs-panel-open--w768.png` — пришёл слиянием ветки эпика из задачи RT-4100; эта ветка его не правит.
 - **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/molecules-navigation-pageheadervertical--tabs-panel-open.png` — пришёл слиянием ветки эпика из задачи RT-4100; эта ветка его не правит.
-- **Цена:** —
+- **Цена:** сверх плана — два круга ревью и три перечитки QA; замечание владельца в Safari (шапка ниже полосы) дало вторую анимацию для WebKit и второй лист стилей; первый прогон набора перед отправкой был красным (слой, свойства, покрытие, пороги, бюджет листа 9 кБ); ответ QA набор не засчитал из-за бага движка, отметку шага поставил владелец.
 - **Отменено:** нет
 
 ## Текст для приложения
