@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.51.0 · hooks/roles.sh · 0461a18dc417 · правится надстройкой, не здесь
+# rt-kit v0.51.0 · hooks/roles.sh · 2329134b8c1c · правится надстройкой, не здесь
 # The state of a rules-layer role. NOT a guard: it has no `rt-hook:` declaration and hooks into no
 # agent event. The guards that stand at roles source it — the same way the gate sources the map and
 # the guards source the tree profile.
@@ -20,7 +20,7 @@
 # Is the role disabled. Success — disabled.
 #
 #   rt_role_off strict-teacher && exit 0
-. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/utf8.sh" 2>/dev/null || true
+. "$(case ${BASH_SOURCE[0]} in (*/*) cd "${BASH_SOURCE[0]%/*}" ;; esac && pwd)/utf8.sh" 2>/dev/null || true
 
 rt_role_off() {
     local role="$1" config

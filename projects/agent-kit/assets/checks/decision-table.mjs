@@ -214,8 +214,8 @@ function hookFiles() {
     return readdirSync(HOOKS).filter((file) => /\.(sh|md)$/.test(file)).sort();
 }
 
-// The texts an answer of a probe depends on: the hooks, the checks, the defaults, the engine, the harness.
-const PROBE_TEXTS = { dirs: [HOOKS, HERE, join(HERE, '../defaults'), join(HERE, '../task-flow')], files: [HARNESS, TABLE] };
+// The files an answer of a probe depends on: the hooks, the checks, the defaults, the engine, the harness, the binary.
+const PROBE_TEXTS = { dirs: [HOOKS, HERE, join(HERE, '../defaults'), join(HERE, '../task-flow')], files: [HARNESS, TABLE, process.env.RT_KIT_BIN] };
 
 /**
  * One probe run through the test harness, or its kept answer: the decision — «allow», «ask» or «deny»
@@ -224,6 +224,8 @@ const PROBE_TEXTS = { dirs: [HOOKS, HERE, join(HERE, '../defaults'), join(HERE, 
  * side by side, and a shared file would hand one probe the text of another.
  */
 function runProbe(row, extraEnv = {}) {
+    // Without a named binary the key would not see a rebuilt one: such a sweep probes anew.
+    if (!process.env.RT_KIT_BIN) return probeRun(row, extraEnv).then(({ keep, ...answer }) => answer);
     return keptAnswer(PROBE_TEXTS, [row.hook, row.probe, extraEnv, HOOKS, process.cwd()], () => probeRun(row, extraEnv));
 }
 
@@ -243,11 +245,11 @@ function probeRun(row, extraEnv = {}) {
         // probe copy counts as the main branch.
         row.hook === 'skill-gate.sh' ? 'copy="$(printf \'%s\' "$json" | jq -r \'.cwd // empty\')"; export RT_MAIN_BRANCH="$(git -C "${copy:-${CLAUDE_PROJECT_DIR:-.}}" symbolic-ref --quiet --short HEAD 2>/dev/null)"' : '',
         `out="$(printf '%s' "$json" | "$HOOKS/${row.hook}" 2>"$probe_err")"; code=$?`,
-        `if [ "$code" = 2 ]; then echo deny; elif [ -z "$out" ]; then echo allow; else printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecision // .hookSpecificOutput.decision.behavior // .decision // "allow"' | sed 's/^block$/deny/'; fi`,
+        `echo "$code"; if [ "$code" = 2 ]; then echo deny; elif [ -z "$out" ]; then echo allow; else printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecision // .hookSpecificOutput.decision.behavior // .decision // "allow"' | sed 's/^block$/deny/'; fi`,
         `printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecisionReason // .hookSpecificOutput.decision.message // .reason // empty' 2>/dev/null | tr '\\n' ' '`,
         `tr '\\n' ' ' < "$probe_err"; rm -f "$probe_err"`,
     ].join('\n');
-    const env = { ...process.env, HOOKS_OVERRIDE: HOOKS, TMPDIR: process.env.TMPDIR ?? '/tmp', ...extraEnv };
+    const env = { ...process.env, HOOKS_OVERRIDE: HOOKS, TMPDIR: process.env.TMPDIR ?? '/tmp', KIT_PROBE: '1', ...extraEnv };
     // The table speaks of the session's calls. A hook that passes everything on the pipeline would
     // answer a sweep run there otherwise than it answers the session.
     delete env.CI;
@@ -256,9 +258,11 @@ function probeRun(row, extraEnv = {}) {
         const child = spawn('bash', ['-c', script], { env, stdio: ['ignore', 'pipe', 'ignore'] });
         let stdout = '';
         child.stdout.on('data', (chunk) => (stdout += chunk));
-        child.on('close', () => {
-            const lines = stdout.split('\n');
-            resolve({ decision: lines[0]?.trim() || 'allow', text: lines.slice(1).join(' ') });
+        child.on('close', (_code, signal) => {
+            // The first line is the hook's exit: an answer is kept only from a hook that ended by 0 or 2.
+            const [hookCode, decision, ...text] = stdout.split('\n');
+            const keep = !signal && /^[02]$/.test(hookCode.trim());
+            resolve({ decision: decision?.trim() || 'allow', text: text.join(' '), keep });
         });
     });
 }

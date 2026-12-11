@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.51.0 · hooks/metric-marks.sh · 3239ffad2995 · правится надстройкой, не здесь
+# rt-kit v0.51.0 · hooks/metric-marks.sh · 4a6aee48c78e · правится надстройкой, не здесь
 # Signs of content and of calls for the package metrics. NOT a guard: it has no `rt-hook:`
 # declaration and hooks into no agent event. The refusal record and the push set source it.
 #
@@ -15,7 +15,7 @@
 # A metric is side work, and a guard that fell over on it would stop the work for statistics.
 
 # The record itself: the push set runs in a git hook too, where nothing else has sourced it.
-. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/observe.sh" 2>/dev/null || true
+. "$(case ${BASH_SOURCE[0]} in (*/*) cd "${BASH_SOURCE[0]%/*}" ;; esac && pwd)/observe.sh" 2>/dev/null || true
 
 # How long a mark about a refusal or a run lives. It compares neighbours, and a month covers them.
 RT_MARKS_KEEP_DAYS=30
