@@ -86,6 +86,11 @@ height from the table, so the vertical layout comes with a compact page header.
   hover before its press, and the press after that hover keeps the panel.
 - **A section without an icon shows the first letter of its name.**
 - **The section panel is 220 wide and takes the window's whole height.**
+- **A group title of the vertical menu stands apart from its items.** It is 16 semibold in the
+  primary text colour and carries the group icon of 16 before its label; a group without an icon
+  shows the label alone, and a long label truncates with a tooltip. The section panel and the phone
+  menu draw it in the same colour, size and weight; the title is 32 high in the panel and 28 in the
+  phone menu, as their frames give.
 - **The profile menu opens above the avatar, 8 from the rail.**
 - **A switched-on foot button carries the look of the selected item and says it is pressed.** The
   open assistant is such a button.
@@ -123,6 +128,11 @@ height from the table, so the vertical layout comes with a compact page header.
 - **The burger opens the sections as a menu of the vertical layout, a column 240 wide with rows 48
   high and no logo.** A section with a panel opens its items in place, and «Back» returns to the
   sections. The kit's side menu stays as it is and is not used here.
+- **The phone menu opens on the current section.** The first section with a panel whose item is
+  current opens at once, «Back» first and the current item marked; with no such section the menu
+  lists the sections. «Back» puts the focus on the row of the section it left. The same current
+  section after «Back» keeps the sections, and a new current section opens it. The groups of an
+  opened section stand 32 apart.
 - **The phone menu takes the theme colours of the wide layout.** The list of sections is painted as
   the rail, and an opened section as the section panel.
 - **The filters button opens the bottom sheet with search and all filters.** A dot on the button
@@ -220,3 +230,6 @@ Not applicable: one window has one rail.
   pin of a pinned tab, the open trigger look and the switched-on foot button.
 - 20 November 2026 — task RT-3399: the filters sheet only on a phone, wider a panel by the button,
   and the input `sheet`, by the frames 8495:16640, 8497:17962 and 8499:16968 the owner approved.
+- 11 December 2026 — task RT-4100: the group title with its icon in the section panel and the phone
+  menu, the phone menu opens on the current section, by the frames 9224:15744, 7685:18616, 7628:892
+  and 7646:6452 the owner approved.

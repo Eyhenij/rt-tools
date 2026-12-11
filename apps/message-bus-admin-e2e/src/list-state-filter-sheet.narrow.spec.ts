@@ -51,7 +51,7 @@ test.describe('отбор по состоянию в шторке', () => {
         await expect(qa(page, 'list-state-filter')).toContainText(IN_WORK);
     });
 
-    test('SC-UKV-1961 — шторка отбора говорит по-русски: «Применить» в подвале, вопрос перед закрытием', async ({
+    test('SC-UKV-1961, SC-UKV-2258 — шторка отбора говорит по-русски: «Применить» в подвале, вопрос перед закрытием, ответы одной жирности', async ({
         page,
     }: {
         page: Page;
@@ -74,5 +74,10 @@ test.describe('отбор по состоянию в шторке', () => {
         await expect(confirm.locator('[qa-dataid="bottom-sheet-confirm-apply"]')).toHaveText('Применить');
         await expect(confirm.locator('[qa-dataid="bottom-sheet-confirm-discard"]')).toHaveText('Не применять');
         await expect(confirm.locator('[qa-dataid="bottom-sheet-confirm-cancel"]')).toHaveText('Отмена');
+
+        // SC-UKV-2258 — строки ответа одного типа и одной жирности: «Отмена» не выделена своей.
+        for (const row of ['apply', 'discard', 'cancel']) {
+            await expect(confirm.locator(`[qa-dataid="bottom-sheet-confirm-${row}"]`)).toHaveCSS('font-weight', '400');
+        }
     });
 });

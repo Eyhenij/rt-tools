@@ -87,7 +87,12 @@
             @for (group of section.panelGroups; track group.id) {
                 <div rtElem="group" role="group" [attr.aria-label]="group.label || null">
                     @if (group.label) {
-                        <div rtElem="group-title">{{ group.label }}</div>
+                        <div rtElem="group-title">
+                            @if (group.icon; as place) {
+                                <rt-icon rtElem="group-icon" size="sm" [name]="place.name" [glyph]="place.glyph" />
+                            }
+                            <span rtElem="group-label" [attr.title]="group.label">{{ group.label }}</span>
+                        </div>
                     }
                     @for (entry of group.items; track entry.id) {
                         @if (entry.kind === EntryKind.Link) {

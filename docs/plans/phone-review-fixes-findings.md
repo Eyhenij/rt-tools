@@ -90,9 +90,62 @@ repeated.
 9. **Commit scopes are the `scope-enum` list** — tree, `git-workflow-push` «This tree»: `rt:docs` is no
    scope. Low.
 
-## RT-4101 — the review of 11 December 2026
+## RT-4099 — the review of 11 December 2026
 
-The section of RT-4100 stands in the branch of RT-4101 (PR #4173), which this branch was not taken from.
+1. **The plan template asks for folders in the footprint, and the drift check counts exact paths
+   only** — package, the plan template and the cold part of `task-flow-plan`: the footprint row names
+   library and application files by exact path, and a folder, a mask or a stub names nothing. Here 12
+   of 26 «Файл добавлен» lines were files under folders the plan named. Metric: such lines → 0. High.
+2. **A change of look does not name the snapshot references and CONTEXT.md in the plan** — tree,
+   `task-delivery-loop-run`: the footprint of a look change names `__snapshots__/<story>.png` and the
+   CONTEXT.md files by exact path. Here 10 lines. Metric: such lines → 0. Medium.
+3. **Revision lines are not gathered into one commit, and qa rereads the diff for each** — tree,
+   `task-delivery-loop`: every «Файл добавлен» line and replaced check goes into the commit of the
+   round's fixes. Here five rereadings. Metric: `plan-diff-read` runs per task, ≤ 2. Medium.
+4. **A step check that reads the progress fails before the PR when its proof line lands in the same
+   commit as the step mark** — package, the cold part of `task-flow-plan`: the record the check reads
+   is committed apart, before `step N`. Here the take-apart was reverted once. Metric: take-apart
+   reverts per task → 0. High.
+5. **The engine takes a role's answer only from a SubagentHandback call, which this host does not
+   make** — tree, `task-delivery-loop-run`: how the answer is recorded by a script until the package
+   is fixed; to the package: read the text answer as `hooks/role-calls.sh` already does. Whether the
+   script goes to `tools/` is the owner's decision. Third task in a row. Metric: set refusals for an
+   unseen answer → 0. High.
+6. **Showcase wrappers copied the field template's condition, and the date stood twice** — tree,
+   `rt-tools-storybook`: a wrapper repeating a consumer's markup copies its conditions; a condition
+   both need lives in the component. Metric: red wrapper snapshots in the set. Medium.
+7. **The spec typecheck was red** — no edit: the rule already asks for `lint typecheck test` at every
+   stage, and it was skipped.
+
+## RT-4100 — the review of 11 December 2026
+
+1. **The gate map never loads `mockups` for this machine's Figma server** — package, hook
+   `skill-gate.sh`: it matches `mcp__figma__use_figma` only, and the server here registers under a
+   UUID name. Match `mcp__*__use_figma`. Metric: sessions with a Figma call and `mockups` loaded, now 0.
+   High.
+2. **A look number in the plan is read from the approved frame while the plan is written** — package,
+   rule `mockups`: here the phone title went 32 → 28 → 32 → 28. Metric: look edits reverted inside a
+   task. Medium.
+3. **A step check counts statements, not matching lines** — package, `task-flow-plan`: `grep -c` over
+   a table kept one rule as two binding rows. Low.
+4. **The footprint names files the work changes after the plan commit** — package, `task-flow-plan`: a
+   file written by the grill commit read as untouched, and the set refused. Medium.
+5. **The plan names the e2e suite of the change or the `E2E-skip` reason** — package, `task-flow-plan`:
+   the set refused before start for a missing e2e test. Metric: set runs refused before start. Medium.
+6. **The archive pruning breaks plan links** — tree, `task-delivery-loop-ship`: run
+   `check-doc-paths` right after the pruning; better, `archive-prune --apply` refuses a still-linked
+   record (package tool). Medium.
+7. **The executor wrote the role's answer into its journal by a script** — tree, `task-delivery-loop`:
+   the answer reaches the engine only from the role, and decisions that change the effective plan land
+   in one commit before the `qa-engineer` read. Fourth task in a row (see RT-4099 item 5); the
+   package fix is to read the role's text answer. Metric: qa re-reads per task. High.
+8. **A claim that a diff is empty carries the command it was read by** — package,
+   `git-workflow-pr-body`: «разница пуста» went into the body unchecked and was false; goal-critic
+   caught it. Low.
+9. **A play that moves focus ends with `blur()` before the frame** — tree, `rt-tools-storybook-story`:
+   a synthetic press left a focus ring a touch never shows; four references were re-shot twice. Medium.
+
+## RT-4101 — the review of 11 December 2026
 
 1. **A look edit re-takes every reference the branch moves** — tree, `ui-component-tests-screens`, after
    «A reference is re-taken deliberately and one at a time»: `node tools/visual/affected-stories.mjs

@@ -55,7 +55,7 @@
         }
 
         /* Строка ответа во всю ширину карточки, 56 вместе с чертой сверху; подпись по центру кеглем 16.
-           Цвет основной темы; отказ красный, «остаться» полужирный. */
+           Цвет основной темы, отказ красный; жирность у всех строк одна, обычная. */
         &__confirm-row {
             display: flex;
             height: calc(var(--rt-space-12) + var(--rt-space-2));
@@ -96,10 +96,6 @@
 
             &--danger {
                 color: var(--rt-color-sheet-confirm-danger);
-            }
-
-            &--stay {
-                font-weight: var(--rt-font-weight-semibold);
             }
         }
 
