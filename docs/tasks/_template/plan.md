@@ -1,4 +1,4 @@
-<!-- rt-kit v0.51.0 · samples/tasks/_template/plan.md · f6fa4f3d11c6 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.52.0 · samples/tasks/_template/plan.md · 1be39806657f · правится надстройкой, не здесь -->
 # Plan
 
 **Task:** <KEY>-<number> · **Branch:** <branch>
@@ -92,7 +92,8 @@ named by what is done, not by what is thought over — a line nobody can call do
 Under every step stands its check: the command in backticks, an arrow and the expected result in
 one of the forms below. The parsing takes the word «Check:» and its Russian form alike, and the
 check line is not part of the step name. Where the engine of the task flow is laid out, it runs the
-command as the commit of the plan wrote it and marks the step only when the result matches.
+command as the commit of the plan wrote it and marks the step only when the result matches; a
+`workcopy` tree, as the frozen copy of the plan wrote it.
 
 <!-- flow:expect -->
 | Form | Expected text | It matches when |

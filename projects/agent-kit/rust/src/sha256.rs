@@ -10,9 +10,12 @@ const K: [u32; 64] = [
 ];
 
 /// The hex digest of the bytes of `text`.
-pub fn digest(text: &str) -> String {
+pub fn digest(text: &str) -> String { digest_of(text.as_bytes()) }
+
+/// The hex digest of bytes: a file that is no text has one too.
+pub fn digest_of(bytes: &[u8]) -> String {
     let mut h: [u32; 8] = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
-    let mut data = text.as_bytes().to_vec();
+    let mut data = bytes.to_vec();
     let bits = (data.len() as u64).wrapping_mul(8);
     data.push(0x80);
     while data.len() % 64 != 56 { data.push(0); }

@@ -42,7 +42,7 @@ import { mergeDocuments, parseDocument, renderDocument } from './sections.js';
 import { readStamped } from './stamp.js';
 import { IStartHook, startCeilingProblems } from './start-ceilings.js';
 import { IRenderResult, renderVars } from './vars.js';
-import { matchesVariant } from './variants.js';
+import { matchesVariant, readAxes, silentOn } from './variants.js';
 
 export interface ISyncResult {
     readonly planned: readonly IPlanned[];
@@ -393,7 +393,7 @@ export function planSync(config: IConfig, root: string, version: string, assetsD
         missing,
         companions,
         abandoned: left.abandoned,
-        gaps: variantGaps(readCatalog(assetsDir), config),
+        gaps: variantGaps(readCatalog(assetsDir), config, silentOn(readAxes(assetsDir), config.variants)),
         ambiguous: ambiguousNames(readCatalog(assetsDir)),
         unbound: unboundHooks(bindingsOf(config, assetsDir), root),
         drifted: driftedMatchers(bindingsOf(config, assetsDir), root),
@@ -406,7 +406,7 @@ export function planSync(config: IConfig, root: string, version: string, assetsD
                 .map((asset: IAsset): IStartHook => ({ id: asset.id, text: asset.text })),
             config.startLimit
         ),
-        broken: brokenLinks(readCatalog(assetsDir), config),
+        broken: brokenLinks(readCatalog(assetsDir), config, silentOn(readAxes(assetsDir), config.variants)),
         idle: idleSkips(readCatalog(assetsDir), config),
         cutOnDisk: left.cut,
         namedCut: namedButCut(readCatalog(assetsDir), config),

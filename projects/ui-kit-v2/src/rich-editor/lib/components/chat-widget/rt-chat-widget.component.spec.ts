@@ -1,11 +1,14 @@
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { ChangeDetectionStrategy, Component, DebugElement } from '@angular/core';
 import { ComponentFixture } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 
 import { map, BehaviorSubject, Observable } from 'rxjs';
 
+import { RtIconComponent } from '../../../../lib/components/icon/rt-icon.component';
 import { QuillMock } from '../../../../testing/quill-mock';
 import { createRtFixture, hostClasses, qa, qaAll, setInputs, textOf } from '../../../../testing/rt-kit-testing';
+import { IRtChat } from '../chat';
 import { RtChatWidgetCaptchaDirective } from './rt-chat-widget-captcha.directive';
 import { RtChatWidgetComponent } from './rt-chat-widget.component';
 import { ERtChatWidgetView, IRtChatWidget } from './rt-chat-widget.model';
@@ -15,7 +18,7 @@ jest.mock('quill', (): { __esModule: true; default: typeof QuillMock } => ({ __e
 
 const QUESTIONS: readonly IRtChatWidget.QuickQuestion[] = [{ id: 1, text: 'Сколько стоит?' }];
 
-/** Окно браузера уже или шире 640: подменяет наблюдателя порогов, jsdom ширины не знает. */
+/** Окно браузера уже или шире 1080: подменяет наблюдателя порогов, jsdom ширины не знает. */
 class NarrowObserver {
     public readonly matches: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
 
@@ -233,6 +236,158 @@ describe('RtChatWidgetComponent', (): void => {
 
         set(fixture, { captchaError: '' });
         expect(qa(fixture, 'chat-widget-captcha-error')).toBeNull();
+    });
+
+    it('SC-UKV-2243 — плашка входа стоит над формой, «Войти» поднимает signIn и письма не отправляет', (): void => {
+        const fixture: ComponentFixture<RtChatWidgetComponent> = setup({ open: true });
+        let signIns: number = 0;
+        let sent: number = 0;
+        fixture.componentInstance.signIn.subscribe((): number => (signIns += 1));
+        fixture.componentInstance.submitIntake.subscribe((): number => (sent += 1));
+        type(fixture, 'chat-widget-name', 'Анна');
+        type(fixture, 'chat-widget-email', 'anna@example.com');
+        type(fixture, 'chat-widget-message', 'Сколько стоит?');
+        expect(qa(fixture, 'chat-widget-sign-in')).toBeNull();
+
+        set(fixture, { signInPrompt: true });
+        expect(node(fixture, 'chat-widget-intake').firstElementChild?.firstElementChild).toBe(node(fixture, 'chat-widget-sign-in'));
+        expect(textOf(node(fixture, 'chat-widget-sign-in-button'))).toBe('Sign in');
+        node(fixture, 'chat-widget-sign-in-button').click();
+        expect(signIns).toBe(1);
+        expect(sent).toBe(0);
+
+        set(fixture, { labels: { signInLead: 'Вы здесь уже были', signIn: 'Вход' } });
+        expect(textOf(node(fixture, 'chat-widget-sign-in'))).toContain('Вы здесь уже были');
+        expect(textOf(node(fixture, 'chat-widget-sign-in-button'))).toBe('Вход');
+
+        set(fixture, { view: ERtChatWidgetView.Conversation });
+        expect(qa(fixture, 'chat-widget-sign-in')).toBeNull();
+
+        set(fixture, { view: ERtChatWidgetView.Intake, signedIn: true });
+        expect(qa(fixture, 'chat-widget-sign-in')).toBeNull();
+    });
+
+    it('SC-UKV-2244 — вошедшему вместо формы переписка, вопрос уходит выходом ask, набранное в форме не тронуто', (): void => {
+        const fixture: ComponentFixture<RtChatWidgetComponent> = setup({ open: true, quickQuestions: QUESTIONS });
+        const asked: IRtChatWidget.QuickQuestion[] = [];
+        fixture.componentInstance.ask.subscribe((question: IRtChatWidget.QuickQuestion): number => asked.push(question));
+        type(fixture, 'chat-widget-message', 'Здравствуйте!');
+
+        set(fixture, { signedIn: true });
+        expect(qa(fixture, 'chat-widget-intake')).toBeNull();
+        expect(node(fixture, 'chat-widget-thread').tagName).toBe('RT-CHAT');
+        node(fixture, 'chat-widget-quick-question').click();
+        expect(asked).toEqual([QUESTIONS[0]]);
+
+        set(fixture, { signedIn: false });
+        expect((node(fixture, 'chat-widget-message').querySelector('textarea') as HTMLTextAreaElement).value).toBe('Здравствуйте!');
+
+        set(fixture, { signedIn: true, view: ERtChatWidgetView.Unavailable });
+        expect(qa(fixture, 'chat-widget-unavailable')).not.toBeNull();
+        expect(qa(fixture, 'chat-widget-thread')).toBeNull();
+    });
+
+    it('SC-UKV-2244 — первое письмо вошедшего уходит выходом send', (): void => {
+        const fixture: ComponentFixture<RtChatWidgetComponent> = setup({ open: true, signedIn: true });
+        const sent: IRtChat.SendPayload[] = [];
+        fixture.componentInstance.send.subscribe((payload: IRtChat.SendPayload): number => sent.push(payload));
+        const payload: IRtChat.SendPayload = { text: 'Здравствуйте!' };
+
+        qa(fixture, 'chat-widget-thread')?.triggerEventHandler('send', payload);
+        expect(sent).toEqual([payload]);
+    });
+
+    it('SC-UKV-2245 — плашка почты стоит над перепиской, писать можно, вне переписки её нет', (): void => {
+        const fixture: ComponentFixture<RtChatWidgetComponent> = setup({
+            open: true,
+            view: ERtChatWidgetView.Conversation,
+            confirmEmail: 'Ссылка ушла на anna@example.com',
+        });
+        const plate: HTMLElement = node(fixture, 'chat-widget-confirm-email');
+        expect(textOf(plate)).toContain('anna@example.com');
+        expect(plate.nextElementSibling).toBe(node(fixture, 'chat-widget-thread'));
+        expect(node(fixture, 'chat-widget-thread').querySelector('textarea, [contenteditable]')).not.toBeNull();
+
+        set(fixture, { view: ERtChatWidgetView.Intake });
+        expect(qa(fixture, 'chat-widget-confirm-email')).toBeNull();
+
+        set(fixture, { view: ERtChatWidgetView.Unavailable });
+        expect(qa(fixture, 'chat-widget-confirm-email')).toBeNull();
+
+        set(fixture, { view: ERtChatWidgetView.Conversation, confirmEmail: '' });
+        expect(qa(fixture, 'chat-widget-confirm-email')).toBeNull();
+    });
+
+    it('SC-UKV-2246 — без кнопки запуска окно открывает приложение, фокус возвращается туда, где стоял', (): void => {
+        const own: HTMLButtonElement = document.createElement('button');
+        document.body.append(own);
+        const fixture: ComponentFixture<RtChatWidgetComponent> = setup({ launcher: false, unread: 3 });
+        expect(qa(fixture, 'chat-widget-launcher')).toBeNull();
+        expect(hostClasses(fixture)).toContain('rt-chat-widget--no-launcher');
+
+        own.focus();
+        set(fixture, { open: true });
+        const closeButton: HTMLElement | null = node(fixture, 'chat-widget-close').querySelector('button');
+        expect(document.activeElement).toBe(closeButton);
+
+        closeButton?.click();
+        fixture.detectChanges();
+        expect(document.activeElement).toBe(own);
+        own.remove();
+    });
+
+    it('SC-UKV-2246 — человек ушёл в поле страницы: приложение закрывает окно, фокус остаётся в поле', (): void => {
+        const own: HTMLButtonElement = document.createElement('button');
+        const field: HTMLInputElement = document.createElement('input');
+        document.body.append(own, field);
+        const fixture: ComponentFixture<RtChatWidgetComponent> = setup({ launcher: false });
+        own.focus();
+        set(fixture, { open: true });
+        field.focus();
+
+        set(fixture, { open: false });
+        expect(hostClasses(fixture)).not.toContain('rt-chat-widget--open');
+        expect(document.activeElement).toBe(field);
+        own.remove();
+        field.remove();
+    });
+
+    it('SC-UKV-2246 — вернуться некуда: кнопка страницы исчезла, закрытие не падает и окно закрыто', (): void => {
+        const own: HTMLButtonElement = document.createElement('button');
+        document.body.append(own);
+        const fixture: ComponentFixture<RtChatWidgetComponent> = setup({ launcher: false });
+        own.focus();
+        set(fixture, { open: true });
+        own.remove();
+
+        expect((): void => set(fixture, { open: false })).not.toThrow();
+        expect(hostClasses(fixture)).not.toContain('rt-chat-widget--open');
+        expect(document.activeElement).not.toBe(own);
+    });
+
+    it('SC-UKV-2247 — значок шапки и закрытой кнопки задаёт приложение, у открытой крестик', (): void => {
+        const fixture: ComponentFixture<RtChatWidgetComponent> = setup();
+        const signs: () => (string | null)[] = (): (string | null)[] =>
+            fixture.debugElement
+                .queryAll(By.directive(RtIconComponent))
+                .filter((icon: DebugElement): boolean =>
+                    (icon.nativeElement as HTMLElement).matches('.rt-chat-widget__sign *, [qa-dataid="chat-widget-launcher"] *')
+                )
+                .map((icon: DebugElement): string | null => {
+                    const drawn: RtIconComponent = icon.componentInstance as RtIconComponent;
+
+                    return drawn.name() ?? drawn.glyph();
+                });
+        expect(signs()).toEqual(['comment', 'comment']);
+
+        set(fixture, { glyph: 'ico-support' });
+        expect(signs()).toEqual(['ico-support', 'ico-support']);
+
+        set(fixture, { open: true });
+        expect(signs()).toEqual(['ico-support', 'close']);
+
+        set(fixture, { open: false, glyph: '' });
+        expect(signs()).toEqual(['comment', 'comment']);
     });
 
     it('SC-UKV-2133 — шаблон проверки потребителя встаёт в форму', (): void => {

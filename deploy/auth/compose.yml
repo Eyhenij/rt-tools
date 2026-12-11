@@ -61,6 +61,9 @@ services:
             # Номера счётчиков страниц входа приходят из среды команды подъёма; без них счётчики
             # на стенде не грузятся.
             COUNTERS_BY_REALM: ${COUNTERS_BY_REALM:-}
+            # Чат поддержки страниц входа: без адреса и ключа его на стенде нет.
+            SUPPORT_API_BY_REALM: ${SUPPORT_API_BY_REALM:-}
+            SUPPORT_CAPTCHA_BY_REALM: ${SUPPORT_CAPTCHA_BY_REALM:-}
         ports:
             - '58080:8080'
         # Тема экранов входа: JAR собирает `build:auth-keycloak-theme`, команда подъёма зовёт его

@@ -155,16 +155,10 @@ rt_epic_pull_base() {
         '' | *' '*) return 0 ;;
     esac
 
-    # The base named by the command. Absent — the hosting takes the default branch of the
-    # repository, that is the main one: the very case this condition is about.
+    # The base named by the command, read by the PR call reader. Absent — the hosting takes the default
+    # branch of the repository, that is the main one: the very case this condition is about.
     _base=''
-    if command -v perl >/dev/null 2>&1; then
-        _base="$(printf '%s' "$_cmd" | perl -0ne '
-            if (/(?:^|\s)(?:--base|-B)(?:=|\s+)(?:"((?:[^"\\]|\\.)*)"|\x27([^\x27]*)\x27|(\S+))/s) {
-                print defined $1 ? $1 : (defined $2 ? $2 : $3);
-            }
-        ' 2>/dev/null)"
-    fi
+    command -v rt_pr_call >/dev/null 2>&1 && rt_pr_call "$_cmd" open && _base="$pr_base"
 
     # A chain base: the branch of the task below, standing on the epic branch. It is lawful
     # while its history carries the epic branch — the rule puts a chain PR on the previous branch.

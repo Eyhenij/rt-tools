@@ -7,6 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative } from 'node:path';
 
+import { readProfile, taskFolderOf, taskKeyOfBranch } from './flow-profile.mjs';
 import { approvalFault, openRecords } from './flow-step.mjs';
 
 /**
@@ -55,7 +56,7 @@ export function reviewedMerge(root, plansDir) {
         const heads = path && existsSync(path) ? readFileSync(path, 'utf8').split('\n').map((line) => line.trim()).filter(Boolean) : [];
         if (heads.length === 0) return null;
         const holds = (ref) => heads.every((head) => spawnSync('git', ['-C', root, 'merge-base', '--is-ancestor', head, ref]).status === 0);
-        const mains = [git(root, 'symbolic-ref', '-q', 'refs/remotes/origin/HEAD'), 'refs/remotes/origin/main'].filter(Boolean);
+        const mains = [git(root, 'symbolic-ref', '-q', 'refs/remotes/origin/HEAD'), `refs/remotes/origin/${readProfile(root).base}`].filter(Boolean);
         const named = () => git(root, 'grep', '-h', '-E', '\\*\\*(Ветка эпика|Epic branch):\\*\\*', 'HEAD', '--', `${plansDir}/*.md`) ?? '';
         const epics = () => [...named().matchAll(new RegExp(EPIC_BRANCH, 'gu'))].map((match) => `refs/remotes/origin/${match[1]}`);
         if (!mains.some(holds) && !epics().some(holds)) return null;
@@ -75,10 +76,14 @@ export function guardContext({ root, model, marks, owner, measure, settings }) {
     const common = git(root, 'rev-parse', '--git-common-dir') ?? '.git';
     const marksAbs = join(isAbsolute(common) ? common : join(root, common), 'rt-kit');
     const states = model.states.map((state) => state.title);
+    const profile = readProfile(root);
+    const task = taskKeyOfBranch(branch, profile.branch) ?? branch.match(/^([A-Z]+-\d+)-/)?.[1];
     let merged;
     return {
         branch,
-        key: branch.match(/^([A-Z]+)-\d+/)?.[1] ?? settings.key,
+        branchForm: profile.branch,
+        taskFolder: taskFolderOf(settings.tasksDir, branch, profile.branch),
+        key: task?.split('-')[0] ?? settings.key,
         tasksDir: settings.tasksDir,
         plansDir: settings.plansDir,
         marksDir: relative(root, marksAbs),
@@ -91,13 +96,18 @@ export function guardContext({ root, model, marks, owner, measure, settings }) {
         },
         read: (path) => (existsSync(join(root, path)) ? readFileSync(join(root, path), 'utf8') : null),
         committed: (path) => {
+            // A folder in the working copy has no commit: the plan as approved is its frozen copy.
+            if (profile.taskFolder === 'workcopy') {
+                const copy = join(marksAbs, 'approval', branch, basename(path));
+                return existsSync(copy) ? readFileSync(copy, 'utf8') : null;
+            }
             // The text of the newest commit of the branch that added or changed the file, or null.
             const sha = (git(root, 'log', '--diff-filter=AM', '--format=%H', '-1', 'HEAD', '--', path) ?? '').trim();
             return sha ? git(root, 'show', `${sha}:${path}`) : null;
         },
         stepMark: (number) => marks.step(branch, number),
         // The approval holds while the plan text is the one the mark was given for; the reason when not.
-        approvalFault: () => approvalFault(marks.approval(branch), branch.match(/^([A-Z]+-\d+)-/)?.[1] ?? branch),
+        approvalFault: () => approvalFault(marks.approval(branch), task ?? branch),
         approved() {
             return this.approvalFault() === null;
         },

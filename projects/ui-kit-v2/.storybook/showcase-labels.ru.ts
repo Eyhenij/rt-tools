@@ -120,6 +120,8 @@ export const RT_KIT_LABELS_RU: Readonly<Record<TRtKitLabelKey, string>> = {
     chatWidgetOpen: 'Открыть чат',
     chatWidgetQuickLead: 'Частые вопросы',
     chatWidgetRetry: 'Попробовать снова',
+    chatWidgetSignIn: 'Войти',
+    chatWidgetSignInLead: 'Уже писали нам? Войдите — и вся переписка будет здесь.',
     chatWidgetSubmit: 'Отправить',
     chatWidgetTitle: 'Поддержка',
     chatWidgetUnavailable: 'Переписка не загрузилась',

@@ -485,7 +485,7 @@ work_task() {
 const { workTask } = await import('$ASSETS/task-flow/measure/epic-of.mjs');
 const files = { '.claude/rt-kit/checks.json': process.env.CFG === 'none' ? null : process.env.CFG, 'docs/epics/e.md': '**Эпик:** RT-12 · **Ветка эпика:** \`RT-12-epic\`' };
 const tree = { read: (path) => files[path] ?? null, list: (dir) => (dir === 'docs/epics' ? ['e.md'] : []) };
-console.log(workTask({ git: { branch: () => 'RT-12-epic' }, tree }));
+console.log(workTask({ git: { branch: () => 'RT-12-epic', taskOf: (name) => Number(name.split('-')[1]) }, tree }));
 " 2>&1
 }
 report "SC-AK-2434 — ветка эпика из каталога настройки — не ветка задачи" "$(CFG='{ "plansDir": "docs/epics" }' work_task)" null

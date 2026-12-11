@@ -214,7 +214,7 @@ rt_fact_window_fill() {
 rt_fact_window_over_stop() {
     if rt_fact_window_stop_live "$1" "${2:-}"; then printf 'yes'; return 0; fi
     (
-        _rt_here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+        _rt_here="$(case ${BASH_SOURCE[0]} in (*/*) cd "${BASH_SOURCE[0]%/*}" ;; esac && pwd)"
         for _rt_p in "$_rt_here/../rt-kit/defaults/project.sh" "$_rt_here/../defaults/project.sh" \
             "${CLAUDE_PROJECT_DIR:-.}/.claude/rt-kit/defaults/project.sh" "${CLAUDE_PROJECT_DIR:-.}/.claude/rt-kit/project.sh"; do
             # shellcheck disable=SC1090
@@ -232,7 +232,7 @@ rt_fact_window_over_stop() {
 # directories that stay open. JSON for the slots of the decision table.
 rt_fact_window_params() {
     (
-        _rt_here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+        _rt_here="$(case ${BASH_SOURCE[0]} in (*/*) cd "${BASH_SOURCE[0]%/*}" ;; esac && pwd)"
         for _rt_p in "$_rt_here/../rt-kit/defaults/project.sh" "$_rt_here/../defaults/project.sh" \
             "${CLAUDE_PROJECT_DIR:-.}/.claude/rt-kit/defaults/project.sh" "${CLAUDE_PROJECT_DIR:-.}/.claude/rt-kit/project.sh"; do
             # shellcheck disable=SC1090
@@ -256,7 +256,7 @@ rt_fact_window_params() {
 rt_fact_exam_holds() {
     # No record of the conversation: the exam guard has nothing to judge by and lets the call through.
     [ -f "${1:-}" ] || { printf 'passed'; return 0; }
-    _rt_here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    _rt_here="$(case ${BASH_SOURCE[0]} in (*/*) cd "${BASH_SOURCE[0]%/*}" ;; esac && pwd)"
     # shellcheck disable=SC1091
     if [ -f "$_rt_here/roles.sh" ] && . "$_rt_here/roles.sh" 2>/dev/null && rt_role_off strict-teacher; then
         printf 'passed'
@@ -304,7 +304,7 @@ rt_fact_move() {
 # with the files it writes. Parameters: the tool of the move, the whole input of the move.
 rt_move_rules() {
     local mr_dir mr_root mr_map mr_profile mr_target mr_path
-    mr_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    mr_dir="$(case ${BASH_SOURCE[0]} in (*/*) cd "${BASH_SOURCE[0]%/*}" ;; esac && pwd)"
     mr_root="${CLAUDE_PROJECT_DIR:-.}"
     (
         for mr_map in "$mr_dir/../rt-kit/defaults/gate-map.sh" "$mr_dir/../defaults/gate-map.sh" "$mr_root/.claude/rt-kit/defaults/gate-map.sh" "$mr_root/.claude/rt-kit/gate-map.sh"; do

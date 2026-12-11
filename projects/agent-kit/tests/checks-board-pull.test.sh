@@ -20,7 +20,7 @@ pull_tree() {
     cp "$CHECKS/board-runs.github.mjs" "$dir/tools/board-runs.mjs"
     cp "$CHECKS/board-epic-link.github.mjs" "$dir/tools/board-epic-link.mjs"
     cp "$CHECKS/board-epic-plan.github.mjs" "$dir/tools/board-epic-plan.mjs"
-    cp "$CHECKS/board-task-dirs.github.mjs" "$dir/tools/board-task-dirs.mjs"
+    cp "$CHECKS/board-task-dirs.mjs" "$dir/tools/board-task-dirs.mjs"
     cp "$CHECKS/board-gh.github.mjs" "$dir/tools/board-gh.mjs"
     printf '%s\n' '{"board":{"owner":"probe","repo":"tree","taskKey":"RT","tokenPath":""}}' \
         > "$dir/.claude/rt-kit/checks.json"

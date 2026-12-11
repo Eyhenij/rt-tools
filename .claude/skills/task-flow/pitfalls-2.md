@@ -1,4 +1,4 @@
-<!-- rt-kit v0.51.0 · pitfalls/task-flow.2.md · 5fa64ae94d5b · правится надстройкой, не здесь -->
+<!-- rt-kit v0.52.0 · pitfalls/task-flow.2.md · a6be69ff4ce7 · правится надстройкой, не здесь -->
 # Work conduct — cold part, second file
 
 The sections the rule `task-flow` handed over when it was cut to its statements and split in
@@ -10,10 +10,6 @@ its flow and every article of all four parts whole, with its reasons. Read on de
 Rule under the law `docs/constitution/work-conduct.md`. The law says what must be true about the
 course of work; here — what it is called in this tree, where it lives and what is not checked here.
 How a series of tasks is held together as one epic — rule `epic-flow` under the same law.
-
-**Cold part:** `pitfalls.md` next to it — traps and conduct from incident analyses. Loaded on
-demand, not with the rule: an ordinary decision does not need it — whoever analyses a miss or argues
-with a guard does.
 
 **Requires:** `hooks/task-flow-guard.sh`, `hooks/task-flow-draft-guard.sh`,
 `hooks/task-context-load.sh`, `hooks/window-fill-guard.sh`, `hooks/turn-exit-guard.sh`,
@@ -35,9 +31,8 @@ with a guard does.
 
 ## Where it lives
 
-In this tree — the table in `implementation.md` next to it. Paths live there, not here: the rule
-travels between repositories, the layout does not, and a path named in the rule lies in the first
-tree that keeps its code differently.
+In this tree — the table in `implementation.md` next to it: the rule travels between repositories,
+and a path named in it lies in the first tree that keeps its code differently.
 
 ## Work states
 
@@ -92,7 +87,7 @@ flowchart TD
     I -->|Yes| J[A mark in the progress — the only place where done work is marked]
     J --> I
     I -->|Stages are over| T[The agreement merges into the domain spec, texts are brought up to what was done, then the suite runs]
-    T --> N[The task folder is taken apart by the last commit: the grill — to the archive, findings — to the epic plan, the plan — away]
+    T --> N[The task folder is taken apart by the last commit: the grill — to the archive, findings — to the epic plan, the plan — away; a workcopy tree removes it from disk]
     N --> S[Work queue audit]
     S --> K[The PR opens; the executor names the number, what it waits for and what comes next]
     K --> W[The rules review of the closed work goes to the background, findings land on disk]
@@ -164,7 +159,7 @@ flowchart TD
   is executed as permission. It goes in before the first edit.
 - **The task folder goes into the branch by a commit, not lives in one working tree.** Uncommitted,
   it passes edits without refusal until the plan is already gone. Outside history one draft without
-  a number is lawful.
+  a number is lawful. A `workcopy` tree never commits it: approval freezes the plan.
 - **The task folder is taken apart by the last commit before the PR opens, not after approval.** A
   person merges as soon as they see green, and no room is left for a closing commit.
 - **After opening the PR, the executor tells the owner the number, what it waits for and what comes

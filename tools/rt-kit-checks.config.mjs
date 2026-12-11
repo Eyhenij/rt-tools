@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.51.0 · checks/rt-kit-checks.config.mjs · a1fdc02ee74b · правится надстройкой, не здесь
+// rt-kit v0.52.0 · checks/rt-kit-checks.config.mjs · a1fdc02ee74b · правится надстройкой, не здесь
 /**
  * Check settings: what counts as sources, where not to go and where the debt lists lie.
  *
