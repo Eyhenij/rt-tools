@@ -46,6 +46,6 @@ Rewritten by every session, not appended to.
   roles twice, approved.
 - Stages 2 and 3: phone menu spec 16 passed, rail spec 14 passed; match with frames 9224:15744 and
   7717:13866 — 92 of 92 numbers; ten references retaken through the image gate, only the planned ten
-  changed. Live check in Safari on the iPhone 18 Pro simulator — кадры меню: открыт раздел «Брони» с
-  группами «Заезды» и «Оплата» на 0:05, «Назад» ведёт к разделам на 0:10, запись
+  changed. Live check in Safari on the iPhone 18 Pro simulator:
+- кадры меню: «Брони» открыт с группами «Заезды» и «Оплата» на 0:05, «Назад» к разделам на 0:10, файл
   `/private/tmp/claude-501/s/057979797499/scratchpad/rec/phone-menu-4100.mov`, 14 с, начало 10:30:02.
