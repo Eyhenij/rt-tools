@@ -2,10 +2,10 @@
 
 ## Where we stand
 
-- **State:** `этап-идёт`
-- **Stage:** 2 of 3 — Витрина и показ
-- **Done:** одобрение плана записано (`plan-red`), компоненты и тесты Этапа 1, истории Этапа 2, спеки и обзоры Этапа 3
-- **Next step:** сверить витрину с кадрами Figma через `kit-match.mjs`, получить одобрение владельца (шаг 2.3), затем круг ревью и набор проверок
+- **State:** `этапы-кончились`
+- **Stage:** 3 of 3 — Описание
+- **Done:** все 10 шагов плана пройдены (1.1–1.4, 2.1–2.3, 3.1–3.3), витрина сверена с Figma (86 из 86 чисел) и одобрена владельцем
+- **Next step:** круг ревью (`qa-engineer`, `goal-critic`, `product-strategist`), набор проверок перед пушем, разбор папки и PR в `main`
 - **PR:** not open yet
 
 ## Steps
@@ -25,6 +25,8 @@
 
 - **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/workspace-details/stories/component/test-workspace-details-person.component.ts` — обёртка историй карточки человека по правилу `rt-tools-storybook`
 - **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/workspace-details/stories/component/test-workspace-details-person.component.html` — шаблон обёртки историй карточки человека
+- **Превышение следа `projects/ui-kit-v2/src/lib/components/workspace-details/stories/component/test-workspace-details-person.component.ts`:** обёртка историй карточки человека добавлена по правилу `rt-tools-storybook`, в пакет не уходит
+- **Превышение бюджета `new code files`:** 5 вместо 1 — четыре файла витрины (две истории и две обёртки) учтены счётчиком кода наравне с `rt-workspace-threshold.logic.ts`, в пакет уходит один новый файл кода
 
 ## Sessions
 
