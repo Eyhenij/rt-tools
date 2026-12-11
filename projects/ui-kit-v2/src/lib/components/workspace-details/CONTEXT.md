@@ -19,7 +19,7 @@
     (actionClicked)="runAction($event)" />
 ```
 
-Входы: `title`, `entityId`, `loading`, `busy`, `rows`, `agentEdit`, `money`, `toggles`,
+Входы: `title`, `entityId`, `loading`, `busy`, `profile`, `notice`, `rows`, `agentEdit`, `money`, `toggles`,
 `toggleHint`, `transition`, `audit`, `actions`, `error`, `errorDescription`.
 Выходы: `toggleChange`, `agentReassign`, `transitionSubmit`, `transitionSuccessClose`,
 `transitionErrorClose`, `auditLoadMore`, `actionClicked`, `retry`.
@@ -34,6 +34,10 @@
 «Повторить». Кнопка только поднимает `retry`: сведения загружает потребитель. Свой вид —
 `<ng-template rtWorkspaceDetailsError let-error let-retry="retry">`. Ошибки перехода и истории
 по-прежнему уходят в [`NotificationBus`](../toast/CONTEXT.md).
+
+**Карточка человека (`profile`, `notice`, `Row.tag`).** Верх сведений — знак канала, имя и контакт;
+необязательная плашка `notice` (`rt-message`, `live="status"`) стоит между верхом и строками; поле
+`tag` у строки рисует её значение цветной меткой `rt-tag`.
 
 ## Края
 
