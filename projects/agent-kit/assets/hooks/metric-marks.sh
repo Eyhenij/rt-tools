@@ -14,7 +14,7 @@
 # A metric is side work, and a guard that fell over on it would stop the work for statistics.
 
 # The record itself: the push set runs in a git hook too, where nothing else has sourced it.
-. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/observe.sh" 2>/dev/null || true
+. "$(cd "${BASH_SOURCE[0]%/*}" && pwd)/observe.sh" 2>/dev/null || true
 
 # How long a mark about a refusal or a run lives. It compares neighbours, and a month covers them.
 RT_MARKS_KEEP_DAYS=30

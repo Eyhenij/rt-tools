@@ -41,6 +41,24 @@ if [ -n "${RT_SUITES_BASE:-}" ]; then
     fi
 fi
 
+# A suite that names its elder by `# rt-suite-part-of: <suite>` runs inside the elder, and its lines
+# stand in the elder's output. On 11.12.2026 fifteen parts ran twice in a full run. A part whose elder
+# is not in the list runs by itself.
+for part in $(grep -l '^# rt-suite-part-of: ' $suites 2>/dev/null); do
+    elder="$(sed -n 's/^# rt-suite-part-of: //p' "$part")"
+    case " $(printf '%s ' $suites) " in
+        *" $elder "*) suites="$(printf '%s\n' $suites | grep -vxF "$part")" ;;
+    esac
+done
+
+# The native binary is built once here and handed to every suite. The harness is sourced in a
+# subshell: it drops every RT_ variable, and the inputs of the run are among them.
+KIT_SUITES_BIN="$(. ./lib.sh >/dev/null && printf '%s' "$RT_KIT_BIN")"
+# What one run leaves for the next: the answers of the probes and the seconds of every suite.
+kept="${TMPDIR:-/tmp}/rt-kit-suites"
+mkdir -p "$kept"
+export KIT_SUITES_BIN KIT_PROBES_DIR="$kept/probes"
+
 # The suites are independent and run side by side: one after another they took 1018 seconds on
 # 13.11.2026, the longest step of the push set. Each writes into a file of its own, and the verdict
 # is read in the former order.
@@ -50,19 +68,39 @@ trap 'rm -rf "$outdir"' EXIT
 # Each suite gets a temporary directory of its own inside the run's. The scenarios share the session
 # id `tests`, and a state file one of them leaves in the shared directory — the window guard's stop
 # mark, `claude-window-stop/tests` — failed twenty scenarios of the turn-exit guard in the next run.
-# The run's directory takes them all away at the end. The `mktemp` of macOS without a template does not
+# Each is taken away as its suite ends, the run's directory at the end. The `mktemp` of macOS without a template does not
 # read `TMPDIR`: the suites left their directories in the system one, more than thirty thousand of them.
 # A suite finds one that reads it first.
 mkdir -p "$outdir/bin"
 cat > "$outdir/bin/mktemp" <<SH
-#!/usr/bin/env bash
+#!$BASH
 case "\$*" in
     '' | -d) exec $(command -v mktemp) "\$@" "\${TMPDIR%/}/tmp.XXXXXXXXXX" ;;
 esac
 exec $(command -v mktemp) "\$@"
 SH
 chmod +x "$outdir/bin/mktemp"
-printf '%s\n' $suites | PATH="$outdir/bin:$PATH" xargs -P "$jobs" -I{} bash -c 'TMPDIR="$(mktemp -d "$2/tmp.XXXXXX")" bash "$1" > "$2/$1.out" 2>&1; echo $? > "$2/$1.code"' _ {} "$outdir"
+# A repository of a suite is made thousands of times, and each copies the fourteen sample hooks of git:
+# the template here holds the same directories and no samples.
+mkdir -p "$outdir/template/hooks" "$outdir/template/info"
+export GIT_TEMPLATE_DIR="$outdir/template"
+# The git of macOS is a wrapper that looks the real one up on every call: 5.7 ms against 3.0, and a
+# full run calls it tens of thousands of times. The suites get the program it would have started. The
+# directory of the link is not `bin`: git called from one looks for its templates next to it.
+mkdir -p "$outdir/real"
+if [ "$(command -v git)" = "${KIT_GIT_WRAPPER:-/usr/bin/git}" ]; then
+    real_git="$(xcrun -f git 2>/dev/null)"
+    [ -x "$real_git" ] && ln -s "$real_git" "$outdir/real/git"
+fi
+# The suite that went longest last time starts first, or it ends alone behind the rest. One with no
+# seconds kept counts as the longest.
+touch "$kept/seconds"
+ordered="$(printf '%s\n' $suites | awk -v f="$kept/seconds" '
+    BEGIN { while ((getline line < f) > 0) { split(line, p, " "); took[p[2]] = p[1] } }
+    { print ($1 in took ? took[$1] : 99999), $1 }' | sort -k1,1nr -s | cut -d' ' -f2)"
+printf '%s\n' $ordered | PATH="$outdir/bin:$outdir/real:$PATH" xargs -P "$jobs" -I{} bash -c 'b=$SECONDS; d="$(mktemp -d "$2/tmp.XXXXXX")"; TMPDIR="$d" bash "$1" > "$2/$1.out" 2>&1; echo $? > "$2/$1.code"; echo "$((SECONDS - b)) $1" > "$2/$1.seconds"; chmod -R u+w "$d" 2>/dev/null; rm -rf "${d:?}"' _ {} "$outdir"
+cat "$outdir"/*.seconds > "$outdir/took" 2>/dev/null
+awk '!seen[$2]++' "$outdir/took" "$kept/seconds" > "$kept/seconds.$$" && mv -f "$kept/seconds.$$" "$kept/seconds"
 
 failed=0
 red=""

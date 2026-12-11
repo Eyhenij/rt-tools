@@ -15,6 +15,11 @@ regex = "1.13.2"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = { version = "1.0.157", features = ["preserve_order"] }
 
+# The suites of the package call the binary of this profile on every hook run: without optimisation one
+# decision costs 43 ms of the processor, with it 7.
+[profile.dev]
+opt-level = 1
+
 [profile.release]
 opt-level = 3
 lto = true

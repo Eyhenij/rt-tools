@@ -29,6 +29,14 @@ are older than half an hour, the probes run anew and the row matches
 
 Covered: `projects/agent-kit/tests/decision-table.test.sh`.
 
+### SC-AK-2715 — the answers of the probes outlive one run of the suites
+
+Given an answer kept in the directory `KIT_PROBES_DIR` names
+When a suite with a temporary directory of its own runs the same sweep
+Then it reads that answer; with another binary the probe runs anew
+
+Covered: `projects/agent-kit/tests/suites-run-time.test.sh`.
+
 ### SC-AK-1798 — the pipeline's variables do not reach the hook of a probe
 
 Given a table of the rows of `pre-push.sh`, a hook that passes everything under `CI`

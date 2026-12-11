@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# rt-suite-part-of: task-flow-script.test.sh
 # Случаи перемера перед PR движка task flow: `step --done --pr` поднимает шаги заново по коммиту плана.
 # Набор запускается сам, и его подключает `task-flow-script.test.sh`: тот считает эти случаи в своём выводе.
 # Подключённый, набор берёт у него `TF_DIR`, `TESTS` и `report`.

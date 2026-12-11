@@ -214,8 +214,8 @@ function hookFiles() {
     return readdirSync(HOOKS).filter((file) => /\.(sh|md)$/.test(file)).sort();
 }
 
-// The texts an answer of a probe depends on: the hooks, the checks, the defaults, the engine, the harness.
-const PROBE_TEXTS = { dirs: [HOOKS, HERE, join(HERE, '../defaults'), join(HERE, '../task-flow')], files: [HARNESS, TABLE] };
+// The files an answer of a probe depends on: the hooks, the checks, the defaults, the engine, the harness, the binary.
+const PROBE_TEXTS = { dirs: [HOOKS, HERE, join(HERE, '../defaults'), join(HERE, '../task-flow')], files: [HARNESS, TABLE, process.env.RT_KIT_BIN] };
 
 /**
  * One probe run through the test harness, or its kept answer: the decision — «allow», «ask» or «deny»
@@ -247,7 +247,7 @@ function probeRun(row, extraEnv = {}) {
         `printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecisionReason // .hookSpecificOutput.decision.message // .reason // empty' 2>/dev/null | tr '\\n' ' '`,
         `tr '\\n' ' ' < "$probe_err"; rm -f "$probe_err"`,
     ].join('\n');
-    const env = { ...process.env, HOOKS_OVERRIDE: HOOKS, TMPDIR: process.env.TMPDIR ?? '/tmp', ...extraEnv };
+    const env = { ...process.env, HOOKS_OVERRIDE: HOOKS, TMPDIR: process.env.TMPDIR ?? '/tmp', KIT_PROBE: '1', ...extraEnv };
     // The table speaks of the session's calls. A hook that passes everything on the pipeline would
     // answer a sweep run there otherwise than it answers the session.
     delete env.CI;

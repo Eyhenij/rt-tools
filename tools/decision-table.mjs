@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.51.0 · checks/decision-table.mjs · 64f1de2a8d56 · правится надстройкой, не здесь
+// rt-kit v0.51.0 · checks/decision-table.mjs · 8b4b648a4d4b · правится надстройкой, не здесь
 /**
  * The decision table of the package hooks: the facts of the tree and an action give «allow»,
  * «deny» or «ask». Every hook is described here by rows or by a mark, and five modes read it.
@@ -215,8 +215,8 @@ function hookFiles() {
     return readdirSync(HOOKS).filter((file) => /\.(sh|md)$/.test(file)).sort();
 }
 
-// The texts an answer of a probe depends on: the hooks, the checks, the defaults, the engine, the harness.
-const PROBE_TEXTS = { dirs: [HOOKS, HERE, join(HERE, '../defaults'), join(HERE, '../task-flow')], files: [HARNESS, TABLE] };
+// The files an answer of a probe depends on: the hooks, the checks, the defaults, the engine, the harness, the binary.
+const PROBE_TEXTS = { dirs: [HOOKS, HERE, join(HERE, '../defaults'), join(HERE, '../task-flow')], files: [HARNESS, TABLE, process.env.RT_KIT_BIN] };
 
 /**
  * One probe run through the test harness, or its kept answer: the decision — «allow», «ask» or «deny»
@@ -248,7 +248,7 @@ function probeRun(row, extraEnv = {}) {
         `printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecisionReason // .hookSpecificOutput.decision.message // .reason // empty' 2>/dev/null | tr '\\n' ' '`,
         `tr '\\n' ' ' < "$probe_err"; rm -f "$probe_err"`,
     ].join('\n');
-    const env = { ...process.env, HOOKS_OVERRIDE: HOOKS, TMPDIR: process.env.TMPDIR ?? '/tmp', ...extraEnv };
+    const env = { ...process.env, HOOKS_OVERRIDE: HOOKS, TMPDIR: process.env.TMPDIR ?? '/tmp', KIT_PROBE: '1', ...extraEnv };
     // The table speaks of the session's calls. A hook that passes everything on the pipeline would
     // answer a sweep run there otherwise than it answers the session.
     delete env.CI;

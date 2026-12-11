@@ -44,6 +44,10 @@ statement: a removed statement is removed together with its line.
 - **`--count` only counts the node, `jq` and `sed` processes of an event, through stand-in programs in `PATH`, and ignores the load.** — `tools/check-kit-speed.mjs:countOver` — the stand-ins by `tools/check-kit-speed.mjs:standIns`; scenario SC-AK-2442
 - **The push set runs `check:kit-speed --count` over the dispatcher alone, with the threshold 0.** — `.claude/rt-kit/project.sh:rt_push_checks` — the branches that start nothing by `tools/check-kit-speed.mjs:dispatcherAlone`; scenario SC-AK-2524
 - **The suites of the package run against a real binary.** — `projects/agent-kit/tests/lib.sh:RT_KIT_BIN` — built by cargo once per run; the pipeline gets Rust in `.github/workflows/ci.yml:98`, the step «Rust for the binary of the kit»
+- **A full run of the suites hands them the binary built once.** — `projects/agent-kit/tests/run.sh:KIT_SUITES_BIN` — taken by `projects/agent-kit/tests/lib.sh`; scenario SC-AK-2713
+- **The suite that went longest last time starts first.** — `projects/agent-kit/tests/run.sh:ordered` — scenario SC-AK-2714
+- **A suite that runs inside another is not run again beside it.** — `projects/agent-kit/tests/run.sh:elder` — scenario SC-AK-2717
+- **The shared files of the hooks start no program for what the shell does itself.** — `projects/agent-kit/assets/defaults/project.sh:rt_config_names`, `projects/agent-kit/assets/hooks/observe.sh:rt_observe_clean` — scenario SC-AK-2716
 - **The shell body of the dispatcher and `answers.sh` leave the package.** — `projects/agent-kit/src/lib/retired.ts:RETIRED` — `answers.sh` named as retired; scenario SC-AK-2445
 - **The functions of `time-limit.sh` that only the shell dispatcher reached leave it, with no second copy:** — `projects/agent-kit/rust/src/hook_map.rs:usable` — the functions a branch still sources are the ones checked; scenario SC-AK-2452
 - **The refusals about a `jq` that hangs on the input or on the answer of a branch are removed.** — `projects/agent-kit/rust/src/answers.rs:merge` — the answers are joined in the binary, and the input is parsed by `projects/agent-kit/rust/src/input.rs:fields`

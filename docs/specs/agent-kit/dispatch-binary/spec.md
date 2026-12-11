@@ -1,6 +1,6 @@
 # The dispatcher runs in the binary and spends no more than 0.02 s of its own on an event
 
-**Status:** in force · **Revision:** 2026-12-07 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 2026-12-11 · **Scenario prefix:** `SC-AK`
 **Depends on:** `dispatch` — the answers and refusals of the dispatcher; `rust-binary` — the binary,
 its build and its layout
 **Laws:** `verifiability`, `work-conduct`, `delivery`
@@ -192,6 +192,16 @@ lines of `pnpm run check:kit-speed`.
 - **The suites of the package run against a real binary.** `tests/lib.sh` builds it once per run with
   `${CARGO:-$HOME/.cargo/bin/cargo}` and names it by `RT_KIT_BIN`; a fixture that needs a stub sets its
   own. The pipeline of a request gets Rust from this task.
+- **A full run of the suites hands them the binary built once.** `run.sh` builds it before the first
+  suite and names it by `KIT_SUITES_BIN`; a suite called by itself, a copy of the package in another
+  directory and a path with no file behind it build their own.
+- **The suite that went longest last time starts first.** The seconds of every suite are kept under
+  `rt-kit-suites` of the temporary directory, and the output keeps the former order. Where `git` is the
+  wrapper of macOS, the suites get the program it would start.
+- **A suite that runs inside another is not run again beside it.** It names its elder by the line
+  `# rt-suite-part-of: <suite>`; where the elder is not picked, the part runs by itself.
+- **The shared files of the hooks start no program for what the shell does itself.** The value of an
+  observation is cleaned by the shell, and a key the tree config does not name is answered without `jq`.
 
 ### What left with the shell dispatcher
 
@@ -309,7 +319,8 @@ None.
 
 ## Scenarios
 
-The scenarios SC-AK-2511 to SC-AK-2532 and SC-AK-2437 to SC-AK-2452 lie in `scenarios.md` next to it.
+The scenarios SC-AK-2511 to SC-AK-2532, SC-AK-2437 to SC-AK-2452, SC-AK-2713, SC-AK-2714, SC-AK-2716
+and SC-AK-2717 lie in `scenarios.md` next to it.
 
 ## Measure
 
@@ -323,6 +334,8 @@ The scenarios SC-AK-2511 to SC-AK-2532 and SC-AK-2437 to SC-AK-2452 lie in `scen
 
 ## History of changes
 
+- 2026-12-11 — a full run of the suites took 698 s against the limit of 540 s for one check of a step:
+  the binary was asked of cargo at every sourcing, and fifteen suites ran twice (RT-3923).
 - 2026-12-07 — in force with RT-3999: merged as the subdomain `dispatch-binary`; the probe answers
   `rt-kit dispatch`; the count of `--count` prints the probes of a session start apart.
 - 2026-12-07 — proposed by RT-3999; revised after the review: the probe of the entry, the panic, the

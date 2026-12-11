@@ -42,7 +42,7 @@ RT_HOOKS_TESTS="${RT_HOOKS_TESTS:-.claude/hooks/tests/run.sh}"
 # The push set — what runs before a push, which of it is heavy, whether the branch touched only
 # texts — lives in a neighbouring file: together with it the profile outgrew the length limit.
 # shellcheck disable=SC1090
-[ -f "$(dirname "${BASH_SOURCE[0]}")/push.sh" ] && . "$(dirname "${BASH_SOURCE[0]}")/push.sh"
+[ -f "${BASH_SOURCE[0]%/*}/push.sh" ] && . "${BASH_SOURCE[0]%/*}/push.sh"
 
 # Which document must travel by the same commit as this file. Prints a path pattern or stays silent.
 rt_docs_pair_for_default() {
@@ -136,10 +136,19 @@ RT_RULES_DIR="${RT_RULES_DIR:-.claude/skills}"
 # rules.
 RT_PLANS_DIR="${RT_PLANS_DIR:-docs/plans}"
 
+# Whether the key is named in the JSON file at all: `rt_config_names <file> <key>`. A key named nowhere
+# needs no `jq`; the one named is read by it, so a word inside a value costs a parse and changes nothing.
+rt_config_names() {
+    [ -f "$1" ] || return 1
+    case "$(<"$1")" in *"\"$2\""*) return 0 ;; esac
+    return 1
+}
+
 # A field of the block `flow` of the tree config, or the default given: `rt_flow_field base main`.
 # The block is the tree profile the engine reads too; `false` is a value, not an absent field.
 rt_flow_field() {
     local value
+    rt_config_names "${CLAUDE_PROJECT_DIR:-.}/.claude/rt-kit.json" flow || { printf '%s' "$2"; return; }
     # `null` is an absent field and spaces around a value are no part of it, as the engine reads them.
     value="$(jq -r --arg k "$1" 'if (.flow | type) == "object" and (.flow | has($k)) and .flow[$k] != null
         then .flow[$k] | tostring | gsub("^\\s+|\\s+$"; "") else empty end' \
@@ -151,6 +160,7 @@ rt_flow_field() {
 # delivery guards judge by it what a PR call of the tree is called and which conditions hold there.
 rt_tree_host() {
     local value
+    rt_config_names "${CLAUDE_PROJECT_DIR:-.}/.claude/rt-kit.json" variants || { printf 'github'; return; }
     value="$(jq -r '.variants.host // empty' "${CLAUDE_PROJECT_DIR:-.}/.claude/rt-kit.json" 2>/dev/null)"
     printf '%s' "${value:-github}"
 }
@@ -232,12 +242,12 @@ rt_copy_relative() {
 # file: together with it the profile outgrew the length limit, and these two functions are read
 # apart.
 # shellcheck disable=SC1090
-[ -f "$(dirname "${BASH_SOURCE[0]}")/shell.sh" ] && . "$(dirname "${BASH_SOURCE[0]}")/shell.sh"
+[ -f "${BASH_SOURCE[0]%/*}/shell.sh" ] && . "${BASH_SOURCE[0]%/*}/shell.sh"
 
 # The form of a task branch — whether a name is fit and the task number in it — lives in a
 # neighbouring file: together with it the profile outgrew the length limit.
 # shellcheck disable=SC1090
-[ -f "$(dirname "${BASH_SOURCE[0]}")/branch.sh" ] && . "$(dirname "${BASH_SOURCE[0]}")/branch.sh"
+[ -f "${BASH_SOURCE[0]%/*}/branch.sh" ] && . "${BASH_SOURCE[0]%/*}/branch.sh"
 
 # The address of the production storage: the pattern by which it is recognised on the command line —
 # the tunnel port, the host, the domain. Any write by it is refused outright, and the opt-out does
@@ -403,7 +413,7 @@ rt_conflicting_pulls_default() {
 # and the metrics are judged by — lives in a neighbouring file: together with it the profile outgrew
 # the length limit.
 # shellcheck disable=SC1090
-[ -f "$(dirname "${BASH_SOURCE[0]}")/merges.sh" ] && . "$(dirname "${BASH_SOURCE[0]}")/merges.sh"
+[ -f "${BASH_SOURCE[0]%/*}/merges.sh" ] && . "${BASH_SOURCE[0]%/*}/merges.sh"
 
 # What counts as reinvention in this tree. One line per "pattern<tab>replacement". The patterns are
 # narrow on purpose: the guard checks only NEW text, and a wide pattern would refuse an edit that
