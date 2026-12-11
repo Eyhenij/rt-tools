@@ -21,7 +21,7 @@ describe('Пункт меню — код диалога подтверждени
         document.querySelectorAll('.cdk-overlay-container').forEach((node: Element): void => node.remove());
     });
 
-    it('SC-UKV-2243 — сбой загрузки кода у нарисованного пункта без нажатия обработчику не идёт', async (): Promise<void> => {
+    it('SC-UKV-2249 — сбой загрузки кода у нарисованного пункта без нажатия обработчику не идёт', async (): Promise<void> => {
         const handled: unknown[] = [];
         createRtFixture(
             RtMenuItemComponent,
@@ -34,7 +34,7 @@ describe('Пункт меню — код диалога подтверждени
         expect(handled).toHaveLength(0);
     });
 
-    it('SC-UKV-2243 — сбой загрузки называется обработчику один раз на нажатие, ожидание меню не объявляется, повтор допускается', async (): Promise<void> => {
+    it('SC-UKV-2249 — сбой загрузки называется обработчику один раз на нажатие, ожидание меню не объявляется, повтор допускается', async (): Promise<void> => {
         const handled: unknown[] = [];
         const fixture: ComponentFixture<RtMenuItemComponent> = createRtFixture(
             RtMenuItemComponent,

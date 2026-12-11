@@ -300,7 +300,7 @@ function typeInto(fixture: TFixture, text: string): void {
 
 describe('RtDatePickerComponent — касание поля открывает шторку', (): void => {
     it.each<IRtDatePicker.Type>(['date', 'time', 'datetime-local'])(
-        'SC-UKV-2246 — у типа %s касание поля открывает шторку, поле только для чтения и без клавиатуры',
+        'SC-UKV-2252 — у типа %s касание поля открывает шторку, поле только для чтения и без клавиатуры',
         (type: IRtDatePicker.Type): void => {
             const fixture: TFixture = field(type, false);
 
@@ -314,7 +314,7 @@ describe('RtDatePickerComponent — касание поля открывает �
         }
     );
 
-    it('SC-UKV-2246 — значок открывает шторку, крестик очищает поле, шторку не открывая', (): void => {
+    it('SC-UKV-2252 — значок открывает шторку, крестик очищает поле, шторку не открывая', (): void => {
         const byIcon: TFixture = field('date', false);
         (el(byIcon, '[qa-dataid="date-picker-open"] [qa-dataid="icon-button-control"]')?.nativeElement as HTMLButtonElement).click();
         settle(byIcon);
@@ -330,7 +330,7 @@ describe('RtDatePickerComponent — касание поля открывает �
         expect(sheetOpen(byCross)).toBe(false);
     });
 
-    it('SC-UKV-2246 — выключенное поле касанием шторку не открывает', (): void => {
+    it('SC-UKV-2252 — выключенное поле касанием шторку не открывает', (): void => {
         const fixture: TFixture = field('date', false);
         fixture.componentInstance.setDisabledState(true);
         settle(fixture);
@@ -341,7 +341,7 @@ describe('RtDatePickerComponent — касание поля открывает �
         expect(sheetOpen(fixture)).toBe(false);
     });
 
-    it('SC-UKV-2246 — на телефоне со входом `sheet="false"` поле принимает набор, касание шторку не открывает', (): void => {
+    it('SC-UKV-2252 — на телефоне со входом `sheet="false"` поле принимает набор, касание шторку не открывает', (): void => {
         const fixture: TFixture = field('date', false, { sheet: false });
 
         expect(control(fixture).readOnly).toBe(false);
@@ -355,7 +355,7 @@ describe('RtDatePickerComponent — касание поля открывает �
         expect(changes).toHaveBeenLastCalledWith('2026-09-27');
     });
 
-    it('SC-UKV-2246 — шире телефона поле принимает набор, как раньше', (): void => {
+    it('SC-UKV-2252 — шире телефона поле принимает набор, как раньше', (): void => {
         const fixture: TFixture = field('date', true);
 
         expect(control(fixture).readOnly).toBe(false);

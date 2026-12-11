@@ -231,7 +231,7 @@ describe('RtDatePickerComponent — подвал шторки: главная к
         expect(written(fixture)).toBe('10.09.2026');
     });
 
-    it('SC-UKV-2248 — у даты без времени выбранная дата стоит в панели над «Сегодня», подвал держит только «Применить»', (): void => {
+    it('SC-UKV-2254 — у даты без времени выбранная дата стоит в панели над «Сегодня», подвал держит только «Применить»', (): void => {
         const fixture: TFixture = field('date', '2026-09-27');
         openSheet(fixture);
         const line: HTMLElement = node(fixture, 'date-panel-info') as HTMLElement;
@@ -242,7 +242,7 @@ describe('RtDatePickerComponent — подвал шторки: главная к
         expect(node(fixture, 'date-picker-sheet-info')).toBeNull();
     });
 
-    it('SC-UKV-2248 — справка панели пуста, пока строку рисует сама панель; у даты со временем справка в подвале', (): void => {
+    it('SC-UKV-2254 — справка панели пуста, пока строку рисует сама панель; у даты со временем справка в подвале', (): void => {
         const panelInfo: (fixture: TFixture) => string | null = (fixture: TFixture): string | null =>
             (el(fixture, 'rt-date-panel')?.componentInstance as RtDatePanelComponent).sheetInfo();
         const date: TFixture = field('date', '2026-09-27');

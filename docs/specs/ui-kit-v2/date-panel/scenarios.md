@@ -27,7 +27,7 @@ Then the panel stays closed after the first click and opens after the second; Es
 
 Covered by the component spec of the field.
 
-### SC-UKV-2246 — where the panel opens in the bottom sheet, a tap on the field opens it
+### SC-UKV-2252 — where the panel opens in the bottom sheet, a tap on the field opens it
 
 Given a field of each type on a phone with the sheet on
 When the person taps the field
@@ -284,7 +284,7 @@ Then the number of today is in the action colour and semibold, inside its outlin
 Покрытие: частичное — the spec checks the rules in the calendar styles; the colour on the screen is
 shown by the frames of the date stories.
 
-### SC-UKV-2247 — «Сегодня» of the sheet always shows the current month
+### SC-UKV-2253 — «Сегодня» of the sheet always shows the current month
 
 Given a date panel in the bottom sheet, with no day chosen, with today chosen, with another day of
 the current month chosen, and one switched to the month grid of another year
@@ -294,7 +294,7 @@ with today outside the bounds «Сегодня» is switched off
 
 Covered: `projects/ui-kit-v2/src/lib/components/date-picker/panel/rt-date-panel.component.spec.ts`.
 
-### SC-UKV-2248 — the calendar of the sheet fills the width, «Сегодня» is outlined
+### SC-UKV-2254 — the calendar of the sheet fills the width, «Сегодня» is outlined
 
 Given a date field on a phone at the width 375
 When its bottom sheet opens
