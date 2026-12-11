@@ -141,10 +141,57 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 - **Почему заменена проверка 4.3:** строка «кадры касания» записана тем же коммитом 75cb5dd67, что
   отметил шаг, а замер перед PR читает ход работы до отметки, где строки ещё нет. Новая проверка
   читает ту же строку в коммите записи живой проверки. Affected stage of the plan: 4.
-- **Цена:** сверх плана — второй круг ревью и четыре повторных чтения дифа `qa-engineer`; ответы роли
-  записаны для движка скриптом; набор перед отправкой запускался четыре раза: остановлен под
-  правки круга, движок не видел ответа роли, проверка типов спеков, снимки витрины; восемь эталонов
-  сняты заново.
+- **Слияние главной 11.12:** главная ещё раз влита в ветку эпика, а та — в эту ветку. Главная заняла
+  под виджет чата номера SC-UKV-2243…2248; ленивая загрузка окна пункта меню перенумерована в
+  SC-UKV-2249, снимки — в SC-UKV-2250 и SC-UKV-2251, шторка даты — в SC-UKV-2252…2254 (коммит
+  734c2f7e1). В таблице назначений папка `rt-tools` оставлена за эпиком по слову владельца
+  «Ну ты работаеш над задачей для тебя этот эпик!!!!». Affected stage of the plan: нет.
+- **Файл добавлен:** `docs/specs/ui-kit-v2/aside/phone-sheet/implementation.md` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `docs/specs/ui-kit-v2/aside/phone-sheet/scenarios.md` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `docs/specs/ui-kit-v2/aside/phone-sheet/spec.md` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `docs/specs/ui-kit-v2/popover-sheet-lazy/implementation.md` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `docs/specs/ui-kit-v2/popover-sheet-lazy/scenarios.md` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `docs/specs/ui-kit-v2/popover-sheet-lazy/spec.md` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `docs/specs/ui-kit-v2/popover-sheet/implementation.md` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `docs/specs/ui-kit-v2/popover-sheet/scenarios.md` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `docs/specs/ui-kit-v2/popover-sheet/spec.md` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `docs/specs/ui-kit-v2/scenarios.md` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `docs/specs/ui-kit-v2/sheet-header-cards/spec.md` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-aside-asidesheet--tabs-carousel.png` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-workspace-breakpoint--phone-details-dark.png` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-workspace-breakpoint--phone-details.png` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/storybook.scss` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/aside/CONTEXT.md` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/aside/rt-aside-sheet-keys.spec.ts` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/aside/rt-aside-sheet-tabs.spec.ts` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/aside/rt-aside-sheet-tabs.ts` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/aside/rt-aside.component.scss` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/aside/rt-aside.component.ts` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/aside/stories/component/test-rt-aside-sheet-panel.component.html` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/aside/stories/component/test-rt-aside-sheet-panel.component.ts` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/date-range/panel/rt-chip-carousel.directive.spec.ts` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/date-range/panel/rt-chip-carousel.directive.ts` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/date-range/panel/rt-date-range-panel.component.spec.ts` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/date-range/panel/rt-date-range-panel.component.ts` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/menu/rt-menu-item-confirm-lazy-failure.spec.ts` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной); здесь перенумерован заголовок сценария. Affected stage of the plan: нет.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/menu/rt-menu-item-confirm-lazy.spec.ts` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной); здесь перенумерован заголовок сценария. Affected stage of the plan: нет.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/menu/rt-menu-item.component.ts` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/menu/rt-menu-sheet.spec.ts` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/menu/rt-menu.component.scss` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/menu/rt-menu.component.ts` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/popover/rt-popover-sheet.helper.ts` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/tabs/rt-tabs-motion.spec.ts` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/tabs/rt-tabs.motion.ts` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/util/index.ts` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/util/scroll-rest.spec.ts` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/util/scroll-rest.ts` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
+- **Файл добавлен:** `tools/kit-weight-threshold.json` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной); порог пересчитан командой `check:kit-weight -- --write`. Affected stage of the plan: нет.
+- **Файл добавлен:** `tools/ngdoctor-threshold.json` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной); порог пересчитан командой `check-ngdoctor.mjs --write`. Affected stage of the plan: нет.
+- **Цена:** сверх плана — второй круг ревью и шесть повторных чтений дифа `qa-engineer`; ответы роли
+  записаны для движка скриптом; набор перед отправкой запускался шесть раз: остановлен под
+  правки круга, движок не видел ответа роли, проверка типов спеков, снимки витрины, второе слияние
+  главной с перенумерацией сценариев; восемь эталонов сняты заново; папка дважды возвращалась
+  откатом коммита разбора.
 - **Отменено:** условие по типу в шаблоне поля и в двух обёртках витрины — строку решает панель;
   проверка e2e заменена строкой `E2E-skip`.
 
