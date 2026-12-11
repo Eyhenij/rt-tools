@@ -27,6 +27,7 @@
 - **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/workspace-details/stories/component/test-workspace-details-person.component.html` — шаблон обёртки историй карточки человека
 - **Превышение следа `projects/ui-kit-v2/src/lib/components/workspace-details/stories/component/test-workspace-details-person.component.ts`:** обёртка историй карточки человека добавлена по правилу `rt-tools-storybook`, в пакет не уходит
 - **Превышение бюджета `new code files`:** 5 вместо 1 — четыре файла витрины (две истории и две обёртки) учтены счётчиком кода наравне с `rt-workspace-threshold.logic.ts`, в пакет уходит один новый файл кода
+- **Отказ от повторной правки `docs/specs/ui-kit-v2/workspace-breakpoint/spec.md`, `docs/specs/ui-kit-v2/chat-undelivered/spec.md`, `docs/specs/ui-kit-v2/icon-button-host/spec.md`:** все три файла спеки уже обновлены в коммите плана `c655e15e3`, повторная правка не требуется
 
 ## Sessions
 
