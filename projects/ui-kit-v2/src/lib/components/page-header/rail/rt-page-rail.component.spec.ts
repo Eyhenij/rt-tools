@@ -246,4 +246,45 @@ describe('rt-page-rail', (): void => {
         expect(qaAll(setup({ items: plain }), 'rail-burger-marker')).toHaveLength(0);
         expect(qaAll(setup({ items: nested }), 'rail-burger-marker')).toHaveLength(1);
     });
+
+    describe('group titles of the panel', (): void => {
+        const GROUPED: ReadonlyArray<IRtPageHeader.Item> = [
+            {
+                id: 'money',
+                label: 'Финансы',
+                icon: 'book',
+                columns: [
+                    {
+                        id: 'c',
+                        groups: [
+                            { id: 'g1', label: 'Счета', icon: 'wallet', items: [{ id: 'all', label: 'Все счета', route: '/all' }] },
+                            { id: 'g2', label: 'Документы', items: [{ id: 'act', label: 'Акты', route: '/acts' }] },
+                        ],
+                    },
+                ],
+            },
+        ];
+
+        function titles(): HTMLElement[] {
+            const fixture: ComponentFixture<RtPageHeaderComponent> = setup({ items: GROUPED });
+
+            itemOf(fixture, 'money').dispatchEvent(new MouseEvent('mouseenter'));
+            fixture.detectChanges();
+            return Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.rt-page-rail__group-title'));
+        }
+
+        it('SC-UKV-2257 — a group title of the panel draws the group icon and the label', (): void => {
+            const first: HTMLElement = titles()[0];
+
+            expect(first.querySelector('.rt-page-rail__group-icon')).not.toBeNull();
+            expect(first.querySelector('.rt-page-rail__group-label')?.textContent?.trim()).toBe('Счета');
+        });
+
+        it('SC-UKV-2257 — a group without an icon draws the label alone', (): void => {
+            const all: HTMLElement[] = titles();
+
+            expect(all.map((title: HTMLElement): string | undefined => title.textContent?.trim())).toEqual(['Счета', 'Документы']);
+            expect(all[1].querySelector('.rt-page-rail__group-icon')).toBeNull();
+        });
+    });
 });
