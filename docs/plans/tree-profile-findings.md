@@ -30,3 +30,24 @@ task, the rest is not ordered.
    and the options of git before the verb are read.
 4. **A suite that writes a laid-out file of its fixture by a relative path is refused whole** — tree,
    `agent-kit-source`, low. Proposed: an article that such a suite writes by the full path of the fixture.
+
+## RT-3923 — the review of 11 December 2026
+
+1. **`sync` judges the build fresh by file dates** — package, `src/lib/freshness.ts:staleBuild`, medium.
+   After a branch switch git dates the resources anew, the nx cache restores `dist` with its old dates, and
+   `sync` refuses an equal build: `azure-delivery` turned red on the epic branch with no edit. Proposed: the
+   build writes the hashes of the resources, and the audit compares content.
+2. **Three forms for the folder of a sourced file** — package, `hooks/decide.sh:139`, low. One bare
+   `${BASH_SOURCE[0]%/*}` stays from before the task. Proposed: one form across the hooks and a bare-name
+   scenario for every sourced file of `hooks/`.
+3. **A full run prints neither its seconds nor its load** — package, `tests/run.sh`, medium. A run started
+   at load 4.5 went 563 s: other sessions raised the load on the way. Proposed: the run prints its seconds,
+   the load at its start and the highest load seen, and a run that reached the core count is no measurement,
+   as the article of `check:kit-speed` says.
+4. **Live texts still name archive records by address** — package, `checks/check-doc-paths.mjs` or
+   `checks/archive-prune.mjs`, medium. Six plans in `docs/plans/` name records that the next pruning breaks.
+   Proposed: a link into `docs/archive/` from outside is red while the record still lives.
+5. **The pruning of the archive does not ask for the rule `archive-record`** — tree, `gate-map.sh`, low.
+6. **Texts proposed for `agent-kit-source`** — tree, low: a time measurement runs alone and is judged by
+   the highest load it saw; the folder of a sourced file is never a bare `${BASH_SOURCE[0]%/*}`; the build
+   cache can make an equal build look stale after a branch switch.
