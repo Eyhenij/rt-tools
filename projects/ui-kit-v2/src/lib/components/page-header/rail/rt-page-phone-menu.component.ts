@@ -2,8 +2,8 @@ import {
     computed,
     inject,
     input,
+    linkedSignal,
     output,
-    signal,
     ChangeDetectionStrategy,
     Component,
     InputSignal,
@@ -38,7 +38,17 @@ const BEM_BLOCK: string = 'rt-page-phone-menu';
     host: { class: BEM_BLOCK },
 })
 export class RtPagePhoneMenuComponent {
-    readonly #openId: WritableSignal<string | null> = signal<string | null>(null);
+    /** Первый текущий раздел с панелью; строка, а не набор: новый `Set` с тем же разделом ничего не сбрасывает. */
+    readonly #currentPanelId: Signal<string | null> = computed(
+        (): string | null =>
+            this.sections().find(
+                (section: IRtPageHeaderView.Section): boolean =>
+                    section.kind === ERtPageHeaderEntry.Panel && this.activeIds().has(section.id)
+            )?.id ?? null
+    );
+
+    /** Открытый раздел: стартует на текущем и идёт за ним, пока человек не открыл другой или не нажал «Назад». */
+    readonly #openId: WritableSignal<string | null> = linkedSignal<string | null>((): string | null => this.#currentPanelId());
 
     protected readonly t: Signal<TRtKitLabelMap> = inject(RT_KIT_LABELS);
 

@@ -4,12 +4,11 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `задача-взята`
-- **Stage:** 1 of 3 — The mockup, done
-- **Done:** mockup approved («одобряю макет»); the owner widened the work to the section panel of the rail
-  and set the title look, so the plan is revised (9668d13b9) and its first approval no longer holds; the
-  roles read the revised plan with no blocker
-- **Next step:** the owner approves the revised plan, then the specs SC-UKV-2255…2257
+- **State:** `этап-идёт`
+- **Stage:** 2 of 3 — The menu and the panel
+- **Done:** mockup approved («одобряю макет»); the plan revised for the section panel of the rail and
+  approved again («Одобряю план RT-4100», fingerprint 7547fe67c611)
+- **Next step:** the code of the phone menu: the opened section by id, the group node, the group icon
 - **PR:** not open yet
 
 ## Steps
@@ -17,8 +16,8 @@ Rewritten by every session, not appended to.
 - `[x]` done · `[>]` going on right now · `[ ]` not begun
 
 - [x] 1.1 Draw the opened section of the phone menu at the width 375 with two groups whose titles carry the icon, with the numbers of the group title and the group gap of the mobile menu, in the Figma file of the second kit, measure it and record the owner's approval with the frame link in the approvals of the task
-- [>] 2.1 Write the specs SC-UKV-2255 and SC-UKV-2256: a group title draws the group icon and the label, a group without an icon draws the label alone, each group is its own node; the menu opens on the first current section with a panel and marks its current link, «Назад» is the first row of an opened section and returns to the sections, a new `Set` with the same current section after «Назад» keeps the sections, a new current section opens it, two current sections with a panel open the first, a current section without a panel and no current section open the sections
-- [ ] 2.2 Let `RtPagePhoneMenuComponent` start the opened section from the id of the current section with a panel, wrap each group in its node and draw the group icon in the title with the look of the frame
+- [x] 2.1 Write the specs SC-UKV-2255 and SC-UKV-2256: a group title draws the group icon and the label, a group without an icon draws the label alone, each group is its own node; the menu opens on the first current section with a panel and marks its current link, «Назад» is the first row of an opened section and returns to the sections, a new `Set` with the same current section after «Назад» keeps the sections, a new current section opens it, two current sections with a panel open the first, a current section without a panel and no current section open the sections
+- [>] 2.2 Let `RtPagePhoneMenuComponent` start the opened section from the id of the current section with a panel, wrap each group in its node and draw the group icon in the title with the look of the frame
 - [ ] 2.3 Write the specs SC-UKV-2257: a group title of the panel of the rail draws the group icon and the label, a group without an icon draws the label alone
 - [ ] 2.4 Let the panel of the rail draw the group icon in the title with the look of the frame
 - [ ] 3.1 Write SC-UKV-2255…SC-UKV-2257 and the rules into the spec of the vertical header, bind them in its implementation table and say in `CONTEXT.md` of the header that the phone menu opens on the current section with focus on «Назад» and the group titles of the vertical menu carry the icon
@@ -33,6 +32,12 @@ Rewritten by every session, not appended to.
   group of «Брони» are exact and no prefix of another, a test that «Назад» is the first row of an opened
   section, `node tools/check-specs.mjs` run at stage 3, and the PR names that the application gives its
   groups an `icon`. Affected stages: 2, 3.
+- **The revised plan's readings left minor findings, kept in the work** — the rail's `__group-label`
+  truncates too and both titles keep a fixed height, so a long label never runs over the first item (qa,
+  serious); step 3.3 measures the full height of the phone column and the colour, size and weight of a
+  title and of a row in both menus (critic); a scenario that «Назад» is the first row (strategist). Step
+  1.1 keeps its first wording: the approved frame sets the look, and the Decision names it. Affected
+  stages: 2, 3.
 
 ## Sessions
 

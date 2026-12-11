@@ -26,15 +26,41 @@
             }
         }
 
+        /* Группа — столбец своих строк; группы раздела стоят друг от друга на отступ группы. */
+        &__group {
+            display: flex;
+            flex: none;
+            flex-direction: column;
+            gap: var(--rt-space-1);
+
+            & + & {
+                margin-top: calc(var(--rt-nav-panel-group-gap) - var(--rt-space-1));
+            }
+        }
+
+        /* Название группы темнее и крупнее строк, со значком группы: по одобренному кадру. */
         &__group-title {
             display: flex;
-            height: 32px;
+            height: 28px;
+            box-sizing: border-box;
             flex: none;
             align-items: center;
-            color: var(--rt-nav-panel-group-color);
-            font-size: var(--rt-nav-panel-group-font-size);
-            font-weight: var(--rt-nav-panel-group-font-weight);
-            padding-inline: var(--rt-space-4);
+            padding: var(--rt-space-1) var(--rt-space-2);
+            color: var(--rt-color-text-primary);
+            font-size: var(--rt-text-md);
+            font-weight: var(--rt-font-weight-semibold);
+            gap: var(--rt-space-2);
+        }
+
+        &__group-icon {
+            flex-shrink: 0;
+        }
+
+        &__group-label {
+            overflow: hidden;
+            min-width: 0;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         &__row {

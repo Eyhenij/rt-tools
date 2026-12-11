@@ -6,12 +6,19 @@
                 <span rtElem="label">{{ t().uiBack }}</span>
             </button>
             @for (group of section.panelGroups; track group.id) {
-                @if (group.label) {
-                    <div rtElem="group-title" qa-dataid="phone-menu-group">{{ group.label }}</div>
-                }
-                @for (entry of group.items; track entry.id) {
-                    <ng-container [ngTemplateOutlet]="row" [ngTemplateOutletContext]="{ $implicit: entry }" />
-                }
+                <div rtElem="group">
+                    @if (group.label) {
+                        <div rtElem="group-title" qa-dataid="phone-menu-group">
+                            @if (group.icon; as place) {
+                                <rt-icon rtElem="group-icon" size="sm" [name]="place.name" [glyph]="place.glyph" />
+                            }
+                            <span rtElem="group-label" [attr.title]="group.label">{{ group.label }}</span>
+                        </div>
+                    }
+                    @for (entry of group.items; track entry.id) {
+                        <ng-container [ngTemplateOutlet]="row" [ngTemplateOutletContext]="{ $implicit: entry }" />
+                    }
+                </div>
             }
         } @else {
             @for (section of sections(); track section.id) {
