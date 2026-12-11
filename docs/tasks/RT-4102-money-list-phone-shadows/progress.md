@@ -17,7 +17,9 @@ Rewritten by every session, not appended to.
   plan-red does not count their answers, and `role-once-guard` refuses fresh ones on this branch. The
   owner allowed a fresh launch on 11 December («запускай заново»). In the new session: launch the three
   roles by the prompts plan-red prints, then plan-red, the plan file to the owner, plan-window, plan-red.
-  The renumbering of the docs of stage 2.1 is committed; the five spec files of the kit wait for stage 2.
+  The renumbering of the docs of stage 2.1 lies in the working copy uncommitted (eight files: the
+  specs, `review-findings-to-checks.md`, two suites of `tools/tests/`); the five spec files of the kit
+  wait for stage 2.
 - **PR:** not open yet
 
 ## Decisions along the way
