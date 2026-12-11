@@ -52,6 +52,26 @@ item.
 «Подменю «Склад» (Рекомендуется)» — the menu opens on the items of the current section, the current
 item marked, «Назад» on top; the kit does it itself, the application sets nothing.
 
+**Mockup remarks of the owner, 11.12, on the frame of the opened section:** «почему меню не на всю
+высоту на макете?» and «цвет раздела темнее и крупнее чем позиции пока сливается» — the column goes to
+the full height, the group title takes the primary text colour, 16 semibold, the icon 16.
+
+**Кадр 12 — так телефонное меню устроено сейчас: раздел с подменю открывается вместо списка разделов,
+и чтобы их увидеть, нужно нажать «Назад». Как должно быть?** Asked after the owner's «почему нет
+разделов» on frame 12. Recommended: the sections stay visible, the current one expanded under its name,
+as the mobile menu of the horizontal header.
+«Разделы видны всегда (Рекомендуется)» — this replaces the in-place opening with «Назад» of the answer
+above: the menu shows the list of sections, the current section with a panel is expanded under its row
+with its groups and items, the others are collapsed; there is no «Назад».
+
+**The owner's later words on the same mockup, 11.12:** on frame 12 «не выделены разделы», then
+«везде разделы должны быть отличимы», «сейчас речь про вертиальное меню», on frame 11a «11а это
+опцианальная вьюха? ее верни как было тогда». So «разделы» in the owner's words are the group titles,
+and the answer «Разделы видны всегда» above stands withdrawn: the menu opens on the current section in
+place with «Назад» on top, as before. The group titles are marked out in the whole vertical menu — the
+phone menu and the section panel of the rail on a wide screen — with the primary text colour, 16
+semibold and the group icon 16; the horizontal header and the profile menu stay as they are.
+
 ## Agreement
 
 **Spec:** `docs/specs/ui-kit-v2/page-header-vertical/spec.md` — the new rules (the group title of the
