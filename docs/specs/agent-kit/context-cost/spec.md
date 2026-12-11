@@ -1,6 +1,6 @@
 # The cost of context is counted by a command
 
-**Status:** in force · **Revision:** 9 December 2026 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 10 December 2026 · **Scenario prefix:** `SC-AK`
 **Depends on:** none
 **Laws:** `verifiability`, `project-documentation`
 **Procedures:** none
@@ -68,12 +68,20 @@ Not applicable: the command has no screen, it answers with the output of the lau
 - **The output is machine-readable on demand.** By this the numbers are put into an epic plan and
   into the review of closed work without being retyped by hand. The parts of the entry stand in it
   next to its total, and the line «вес входа» of the metrics names the same total.
+- **An entry over the limit stops the push.** A step of the push set takes the count of the package the
+  set has built. It names the entry, the limit and the parts that grew over the numbers written beside the
+  limit; where none did, it names all of them. An entry equal to the limit passes.
+- **The limit lies in a file, and never above 8000 characters.** The number is the owner's. A file that is
+  absent, is not JSON or holds another limit turns the step red, as raising the limit would lift it in silence.
+- **An entry that is not counted stops the push too.** The package is not built, the command refused, or its
+  answer holds no number: the step says which.
+- **A day without a counted entry sends no number of it.** A zero would read as a perfect entry.
 
 ## What is out of scope
 
 - **The command cuts nothing.** It counts; the text is edited by the work that goes after it.
-- **The command judges nothing and refuses nothing.** It becomes neither a guard nor a gate check:
-  it has no threshold, and the target number is assigned by the owner.
+- **The command judges nothing and refuses nothing.** It has no threshold: the owner of a tree assigns the
+  number, and the check of this tree, `tools/check-entry.mjs`, holds it.
 - **Domain specs are not counted.** They are not loaded into a session whole, and their weight says
   nothing.
 - **This command answers no question about writing systems.** In characters the alphabets are equal,
@@ -89,6 +97,9 @@ A command of the rules package: `agent-kit cost`. The arguments:
 - `--root <path>` — the root of the tree; the current directory by default.
 
 The tree calls it by a script of its own on a par with the layout and its audit.
+
+The check of this tree: `node tools/check-entry.mjs`, the limit and the parts in `tools/entry-threshold.json`.
+It ends with the code 0 or 1. A part accepted as grown is written into that file by hand.
 
 ### Refusal codes
 
@@ -151,6 +162,8 @@ Not applicable: the command counts one tree — the one from whose root it was c
   between these numbers is larger than the very saving the epic looks for.
 - **The command has no threshold.** Rejected: making it a gate check — before the first measurement
   there is nothing to assign a threshold from, and one assigned at random turns the whole tree red.
+- **A part that grew is told by the numbers beside the limit.** Rejected: the count of the main branch — every
+  set would build a second tree.
 - **The start is repeated without the dispatcher.** Former question `Q-3`. Rejected: running the
   dispatcher — it answers only an input that carries `source` and sends the metrics at the start, so
   a count would go to the network and loop through the sending. Rejected too: a list of hook names —
@@ -165,6 +178,7 @@ Not applicable: the command counts one tree — the one from whose root it was c
 
 ## History of changes
 
+- 2026-12-10 — an entry over the limit of a file stops the push (RT-4155, epic RT-4152).
 - 2026-12-09 — the cost of the entry counts `CLAUDE.md`, the list by `skillOverrides`, the roles, the
   commands and every start hook as the host runs it; `Q-3` is closed (RT-4115, epic RT-4054).
 
