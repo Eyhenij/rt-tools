@@ -41,6 +41,10 @@ Rewritten by every session, not appended to.
   commit 27f7e56f4 by the rule «findings land next to the epic plan», named in the PR; the recording
   lives outside the tree, named in the PR; the «Changed by task» note follows the spec's own form.
 
+- **Round two** (qa, strategist, critic): blockers 0, serious 0. Fixed: the end-to-end test that
+  checks the weight names SC-UKV-2258 in its title (qa 1). The count of two weights stays as written
+  off in round one (critic, strategist: noted, no step).
+
 ## Decisions along the way
 
 - **The minor findings of the plan reading are kept in the work, not in the plan** — the styles test
