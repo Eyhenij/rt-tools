@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.50.0 · checks/check-push-gate.mjs · a7a85b978111 · правится надстройкой, не здесь
+// rt-kit v0.51.0 · checks/check-push-gate.mjs · a7a85b978111 · правится надстройкой, не здесь
 /**
  * The check that the set of the push gate is not narrower than the set of the pipeline.
  *

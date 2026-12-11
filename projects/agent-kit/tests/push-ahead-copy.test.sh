@@ -2,7 +2,7 @@
 # Scenarios of a run ahead whose copy changed under it, and of a run that was stopped: the run calls
 # nothing green that its marks do not vouch for, and leaves no process behind.
 #
-# Scenarios of the agreement: SC-AK-1980, SC-AK-1981, SC-AK-1982, SC-AK-1983.
+# Scenarios of the agreement: SC-AK-1980, SC-AK-1981, SC-AK-1982, SC-AK-1983, SC-AK-2562.
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 echo "the run ahead and its copy"
@@ -113,6 +113,30 @@ mkdir -p "$t/.git/rt-kit"
 run "$t"
 report "SC-AK-1981 — marks that cannot be written are named by their own words" \
     "$code:$(said 'marks of green steps are missing'):$(said 'the head moved')" 101:yes:no
+rm -rf "$t"
+
+# --- SC-AK-2562 — a step that waits for the answer of a role ----------------------------------------
+t="$(tree_of 'false # red' "touch $BOX/heavy # e2e")"
+run "$t"
+report "SC-AK-2562 — a red step holds the same heavy one" "$([ -e "$BOX/heavy" ] && echo started || echo held)" held
+rm -rf "$t"
+
+t="$(tree_of 'exit 8 # drift' "touch $BOX/heavy # e2e")"
+run "$t"
+report "SC-AK-2562 — a run that only waits ends with its own code" "$code" 102
+report "SC-AK-2562 — a heavy step starts after the waiting one" "$([ -e "$BOX/heavy" ] && echo started || echo held)" started
+report "SC-AK-2562 — the last verdict says waiting" "$(verdict)" 'push ahead: waiting — the rest is green, the lines above wait for the answer of a role; run the set again after it'
+report "SC-AK-2562 — the waiting step is named and gets no mark" "$(said 'waits for the answer of a role: exit 8 # drift'):$(marks "$t")" yes:1
+rm -rf "$t"
+
+t="$(tree_of 'exit 8 # drift' 'false # red')"
+run "$t"
+report "SC-AK-2562 — a red step outweighs the waiting one" "$code" 1
+rm -rf "$t"
+
+t="$(tree_of 'exit 8 # drift' 'echo b >>docs/a.md # editor')"
+run "$t"
+report "SC-AK-2562 — an edit of the copy outweighs the waiting one" "$code" 101
 rm -rf "$t"
 
 # --- SC-AK-1982 — a copy nobody touched -------------------------------------------------------------

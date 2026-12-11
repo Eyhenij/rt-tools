@@ -170,7 +170,7 @@ test.describe('the entry', () => {
                 ?.split(/\s+/)
                 .slice(1) ?? [];
 
-        expect(frameSources).toEqual(["'self'", 'https://mc.yandex.ru']);
+        expect(frameSources).toEqual(["'self'", 'https://mc.yandex.ru', 'https://challenges.cloudflare.com']);
         expect(headers['content-security-policy']).toContain("frame-ancestors 'self'");
         expect(headers['x-frame-options']).toBe('SAMEORIGIN');
         expect(headers['x-content-type-options']).toBe('nosniff');

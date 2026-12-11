@@ -39,6 +39,10 @@ There is no interface: the run answers with lines of output and an exit code.
   past the number of red checks. The last `push ahead:` line says «not judged».
 - **A red check outweighs a changed copy.** The run ends with the number of red checks and names the
   change in a line above.
+- **A step that waits for the answer of a role is neither red nor green.** It ends with 8, holds no heavy
+  step after it and gets no mark, so the push is still refused. A run where nothing is red and the copy
+  stands ends with 102, and its last `push ahead:` line says «waiting»; a red check and a changed copy
+  outweigh it. The set beside a round of review runs before the role can answer.
 - **An edit made and put back inside one step is not seen.** The copy is looked at between the steps;
   whoever reads the change beside the run writes nothing into the copy.
 - **A stopped run ends the tree of its step and keeps the marks of the steps before.** The first line of
@@ -83,7 +87,7 @@ The surface is the exit code and the lines of the run ahead.
 ### Refusal codes
 
 Not applicable: the run refuses nothing. It exits with 0 — green, 1…100 — the number of red checks,
-3 — the run did not start or three red checks, 101 — not judged, 129, 130 and 143 — stopped by `HUP`,
+3 — the run did not start or three red checks, 101 — not judged, 102 — waiting for a role, 129, 130 and 143 — stopped by `HUP`,
 `INT` or `TERM`. The last `push ahead:` line tells them apart.
 
 ## Data
@@ -134,3 +138,4 @@ None.
   RT-3860.
 - 9 December 2026 — an edit of the copy under a live set is refused by a guard; the test of a live set
   is one helper for the set, the handover and the guard. Task RT-4118.
+- 10 December 2026 — a step that waits for the answer of a role does not redden the set. Task RT-4128.

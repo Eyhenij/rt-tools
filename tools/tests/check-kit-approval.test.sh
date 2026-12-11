@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The scenarios of the kit approval check: which kit files need approvals, how the record is read,
-# what the window of the owner shows. Neither git nor the real sessions are asked: the check reads
-# no record of a conversation, and the guard asks the owner by a window instead.
+# what the window of the owner shows. The real sessions are not asked: the check reads no record of a
+# conversation, and the guard asks the owner by a window instead. The history of the archive is
+# read in a one-off repository.
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 echo "the kit approval check"
@@ -224,5 +225,38 @@ report "a task is read from a merged PR and from a closing number" \
     "$(run "console.log([m.taskOf('[RT-2] x (#9)'), m.taskOf('fix: y (RT-3)'), m.taskOf('Merge branch main')].join(','))")" 'RT-2,RT-3,'
 report "a revert and a number in passing name no task" \
     "$(run "console.log([m.taskOf('Revert \"[RT-2] x (#9)\"'), m.taskOf('fix: поправлен [RT-2] отступ')].join(','))")" ','
+
+# The archive keeps a record a week, and a release may come later: the record is read from the history.
+# Neither the settings of the machine nor the variables of a git hook leak into the one-off repository.
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+# An empty name would send the commands below into the working copy: without the directory the suite ends.
+HISTORY_TREE="$(mktemp -d)" && [ -n "$HISTORY_TREE" ] || exit 1
+trap 'rm -rf "$HISTORY_TREE"' EXIT
+in_history() { (cd "$HISTORY_TREE" && run "console.log(m.taskRecordOf('$1')?.text.trim() ?? null)"); }
+hgit() { git -C "$HISTORY_TREE" -c user.name=t -c user.email=t@t -c commit.gpgsign=false "$@" >/dev/null 2>&1; }
+write_record() { mkdir -p "$HISTORY_TREE/docs/archive" && printf '%s\n' "$2" >"$HISTORY_TREE/docs/archive/$1"; }
+# The record is written, completed and pruned: the words it ended with are the ones to be read.
+record_lived() {
+    write_record "$1" 'the first words' && hgit add -A && hgit commit -qm 'a record of the work'
+    write_record "$1" "$2" && hgit commit -qam 'the record is completed'
+    hgit rm -q "docs/archive/$1" && hgit commit -qm 'the expired records are gone'
+}
+hgit init -q -b main
+record_lived RT-2-blocks.md 'the words of the work'
+record_lived RT-30-next.md 'the words of a task with a longer number'
+hgit checkout -q -b epic && record_lived RT-4-fields.md 'the words inside the epic'
+hgit checkout -q main && hgit commit -q --allow-empty -m 'the next work' && hgit merge -q --no-ff -m 'the epic' epic
+hgit update-ref refs/remotes/origin/main main
+hgit checkout -q -b other && record_lived RT-5-other.md 'the words of another branch'
+# The branch under the check shares no commit with main: what it reads of main, it reads by origin/main.
+hgit checkout -q --orphan task && record_lived RT-6-own.md 'the words of the branch itself'
+report "a record the archive no longer holds is read from the history" "$(in_history RT-2)" 'the words of the work'
+report "a record that came and went inside a merged epic is read too" "$(in_history RT-4)" 'the words inside the epic'
+report "a record the branch itself pruned is read too" "$(in_history RT-6)" 'the words of the branch itself'
+report "a task that never had a record has none" "$(in_history RT-3)" null
+report "a record of a branch not merged is nobody's approval" "$(in_history RT-5)" null
+write_record RT-2-blocks.md 'the words on the disk'
+report "a record on the disk goes before the history" "$(in_history RT-2)" 'the words on the disk'
 
 suite_result

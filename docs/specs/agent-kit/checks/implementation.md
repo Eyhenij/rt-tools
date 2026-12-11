@@ -11,6 +11,7 @@ whole.
 
 - **The directory of a foreign package is found by module resolution, not by a path in the dependency directory.** — `projects/agent-kit/assets/checks/check-dupes.mjs:resolveExternalDir`
 - **A table of correspondences counts as a repeat by the share of matching pairs, not by full equality.** — `projects/agent-kit/assets/checks/check-dupes.mjs:tableOverlap` — the share is counted from the larger table, the threshold is `MIN_TABLE_SHARE`; scenarios SC-AK-596…598
+- **A value of blanks alone is no repeat.** — `projects/agent-kit/assets/checks/check-dupes.mjs:valueOf`; scenario SC-AK-2563
 - **The absence of a foreign package does not take the check down.** — `projects/agent-kit/assets/checks/check-dupes.mjs:holdersOf`
 - **The length limit is declared as one number for all kinds of files.** — `projects/agent-kit/assets/checks/check-file-size.mjs:LIMIT`
 - **What accumulated before the limit was declared is listed by name.** — `projects/agent-kit/assets/checks/check-file-size.mjs:parseAllowlist`

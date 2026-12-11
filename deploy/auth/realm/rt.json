@@ -4,7 +4,7 @@
   "displayName": "RT",
   "loginTheme": "rt",
   "browserSecurityHeaders": {
-    "contentSecurityPolicy": "frame-src 'self' https://mc.yandex.ru; frame-ancestors 'self'; object-src 'none';",
+    "contentSecurityPolicy": "frame-src 'self' https://mc.yandex.ru https://challenges.cloudflare.com; frame-ancestors 'self'; object-src 'none';",
     "contentSecurityPolicyReportOnly": "",
     "xContentTypeOptions": "nosniff",
     "referrerPolicy": "no-referrer",

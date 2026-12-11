@@ -45,5 +45,9 @@ export namespace IRtChatWidget {
         /** Описание той же заглушки. */
         readonly unavailableHint: string;
         readonly retry: string;
+        /** Текст плашки над формой, которая зовёт войти того, кто уже писал. */
+        readonly signInLead: string;
+        /** Кнопка той же плашки. */
+        readonly signIn: string;
     }
 }

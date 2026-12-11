@@ -24,7 +24,7 @@ ta_repo() {
         mkdir -p docs/tasks/RT-6-arc
         printf '%s' "$2" > docs/tasks/RT-6-arc/plan.md
         printf 'один\n' | tee docs/tasks/RT-6-arc/grill.md > docs/tasks/RT-6-arc/probe.txt
-        printf '# Ход работы\n\n## Шаги\n\n- [x] 1.1 Первый\n- [>] 1.2 Второй\n- [ ] 1.3 Третий\n' > docs/tasks/RT-6-arc/progress.md
+        printf '# Ход работы\n\n## Шаги\n\n- [x] 1.1 Первый\n- [>] 1.2 Второй\n- [ ] 1.3 Третий\n- [x] 1.4 Четвёртый\n' > docs/tasks/RT-6-arc/progress.md
         git add -A && "${TA_G[@]}" commit -q -m plan
         printf '%s' "$3" > docs/tasks/RT-6-arc/progress.md
         git add -A && "${TA_G[@]}" commit -q -m progress

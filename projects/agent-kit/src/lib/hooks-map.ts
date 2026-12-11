@@ -19,6 +19,8 @@ import { dirname, join } from 'node:path';
 
 /** Настройка агента, в которой живёт карта. Путь от корня дерева. */
 export const SETTINGS_PATH: string = '.claude/settings.json';
+/** Местная настройка рядом: её ключи важнее ключей общей. Путь от корня дерева. */
+export const SETTINGS_LOCAL_PATH: string = '.claude/settings.local.json';
 
 const DECLARATION: RegExp = /^#\s*rt-hook:\s*(\S+)(?:[ \t]+(\S.*))?$/gm;
 

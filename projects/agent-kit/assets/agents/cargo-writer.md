@@ -1,6 +1,6 @@
 ---
 name: cargo-writer
-description: Writes a proposal or an incident analysis for the intake in plain words, into the ready-made shape. Returns the text and writes no files. Use before a record goes into the proposals file or into the analyses directory.
+description: Writes a proposal or an incident analysis in plain words. Use before a record enters the intake.
 tools: Read, Grep
 ---
 
