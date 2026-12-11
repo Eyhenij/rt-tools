@@ -14,7 +14,8 @@
  *   node tools/check-kit-approval.mjs --quotes              # the quotes of the branch for the window
  *
  * Where the record lies: `docs/tasks/<branch>/approvals.md` while the task folder lives, and the
- * same lines in `docs/archive/<branch>.md` after the folder is taken apart. Two lines are read:
+ * same lines in `docs/archive/<branch>.md` after the folder is taken apart; a record of a merged task
+ * the archive has pruned is read from the history. Two lines are read:
  *
  *   - **Макет:** «<the owner's words>» — <the Figma link>
  *   - **Витрина:** «<the owner's words>»
@@ -144,9 +145,10 @@ const MAIN_MERGE = /^Merge (?:remote-tracking )?branch '(?:origin\/)?main'/;
 
 /**
  * The record of a task found by its number: the live task folder first — a task of a chain is
- * judged before its folder is taken apart — then the archive, `docs/archive/<task>-<slug>.md`.
+ * judged before its folder is taken apart — then the archive, `docs/archive/<task>-<slug>.md`, then
+ * the history of the archive.
  */
-function taskRecordOf(task) {
+export function taskRecordOf(task) {
     const live = existsSync(join('docs', 'tasks')) ? readdirSync(join('docs', 'tasks')).find((dir) => dir.startsWith(`${task}-`)) : undefined;
 
     if (live !== undefined && existsSync(join('docs', 'tasks', live, 'approvals.md'))) {
@@ -158,7 +160,20 @@ function taskRecordOf(task) {
     const archive = join('docs', 'archive');
     const archived = existsSync(archive) ? readdirSync(archive).find((file) => file.startsWith(`${task}-`)) : undefined;
 
-    return archived ? { path: join(archive, archived), text: readFileSync(join(archive, archived), 'utf8') } : null;
+    return archived ? { path: join(archive, archived), text: readFileSync(join(archive, archived), 'utf8') } : prunedRecordOf(task);
+}
+
+/**
+ * The record the archive no longer holds: it lives a week there, while a release or the PR of a long
+ * epic comes later. It is taken as the last commit that wrote it left it, on this branch or on main.
+ * The history is read full: the plain one skips a record that came and went inside a merged epic.
+ */
+function prunedRecordOf(task) {
+    const heads = ['HEAD', 'origin/main'].filter((ref) => spawnOk('git', ['rev-parse', '--verify', '--quiet', ref]));
+    const written = git('log', '-1', '--full-history', '--diff-filter=AM', '--name-only', '--format=%H', ...heads, '--', `docs/archive/${task}-*`);
+    const [sha, path] = written.split('\n').filter(Boolean);
+
+    return path === undefined ? null : { path: `${path} (${sha.slice(0, 9)})`, text: git('show', `${sha}:${path}`) };
 }
 
 /**

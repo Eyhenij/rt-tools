@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The scenarios of the kit approval check: which kit files need approvals, how the record is read,
-# what the window of the owner shows. Neither git nor the real sessions are asked: the check reads
-# no record of a conversation, and the guard asks the owner by a window instead.
+# what the window of the owner shows. The real sessions are not asked: the check reads no record of a
+# conversation, and the guard asks the owner by a window instead. The history of the archive is
+# read in a one-off repository.
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 echo "the kit approval check"
@@ -224,5 +225,27 @@ report "a task is read from a merged PR and from a closing number" \
     "$(run "console.log([m.taskOf('[RT-2] x (#9)'), m.taskOf('fix: y (RT-3)'), m.taskOf('Merge branch main')].join(','))")" 'RT-2,RT-3,'
 report "a revert and a number in passing name no task" \
     "$(run "console.log([m.taskOf('Revert \"[RT-2] x (#9)\"'), m.taskOf('fix: поправлен [RT-2] отступ')].join(','))")" ','
+
+# The archive keeps a record a week, and a release may come later: the record is read from the history.
+# Neither the settings of the machine nor the variables of a git hook leak into the one-off repository.
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+HISTORY_TREE="$(mktemp -d)"
+in_history() { (cd "$HISTORY_TREE" && run "console.log(m.taskRecordOf('$1')?.text ?? null)"); }
+hgit() { git -C "$HISTORY_TREE" -c user.name=t -c user.email=t@t -c commit.gpgsign=false "$@" >/dev/null 2>&1; }
+record_lived() {
+    mkdir -p "$HISTORY_TREE/docs/archive"
+    printf '%s\n' "$2" >"$HISTORY_TREE/docs/archive/$1"
+    hgit add -A && hgit commit -qm 'a record of the work'
+    hgit rm -q "docs/archive/$1" && hgit commit -qm 'the expired records are gone'
+}
+hgit init -q -b main
+record_lived RT-2-blocks.md 'the words of the work'
+hgit checkout -q -b epic && record_lived RT-4-fields.md 'the words inside the epic'
+hgit checkout -q main && hgit commit -q --allow-empty -m 'the next work' && hgit merge -q --no-ff -m 'the epic' epic
+report "a record the archive no longer holds is read from the history" "$(in_history RT-2)" 'the words of the work'
+report "a record that came and went inside a merged epic is read too" "$(in_history RT-4)" 'the words inside the epic'
+report "a task that never had a record has none" "$(in_history RT-3)" null
+rm -rf "$HISTORY_TREE"
 
 suite_result
