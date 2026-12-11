@@ -161,6 +161,29 @@ describe('RtTableStickyHeaderDirective', (): void => {
         expect(layout.table.style.getPropertyValue('--rt-table-head-from')).toBe('700px');
     });
 
+    it('SC-UKV-2267 — при анимации прокрутки участок сверяется раз в кадр: тело страницы высотой с окно молчит', (): void => {
+        const frames: FrameRequestCallback[] = [];
+        jest.spyOn(window, 'requestAnimationFrame').mockImplementation((callback: FrameRequestCallback): number => frames.push(callback));
+        const layout: ILayout = setup(true);
+        jest.spyOn(layout.header, 'getBoundingClientRect').mockReturnValue(rect(800, 850));
+        const before: number = frames.length;
+        document.dispatchEvent(new Event('scroll'));
+        document.dispatchEvent(new Event('scroll'));
+
+        expect(frames).toHaveLength(before + 1);
+        frames[before](0);
+        expect(layout.table.style.getPropertyValue('--rt-table-head-from')).toBe('700px');
+    });
+
+    it('SC-UKV-2267 — край сняли: шапка встаёт под верх окна без смены размеров', (): void => {
+        Object.defineProperty(window, 'ResizeObserver', { configurable: true, value: ResizeObserverStub });
+        const layout: ILayout = setup(true);
+        layout.fixture.componentInstance.withStrip.set(false);
+        layout.fixture.detectChanges();
+
+        expect(layout.table.style.getPropertyValue('--rt-table-head-from')).toBe('600px');
+    });
+
     it('SC-UKV-2267 — без анимации по прокрутке сдвиг приходит из прокрутки документа', (): void => {
         const layout: ILayout = setup(false);
         jest.spyOn(layout.header, 'getBoundingClientRect').mockReturnValue(rect(-200, -150));

@@ -64,6 +64,9 @@ The person sees no label: only the header staying in place and its lines.
   body or the document changes height.** Rows come from the server, and content above the table can
   grow, which moves the table without a scroll. The directive reads no layout on renders that change
   none of these sizes.
+- **While the page scrolls, the range is checked once per frame, and it is set again when the top
+  element is removed.** A page that pins its body to the window height grows above the table with no
+  size change to observe; the first scroll frame after it puts the range right.
 
 ## What is out of scope
 

@@ -273,14 +273,14 @@ describe('rt-page-rail', (): void => {
             return Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.rt-page-rail__group-title'));
         }
 
-        it('SC-UKV-2257 — a group title of the panel draws the group icon and the label', (): void => {
+        it('SC-UKV-2272— a group title of the panel draws the group icon and the label', (): void => {
             const first: HTMLElement = titles()[0];
 
             expect(first.querySelector('.rt-page-rail__group-icon')).not.toBeNull();
             expect(first.querySelector('.rt-page-rail__group-label')?.textContent?.trim()).toBe('Счета');
         });
 
-        it('SC-UKV-2257 — a group without an icon draws the label alone', (): void => {
+        it('SC-UKV-2272— a group without an icon draws the label alone', (): void => {
             const all: HTMLElement[] = titles();
 
             expect(all.map((title: HTMLElement): string | undefined => title.textContent?.trim())).toEqual(['Счета', 'Документы']);

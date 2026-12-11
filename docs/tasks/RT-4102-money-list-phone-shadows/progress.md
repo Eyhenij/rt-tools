@@ -4,16 +4,16 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `этап-идёт`
-- **Stage:** 4 of 5 — the plan `72b213500656` is approved by the owner («Одобряю план RT-4102»)
+- **State:** `разбор-кончился`
+- **Stage:** 5 of 5 done; two review rounds closed, the epic branch merged in — the plan `72b213500656` is approved by the owner («Одобряю план RT-4102»)
 - **Done:** the source of the remark found (remark 20 of the reviewer's thread, the table «По каналам»);
   the cause measured in Safari on the iPhone simulator: the application takes the kit's
   `.cdk-header-cell:after` for its sticky header line, and the kit's pinned shadow in the header is
   gone; the owner chose the best fix — the kit gets a sticky header of its own; the card is retitled.
   The plan, the grill and the agreement passed four readings of the three roles; the last verdicts are
   all ok on plan `f5fe3a6f…` and grill `6c23177a…`.
-- **Next step:** stage 5 — the story `StickyHeader`, then the match, the Safari recording, the text
-  for the application and the merge of the agreement. The engine file
+- **Next step:** the push set on a clean copy, then the PR body, the take-apart commit, the push and
+  the PR into `RT-4089-phone-review-fixes`. The engine file
   `tools/task-flow/source/session.mjs` carries the owner's local patch (roles without the hand-back
   tool): never committed, `git checkout` before the take-apart commit.
 - **PR:** not open yet
@@ -100,13 +100,15 @@ Rewritten by every session, not appended to.
 - **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/table/stories/component/test-table-sticky-header.component.scss` — стили той же истории по тому же правилу.
 - **Файл добавлен:** `tools/task-flow/source/session.mjs` — локальная заплатка движка, которую владелец наложил сам («поправь движок локально но не комить это только для твоей работы!»): роли сдают ответ без инструмента сдачи. В коммиты ветки не входит; откат правки движка сторож исполнителю запрещает — перед разбором папки её снимает владелец.
 - **Копия макета приведена к киту:** сверка витрины с кадром `9255:3759` нашла расхождения в копии, а не в ките — тёмная таблица в ките `#1b1f22` (в копии `#222629`), подписи шапки тёмной темы `#fafafa` с прозрачностью 0.5, полоса страницы на токенах поверхности и линии (`#ffffff`/`#e0e0e0`, `#222629`/`#33383d`), таблица поджата на 1 px под полосу, как велит договорённость. Копия исправлена; заголовок «Сумма» в истории без значка сортировки — сортировка не предмет задачи.
-- **Файл добавлен:** `docs/plans/phone-review-fixes-findings.md` — находки эпика: разбор правил этой задачи и правка пути, который проверка путей текстов не пропускала.
+- **Файл добавлен:** `docs/plans/phone-review-fixes-findings.md` — находки эпика: раздел «RT-4101» — разбор правил предыдущей задачи эпика, который эта сессия провела после её PR и записала здесь, потому что ветка RT-4101 уже ушла в ревью; плюс правка пути, который проверка путей текстов не пропускала. При слиянии ветки эпика раздел встал после разделов RT-4099 и RT-4100.
 - **Первый круг ревью:** исправлено — строка отборов учтена в высоте, что не переходит последней строки (`FILTER_ROW_SELECTOR`); пересчёт по наблюдателям размера таблицы, тела страницы, документа и края вместо чтения раскладки на каждой отрисовке; два одинаковых вида положения слиты в один, заход под край не выставлен наружу; шаг истории меряет и саму линию колонки. Списано: имя `rt-table--cards` в директиве — открытый модификатор компонента, на нём же стоит правило стилей `:not(.rt-table--cards)`, а признак `showCards` у компонента закрыт; переименование модификатора ломает и стили, и директиву разом.
 - **Файл добавлен:** `docs/specs/ui-kit-v2/spec.md` — индекс спецификаций кита получил строку новой подобласти «липкая шапка таблицы»: слитая спецификация без строки в индексе не находится.
 - **Превышение:** новых файлов кода 4 при бюджете 2 — бюджет считал логику и директиву, а история `StickyHeader` (`projects/ui-kit-v2/src/lib/components/table/stories/table-sticky-header.stories.ts`) и её компонент (`projects/ui-kit-v2/src/lib/components/table/stories/component/test-table-sticky-header.component.ts`) тоже файлы кода; без них нет шага 5.1.
 - **Превышение:** `projects/ui-kit-v2/src/lib/components/table/rt-table-sticky-header.directive.ts` исходящие 0 → 2 — кроме логики директива берёт токен окна `WINDOW` из `@rt-tools/core`: глобальный объект правило кита велит брать токеном.
 - **Превышение:** `projects/ui-kit-v2/src/lib/components/table/stories/component/test-table-sticky-header.component.ts` исходящие 0 → 5 — к таблице, директиве и метке добавились модель метки (тип строки) и помощник пары наборов витрины: правило витрины требует показ набора парой половин.
 - **Кадры шапки:** Safari на iPhone, `StickyHeader` прокручена вниз под полосу и вбок на 120: тень края в липкой шапке `#dadada` в трёх точках от края, в первой белой строке под ней `#dadada` там же; шапка стоит на одну физическую точку правее строки (треть точки CSS, в допуске 0,5). С правилом приложения над `:after` тени в шапке нет, в строках есть — как на экране ревьюера. Кадры: `safari-stuck.png` и `safari-app-rule.png` в черновиках сессии.
+- **Второй круг ревью:** исправлено — при анимации прокрутки участок сверяется раз в кадр прокрутки: страница, где тело прибито к высоте окна (так в трёх приложениях дерева), растёт над таблицей без смены размеров, и наблюдатели молчат; снятый край ставит шапку под верх окна сразу. Живая проверка в Chrome: тело и документ прибиты к 1200, блок 300 над таблицей — без прокрутки участок остался 197, первый кадр прокрутки поставил 497, шапка на низе полосы минус 1 (55 при 56). Safari на iPhone после правок: шапка под полосой, тень закреплённой колонки идёт через шапку, кадр `safari-stuck-r2.png` в черновиках сессии. Списано: край, у которого меняется отступ липкости без смены размера, — в ките такой край не встречается, смена размера окна его ловит; строка из `1px 0px 0px 0px inset` проверяет объявление линии, отрисовку подтверждают кадры Safari.
+- **Номера сценариев RT-4100 сменены:** SC-UKV-2255…2257 меню телефона и панели рейки совпали с номерами из main, которые ветка взяла слиянием; при слиянии ветки эпика проверка спецификаций упала. Номера перенесены на SC-UKV-2270…2272 в сценариях, привязках и названиях тестов; план относил это к ветке RT-4100, но она слита без правки.
 - **Цена:** —
 - **Отменено:** нет
 

@@ -15,6 +15,7 @@ paths are given from the root of the tree.
 - **Where the browser has scroll-driven animation, the header moves in the scroll frame.** — `projects/ui-kit-v2/src/lib/components/table/rt-table-sticky-header.directive.ts:SCROLL_TIMELINE_SUPPORT`; scenario `SC-UKV-2267`
 - **Elsewhere the shift comes from a scroll handler.** — `projects/ui-kit-v2/src/lib/components/table/rt-table-sticky-header.logic.ts:stickyHeaderShift`; scenario `SC-UKV-2267`
 - **The range is set again when the window is resized and when the table, the top element, the page body or the document changes height.** — `projects/ui-kit-v2/src/lib/components/table/rt-table-sticky-header.directive.ts:ResizeObserver` — a window resize listener and size observers on the table, the page body, the document and the top element. Scenario `SC-UKV-2267`
+- **While the page scrolls, the range is checked once per frame, and it is set again when the top element is removed.** — `projects/ui-kit-v2/src/lib/components/table/rt-table-sticky-header.directive.ts:requestAnimationFrame` — a scroll listener that asks one frame at a time where the animation moves the header, and the input effect that places the header when the top element is gone. Scenario `SC-UKV-2267`
 
 The scenarios of the subdomain are bound to the tests by the number in the title of a test, not by a
 table here: the bond is checked both ways by the checking of the specs.

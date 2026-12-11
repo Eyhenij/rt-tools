@@ -76,17 +76,27 @@ export class RtTableStickyHeaderDirective {
         afterNextRender((): void => {
             const place: () => void = (): void => this.place();
             const doc: Document = this.#window.document;
+            // Анимации прокрутки участок сверяется раз в кадр: содержимое над таблицей могло вырасти там,
+            // где тело страницы прибито к высоте окна и наблюдатель размеров молчит
+            let frame: number = 0;
+            const onScroll: () => void = !this.#scrollDriven
+                ? place
+                : (): void => {
+                      frame ||= this.#window.requestAnimationFrame((): void => {
+                          frame = 0;
+                          place();
+                      });
+                  };
             this.#window.addEventListener('resize', place);
-            if (!this.#scrollDriven) {
-                doc.addEventListener('scroll', place, { passive: true });
-            }
+            doc.addEventListener('scroll', onScroll, { passive: true });
             // Строки приходят ответом сервера, содержимое над таблицей растёт: раскладка меняется без
             // прокрутки. Таблица, тело страницы и корень документа меняют при этом высоту
             const observer: ResizeObserver | null = 'ResizeObserver' in this.#window ? new ResizeObserver(place) : null;
             [this.#host, doc.body, doc.documentElement].forEach((node: HTMLElement): void => observer?.observe(node));
             this.#destroyRef.onDestroy((): void => {
                 this.#window.removeEventListener('resize', place);
-                doc.removeEventListener('scroll', place);
+                doc.removeEventListener('scroll', onScroll);
+                this.#window.cancelAnimationFrame(frame);
                 observer?.disconnect();
             });
             place();
@@ -94,6 +104,8 @@ export class RtTableStickyHeaderDirective {
         effect((onCleanup: (cleanup: () => void) => void): void => {
             const under: HTMLElement | null = this.rtTableStickyHeaderUnder();
             if (under === null || !('ResizeObserver' in this.#window)) {
+                // Верхний край сняли: шапка встаёт под верх окна
+                this.place();
                 return;
             }
             // Верхний край меняет высоту на сжатии, и не всякая такая смена приходит отрисовкой
