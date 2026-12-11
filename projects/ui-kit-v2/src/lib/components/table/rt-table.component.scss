@@ -234,13 +234,12 @@
             .rt-table__filter-row {
                 position: relative;
                 z-index: 2;
-                transform: translateY(var(--rt-table-head-shift, 0));
+                top: var(--rt-table-head-shift, 0);
 
                 @supports (animation-timeline: scroll()) {
                     animation: rt-table-head-stick linear both;
                     animation-range: var(--rt-table-head-from, 0) var(--rt-table-head-to, 0);
                     animation-timeline: scroll(root block);
-                    transform: none;
                 }
             }
 
@@ -481,11 +480,11 @@
     /* Строки липкой шапки едут вслед за прокруткой документа от начала участка до его конца. */
     @keyframes rt-table-head-stick {
         from {
-            transform: translateY(var(--rt-table-head-from-shift, 0));
+            top: var(--rt-table-head-from-shift, 0);
         }
 
         to {
-            transform: translateY(var(--rt-table-head-to-shift, 0));
+            top: var(--rt-table-head-to-shift, 0);
         }
     }
 }

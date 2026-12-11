@@ -33,8 +33,10 @@ describe('липкая шапка таблицы', (): void => {
         expect(css).toContain(`${SCOPE} .rt-table__filter-row`);
         expect(row).toContain('position: relative');
         expect(row).toContain('z-index: 2');
-        expect(row).toContain('translateY(var(--rt-table-head-shift, 0))');
+        expect(row).toContain('top: var(--rt-table-head-shift, 0)');
+        expect(row).not.toContain('transform');
         expect(css).toContain('animation-timeline: scroll(root block)');
+        expect(css).toMatch(/@keyframes rt-table-head-stick\s*\{\s*from\s*\{\s*top: var\(--rt-table-head-from-shift, 0\)/);
         expect(css).toContain('animation-range: var(--rt-table-head-from, 0) var(--rt-table-head-to, 0)');
         expect(css).toContain('@keyframes rt-table-head-stick');
     });

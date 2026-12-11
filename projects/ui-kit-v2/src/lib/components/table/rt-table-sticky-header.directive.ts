@@ -135,9 +135,8 @@ export class RtTableStickyHeaderDirective {
         }
 
         const stickTop: number = this.#stickTop();
-        // Место строки в раскладке — её рамка без нынешнего сдвига: его ставит анимация, своей записи нет
-        const transform: string = this.#window.getComputedStyle(header).transform;
-        const shifted: number = !transform || transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m42;
+        // Место строки в раскладке — её рамка без нынешнего сдвига: сдвиг стоит в `top`, его ставит анимация
+        const shifted: number = Number.parseFloat(this.#window.getComputedStyle(header).top) || 0;
         const naturalTop: number = header.getBoundingClientRect().top - shifted;
         const tableBottom: number = this.#host.getBoundingClientRect().bottom;
         // Строка отборов едет вместе с шапкой: последней строки не должна переходить ни одна из них

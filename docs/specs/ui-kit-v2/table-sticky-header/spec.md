@@ -127,9 +127,14 @@ when its value changes by a tenth of a pixel.
 
 ## Decisions
 
-- **The kit moves the header rows by a transform, not by `position: sticky`.** The table lies in a
-  wrapper that scrolls sideways, and a sticky header clings to that wrapper and never sees the window.
+- **The kit moves the header rows by their `top` offset, not by `position: sticky`.** The table lies in
+  a wrapper that scrolls sideways, and a sticky header clings to that wrapper and never sees the window.
   Rejected: CSS stickiness — it does not work inside the side scroll.
+- **The scroll animation moves `top`, not `transform`.** Safari on the iPhone runs a scroll-bound
+  `transform` on its compositor with the progress off by the screen's top inset: the script read the
+  header under the strip while the screen showed it about 40 points lower, with rows above it. A `top`
+  animation is computed with the page, and the header is drawn where the range puts it. Rejected:
+  `transform`, which a compositor may run on a scroll position of its own.
 - **The sticky header is a directive on the table, not inputs of `rt-table`.** The table component is
   at the line limit of the tree, and the behaviour is one an application turns on. Rejected: two
   inputs of the component, which would push it past the limit.
