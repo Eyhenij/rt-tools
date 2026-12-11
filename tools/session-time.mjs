@@ -39,12 +39,11 @@
  * the order of the arguments changes nothing. A journal that cannot be read, or none at all, or no time
  * in the period is refused with the code 1: an empty table reads as «no time was spent».
  */
-import { createReadStream, existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 
 import { callOfRecord, costReport, refusedMenu } from './session-cost.mjs';
+import { copyJournals, ownJournals } from './session-journals.mjs';
 import { CATEGORIES, OWNER, activeOf, eventOf, gapsOf, measure, reportOf } from './session-time-model.mjs';
 import { deliveriesOf, deliveryLines, rulesLines, rulesOf } from './session-time-rules.mjs';
 import { LACKS, STEPS, endsOf, noteEnds, stepsOf, stepsReport } from './session-time-steps.mjs';
@@ -92,54 +91,6 @@ function parseArgs(argv) {
     if (args.branches?.length === 0) fail('unknown or incomplete argument --branches');
     if (args.since && args.until && args.since > args.until) fail(`the period ends before it begins: ${args.since} — ${args.until}`);
     return args;
-}
-
-/** The directory of the journals of the working copy: the client names it after the path. */
-function ownJournals() {
-    return journalsIn([process.cwd().replace(/[^a-zA-Z0-9]/g, '-')]);
-}
-
-/**
- * The journals of every copy of the tree and of their subagents. The client names the directory of a
- * copy after its path; the copies of one tree are its clones `<name>-<N>` beside it and the working trees
- * under `.claude/worktrees` of both, so the root of the name is the path of this copy without either.
- * A subagent writes a journal of its own under the session, its role in the file `.meta.json` beside it.
- */
-function copyJournals() {
-    const root = join(homedir(), '.claude', 'projects');
-    const own = process.cwd().replace(/[^a-zA-Z0-9]/g, '-');
-    const base = own.replace(/--claude-worktrees-.*$/, '').replace(/-\d+$/, '');
-    const copy = new RegExp(`^${base}(-\\d+)?(--claude-worktrees-.+)?$`);
-    return journalsIn(existsSync(root) ? readdirSync(root).filter((name) => copy.test(name)) : []);
-}
-
-/** The journals of the sessions in these directories of the client, and of their subagents with the role of each. */
-function journalsIn(dirs) {
-    const root = join(homedir(), '.claude', 'projects');
-    const main = [];
-    const subagents = [];
-    const held = dirs.filter((dir) => existsSync(join(root, dir)));
-    for (const dir of held) {
-        for (const name of readdirSync(join(root, dir))) {
-            const path = join(root, dir, name);
-            if (name.endsWith('.jsonl')) main.push(path);
-            const side = join(path, 'subagents');
-            if (!existsSync(side) || !statSync(side).isDirectory()) continue;
-            for (const file of readdirSync(side).filter((entry) => entry.endsWith('.jsonl'))) {
-                subagents.push({ file: join(side, file), role: roleOf(join(side, file.replace(/\.jsonl$/, '.meta.json'))) });
-            }
-        }
-    }
-    return { main, subagents, dirs: held.length };
-}
-
-/** The role a subagent was launched as; a journal without its meta is of an unknown role. */
-function roleOf(meta) {
-    try {
-        return JSON.parse(readFileSync(meta, 'utf8')).agentType || 'неизвестна';
-    } catch {
-        return 'неизвестна';
-    }
 }
 
 /** The journals from the longest to the shortest; the name settles a tie. */
@@ -380,13 +331,13 @@ async function costOfPeriod({ stepped: { rows: full, singles, left }, store, sub
     const asks = [...store.asks, ...menus.map(([, call]) => ({ branch: call.branch ?? '—', to: call.done }))];
     const owner = asks.filter((ask) => ask.to >= from && ask.to <= to);
     const journals = files.length + subagents.length;
-    const { perBranch, ...report } = costReport({ calls: answers, from, to, rows: full, off, owner, journals, copies: copies.dirs });
+    const report = costReport({ calls: answers, from, to, rows: full, off, owner, journals, copies: copies.dirs });
     if (!branches) return report;
     // The money and the messages of the owner of every named task: the mean is what the milestone of an epic is judged by.
     const sumOf = (own, pick) => own.reduce((a, [, b]) => a + pick(b), 0);
     const tally = (own) => ({ total: Math.round(sumOf(own, (b) => b.total) * 100) / 100, owner: sumOf(own, (b) => b.owner) });
     const tasks = Object.fromEntries(
-        branches.map((key) => [key, tally(Object.entries(perBranch).filter(([branch]) => isOf(branch, key)))])
+        branches.map((key) => [key, tally(Object.entries(report.perBranch).filter(([branch]) => isOf(branch, key)))])
     );
     const mean = (pick) => Math.round((Object.values(tasks).reduce((a, task) => a + pick(task), 0) / branches.length) * 100) / 100;
     return { ...report, tasks, mean: { total: mean((task) => task.total), owner: mean((task) => task.owner) } };
