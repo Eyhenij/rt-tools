@@ -107,8 +107,9 @@ node dist/agent-kit/bin/agent-kit.js cost --json
 
 # The entry against its limit, 8000 characters: the limit and the accepted weight of every part lie in
 # `tools/entry-threshold.json`, and a step of the push set is red over the limit or where the entry is not
-# counted. The weights add up to the limit, so that a red one always names a part; the start has the
-# reserve, as its text changes with the work. A part accepted as grown is written by hand
+# counted. The weights add up to the limit, so that a red one names the part that grew; the start has the
+# reserve, as its text changes with the work. A part accepted as grown is written by hand, and another
+# one gives as much
 node tools/check-entry.mjs
 
 # Raise the applications on one's own machine. The database is needed only by the receiver;

@@ -179,7 +179,6 @@ Not applicable: the command counts one tree — the one from whose root it was c
 ## History of changes
 
 - 2026-12-10 — an entry over the limit of a file stops the push (RT-4155, epic RT-4152).
-
 - 2026-12-09 — the cost of the entry counts `CLAUDE.md`, the list by `skillOverrides`, the roles, the
   commands and every start hook as the host runs it; `Q-3` is closed (RT-4115, epic RT-4054).
 

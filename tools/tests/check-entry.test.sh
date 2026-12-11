@@ -57,11 +57,13 @@ package '{"entry":{"chars":"100","parts":{"start":1}}}'
 uncounted 'a text for the number'
 package '{"entry":{"chars":100}}'
 uncounted 'an answer without the parts'
+package '{"entry":{"chars":100,"parts":null}}'
+uncounted 'an answer with null for the parts'
 printf 'console.error("цену посчитать не на чем"); process.exit(1);\n' > "$BIN"
 report 'SC-AK-2737 — a refusal is told in its own words' "$(check)" '1:check-entry: the entry is not counted: цену посчитать не на чем'
 entry 100 10 20 30 40
-printf 'process.exit(1);\n' >> "$BIN"
-uncounted 'a refusal after an answer'
+printf 'process.exit(2);\n' >> "$BIN"
+uncounted 'a refusal with another code after an answer'
 rm "$BIN"
 report 'SC-AK-2737 — a package that is not built names the command' "$(check)" \
     '1:check-entry: the entry is not counted: the package is not built — pnpm run build:agent-kit'
@@ -85,8 +87,12 @@ limit '{"limit":8000}'
 unread 'no parts'
 limit '{"limit":8000,"parts":{}}'
 unread 'empty parts'
-limit '{"limit":8000,"parts":{"start":"many"}}'
-unread 'a part that is no number'
+limit '{"limit":8000,"parts":{"claudeMd":10,"rules":20,"start":"many"}}'
+unread 'one part that is no number'
+limit '{"limit":8000,"parts":{"start":1.5}}'
+unread 'a part that is a fraction'
+limit '{"limit":8000,"parts":null}'
+unread 'null for the parts'
 limit 'не JSON'
 unread 'a file that is not JSON'
 limit 'null'
