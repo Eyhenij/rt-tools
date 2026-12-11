@@ -150,4 +150,16 @@ report 'SC-AK-2399 — передача у потолка хука с карто
 has 'SC-AK-2352 — карта сверх остатка потолка дана путём' "$(out_of)" 'read it whole — .claude/rt-kit/defaults/turn-map.md'
 cp "$DEFAULTS/turn-map.md" "$MAP"
 
+# Карта держит потолок дерева `RT_START_MAP`, если он ниже остатка потолка хука.
+printf '# Передача\n\nПрошлый заход встал на пробе.\n' > "$HANDOFF"
+MAP_PATH='read it whole — .claude/rt-kit/defaults/turn-map.md'
+ZERO_OUT="$(RT_START_MAP=0 out_of)"
+has 'SC-AK-2576 — RT_START_MAP=0 даёт карту путём' "$ZERO_OUT" "$MAP_PATH"
+has 'SC-AK-2576 — при нуле текста карты в старте нет' "$ZERO_OUT" 'States and mandatory actions' 'нет'
+has 'SC-AK-2576 — передача при нуле карты приходит' "$ZERO_OUT" 'Прошлый заход встал на пробе'
+has 'SC-AK-2577 — число меньше карты даёт её путём' "$(RT_START_MAP=500 out_of)" "$MAP_PATH"
+has 'SC-AK-2577 — число больше карты оставляет её текстом' "$(RT_START_MAP=20000 out_of)" 'States and mandatory actions'
+has 'SC-AK-2578 — пустое значение — как без переменной' "$(RT_START_MAP='' out_of)" 'States and mandatory actions'
+has 'SC-AK-2578 — нечисловое значение — как без переменной' "$(RT_START_MAP=abc out_of)" 'States and mandatory actions'
+
 suite_result "хук входа в заход"

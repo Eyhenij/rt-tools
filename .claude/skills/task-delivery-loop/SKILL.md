@@ -20,8 +20,8 @@ Tree rule under `work-conduct`, over `task-flow`. Cold part, steps whole: `pitfa
 
 ## How the law applies here
 
-- **The skill is loaded as the first action of work on a task.** Before `task:new`, the epic, the
-  branch; then `task-flow`.
+- **On a task branch the skill comes by itself; on the main one it is loaded before `task:new`.**
+  Before the epic and the branch too; then `task-flow`.
 - **Every task goes through the loop.** Texts, configs, hooks and an epic's first task too.
 - **The path of a change is named by the command, not by the executor.** `tools/review-path.mjs`: up
   to 150 lines of code without its signs — the light path, anything else — the full one. `--plan`
@@ -53,9 +53,9 @@ Tree rule under `work-conduct`, over `task-flow`. Cold part, steps whole: `pitfa
   of the round and the take-apart commit, then the push. Its `qa-engineer` reads the diff by the whole
   command `node tools/task-flow-script.mjs plan-diff-read`, nothing after it but `--part N` once per part,
   and it is read anew after a commit that moves the code or a revision line. The code is the branch
-  outside the task folder and the archive, a merge of the base included. The answer ends with
-  `PLAN-DIFF <D> <H> match` and, where the plan names a cause, holds `Cause removed: <how> — <proof>`,
-  or the set is refused.
+  outside the task folder and the archive, a merge of the base included. The code 102 of the set waits
+  for the answer. It ends with `PLAN-DIFF <D> <H> match` and, where the plan names a cause, holds
+  `Cause removed: <how> — <proof>`, or the set is refused.
 - **The set waits for the round** where a change of look waits for the owner and where a light plan
   has a full diff. With no round two it runs after the fixes of the first and the answer on the look.
 - **Unattended work keeps the loop and the night rule both.** By `autonomous-work` the owner's

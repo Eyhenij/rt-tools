@@ -2,8 +2,8 @@
 # The scenarios of the auth stand freshness: the end-to-end suite raises the auth stand a second time
 # unless the stand is current. Keycloak reads its theme only at start, so a stand that started before
 # the theme archive was written is raised again; so is a stand of another tree, one with an edited
-# composition or realm file, and one with other counter numbers, another admin port or other Google
-# keys of the realm.
+# composition or realm file, and one with other counter numbers, other settings of the support chat,
+# another admin port or other Google keys of the realm.
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 echo "the freshness of the auth stand for the end-to-end suite"
@@ -20,8 +20,8 @@ reason_with() {
             archiveWrittenAt: 1000,
             theme: { digest: 'aa', raised: 'aa' },
             standFilesWrittenAt: 900,
-            env: { COUNTERS_BY_REALM: '', E2E_ADMIN_PORT: '4310', RT_GOOGLE_ENABLED: 'false', RT_GOOGLE_CLIENT_ID: 'not-set', RT_GOOGLE_CLIENT_SECRET: 'not-set' },
-            running: { COUNTERS_BY_REALM: '', E2E_ADMIN_PORT: '4310', RT_GOOGLE_ENABLED: 'false', RT_GOOGLE_CLIENT_ID: 'not-set', RT_GOOGLE_CLIENT_SECRET: 'not-set' },
+            env: { COUNTERS_BY_REALM: '', SUPPORT_API_BY_REALM: '', SUPPORT_CAPTCHA_BY_REALM: '', E2E_ADMIN_PORT: '4310', RT_GOOGLE_ENABLED: 'false', RT_GOOGLE_CLIENT_ID: 'not-set', RT_GOOGLE_CLIENT_SECRET: 'not-set' },
+            running: { COUNTERS_BY_REALM: '', SUPPORT_API_BY_REALM: '', SUPPORT_CAPTCHA_BY_REALM: '', E2E_ADMIN_PORT: '4310', RT_GOOGLE_ENABLED: 'false', RT_GOOGLE_CLIENT_ID: 'not-set', RT_GOOGLE_CLIENT_SECRET: 'not-set' },
             keycloak: { health: 'healthy', startedAt: 20000, themeSource: '/tree/dist/auth-keycloak-theme/rt-auth-keycloak-theme.jar' },
             config: { exitCode: 0, finishedAt: 21000 },
         };
@@ -49,6 +49,8 @@ report "a composition edited after the start is raised" "$(reason_with standFile
 report "a failed realm import is raised" "$(reason_with config.exitCode 1)" "the realm file was not applied after its last edit"
 report "a realm file edited after the import is raised" "$(reason_with config.finishedAt 800)" "the realm file was not applied after its last edit"
 report "other counter numbers are raised" "$(reason_with env.COUNTERS_BY_REALM '"rt=G-OTHER1:"')" "COUNTERS_BY_REALM differs from the running stand"
+report "another support service is raised" "$(reason_with env.SUPPORT_API_BY_REALM '"rt=https://support.example.com"')" "SUPPORT_API_BY_REALM differs from the running stand"
+report "another key of the robot check is raised" "$(reason_with env.SUPPORT_CAPTCHA_BY_REALM '"rt=key"')" "SUPPORT_CAPTCHA_BY_REALM differs from the running stand"
 report "another admin port is raised" "$(reason_with env.E2E_ADMIN_PORT '"4377"')" "E2E_ADMIN_PORT differs from the running stand"
 report "other Google keys of the realm are raised" "$(reason_with env.RT_GOOGLE_CLIENT_ID '"client-2"')" "RT_GOOGLE_CLIENT_ID differs from the running stand"
 

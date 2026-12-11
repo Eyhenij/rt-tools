@@ -1,6 +1,6 @@
 ---
 name: shame
-description: Names the executor's own failures already paid for on the kind of step about to be taken, with the price of each. Reads the incident analyses and the archive, edits nothing. Use before a step, not after it.
+description: Names the executor's paid failures on this kind of step. Use before the step, not after it.
 tools: Read, Grep, Glob, Bash
 ---
 

@@ -1,4 +1,4 @@
-# rt-kit v0.50.0 · checks/decision-table.json · b23955566e29 · правится надстройкой, не здесь
+# rt-kit v0.51.0 · checks/decision-table.json · d6c7cae79379 · правится надстройкой, не здесь
 {
     "night": {
         "ask": "BLOCKED: the night runs by the morning list {list}, and nobody answers a question window before morning, so this question is a refusal. The requests of the window below do not apply at night: nobody can allow or confirm the call, and no line of bypass lifts this refusal. The lawful move: take a way that needs no word of the owner; with none, postpone the task — its line in {list} names this call and what it waits for — and take the next work. The window said:",
@@ -1005,6 +1005,12 @@
             "kind": "helper",
             "reason": "hooks into SessionStart and adds context or a record; it refuses nothing",
             "event": "SessionStart"
+        },
+        {
+            "file": "step-rules.sh",
+            "kind": "helper",
+            "reason": "hooks into PostToolUse and adds context or a record; it refuses nothing",
+            "event": "PostToolUse"
         },
         {
             "file": "task-context-load.sh",

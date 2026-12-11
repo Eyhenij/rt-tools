@@ -56,6 +56,10 @@ silent.
 - **A task branch with code is pushed only after `qa-engineer` checked the result against the plan.**
   The role reads every part of `plan-diff-read` and ends with `PLAN-DIFF <D> <H> match`; a new commit
   changes `D` and asks the check again.
+- **A push that lacks the answer of the role alone is refused with a code of its own.** The code is 8
+  while no answer that counts judged this diff: none, a reading still going, an answer about a former
+  diff or plan, a part left unread, a reading that is not bare. A found edit, a cause not named as removed
+  and any other refusal beside it give 1. The run ahead of the push goes on past the 8.
 
 ## What is out of scope
 
@@ -68,7 +72,7 @@ silent.
 ## Contract
 
 `node tools/task-flow-script.mjs plan-drift-call [--branch <name>] [--push]` prints one JSON object with
-`refuse`, `text` and `outside`; `plan-diff-read [--part N]` prints the plan and the diff for
+`refuse`, `text` and `outside`, with `--push` the text alone and the code 0, 1 or 8; `plan-diff-read [--part N]` prints the plan and the diff for
 `qa-engineer`.
 
 ### Refusal codes
@@ -113,6 +117,8 @@ Every file of the branch is judged by itself.
 
 ## History of changes
 
+- 2026-12-10 — RT-4141: the 8 covers every reading of the role that does not count, each with its own text.
+- 2026-12-10 — RT-4128: a push that lacks the answer of the role alone ends with 8.
 - 2026-12-07 — RT-3961: a file outside the history is no file of the branch; the refusal names the form of
   the line «Файл добавлен» and the window only where the mark does not hold; a repeated stop is released.
 - 2026-12-07 — RT-3997: a merged task is judged by the last version of its plan; a merge of the main

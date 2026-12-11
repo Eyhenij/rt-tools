@@ -1,6 +1,6 @@
 ---
 name: goal-critic
-description: Compares the result with the owner's words and tries to prove the goal is not met. Takes neither the plan nor the session's account of the work as evidence. Use on a plan before its first stage, before a PR opens and before work is reported as done.
+description: Tries to prove the goal is unmet by the owner's words. Use on a plan, before a PR, before done.
 tools: Read, Grep, Glob, Bash
 ---
 

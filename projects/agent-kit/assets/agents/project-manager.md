@@ -1,6 +1,6 @@
 ---
 name: project-manager
-description: Splits a task into steps with boundaries and risks, accepts the result against the original request, prepares tasks for the work queue and checks the work against the tree's rules. Use before a large edit and after it, not for one-line changes.
+description: Splits a task into steps and risks, accepts the result. Use before and after a large edit.
 tools: Read, Grep, Glob, Bash, Write, Edit
 ---
 

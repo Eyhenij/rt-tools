@@ -4,7 +4,7 @@ kind: rule
 law: delivery
 description: Rule under the delivery law for a tree on GitHub — the commit and the set before a push. Load for a commit and a push. Pattern git-workflow-commit.
 ---
-<!-- rt-kit v0.50.0 · rules/git-workflow-push.github.md · 95eebd35b8e0 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.51.0 · rules/git-workflow-push.github.md · 95eebd35b8e0 · правится надстройкой, не здесь -->
 
 # Delivery — the commit and the push set
 

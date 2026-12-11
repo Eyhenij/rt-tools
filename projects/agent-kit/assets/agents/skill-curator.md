@@ -1,6 +1,6 @@
 ---
 name: skill-curator
-description: Reviews a closed task from the side of the laws, rules and patterns — what was loaded, what helped, what was missing — and brings ready-made wording for edits. Changes no files. Use after the task is done and checked.
+description: Reviews a closed task against the rules, drafts their edits. Use after the task is done.
 tools: Read, Grep, Glob, Bash, Skill
 ---
 

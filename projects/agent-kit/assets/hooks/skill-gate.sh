@@ -5,8 +5,7 @@
 #
 # A law and a rule nobody opens do not act. A reminder in the prompt helps right up to the first
 # rush, so the requirement is held by a hook: an edit is refused ONCE per session for each area,
-# and after the rule is loaded the same area passes silently — there are no repeats, and it costs
-# almost nothing.
+# and after the rule is loaded the same area passes silently, at almost no cost.
 #
 # One thing does cancel the mark, and on purpose: compaction or clearing of the session window.
 # `hooks/skill-gate-rearm.sh` removes the record then, and every area asks for its rule once more.
@@ -41,7 +40,7 @@ input="$RT_HOOK_INPUT"
 
 sid="$(printf '%s' "$input" | jq -r '.session_id // "nosession"' 2>/dev/null)"
 tool="$(rt_hook_tool)"
-# Every call meets the start requirement first; past it only the tools of an area go on.
+# An edit meets the start requirement first; past it only the tools of an area go on.
 # shellcheck disable=SC1091
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/skill-gate-start.sh" 2>/dev/null
 command -v rt_gate_start >/dev/null 2>&1 && { rt_gate_start || ! rt_gate_area_tool "$tool"; } && exit 0
@@ -191,7 +190,8 @@ case "$kind" in
         ;;
 esac
 
-[ -z "$req" ] && exit 0
+[ -n "$req" ] || exit 0
+command -v rt_gate_start >/dev/null 2>&1 && rt_gate_start area && exit 0
 
 # The map may name several rules: the domain rule and the one that acts as a second layer. The
 # first unloaded one is demanded, not all at once: a refusal listing three rules reads as "load
