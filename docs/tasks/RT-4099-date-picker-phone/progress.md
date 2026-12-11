@@ -146,6 +146,12 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
   SC-UKV-2249, снимки — в SC-UKV-2250 и SC-UKV-2251, шторка даты — в SC-UKV-2252…2254 (коммит
   734c2f7e1). В таблице назначений папка `rt-tools` оставлена за эпиком по слову владельца
   «Ну ты работаеш над задачей для тебя этот эпик!!!!». Affected stage of the plan: нет.
+- `projects/ui-kit-v2/src/lib/components/date-picker/rt-date-picker-sheet.spec.ts` — отказ от номеров
+  SC-UKV-2246…2248 плана: главная заняла их под виджет чата, те же сценарии стоят в наборе под
+  SC-UKV-2252…2254. Affected stage of the plan: 2.
+- `projects/ui-kit-v2/src/lib/components/date-picker/panel/rt-date-panel.component.spec.ts` — отказ от
+  номеров SC-UKV-2246…2248 плана: главная заняла их под виджет чата, те же сценарии стоят в наборе
+  под SC-UKV-2252…2254. Affected stage of the plan: 3.
 - **Файл добавлен:** `docs/specs/ui-kit-v2/aside/phone-sheet/implementation.md` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
 - **Файл добавлен:** `docs/specs/ui-kit-v2/aside/phone-sheet/scenarios.md` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
 - **Файл добавлен:** `docs/specs/ui-kit-v2/aside/phone-sheet/spec.md` — пришёл слиянием ветки эпика с главной 11.12 (правки RT-4097, RT-4098 и главной). Affected stage of the plan: нет.
