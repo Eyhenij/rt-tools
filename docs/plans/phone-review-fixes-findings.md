@@ -89,3 +89,30 @@ repeated.
    pointed at a function older than the change. Low.
 9. **Commit scopes are the `scope-enum` list** — tree, `git-workflow-push` «This tree»: `rt:docs` is no
    scope. Low.
+
+## RT-4099 — the review of 11 December 2026
+
+1. **The plan template asks for folders in the footprint, and the drift check counts exact paths
+   only** — package, the plan template and the cold part of `task-flow-plan`: the footprint row names
+   library and application files by exact path, and a folder, a mask or a stub names nothing. Here 12
+   of 26 «Файл добавлен» lines were files under folders the plan named. Metric: such lines → 0. High.
+2. **A change of look does not name the snapshot references and CONTEXT.md in the plan** — tree,
+   `task-delivery-loop-run`: the footprint of a look change names `__snapshots__/<story>.png` and the
+   CONTEXT.md files by exact path. Here 10 lines. Metric: such lines → 0. Medium.
+3. **Revision lines are not gathered into one commit, and qa rereads the diff for each** — tree,
+   `task-delivery-loop`: every «Файл добавлен» line and replaced check goes into the commit of the
+   round's fixes. Here five rereadings. Metric: `plan-diff-read` runs per task, ≤ 2. Medium.
+4. **A step check that reads the progress fails before the PR when its proof line lands in the same
+   commit as the step mark** — package, the cold part of `task-flow-plan`: the record the check reads
+   is committed apart, before `step N`. Here the take-apart was reverted once. Metric: take-apart
+   reverts per task → 0. High.
+5. **The engine takes a role's answer only from a SubagentHandback call, which this host does not
+   make** — tree, `task-delivery-loop-run`: how the answer is recorded by a script until the package
+   is fixed; to the package: read the text answer as `hooks/role-calls.sh` already does. Whether the
+   script goes to `tools/` is the owner's decision. Third task in a row. Metric: set refusals for an
+   unseen answer → 0. High.
+6. **Showcase wrappers copied the field template's condition, and the date stood twice** — tree,
+   `rt-tools-storybook`: a wrapper repeating a consumer's markup copies its conditions; a condition
+   both need lives in the component. Metric: red wrapper snapshots in the set. Medium.
+7. **The spec typecheck was red** — no edit: the rule already asks for `lint typecheck test` at every
+   stage, and it was skipped.
