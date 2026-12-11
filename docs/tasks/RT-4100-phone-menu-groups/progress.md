@@ -4,10 +4,12 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `замысел-записан`
-- **Stage:** 1 of 3 — The mockup
-- **Done:** grill, plan read by three roles, plan approved by the owner («Одобряю план RT-4100»)
-- **Next step:** draw the opened section of the phone menu with two groups in Figma and show it to the owner
+- **State:** `задача-взята`
+- **Stage:** 1 of 3 — The mockup, done
+- **Done:** mockup approved («одобряю макет»); the owner widened the work to the section panel of the rail
+  and set the title look, so the plan is revised (9668d13b9) and its first approval no longer holds; the
+  roles read the revised plan with no blocker
+- **Next step:** the owner approves the revised plan, then the specs SC-UKV-2255…2257
 - **PR:** not open yet
 
 ## Steps
