@@ -5,10 +5,9 @@
 Rewritten by every session, not appended to.
 
 - **State:** `этап-идёт`
-- **Stage:** 2 of 3 — The menu and the panel
-- **Done:** mockup approved («одобряю макет»); the plan revised for the section panel of the rail and
-  approved again («Одобряю план RT-4100», fingerprint 7547fe67c611)
-- **Next step:** the code of the phone menu: the opened section by id, the group node, the group icon
+- **Stage:** 3 of 3 — The texts, the showcase and the live check
+- **Done:** code, specs and stories; match 92 of 92; the showcase approved («Одобряю витрину»)
+- **Next step:** the review round over the branch diff
 - **PR:** not open yet
 
 ## Steps
@@ -22,8 +21,8 @@ Rewritten by every session, not appended to.
 - [x] 2.4 Let the panel of the rail draw the group icon in the title with the look of the frame
 - [x] 3.1 Write SC-UKV-2255…SC-UKV-2257 and the rules into the spec of the vertical header, bind them in its implementation table and say in `CONTEXT.md` of the header that the phone menu opens on the current section with focus on «Назад» and the group titles of the vertical menu carry the icon
 - [x] 3.2 Give «Брони» of the story data a second group with new exact routes, every group of «Брони» and «Финансы» an icon, let `PhoneMenu` and `PhoneMenuDisabled` reach the sections through «Назад» and `PhoneMenuNested` show the section the current page opens, with no play pressing the row «Брони»
-- [>] 3.3 Measure `PhoneMenuNested` at the width 375 and `PanelOpen` against the frames, retake the ten snapshots of the phone menu and the panel, show the stories to the owner and record the match and the showcase approval
-- [ ] 3.4 Record the burger of `PhoneMenuNested` in Safari on the iPhone simulator and write a line «кадры меню: …» naming the opened section «Брони», the file of the recording and its times into the progress
+- [x] 3.3 Measure `PhoneMenuNested` at the width 375 and `PanelOpen` against the frames, retake the ten snapshots of the phone menu and the panel, show the stories to the owner and record the match and the showcase approval
+- [>] 3.4 Record the burger of `PhoneMenuNested` in Safari on the iPhone simulator and write a line «кадры меню: …» naming the opened section «Брони», the file of the recording and its times into the progress
 
 ## Decisions along the way
 
@@ -45,3 +44,8 @@ Rewritten by every session, not appended to.
 
 - RT-4099 handed over (PR #4166), RT-4100 taken: grill with two answers of the owner, plan read by three
   roles twice, approved.
+- Stages 2 and 3: phone menu spec 16 passed, rail spec 14 passed; match with frames 9224:15744 and
+  7717:13866 — 92 of 92 numbers; ten references retaken through the image gate, only the planned ten
+  changed. Live check in Safari on the iPhone 18 Pro simulator — кадры меню: открыт раздел «Брони» с
+  группами «Заезды» и «Оплата» на 0:05, «Назад» ведёт к разделам на 0:10, запись
+  `/private/tmp/claude-501/s/057979797499/scratchpad/rec/phone-menu-4100.mov`, 14 с, начало 10:30:02.
