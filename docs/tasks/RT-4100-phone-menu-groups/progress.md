@@ -1,0 +1,38 @@
+# Progress
+
+## Where we stand
+
+Rewritten by every session, not appended to.
+
+- **State:** `замысел-записан`
+- **Stage:** 1 of 3 — The mockup
+- **Done:** grill, plan read by three roles, plan approved by the owner («Одобряю план RT-4100»)
+- **Next step:** draw the opened section of the phone menu with two groups in Figma and show it to the owner
+- **PR:** not open yet
+
+## Steps
+
+- `[x]` done · `[>]` going on right now · `[ ]` not begun
+
+- [>] 1.1 Draw the opened section of the phone menu at the width 375 with two groups whose titles carry the icon, with the numbers of the group title and the group gap of the mobile menu, in the Figma file of the second kit, measure it and record the owner's approval with the frame link in the approvals of the task
+- [ ] 2.1 Write the specs SC-UKV-2255 and SC-UKV-2256: a group title draws the group icon and the label, a group without an icon draws the label alone, each group is its own node; the menu opens on the first current section with a panel and marks its current link, «Назад» returns to the sections, a new `Set` with the same current section after «Назад» keeps the sections, a new current section opens it, two current sections with a panel open the first, a current section without a panel and no current section open the sections
+- [ ] 2.2 Let `RtPagePhoneMenuComponent` start the opened section from the id of the current section with a panel, wrap each group in its node and draw the group icon in the title with the numbers of the mobile menu, matching the frame
+- [ ] 3.1 Write SC-UKV-2255 and SC-UKV-2256 and the rules into the spec of the vertical header, bind them in its implementation table and say in `CONTEXT.md` of the header that the phone menu opens on the current section with focus on «Назад»
+- [ ] 3.2 Give «Брони» of the story data a second group and every group of it an icon, let `PhoneMenu` and `PhoneMenuDisabled` reach the sections through «Назад» and `PhoneMenuNested` show the section the current page opens, with no play pressing the row «Брони»
+- [ ] 3.3 Measure `PhoneMenuNested` at the width 375 against the frame, retake the six snapshots of the phone menu, show the stories to the owner and record the match and the showcase approval
+- [ ] 3.4 Record the burger of `PhoneMenuNested` in Safari on the iPhone simulator and write a line «кадры меню: …» naming the opened section «Брони», the file of the recording and its times into the progress
+
+## Decisions along the way
+
+- **The minor findings of the plan reading are kept in the work, not in the plan** — qa, strategist and
+  critic named them with no blocker: the stories press `phone-menu-back`, the new routes of the second
+  group of «Брони» are exact and no prefix of another, a test that «Назад» is the first row of an opened
+  section, `node tools/check-specs.mjs` run at stage 3, and the PR names that the application gives its
+  groups an `icon`. Affected stages: 2, 3.
+
+## Sessions
+
+### 11.12.2026
+
+- RT-4099 handed over (PR #4166), RT-4100 taken: grill with two answers of the owner, plan read by three
+  roles twice, approved.
