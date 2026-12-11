@@ -38,7 +38,7 @@ and, after the reviewer's screenshot was shown:
 - The owner's standing word: kit edits are checked live in Safari on the iPhone simulator, not only
   in Chrome.
 
-**Cause:** the kit table has no header that stays under the page header while the page scrolls, so the application keeps its own header there and takes the `::after` of every header cell for the line under it, which erases the kit's pinned-column shadow in the header; the kit itself draws that shadow right — the measurement below, and the application directive's note «Снимается, когда липкая шапка появится в самом ките»
+**Cause:** the kit table has no header that stays under the page header while the page scrolls, so the application keeps its own header there and takes the `::after` of every header cell for the line under it, which erases the kit's pinned-column shadow in the header; the kit itself draws that shadow right — the owner's word «не хватает бордера и тени у ячейки в хедере! ну очевидно же!», the measurement below, and the application directive's note «Снимается, когда липкая шапка появится в самом ките»
 
 **Tasks of the grill:** 1
 
