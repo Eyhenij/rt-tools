@@ -181,11 +181,14 @@ describe('RtPagePhoneMenuComponent', (): void => {
         const fixture: ComponentFixture<RtPagePhoneMenuComponent> = setup(new Set<string>(['money']));
         document.body.appendChild(fixture.nativeElement as HTMLElement);
 
-        press(fixture, back(fixture) as HTMLElement);
-        await fixture.whenStable();
+        try {
+            press(fixture, back(fixture) as HTMLElement);
+            await fixture.whenStable();
 
-        expect(document.activeElement).toBe(rowOf(fixture, 'money'));
-        (fixture.nativeElement as HTMLElement).remove();
+            expect(document.activeElement).toBe(rowOf(fixture, 'money'));
+        } finally {
+            (fixture.nativeElement as HTMLElement).remove();
+        }
     });
 
     it('SC-UKV-2256 — a new set with the same current section after «Назад» keeps the sections', (): void => {

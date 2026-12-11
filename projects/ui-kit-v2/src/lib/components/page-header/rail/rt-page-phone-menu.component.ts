@@ -86,11 +86,15 @@ export class RtPagePhoneMenuComponent {
 
     /** «Назад» уходит со страницы вместе с разделом: фокус встаёт на строку раздела, из которого вышли. */
     protected back(): void {
-        const left: string | null = this.#openId();
+        const left: string = this.#openId() ?? '';
         this.#openId.set(null);
-        afterNextRender((): void => this.#host.nativeElement.querySelector<HTMLElement>(`[data-id="${left}"]`)?.focus(), {
-            injector: this.#injector,
-        });
+        afterNextRender(
+            (): void =>
+                Array.from(this.#host.nativeElement.querySelectorAll<HTMLElement>('[data-id]'))
+                    .find((row: HTMLElement): boolean => row.dataset['id'] === left)
+                    ?.focus(),
+            { injector: this.#injector }
+        );
     }
 
     protected onButton(entry: IRtPageHeaderView.Entry): void {

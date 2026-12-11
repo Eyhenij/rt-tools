@@ -89,6 +89,8 @@ const openPanel: TPlay = async ({ canvasElement }: { canvasElement: HTMLElement 
 const openPhoneSections: TPlay = async ({ canvasElement }: { canvasElement: HTMLElement }): Promise<void> => {
     await openStoryOverlay(canvasElement, { within: BURGER, wait: 200 });
     await openStoryOverlay(canvasElement, { within: '[qa-dataid="phone-menu-back"]', wait: 200 });
+    // Нажатие витрины не касание: фокус на строке раздела снимается, кадр без кольца.
+    (canvasElement.ownerDocument.activeElement as HTMLElement | null)?.blur();
 };
 
 export const Rail: TStory = { args: { bar: true } };

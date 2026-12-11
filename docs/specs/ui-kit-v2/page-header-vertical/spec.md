@@ -131,7 +131,8 @@ height from the table, so the vertical layout comes with a compact page header.
 - **The phone menu opens on the current section.** The first section with a panel whose item is
   current opens at once, «Back» first and the current item marked; with no such section the menu
   lists the sections. «Back» puts the focus on the row of the section it left. The same current
-  section after «Back» keeps the sections, and a new current section opens it. The groups of an opened section stand 32 apart.
+  section after «Back» keeps the sections, and a new current section opens it. The groups of an
+  opened section stand 32 apart.
 - **The phone menu takes the theme colours of the wide layout.** The list of sections is painted as
   the rail, and an opened section as the section panel.
 - **The filters button opens the bottom sheet with search and all filters.** A dot on the button
