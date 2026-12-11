@@ -32,9 +32,9 @@ Rewritten by every session, not appended to.
 - [x] 4.4 Add the sticky header rules to the stylesheet of the table
 - [x] 4.5 Run the snapshots of the table stories that exist, unchanged
 - [x] 5.1 Add the story `StickyHeader` in both looks and the dark theme with a page strip, a pinned column and enough rows to scroll, its play function measuring the `::after` of the pinned header cell, the computed `z-index` of the moved header row over the pinned body cell and the x of a header column line against the body line within 0.5 px, and take its snapshot
-- [>] 5.2 Measure `StickyHeader` at the width 375 against the frame in both looks and the dark theme, show the story to the owner and record the match and the showcase approval
-- [ ] 5.3 Record `StickyHeader` scrolled down and sideways in Safari on the iPhone simulator, with the application's rule over `:after` added and without it, into the scratchpad of the session (the recording goes to the owner as a file, not into the tree), and write a line «Кадры шапки:» with the colours of the pinned strip of the header and of the first row into the progress
-- [ ] 5.4 Write the text of the application's edit — the rule and the border to drop, the directive to drop, the kit attribute with the page strip to put, the `z-index` above 2 of the page strip — into the progress under «Текст для приложения»
+- [x] 5.2 Measure `StickyHeader` at the width 375 against the frame in both looks and the dark theme, show the story to the owner and record the match and the showcase approval
+- [x] 5.3 Record `StickyHeader` scrolled down and sideways in Safari on the iPhone simulator, with the application's rule over `:after` added and without it, into the scratchpad of the session (the recording goes to the owner as a file, not into the tree), and write a line «Кадры шапки:» with the colours of the pinned strip of the header and of the first row into the progress
+- [>] 5.4 Write the text of the application's edit — the rule and the border to drop, the directive to drop, the kit attribute with the page strip to put, the `z-index` above 2 of the page strip — into the progress under «Текст для приложения»
 - [ ] 5.5 Bind the rules of the agreement to the code, mark the covered scenarios, write the directive into the table overview and merge the agreement into the domain spec `docs/specs/ui-kit-v2/table-sticky-header/`, removing its directory under `proposed/`
 
 ## Decisions along the way
@@ -103,6 +103,28 @@ Rewritten by every session, not appended to.
 - **Кадры шапки:** Safari на iPhone, `StickyHeader` прокручена вниз под полосу и вбок на 120: тень края в липкой шапке `#dadada` в трёх точках от края, в первой белой строке под ней `#dadada` там же; шапка стоит на одну физическую точку правее строки (треть точки CSS, в допуске 0,5). С правилом приложения над `:after` тени в шапке нет, в строках есть — как на экране ревьюера. Кадры: `safari-stuck.png` и `safari-app-rule.png` в черновиках сессии.
 - **Цена:** —
 - **Отменено:** нет
+
+## Текст для приложения
+
+Правка приложения после выхода версии кита с липкой шапкой таблицы. Делает её владелец, кит её не вносит.
+
+1. **Убрать своё правило над шапкой таблицы.** В стилях страниц со своей липкой шапкой снять правило,
+   которое берёт `.cdk-header-cell:after` каждой ячейки шапки под линию снизу (`inset: auto 0 0`), и
+   строку, которая снимает у ячейки шапки нижнюю рамку. Это правило и стирает тень закреплённой колонки
+   в шапке.
+2. **Убрать свою директиву липкой шапки.** Директива приложения, которая двигает шапку таблицы по
+   прокрутке страницы и называет себя временной «пока липкая шапка не появится в самом ките», больше не
+   нужна: удалить её и её вызовы из шаблонов.
+3. **Поставить на таблицу атрибут кита.** На `rt-table` (или `table[rt-table]`) добавить
+   `rtTableStickyHeader` и во вход `rtTableStickyHeaderUnder` передать полосу страницы, под которой
+   шапка должна стоять: `<table rt-table rtTableStickyHeader [rtTableStickyHeaderUnder]="pageStrip" …>`,
+   где `#pageStrip` — ссылка на липкую полосу заголовка страницы. Без входа шапка встаёт под верх окна.
+   Директиву импортировать из `@rt-tools/ui-kit-v2` рядом с `RtTableComponent`.
+4. **Поднять полосу страницы над шапкой.** Сдвинутые строки шапки кит ставит на слой `z-index: 2`;
+   липкой полосе страницы нужен `z-index` выше 2 (например 3), иначе шапка таблицы ляжет поверх полосы
+   на тот 1 px, на который кит заводит её под полосу.
+5. **Проверить.** На телефоне прокрутить страницу вниз и таблицу вбок: шапка стоит под полосой, линии
+   колонок на месте, тень закреплённой колонки идёт через шапку так же, как через строки.
 
 ## Sessions
 
