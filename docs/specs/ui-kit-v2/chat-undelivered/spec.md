@@ -1,6 +1,6 @@
 # The undelivered status of a chat reply
 
-**Status:** in force · **Revision:** 2026-10-23 · **Scenario prefix:** `SC-UKV`
+**Status:** in force · **Revision:** 2026-12-11 · **Scenario prefix:** `SC-UKV`
 **Depends on:** none
 **Laws:** `frontend-application`, `verifiability`
 **Procedures:** none
@@ -34,6 +34,7 @@ write the reply down a second time.
 - **An undelivered reply draws a warning icon and a visible caption under its text.** The other statuses are icons with a text for a screen reader only; this one is read by the eye too, because the person has to act on it outside the chat.
 - **An undelivered reply has no retry button.** A retry would write the reply down a second time.
 - **The caption is a label of the kit, and the application overrides it like the other status labels.**
+- **A screen reader names the status of a reply by a word of the kit's labels.** The public pipe of the status still gives the key when it is asked without the labels.
 
 ## What is out of scope
 
@@ -91,3 +92,4 @@ Not applicable.
 ## History of changes
 
 - 2026-10-23 — created by the work about the undelivered status of a chat reply, task RT-2938.
+- 2026-12-11 — a screen reader hears the word of the status, not its key, task RT-4140.
