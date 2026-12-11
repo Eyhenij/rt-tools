@@ -38,7 +38,7 @@ and, after the reviewer's screenshot was shown:
 - The owner's standing word: kit edits are checked live in Safari on the iPhone simulator, not only
   in Chrome.
 
-**Cause:** the header cell of a pinned column of the kit table draws no edge shadow and border on a phone, while the body cells do — the owner's word «не хватает бордера и тени у ячейки в хедере! ну очевидно же!» on remark 20 of the reviewer's thread
+**Cause:** the kit table has no header that stays under the page header while the page scrolls, so the application keeps its own header there and takes the `::after` of every header cell for the line under it, which erases the kit's pinned-column shadow in the header; the kit itself draws that shadow right — the measurement below, and the application directive's note «Снимается, когда липкая шапка появится в самом ките»
 
 **Tasks of the grill:** 1
 
@@ -75,8 +75,20 @@ and, after the reviewer's screenshot was shown:
 - **The header cell of a pinned column keeps the same edge shadow and border as the body cells, in
   both looks of the kit, the sticky header included.** — the owner's word.
 - **The card RT-4102 is retitled to the table header.** — the money list is not the subject.
+- **The application's edit goes to the owner as text, not into the application.** — the owner's word
+  «то что нужно в приложении править дай мне текстом я разберусь». The text names the rule over
+  `.cdk-header-cell:after` and the cell's dropped bottom border to remove, the directive to remove, and
+  `stickyHeader` with the page strip as `stickyHeaderUnder` to pass. It stands in the section
+  «Оставшийся шаг» of the PR and in the reply to the owner when the PR opens.
+- **The result is proven on the kit story with the application's rule and without it, in Safari on the
+  iPhone simulator.** — with the rule the header loses the shadow, as on the reviewer's screen; with
+  `stickyHeader` and no rule the header keeps it.
+- **Point G of the epic is reworded from the money list to the table header.** — the epic's «список
+  сумм» was a wrong retelling of remark 20; the owner approves the rewording with the plan.
+- **The order of approvals is the kit's:** a Figma frame, the owner's approval, the code, the measured
+  story, the second approval.
 
 ## What is left unclear
 
-- None blocks the work: the offset under the page header is an input of the kit table; the
-  application passes its own page strip.
+- None blocks the work: `stickyHeaderUnder` defaults to `null`, the top of the window; the story shows
+  the sticky state scrolled under a page strip.
