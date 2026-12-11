@@ -346,7 +346,7 @@ A red run does not call a frame it did not reach an orphan
 
 Covered by `tools/tests/visual-gate.test.sh`.
 
-### SC-UKV-2250 — an edit of comments in a step script shoots nothing
+### SC-UKV-2260 — an edit of comments in a step script shoots nothing
 
 Given a branch edits a script of the snapshot step under `tools/visual/` or `tools/shot/`, and every changed
 line is a comment or blank
@@ -357,7 +357,7 @@ is everything, as before
 
 Covered by `tools/tests/affected-stories.test.sh`.
 
-### SC-UKV-2251 — a scenario does not see the base the runner gives its commands
+### SC-UKV-2261 — a scenario does not see the base the runner gives its commands
 
 Given the runner of the touched sets passes `RT_AFFECTED_BASE`, `RT_AFFECTED_HEAD` and `RT_SUITES_BASE` to
 the commands it starts

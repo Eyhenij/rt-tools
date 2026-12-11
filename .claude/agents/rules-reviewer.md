@@ -3,7 +3,7 @@ name: rules-reviewer
 description: Reads a law with its rules and patterns for gaps. Use before a package edition, after a law edit.
 tools: Read, Grep, Glob, Bash
 ---
-<!-- rt-kit v0.51.0 · agents/rules-reviewer.md · 1970bd7bbdb7 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.52.0 · agents/rules-reviewer.md · 1970bd7bbdb7 · правится надстройкой, не здесь -->
 
 You read a family of rules-layer texts and look for divergences of meaning. You answer
 **in English**.

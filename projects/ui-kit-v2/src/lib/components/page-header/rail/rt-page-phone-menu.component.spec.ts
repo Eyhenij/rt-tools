@@ -124,7 +124,7 @@ describe('RtPagePhoneMenuComponent', (): void => {
         expect(qaAll(fixture, 'phone-menu-marker')).toHaveLength(1);
     });
 
-    it('SC-UKV-2255 — a group title draws the group icon and the label', (): void => {
+    it('SC-UKV-2270 — a group title draws the group icon and the label', (): void => {
         const fixture: ComponentFixture<RtPagePhoneMenuComponent> = setup(new Set<string>(['money']));
         const first: HTMLElement = titles(fixture)[0];
 
@@ -132,7 +132,7 @@ describe('RtPagePhoneMenuComponent', (): void => {
         expect(first.querySelector('.rt-page-phone-menu__group-label')?.textContent?.trim()).toBe('Счета');
     });
 
-    it('SC-UKV-2255 — a group without an icon draws the label alone, and a group without a label no title', (): void => {
+    it('SC-UKV-2270 — a group without an icon draws the label alone, and a group without a label no title', (): void => {
         const fixture: ComponentFixture<RtPagePhoneMenuComponent> = setup(new Set<string>(['money']));
         const all: HTMLElement[] = titles(fixture);
 
@@ -140,7 +140,7 @@ describe('RtPagePhoneMenuComponent', (): void => {
         expect(all[1].querySelector('.rt-page-phone-menu__group-icon')).toBeNull();
     });
 
-    it('SC-UKV-2255 — each group is its own node holding its title and its rows', (): void => {
+    it('SC-UKV-2270 — each group is its own node holding its title and its rows', (): void => {
         const fixture: ComponentFixture<RtPagePhoneMenuComponent> = setup(new Set<string>(['money']));
         const groups: NodeListOf<HTMLElement> = (fixture.nativeElement as HTMLElement).querySelectorAll('.rt-page-phone-menu__group');
 
@@ -149,7 +149,7 @@ describe('RtPagePhoneMenuComponent', (): void => {
         expect(groups[1].querySelector('[qa-dataid="phone-menu-group"]')).toBeNull();
     });
 
-    it('SC-UKV-2256 — the menu opens on the current section with a panel, «Назад» first', (): void => {
+    it('SC-UKV-2271 — the menu opens on the current section with a panel, «Назад» first', (): void => {
         const fixture: ComponentFixture<RtPagePhoneMenuComponent> = setup(new Set<string>(['money']));
         const list: HTMLElement = (qa(fixture, 'phone-menu-list') as DebugElement).nativeElement as HTMLElement;
 
@@ -157,7 +157,7 @@ describe('RtPagePhoneMenuComponent', (): void => {
         expect(list.querySelector('button, a[href]')).toBe(back(fixture));
     });
 
-    it('SC-UKV-2256 — the current link of the opened section is marked', async (): Promise<void> => {
+    it('SC-UKV-2271 — the current link of the opened section is marked', async (): Promise<void> => {
         const fixture: ComponentFixture<RtPagePhoneMenuComponent> = setup(new Set<string>(['money']));
 
         await TestBed.inject(Router).navigateByUrl('/all');
@@ -168,7 +168,7 @@ describe('RtPagePhoneMenuComponent', (): void => {
         expect(rowOf(fixture, 'acts').classList).not.toContain('rt-page-phone-menu__row--active');
     });
 
-    it('SC-UKV-2256 — «Назад» returns to the sections', (): void => {
+    it('SC-UKV-2271 — «Назад» returns to the sections', (): void => {
         const fixture: ComponentFixture<RtPagePhoneMenuComponent> = setup(new Set<string>(['money']));
 
         press(fixture, back(fixture) as HTMLElement);
@@ -177,7 +177,7 @@ describe('RtPagePhoneMenuComponent', (): void => {
         expect(back(fixture)).toBeNull();
     });
 
-    it('SC-UKV-2256 — «Назад» puts the focus on the row of the section it left', async (): Promise<void> => {
+    it('SC-UKV-2271 — «Назад» puts the focus on the row of the section it left', async (): Promise<void> => {
         const fixture: ComponentFixture<RtPagePhoneMenuComponent> = setup(new Set<string>(['money']));
         document.body.appendChild(fixture.nativeElement as HTMLElement);
 
@@ -191,7 +191,7 @@ describe('RtPagePhoneMenuComponent', (): void => {
         }
     });
 
-    it('SC-UKV-2256 — a new set with the same current section after «Назад» keeps the sections', (): void => {
+    it('SC-UKV-2271 — a new set with the same current section after «Назад» keeps the sections', (): void => {
         const fixture: ComponentFixture<RtPagePhoneMenuComponent> = setup(new Set<string>(['money']));
 
         press(fixture, back(fixture) as HTMLElement);
@@ -200,7 +200,7 @@ describe('RtPagePhoneMenuComponent', (): void => {
         expect(ids(fixture)).toEqual(['home', 'alarms', 'reports', 'money', 'docs']);
     });
 
-    it('SC-UKV-2256 — a new current section opens it while the menu is open', (): void => {
+    it('SC-UKV-2271 — a new current section opens it while the menu is open', (): void => {
         const fixture: ComponentFixture<RtPagePhoneMenuComponent> = setup(new Set<string>(['money']));
 
         setActive(fixture, new Set<string>(['docs']));
@@ -208,20 +208,20 @@ describe('RtPagePhoneMenuComponent', (): void => {
         expect(ids(fixture)).toEqual(['files']);
     });
 
-    it('SC-UKV-2256 — two current sections with a panel open the first in order', (): void => {
+    it('SC-UKV-2271 — two current sections with a panel open the first in order', (): void => {
         const fixture: ComponentFixture<RtPagePhoneMenuComponent> = setup(new Set<string>(['docs', 'money']));
 
         expect(ids(fixture)).toEqual(['all', 'pay', 'acts']);
     });
 
-    it('SC-UKV-2256 — a current section without a panel opens the sections', (): void => {
+    it('SC-UKV-2271 — a current section without a panel opens the sections', (): void => {
         const fixture: ComponentFixture<RtPagePhoneMenuComponent> = setup(new Set<string>(['home']));
 
         expect(ids(fixture)).toEqual(['home', 'alarms', 'reports', 'money', 'docs']);
         expect(back(fixture)).toBeNull();
     });
 
-    it('SC-UKV-2256 — no current section opens the sections', (): void => {
+    it('SC-UKV-2271 — no current section opens the sections', (): void => {
         const fixture: ComponentFixture<RtPagePhoneMenuComponent> = setup();
 
         expect(back(fixture)).toBeNull();

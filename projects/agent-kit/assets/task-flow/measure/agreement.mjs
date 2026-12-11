@@ -5,15 +5,14 @@
  * `**Spec:**` with a path, `**Описание фичи:** не нужно — <reason>` and
  * `**Behaviour:** unchanged — <reason>`.
  */
-import { agreementLines, taskFolder } from './text.mjs';
+import { agreementLines } from './text.mjs';
 
-export function named({ git, tree }) {
+export function named({ git, tree, folder }) {
     return () => {
         const branch = git.branch();
         if (!branch) return false;
         for (const file of ['grill.md', 'plan.md']) {
-            const path = `${taskFolder(branch)}/${file}`;
-            const text = tree.read(path) ?? git.lastVersion(path);
+            const text = folder.current(branch, file);
             if (typeof text !== 'string') continue;
             const { paths, reasons } = agreementLines(text);
             if (reasons.length > 0) return true;

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.51.0 · checks/flow-model.mjs · e7db488eb94e · правится надстройкой, не здесь
+// rt-kit v0.52.0 · checks/flow-model.mjs · e7db488eb94e · правится надстройкой, не здесь
 /**
  * The model of the task flow description: what the parsed description means, checked against the
  * files it names, before any of them is run.

@@ -1,0 +1,93 @@
+@layer rt-kit.components {
+    /* Липкая шапка таблицы (`rtTableStickyHeader`) — второй лист компонента таблицы: лист таблицы у
+       предела длины, а вместе они перерастают бюджет листа компонента. Этот лист стоит после листа
+       таблицы, и его правила о тех же строках и ячейках идут позже. */
+
+    /* Участок и сдвиг пишет атрибут в стиль таблицы, и запись перебивает эти нули. Без записи шапка
+       стоит на месте. */
+    .rt-table--sticky-header {
+        --rt-table-head-shift: 0px;
+        --rt-table-head-from: 0px;
+        --rt-table-head-to: 0px;
+        --rt-table-head-from-shift: 0px;
+        --rt-table-head-to-shift: 0px;
+        --rt-table-head-cell-shadow:
+            inset 0 var(--rt-table-border-width) 0 var(--rt-color-border-subtle),
+            inset var(--rt-table-border-width) 0 0 var(--rt-color-border-subtle),
+            inset 0 calc(-1 * var(--rt-table-border-width)) 0 var(--rt-color-border-subtle);
+        --rt-table-head-first-cell-shadow:
+            inset 0 var(--rt-table-border-width) 0 var(--rt-color-border-subtle),
+            inset 0 calc(-1 * var(--rt-table-border-width)) 0 var(--rt-color-border-subtle);
+        --rt-table-filter-cell-shadow:
+            inset var(--rt-table-border-width) 0 0 var(--rt-color-border-subtle),
+            inset 0 calc(-1 * var(--rt-table-border-width)) 0 var(--rt-color-border-subtle);
+        --rt-table-filter-first-cell-shadow: inset 0 calc(-1 * var(--rt-table-border-width)) 0 var(--rt-color-border-subtle);
+    }
+
+    /* Строки шапки и отборов едут с прокруткой поверх строк и закреплённых ячеек (слой 1). Слитые линии
+       сетки при сдвиге остались бы на месте: ячейки шапки рисуют их внутренней тенью, а `::after` остаётся
+       тени закреплённой колонки. */
+    .rt-table--sticky-header:not(.rt-table--cards) {
+        .cdk-header-row,
+        .rt-table__filter-row {
+            position: relative;
+            z-index: 2;
+            transform: translateY(var(--rt-table-head-shift));
+
+            @supports (animation-timeline: scroll()) {
+                animation: rt-table-head-stick linear both;
+                animation-range: var(--rt-table-head-from) var(--rt-table-head-to);
+                animation-timeline: scroll(root block);
+                transform: none;
+            }
+        }
+
+        /* WebKit рисует `transform` по прокрутке в своём слое со своим положением прокрутки: шапка там
+           стоит ниже полосы. Ему сдвиг идёт в `top`, который считается вместе со страницей. */
+        &.rt-table--sticky-header-top .cdk-header-row,
+        &.rt-table--sticky-header-top .rt-table__filter-row {
+            top: var(--rt-table-head-shift);
+            animation-name: rt-table-head-stick-top;
+            transform: none;
+        }
+
+        .cdk-header-cell {
+            border: none;
+            box-shadow: var(--rt-table-head-cell-shadow);
+        }
+
+        .rt-table__filter-cell {
+            border: none;
+            box-shadow: var(--rt-table-filter-cell-shadow);
+        }
+
+        .cdk-header-cell:first-child {
+            box-shadow: var(--rt-table-head-first-cell-shadow);
+        }
+
+        .rt-table__filter-cell:first-child {
+            box-shadow: var(--rt-table-filter-first-cell-shadow);
+        }
+    }
+
+    /* Строки липкой шапки едут вслед за прокруткой документа от начала участка до его конца. */
+    @keyframes rt-table-head-stick {
+        from {
+            transform: translateY(var(--rt-table-head-from-shift));
+        }
+
+        to {
+            transform: translateY(var(--rt-table-head-to-shift));
+        }
+    }
+
+    @keyframes rt-table-head-stick-top {
+        from {
+            top: var(--rt-table-head-from-shift);
+        }
+
+        to {
+            top: var(--rt-table-head-to-shift);
+        }
+    }
+}

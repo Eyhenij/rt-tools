@@ -12,3 +12,4 @@ tree, or the tree holds what the spec is silent about.
 - **The hover background comes from its own property, and without it the kind's hover background applies.** — `projects/ui-kit-v2/src/lib/components/icon-button/rt-icon-button.component.scss:rt-icon-button-bg-hover` — scenario `SC-UKV-591`
 - **The sizes xs and 2xs draw buttons of 22 and 20 pixels with a 16 pixel icon.** — `projects/ui-kit-v2/src/lib/components/icon-button/rt-icon-button.component.ts:resolvedIconSize` — scenario `SC-UKV-592`
 - **Without the new properties and sizes the icon button and the header draw as before.** — `projects/ui-kit-v2/src/lib/components/header/rt-header.component.html:header-profile` — scenario `SC-UKV-593`
+- **An icon button with `hidden` on its tag is not drawn and takes no place.** — `projects/ui-kit-v2/src/lib/components/icon-button/rt-icon-button.component.scss:rt-icon-button` — scenario `SC-UKV-2257`

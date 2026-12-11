@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.51.0 · hooks/metric-marks.sh · 8f7a73610f30 · правится надстройкой, не здесь
+# rt-kit v0.52.0 · hooks/metric-marks.sh · 4a6aee48c78e · правится надстройкой, не здесь
 # Signs of content and of calls for the package metrics. NOT a guard: it has no `rt-hook:`
 # declaration and hooks into no agent event. The refusal record and the push set source it.
 #
@@ -15,7 +15,7 @@
 # A metric is side work, and a guard that fell over on it would stop the work for statistics.
 
 # The record itself: the push set runs in a git hook too, where nothing else has sourced it.
-. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/observe.sh" 2>/dev/null || true
+. "$(case ${BASH_SOURCE[0]} in (*/*) cd "${BASH_SOURCE[0]%/*}" ;; esac && pwd)/observe.sh" 2>/dev/null || true
 
 # How long a mark about a refusal or a run lives. It compares neighbours, and a month covers them.
 RT_MARKS_KEEP_DAYS=30
@@ -57,14 +57,19 @@ rt_sign_root() {
 # observations themselves stay out of it: a tree that does not ignore them would change its sign
 # with every refusal, and no repeat would ever be seen.
 #
+# A tree whose task folders live in the working copy keeps them out of the sign too: they never
+# enter the history, and the progress is written along the work.
+#
 #   rt_tree_sign <any directory of the copy>
 rt_tree_sign() {
-    local top
+    local top folders=':(exclude).claude/rt-kit/observations'
     top="$(git -C "$1" rev-parse --show-toplevel 2>/dev/null)" || return 0
+    command -v rt_flow_field >/dev/null 2>&1 && [ "$(CLAUDE_PROJECT_DIR="$top" rt_flow_field taskFolder history 2>/dev/null)" = workcopy ] \
+        && folders=":(exclude)${RT_TASKS_DIR:-docs/tasks}"
     {
         git -C "$top" rev-parse HEAD 2>/dev/null
         git -C "$top" diff HEAD 2>/dev/null
-        git -C "$top" ls-files -o --exclude-standard -- . ':(exclude).claude/rt-kit/observations' 2>/dev/null \
+        git -C "$top" ls-files -o --exclude-standard -- . ':(exclude).claude/rt-kit/observations' "$folders" 2>/dev/null \
             | while IFS= read -r file; do
                 printf '%s ' "$file"
                 cksum < "$top/$file" 2>/dev/null

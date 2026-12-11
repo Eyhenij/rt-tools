@@ -3,7 +3,7 @@
 //! dirty document, a laid-out file — is computed only when the hook has a row for it.
 
 use crate::decide_walk::js_string;
-use crate::js_regex::JsRegex;
+use crate::{js_regex::JsRegex, tree_profile};
 use serde_json::{Map, Value};
 use std::{cell::RefCell, collections::HashMap};
 
@@ -32,15 +32,16 @@ fn shell_classes(c: &str) -> Vec<&'static str> {
         let name = groups[1].clone().unwrap_or_default();
         let base = groups.get(2).cloned().flatten().unwrap_or_default();
         let rest = after_task_key(&name);
-        let task = rest.is_some();
+        // A task branch in either form of the tree profile: `RT-7-x` or `fix/RT-7`; the second has no tail.
+        let task = rest.is_some() || tree_profile::typed_key(&name).is_some();
         if rest.is_some_and(|r| r.chars().any(|ch| ch.is_ascii_uppercase())) { out.push("branch_create_bad_name"); }
         if task && !base.starts_with("origin/") { out.push("branch_create_stale_base"); }
         if !task { out.push("branch_create_local"); }
     }
-    for (p, class) in [(r"\bgit\s+(checkout\s+-b|switch\s+-c|branch\s+[^-])", "branch_create"), (r"\bgh\s+pr\s+create\b", "pr_create"), (r"\bgh\s+pr\s+ready\b", "pr_ready"), (r"\bgh\s+pr\s+merge\b", "pr_merge"),
+    for (p, class) in [(r"\bgit\s+(checkout\s+-b|switch\s+-c|branch\s+[^-])", "branch_create"), (r"\bgh\s+pr\s+create\b", "pr_create"), (r"\bgh\s+pr\s+ready\b", "pr_ready"), (r"\bgh\s+pr\s+merge\b|\baz\s+repos\s+pr\s+update\b[^;&|]*(--status[\s=]+completed\b|--auto-complete[\s=]+true\b)", "pr_merge"),
         (r"\bgh\s+pr\s+edit\b[^;&|]*reviewer", "set_reviewer")] { when(p, class, &mut out); }
     if has(r"\btask:new\b") { out.extend(["new_task", "task_new"]); }
-    for (p, class) in [(r"\btask:move\b", "task_move"), (r"\bgit\s+merge\b", "merge_base")] { when(p, class, &mut out); }
+    for (p, class) in [(r"\btask:move\b|\bboard\.mjs\s+move\b", "task_move"), (r"\bgit\s+merge\b", "merge_base")] { when(p, class, &mut out); }
     if has(r"(progress|plan)\.md") && has(r"(>>?|\btee\b|\bsed\s+-i|\bperl\s+-[a-z]*i)") { out.push("shell_write_progress"); }
     for (p, class) in [(r"(^|[;&|]\s*)cp\s", "copy_template"), (r"\bprisma\s+migrate\s+reset\b", "db_reset"), (r"\bprisma\s+migrate\s+(deploy|dev)\b", "migrate"),
         (r"\bcurl\b[^;&|]*\b(localhost|127\.0\.0\.1)\b", "check_stand"), (r"\brun\s+serve:|\bnx\s+serve\b|\bng\s+serve\b", "raise_dev_server"), (r"\bhttp\.server\b|\bnpx\s+(serve|http-server)\b", "raise_static")] { when(p, class, &mut out); }

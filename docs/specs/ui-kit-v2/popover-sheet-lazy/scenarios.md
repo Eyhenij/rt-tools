@@ -27,7 +27,7 @@ Then the panel is closed, the failure goes to the error handler of the applicati
 
 Covered: `projects/ui-kit-v2/src/lib/components/popover/rt-popover-sheet-lazy-failure.spec.ts`.
 
-### SC-UKV-2249 — an item with a confirmation asks for the code of its window when drawn
+### SC-UKV-2259 — an item with a confirmation asks for the code of its window when drawn
 
 Given an item of the actions menu with a confirmation, a disabled one and one without a question
 When the menu draws them

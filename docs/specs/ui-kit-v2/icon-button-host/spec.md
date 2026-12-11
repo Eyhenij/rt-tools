@@ -1,6 +1,6 @@
 # The size and background of the icon button from its tag
 
-**Status:** in force · **Revision:** 2 October 2026 · **Scenario prefix:** `SC-UKV`
+**Status:** in force · **Revision:** 11 December 2026 · **Scenario prefix:** `SC-UKV`
 **Depends on:** the icon button of the second kit
 **Laws:** `frontend-application`, `verifiability`, `reuse-first`
 **Procedures:** none
@@ -31,6 +31,7 @@ A person sees a square button with an icon; the properties are invisible to them
 - **The hover background comes from its own property, and without it the kind's hover background applies.**
 - **The sizes xs and 2xs draw buttons of 22 and 20 pixels with a 16 pixel icon.**
 - **Without the new properties and sizes the icon button and the header draw as before.**
+- **An icon button with `hidden` on its tag is not drawn and takes no place.** The display of the tag itself would overrule the attribute.
 
 ## What is out of scope
 
@@ -91,3 +92,4 @@ None.
 ## History of changes
 
 - 2 October 2026 — the agreement was written from the owner's request by task RT-2493.
+- 11 December 2026 — `hidden` on the tag hides the button, task RT-4140.

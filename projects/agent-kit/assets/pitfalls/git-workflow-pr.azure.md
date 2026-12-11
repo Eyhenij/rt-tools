@@ -18,17 +18,18 @@ Pattern of the rule `git-workflow`. What must be true — the law
 - The draft is lifted, and the work is handed over for review.
 - The PR state is read before anything is said about it to the owner.
 
-## The work item number stands in its title and in the PR title
+## The PR title names its category, the work item stands in `--work-items`
 
-One form for both — `[<номер>] <текст>`. The number stands in the title itself, not only in the
-body: the PR list shows no bodies. The branch name carries the same number, so work item,
-branch and PR read as one.
+The form is `[<Category>] <текст>` — `[Fix]`, `[Feature]`, `[Chore]` — and no number in the title:
+the work item is bound by `--work-items <номер>`, the number of the branch `fix/<КЛЮЧ>-86`, and the
+host shows the link on the PR. The delivery guard refuses a title without the category, a second
+work item and a number other than the branch's.
 
-The work item says what is wrong; the PR, under the same number, says what was done:
+The work item says what is wrong; the PR says what was done:
 
 ```
-элемент  [86] Пустой адрес владельца — письма не уходят молча
-PR       [86] Письмо владельцу с незаполненным адресом попадает в логи
+элемент  Пустой адрес владельца — письма не уходят молча
+PR       [Fix] Письмо владельцу с незаполненным адресом попадает в логи
 ```
 
 The infinitive does not carry into the PR title: "fix" becomes "fixed", "restore" — "restored",
@@ -44,8 +45,8 @@ open PR reads as an invitation to merge, so unfinished work opens it as a draft 
 a draft's completion itself:
 
 ```bash
-AZURE_DEVOPS_EXT_PAT="$TOKEN" az repos pr create --draft true --title '[86] …' \
-    --target-branch <ветка эпика> --work-items 86 --reviewers <владелец> \
+AZURE_DEVOPS_EXT_PAT="$TOKEN" az repos pr create --draft true --title '[Fix] …' \
+    --target-branch <база дерева> --work-items 86 --reviewers <владелец> \
     --description "$(cat тело.md)"
 ```
 
@@ -80,8 +81,8 @@ else's work item, and the second command goes by silently, leaving the PR bound 
 
 ```bash
 AZURE_DEVOPS_EXT_PAT="$TOKEN" az repos pr create \
-    --title '[86] Письмо владельцу с незаполненным адресом попадает в логи' \
-    --source-branch 86-mail-owner-silence --target-branch <ветка эпика> \
+    --title '[Fix] Письмо владельцу с незаполненным адресом попадает в логи' \
+    --source-branch fix/<КЛЮЧ>-86 --target-branch <база дерева> \
     --work-items 86 --reviewers <владелец> --delete-source-branch true \
     --description 'Закрывает рабочий элемент 86.'
 ```

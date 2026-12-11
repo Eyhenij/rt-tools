@@ -1,0 +1,44 @@
+<app-story-presets caption="Липкая шапка таблицы с закреплённой колонкой в обоих наборах">
+    <ng-template>
+        <div class="app-table-sticky__row">
+            @for (frame of frames; track frame.id) {
+                <figure class="app-table-sticky__frame" [attr.data-theme]="frame.dark ? 'dark' : 'light'">
+                    <figcaption class="app-table-sticky__caption">{{ frame.caption }}</figcaption>
+                    <div #strip class="app-table-sticky__strip" qa-dataid="table-sticky-strip">По каналам</div>
+                    <div class="app-table-sticky__scroller" qa-dataid="table-sticky-scroller">
+                        <table
+                            class="app-table-sticky__table"
+                            rt-table
+                            rtTableStickyHeader
+                            ariaLabel="Брони"
+                            [rtTableStickyHeaderUnder]="strip"
+                            [dataSource]="rows"
+                            [columns]="columns"
+                            [cards]="false">
+                            <ng-container cdkColumnDef="guest" [sticky]="true">
+                                <th *cdkHeaderCellDef cdk-header-cell>Гость</th>
+                                <td *cdkCellDef="let row" cdk-cell [attr.title]="row.guest">
+                                    <span class="app-table-sticky__guest">{{ row.guest }}</span>
+                                </td>
+                            </ng-container>
+                            <ng-container cdkColumnDef="dates">
+                                <th *cdkHeaderCellDef cdk-header-cell>Даты</th>
+                                <td *cdkCellDef="let row" cdk-cell>{{ row.dates }}</td>
+                            </ng-container>
+                            <ng-container cdkColumnDef="status">
+                                <th *cdkHeaderCellDef cdk-header-cell>Статус</th>
+                                <td *cdkCellDef="let row" cdk-cell><rt-tag [value]="row.status" [severity]="row.severity" /></td>
+                            </ng-container>
+                            <ng-container cdkColumnDef="sum">
+                                <th *cdkHeaderCellDef cdk-header-cell>Сумма</th>
+                                <td *cdkCellDef="let row" cdk-cell>{{ row.sum }}</td>
+                            </ng-container>
+                            <tr *cdkHeaderRowDef="columns" cdk-header-row></tr>
+                            <tr *cdkRowDef="let row; columns: columns" cdk-row [class.rt-table__row--danger]="row.problem"></tr>
+                        </table>
+                    </div>
+                </figure>
+            }
+        </div>
+    </ng-template>
+</app-story-presets>

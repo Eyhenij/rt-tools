@@ -1,0 +1,1268 @@
+{
+  "directed": false,
+  "multigraph": false,
+  "graph": {},
+  "nodes": [
+    {
+      "label": "tsconfig.app.json",
+      "file_type": "code",
+      "source_file": "tsconfig.app.json",
+      "source_location": "L1",
+      "id": "tsconfig_app_json",
+      "community": 6,
+      "norm_label": "tsconfig.app.json"
+    },
+    {
+      "label": "extends",
+      "file_type": "code",
+      "source_file": "tsconfig.app.json",
+      "source_location": "L2",
+      "id": "kit_ai_queue_page_tsconfig_app_extends",
+      "community": 6,
+      "norm_label": "extends"
+    },
+    {
+      "label": "compilerOptions",
+      "file_type": "code",
+      "source_file": "tsconfig.app.json",
+      "source_location": "L3",
+      "id": "kit_ai_queue_page_tsconfig_app_compileroptions",
+      "community": 6,
+      "norm_label": "compileroptions"
+    },
+    {
+      "label": "outDir",
+      "file_type": "code",
+      "source_file": "tsconfig.app.json",
+      "source_location": "L4",
+      "id": "kit_ai_queue_page_tsconfig_app_compileroptions_outdir",
+      "community": 6,
+      "norm_label": "outdir"
+    },
+    {
+      "label": "types",
+      "file_type": "code",
+      "source_file": "tsconfig.app.json",
+      "source_location": "L5",
+      "id": "kit_ai_queue_page_tsconfig_app_compileroptions_types",
+      "community": 6,
+      "norm_label": "types"
+    },
+    {
+      "label": "include",
+      "file_type": "code",
+      "source_file": "tsconfig.app.json",
+      "source_location": "L7",
+      "id": "kit_ai_queue_page_tsconfig_app_include",
+      "community": 6,
+      "norm_label": "include"
+    },
+    {
+      "label": "exclude",
+      "file_type": "code",
+      "source_file": "tsconfig.app.json",
+      "source_location": "L8",
+      "id": "kit_ai_queue_page_tsconfig_app_exclude",
+      "community": 6,
+      "norm_label": "exclude"
+    },
+    {
+      "label": "project.json",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L1",
+      "id": "project_json",
+      "community": 1,
+      "norm_label": "project.json"
+    },
+    {
+      "label": "name",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L2",
+      "id": "kit_ai_queue_page_project_name",
+      "community": 1,
+      "norm_label": "name"
+    },
+    {
+      "label": "$schema",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L3",
+      "id": "kit_ai_queue_page_project_schema",
+      "community": 1,
+      "norm_label": "$schema"
+    },
+    {
+      "label": "projectType",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L4",
+      "id": "kit_ai_queue_page_project_projecttype",
+      "community": 1,
+      "norm_label": "projecttype"
+    },
+    {
+      "label": "prefix",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L5",
+      "id": "kit_ai_queue_page_project_prefix",
+      "community": 1,
+      "norm_label": "prefix"
+    },
+    {
+      "label": "sourceRoot",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L6",
+      "id": "kit_ai_queue_page_project_sourceroot",
+      "community": 1,
+      "norm_label": "sourceroot"
+    },
+    {
+      "label": "tags",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L7",
+      "id": "kit_ai_queue_page_project_tags",
+      "community": 1,
+      "norm_label": "tags"
+    },
+    {
+      "label": "targets",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L8",
+      "id": "kit_ai_queue_page_project_targets",
+      "community": 1,
+      "norm_label": "targets"
+    },
+    {
+      "label": "build",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L9",
+      "id": "kit_ai_queue_page_project_targets_build",
+      "community": 0,
+      "norm_label": "build"
+    },
+    {
+      "label": "executor",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L10",
+      "id": "kit_ai_queue_page_project_build_executor",
+      "community": 0,
+      "norm_label": "executor"
+    },
+    {
+      "label": "outputs",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L11",
+      "id": "kit_ai_queue_page_project_build_outputs",
+      "community": 0,
+      "norm_label": "outputs"
+    },
+    {
+      "label": "defaultConfiguration",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L12",
+      "id": "kit_ai_queue_page_project_build_defaultconfiguration",
+      "community": 0,
+      "norm_label": "defaultconfiguration"
+    },
+    {
+      "label": "options",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L13",
+      "id": "kit_ai_queue_page_project_build_options",
+      "community": 5,
+      "norm_label": "options"
+    },
+    {
+      "label": "outputPath",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L14",
+      "id": "kit_ai_queue_page_project_options_outputpath",
+      "community": 5,
+      "norm_label": "outputpath"
+    },
+    {
+      "label": "browser",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L15",
+      "id": "kit_ai_queue_page_project_options_browser",
+      "community": 5,
+      "norm_label": "browser"
+    },
+    {
+      "label": "tsConfig",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L16",
+      "id": "kit_ai_queue_page_project_options_tsconfig",
+      "community": 5,
+      "norm_label": "tsconfig"
+    },
+    {
+      "label": "inlineStyleLanguage",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L17",
+      "id": "kit_ai_queue_page_project_options_inlinestylelanguage",
+      "community": 5,
+      "norm_label": "inlinestylelanguage"
+    },
+    {
+      "label": "assets",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L18",
+      "id": "kit_ai_queue_page_project_options_assets",
+      "community": 5,
+      "norm_label": "assets"
+    },
+    {
+      "label": "styles",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L25",
+      "id": "kit_ai_queue_page_project_options_styles",
+      "community": 5,
+      "norm_label": "styles"
+    },
+    {
+      "label": "configurations",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L27",
+      "id": "kit_ai_queue_page_project_build_configurations",
+      "community": 0,
+      "norm_label": "configurations"
+    },
+    {
+      "label": "production",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L28",
+      "id": "kit_ai_queue_page_project_configurations_production",
+      "community": 2,
+      "norm_label": "production"
+    },
+    {
+      "label": "budgets",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L29",
+      "id": "kit_ai_queue_page_project_production_budgets",
+      "community": 2,
+      "norm_label": "budgets"
+    },
+    {
+      "label": "outputHashing",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L41",
+      "id": "kit_ai_queue_page_project_production_outputhashing",
+      "community": 2,
+      "norm_label": "outputhashing"
+    },
+    {
+      "label": "development",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L43",
+      "id": "kit_ai_queue_page_project_configurations_development",
+      "community": 0,
+      "norm_label": "development"
+    },
+    {
+      "label": "optimization",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L44",
+      "id": "kit_ai_queue_page_project_development_optimization",
+      "community": 0,
+      "norm_label": "optimization"
+    },
+    {
+      "label": "extractLicenses",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L45",
+      "id": "kit_ai_queue_page_project_development_extractlicenses",
+      "community": 0,
+      "norm_label": "extractlicenses"
+    },
+    {
+      "label": "sourceMap",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L46",
+      "id": "kit_ai_queue_page_project_development_sourcemap",
+      "community": 0,
+      "norm_label": "sourcemap"
+    },
+    {
+      "label": "serve",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L50",
+      "id": "kit_ai_queue_page_project_targets_serve",
+      "community": 2,
+      "norm_label": "serve"
+    },
+    {
+      "label": "continuous",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L51",
+      "id": "kit_ai_queue_page_project_serve_continuous",
+      "community": 2,
+      "norm_label": "continuous"
+    },
+    {
+      "label": "executor",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L52",
+      "id": "kit_ai_queue_page_project_serve_executor",
+      "community": 2,
+      "norm_label": "executor"
+    },
+    {
+      "label": "defaultConfiguration",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L53",
+      "id": "kit_ai_queue_page_project_serve_defaultconfiguration",
+      "community": 2,
+      "norm_label": "defaultconfiguration"
+    },
+    {
+      "label": "configurations",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L54",
+      "id": "kit_ai_queue_page_project_serve_configurations",
+      "community": 2,
+      "norm_label": "configurations"
+    },
+    {
+      "label": "buildTarget",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L56",
+      "id": "kit_ai_queue_page_project_production_buildtarget",
+      "community": 2,
+      "norm_label": "buildtarget"
+    },
+    {
+      "label": "buildTarget",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L59",
+      "id": "kit_ai_queue_page_project_development_buildtarget",
+      "community": 0,
+      "norm_label": "buildtarget"
+    },
+    {
+      "label": "lint",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L63",
+      "id": "kit_ai_queue_page_project_targets_lint",
+      "community": 1,
+      "norm_label": "lint"
+    },
+    {
+      "label": "executor",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L64",
+      "id": "kit_ai_queue_page_project_lint_executor",
+      "community": 1,
+      "norm_label": "executor"
+    },
+    {
+      "label": "tsconfig.json",
+      "file_type": "code",
+      "source_file": "tsconfig.json",
+      "source_location": "L1",
+      "id": "tsconfig_json",
+      "community": 4,
+      "norm_label": "tsconfig.json"
+    },
+    {
+      "label": "extends",
+      "file_type": "code",
+      "source_file": "tsconfig.json",
+      "source_location": "L2",
+      "id": "kit_ai_queue_page_tsconfig_extends",
+      "community": 4,
+      "norm_label": "extends"
+    },
+    {
+      "label": "compilerOptions",
+      "file_type": "code",
+      "source_file": "tsconfig.json",
+      "source_location": "L3",
+      "id": "kit_ai_queue_page_tsconfig_compileroptions",
+      "community": 4,
+      "norm_label": "compileroptions"
+    },
+    {
+      "label": "isolatedModules",
+      "file_type": "code",
+      "source_file": "tsconfig.json",
+      "source_location": "L4",
+      "id": "kit_ai_queue_page_tsconfig_compileroptions_isolatedmodules",
+      "community": 4,
+      "norm_label": "isolatedmodules"
+    },
+    {
+      "label": "module",
+      "file_type": "code",
+      "source_file": "tsconfig.json",
+      "source_location": "L5",
+      "id": "kit_ai_queue_page_tsconfig_compileroptions_module",
+      "community": 4,
+      "norm_label": "module"
+    },
+    {
+      "label": "angularCompilerOptions",
+      "file_type": "code",
+      "source_file": "tsconfig.json",
+      "source_location": "L7",
+      "id": "kit_ai_queue_page_tsconfig_angularcompileroptions",
+      "community": 7,
+      "norm_label": "angularcompileroptions"
+    },
+    {
+      "label": "enableI18nLegacyMessageIdFormat",
+      "file_type": "code",
+      "source_file": "tsconfig.json",
+      "source_location": "L8",
+      "id": "kit_ai_queue_page_tsconfig_angularcompileroptions_enablei18nlegacymessageidformat",
+      "community": 7,
+      "norm_label": "enablei18nlegacymessageidformat"
+    },
+    {
+      "label": "strictInjectionParameters",
+      "file_type": "code",
+      "source_file": "tsconfig.json",
+      "source_location": "L9",
+      "id": "kit_ai_queue_page_tsconfig_angularcompileroptions_strictinjectionparameters",
+      "community": 7,
+      "norm_label": "strictinjectionparameters"
+    },
+    {
+      "label": "strictInputAccessModifiers",
+      "file_type": "code",
+      "source_file": "tsconfig.json",
+      "source_location": "L10",
+      "id": "kit_ai_queue_page_tsconfig_angularcompileroptions_strictinputaccessmodifiers",
+      "community": 7,
+      "norm_label": "strictinputaccessmodifiers"
+    },
+    {
+      "label": "strictTemplates",
+      "file_type": "code",
+      "source_file": "tsconfig.json",
+      "source_location": "L11",
+      "id": "kit_ai_queue_page_tsconfig_angularcompileroptions_stricttemplates",
+      "community": 7,
+      "norm_label": "stricttemplates"
+    },
+    {
+      "label": "files",
+      "file_type": "code",
+      "source_file": "tsconfig.json",
+      "source_location": "L13",
+      "id": "kit_ai_queue_page_tsconfig_files",
+      "community": 4,
+      "norm_label": "files"
+    },
+    {
+      "label": "include",
+      "file_type": "code",
+      "source_file": "tsconfig.json",
+      "source_location": "L14",
+      "id": "kit_ai_queue_page_tsconfig_include",
+      "community": 4,
+      "norm_label": "include"
+    },
+    {
+      "label": "references",
+      "file_type": "code",
+      "source_file": "tsconfig.json",
+      "source_location": "L15",
+      "id": "kit_ai_queue_page_tsconfig_references",
+      "community": 4,
+      "norm_label": "references"
+    },
+    {
+      "label": "eslint.config.mjs",
+      "file_type": "code",
+      "source_file": "eslint.config.mjs",
+      "source_location": "L1",
+      "id": "eslint_config_mjs",
+      "community": 9,
+      "norm_label": "eslint.config.mjs"
+    },
+    {
+      "label": "main.ts",
+      "file_type": "code",
+      "source_file": "src/main.ts",
+      "source_location": "L1",
+      "id": "src_main_ts",
+      "community": 3,
+      "norm_label": "main.ts"
+    },
+    {
+      "label": "queue.config.ts",
+      "file_type": "code",
+      "source_file": "src/app/queue.config.ts",
+      "source_location": "L1",
+      "id": "src_app_queue_config_ts",
+      "community": 3,
+      "norm_label": "queue.config.ts"
+    },
+    {
+      "label": "queueConfig",
+      "file_type": "code",
+      "source_file": "src/app/queue.config.ts",
+      "source_location": "L17",
+      "id": "app_queue_config_queueconfig",
+      "community": 3,
+      "norm_label": "queueconfig"
+    },
+    {
+      "label": "queue-app.ts",
+      "file_type": "code",
+      "source_file": "src/app/queue-app.ts",
+      "source_location": "L1",
+      "id": "src_app_queue_app_ts",
+      "community": 3,
+      "norm_label": "queue-app.ts"
+    },
+    {
+      "label": "QueueApp",
+      "file_type": "code",
+      "source_file": "src/app/queue-app.ts",
+      "source_location": "L24",
+      "id": "app_queue_app_queueapp",
+      "community": 3,
+      "norm_label": "queueapp"
+    },
+    {
+      "label": ".onSend()",
+      "file_type": "code",
+      "source_file": "src/app/queue-app.ts",
+      "source_location": "L32",
+      "id": "app_queue_app_queueapp_onsend",
+      "community": 3,
+      "norm_label": ".onsend()"
+    },
+    {
+      "label": ".onQueueRemove()",
+      "file_type": "code",
+      "source_file": "src/app/queue-app.ts",
+      "source_location": "L50",
+      "id": "app_queue_app_queueapp_onqueueremove",
+      "community": 3,
+      "norm_label": ".onqueueremove()"
+    },
+    {
+      "label": ".onQueueEdit()",
+      "file_type": "code",
+      "source_file": "src/app/queue-app.ts",
+      "source_location": "L57",
+      "id": "app_queue_app_queueapp_onqueueedit",
+      "community": 3,
+      "norm_label": ".onqueueedit()"
+    },
+    {
+      "label": "README.md",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L1",
+      "id": "readme_md",
+      "community": 8,
+      "norm_label": "readme.md"
+    },
+    {
+      "label": "\u0421\u0442\u0440\u0430\u043d\u0438\u0446\u0430 \u0441\u0442\u0435\u043d\u0434\u0430 \u0441 \u043e\u0447\u0435\u0440\u0435\u0434\u044c\u044e \u0432\u043e\u043f\u0440\u043e\u0441\u043e\u0432",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L1",
+      "id": "kit_ai_queue_page_readme_\u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0430_\u0441\u0442\u0435\u043d\u0434\u0430_\u0441_\u043e\u0447\u0435\u0440\u0435\u0434\u044c\u044e_\u0432\u043e\u043f\u0440\u043e\u0441\u043e\u0432",
+      "community": 8,
+      "norm_label": "\u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0430 \u0441\u0442\u0435\u043d\u0434\u0430 \u0441 \u043e\u0447\u0435\u0440\u0435\u0434\u044c\u044e \u0432\u043e\u043f\u0440\u043e\u0441\u043e\u0432"
+    }
+  ],
+  "links": [
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tsconfig.app.json",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "tsconfig_app_json",
+      "target": "kit_ai_queue_page_tsconfig_app_extends",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tsconfig.app.json",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "tsconfig_app_json",
+      "target": "kit_ai_queue_page_tsconfig_app_compileroptions",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tsconfig.app.json",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "tsconfig_app_json",
+      "target": "kit_ai_queue_page_tsconfig_app_include",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tsconfig.app.json",
+      "source_location": "L8",
+      "weight": 1.0,
+      "source": "tsconfig_app_json",
+      "target": "kit_ai_queue_page_tsconfig_app_exclude",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tsconfig.app.json",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_tsconfig_app_compileroptions",
+      "target": "kit_ai_queue_page_tsconfig_app_compileroptions_outdir",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tsconfig.app.json",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_tsconfig_app_compileroptions",
+      "target": "kit_ai_queue_page_tsconfig_app_compileroptions_types",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "project_json",
+      "target": "kit_ai_queue_page_project_name",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "project_json",
+      "target": "kit_ai_queue_page_project_schema",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "project_json",
+      "target": "kit_ai_queue_page_project_projecttype",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "project_json",
+      "target": "kit_ai_queue_page_project_prefix",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "project_json",
+      "target": "kit_ai_queue_page_project_sourceroot",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "project_json",
+      "target": "kit_ai_queue_page_project_tags",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L8",
+      "weight": 1.0,
+      "source": "project_json",
+      "target": "kit_ai_queue_page_project_targets",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L9",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_project_targets",
+      "target": "kit_ai_queue_page_project_targets_build",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L50",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_project_targets",
+      "target": "kit_ai_queue_page_project_targets_serve",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L63",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_project_targets",
+      "target": "kit_ai_queue_page_project_targets_lint",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_project_targets_build",
+      "target": "kit_ai_queue_page_project_build_executor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L11",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_project_targets_build",
+      "target": "kit_ai_queue_page_project_build_outputs",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L12",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_project_targets_build",
+      "target": "kit_ai_queue_page_project_build_defaultconfiguration",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L13",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_project_targets_build",
+      "target": "kit_ai_queue_page_project_build_options",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L27",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_project_targets_build",
+      "target": "kit_ai_queue_page_project_build_configurations",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L14",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_project_build_options",
+      "target": "kit_ai_queue_page_project_options_outputpath",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L15",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_project_build_options",
+      "target": "kit_ai_queue_page_project_options_browser",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L16",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_project_build_options",
+      "target": "kit_ai_queue_page_project_options_tsconfig",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L17",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_project_build_options",
+      "target": "kit_ai_queue_page_project_options_inlinestylelanguage",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L18",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_project_build_options",
+      "target": "kit_ai_queue_page_project_options_assets",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L25",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_project_build_options",
+      "target": "kit_ai_queue_page_project_options_styles",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L28",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_project_build_configurations",
+      "target": "kit_ai_queue_page_project_configurations_production",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L43",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_project_build_configurations",
+      "target": "kit_ai_queue_page_project_configurations_development",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L29",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_project_configurations_production",
+      "target": "kit_ai_queue_page_project_production_budgets",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L41",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_project_configurations_production",
+      "target": "kit_ai_queue_page_project_production_outputhashing",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L55",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_project_serve_configurations",
+      "target": "kit_ai_queue_page_project_configurations_production",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L56",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_project_configurations_production",
+      "target": "kit_ai_queue_page_project_production_buildtarget",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L44",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_project_configurations_development",
+      "target": "kit_ai_queue_page_project_development_optimization",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L45",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_project_configurations_development",
+      "target": "kit_ai_queue_page_project_development_extractlicenses",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L46",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_project_configurations_development",
+      "target": "kit_ai_queue_page_project_development_sourcemap",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L58",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_project_serve_configurations",
+      "target": "kit_ai_queue_page_project_configurations_development",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L59",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_project_configurations_development",
+      "target": "kit_ai_queue_page_project_development_buildtarget",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L51",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_project_targets_serve",
+      "target": "kit_ai_queue_page_project_serve_continuous",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L52",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_project_targets_serve",
+      "target": "kit_ai_queue_page_project_serve_executor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L53",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_project_targets_serve",
+      "target": "kit_ai_queue_page_project_serve_defaultconfiguration",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L54",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_project_targets_serve",
+      "target": "kit_ai_queue_page_project_serve_configurations",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L64",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_project_targets_lint",
+      "target": "kit_ai_queue_page_project_lint_executor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tsconfig.json",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "tsconfig_json",
+      "target": "kit_ai_queue_page_tsconfig_extends",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tsconfig.json",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "tsconfig_json",
+      "target": "kit_ai_queue_page_tsconfig_compileroptions",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tsconfig.json",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "tsconfig_json",
+      "target": "kit_ai_queue_page_tsconfig_angularcompileroptions",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tsconfig.json",
+      "source_location": "L13",
+      "weight": 1.0,
+      "source": "tsconfig_json",
+      "target": "kit_ai_queue_page_tsconfig_files",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tsconfig.json",
+      "source_location": "L14",
+      "weight": 1.0,
+      "source": "tsconfig_json",
+      "target": "kit_ai_queue_page_tsconfig_include",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tsconfig.json",
+      "source_location": "L15",
+      "weight": 1.0,
+      "source": "tsconfig_json",
+      "target": "kit_ai_queue_page_tsconfig_references",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tsconfig.json",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_tsconfig_compileroptions",
+      "target": "kit_ai_queue_page_tsconfig_compileroptions_isolatedmodules",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tsconfig.json",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_tsconfig_compileroptions",
+      "target": "kit_ai_queue_page_tsconfig_compileroptions_module",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tsconfig.json",
+      "source_location": "L8",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_tsconfig_angularcompileroptions",
+      "target": "kit_ai_queue_page_tsconfig_angularcompileroptions_enablei18nlegacymessageidformat",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tsconfig.json",
+      "source_location": "L9",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_tsconfig_angularcompileroptions",
+      "target": "kit_ai_queue_page_tsconfig_angularcompileroptions_strictinjectionparameters",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tsconfig.json",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_tsconfig_angularcompileroptions",
+      "target": "kit_ai_queue_page_tsconfig_angularcompileroptions_strictinputaccessmodifiers",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tsconfig.json",
+      "source_location": "L11",
+      "weight": 1.0,
+      "source": "kit_ai_queue_page_tsconfig_angularcompileroptions",
+      "target": "kit_ai_queue_page_tsconfig_angularcompileroptions_stricttemplates",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/main.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_main_ts",
+      "target": "src_app_queue_app_ts",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/main.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_main_ts",
+      "target": "app_queue_app_queueapp",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/main.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "src_main_ts",
+      "target": "src_app_queue_config_ts",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/main.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "src_main_ts",
+      "target": "app_queue_config_queueconfig",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/app/queue.config.ts",
+      "source_location": "L17",
+      "weight": 1.0,
+      "source": "src_app_queue_config_ts",
+      "target": "app_queue_config_queueconfig",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/app/queue-app.ts",
+      "source_location": "L24",
+      "weight": 1.0,
+      "source": "src_app_queue_app_ts",
+      "target": "app_queue_app_queueapp",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/app/queue-app.ts",
+      "source_location": "L32",
+      "weight": 1.0,
+      "source": "app_queue_app_queueapp",
+      "target": "app_queue_app_queueapp_onsend",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/app/queue-app.ts",
+      "source_location": "L50",
+      "weight": 1.0,
+      "source": "app_queue_app_queueapp",
+      "target": "app_queue_app_queueapp_onqueueremove",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/app/queue-app.ts",
+      "source_location": "L57",
+      "weight": 1.0,
+      "source": "app_queue_app_queueapp",
+      "target": "app_queue_app_queueapp_onqueueedit",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "README.md",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "readme_md",
+      "target": "kit_ai_queue_page_readme_\u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0430_\u0441\u0442\u0435\u043d\u0434\u0430_\u0441_\u043e\u0447\u0435\u0440\u0435\u0434\u044c\u044e_\u0432\u043e\u043f\u0440\u043e\u0441\u043e\u0432",
+      "confidence_score": 1.0
+    }
+  ],
+  "hyperedges": [],
+  "built_at_commit": "9a47b500c0d9e0922dd88be0262acc5dfdcc74bf"
+}

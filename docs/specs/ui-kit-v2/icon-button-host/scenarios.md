@@ -49,3 +49,12 @@ Then they look as before, and the header sets no size of its own on its buttons
 Coverage: partial — the test checks that the header sets no size on its buttons, not the look. The
 look is checked by the run of the snapshots: the former frames of the icon button and the header
 match without a re-take.
+
+### SC-UKV-2257 — a hidden icon button is not drawn
+
+Given an icon button with `hidden` on its tag
+When the page is drawn
+Then the button is not on the screen and takes no place
+
+Covered: `projects/ui-kit-v2/src/lib/components/icon-button/rt-icon-button-hidden.spec.ts`, on the page —
+`apps/auth-example-e2e/src/support-chat.spec.ts`.

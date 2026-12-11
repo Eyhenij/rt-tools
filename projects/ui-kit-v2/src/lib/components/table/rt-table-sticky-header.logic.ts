@@ -1,0 +1,71 @@
+/** На сколько шапка таблицы заходит под верхний край: без этого щель от округления показывала строки */
+const STICKY_HEADER_TUCK: number = 1;
+
+/**
+ * Положение шапки таблицы и её соседей: участку — в точках от верха документа, сдвигу — от верха окна.
+ * Низ верхнего края всегда от верха окна; высота шапки — вместе со строкой отборов.
+ */
+export interface IRtStickyHeaderTrack {
+    /** Верх шапки таблицы на её месте в раскладке, без сдвига */
+    readonly naturalTop: number;
+    /** Низ верхнего края от верха окна: выше него шапка таблицы не поднимается */
+    readonly stickTop: number;
+    /** Низ таблицы: ниже него шапка не опускается */
+    readonly tableBottom: number;
+    /** Высота строк, которые едут: шапки и строки отборов */
+    readonly headerHeight: number;
+}
+
+/** Участок прокрутки документа, на котором шапка едет вслед за ней, и сдвиг на его краях */
+export interface IRtStickyHeaderRange {
+    /** Прокрутка, с которой шапка начинает ехать */
+    readonly from: number;
+    /** Прокрутка, на которой шапка останавливается у последней строки */
+    readonly to: number;
+    /** Сдвиг шапки в начале участка */
+    readonly fromShift: number;
+    /** Сдвиг шапки в конце участка */
+    readonly toShift: number;
+}
+
+/** Число до десятых точки: браузер раскладывает дробные точки, и целое оставляло щель */
+function tenths(value: number): number {
+    return Math.round(value * 10) / 10;
+}
+
+/**
+ * Участок прокрутки, на котором шапка таблицы стоит под верхним краем. Внутри участка сдвиг равен
+ * прокрутке минус его начало, до участка сдвига нет, после него шапка стоит у последней строки: так
+ * браузер двигает шапку сам, в кадре прокрутки.
+ */
+export function stickyHeaderRange(track: IRtStickyHeaderTrack): IRtStickyHeaderRange {
+    const start: number = track.naturalTop - track.stickTop;
+    const end: number = Math.max(start, track.tableBottom - track.headerHeight - track.stickTop);
+    const from: number = Math.max(0, start);
+    const to: number = Math.max(from, end);
+
+    return {
+        from: tenths(from),
+        to: tenths(to),
+        fromShift: tenths(Math.max(0, from - start)),
+        toShift: tenths(Math.max(0, to - start)),
+    };
+}
+
+/** Сдвиг шапки без анимации по прокрутке: на сколько таблица ушла под край, но не ниже последней строки */
+export function stickyHeaderShift(box: IRtStickyHeaderTrack): number {
+    const behind: number = box.stickTop - box.naturalTop;
+    const room: number = box.tableBottom - box.headerHeight - box.naturalTop;
+
+    return tenths(Math.max(0, Math.min(behind, room)));
+}
+
+/**
+ * Низ липкого верхнего края там, где он встаёт: его отступ липкости плюс высота, минус заход шапки
+ * под край. Отступ приходит вычисленным значением стилей; значение без числа читается нулём.
+ */
+export function stuckBottom(stickyTop: string, height: number): number {
+    const top: number = Number.parseFloat(stickyTop);
+
+    return tenths((Number.isNaN(top) ? 0 : top) + height - STICKY_HEADER_TUCK);
+}

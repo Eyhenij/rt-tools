@@ -115,8 +115,8 @@ Branch created — the item is no longer `New` but `Active`. PR opened — it aw
 moves are done by one command, as a second call right after the one that caused it:
 
 ```bash
-npm run task:move -- 86 in-progress   # right after git checkout -b 86-…
-npm run task:move -- 86 in-review     # right after az repos pr create
+node tools/board.mjs move 86 in-progress   # right after git checkout -b 86-…
+node tools/board.mjs move 86 in-review     # right after az repos pr create
 ```
 
 Under it — an edit of the state field:
