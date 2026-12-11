@@ -89,7 +89,8 @@ height from the table, so the vertical layout comes with a compact page header.
 - **A group title of the vertical menu stands apart from its items.** It is 16 semibold in the
   primary text colour and carries the group icon of 16 before its label; a group without an icon
   shows the label alone, and a long label truncates with a tooltip. The section panel and the phone
-  menu draw it alike.
+  menu draw it in the same colour, size and weight; the title is 32 high in the panel and 28 in the
+  phone menu, as their frames give.
 - **The profile menu opens above the avatar, 8 from the rail.**
 - **A switched-on foot button carries the look of the selected item and says it is pressed.** The
   open assistant is such a button.
@@ -129,8 +130,8 @@ height from the table, so the vertical layout comes with a compact page header.
   sections. The kit's side menu stays as it is and is not used here.
 - **The phone menu opens on the current section.** The first section with a panel whose item is
   current opens at once, «Back» first and the current item marked; with no such section the menu
-  lists the sections. The same current section after «Back» keeps the sections, and a new current
-  section opens it. The groups of an opened section stand 32 apart.
+  lists the sections. «Back» puts the focus on the row of the section it left. The same current
+  section after «Back» keeps the sections, and a new current section opens it. The groups of an opened section stand 32 apart.
 - **The phone menu takes the theme colours of the wide layout.** The list of sections is painted as
   the rail, and an opened section as the section panel.
 - **The filters button opens the bottom sheet with search and all filters.** A dot on the button

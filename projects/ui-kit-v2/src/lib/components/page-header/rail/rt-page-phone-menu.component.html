@@ -6,7 +6,7 @@
                 <span rtElem="label">{{ t().uiBack }}</span>
             </button>
             @for (group of section.panelGroups; track group.id) {
-                <div rtElem="group">
+                <div rtElem="group" role="group" [attr.aria-label]="group.label || null">
                     @if (group.label) {
                         <div rtElem="group-title" qa-dataid="phone-menu-group">
                             @if (group.icon; as place) {

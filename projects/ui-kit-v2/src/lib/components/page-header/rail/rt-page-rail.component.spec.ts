@@ -257,7 +257,7 @@ describe('rt-page-rail', (): void => {
                     {
                         id: 'c',
                         groups: [
-                            { id: 'g1', label: 'Счета', icon: 'wallet', items: [{ id: 'all', label: 'Все счета', route: '/all' }] },
+                            { id: 'g1', label: 'Счета', glyph: 'wallet', items: [{ id: 'all', label: 'Все счета', route: '/all' }] },
                             { id: 'g2', label: 'Документы', items: [{ id: 'act', label: 'Акты', route: '/acts' }] },
                         ],
                     },

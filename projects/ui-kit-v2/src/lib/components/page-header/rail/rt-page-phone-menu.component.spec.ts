@@ -18,7 +18,7 @@ const SECTIONS: ReadonlyArray<IRtPageHeaderView.Section> = toSections([
             {
                 id: 'c',
                 groups: [
-                    { id: 'g1', label: 'Счета', icon: 'wallet', items: [{ id: 'all', label: 'Все счета', route: '/all' }] },
+                    { id: 'g1', label: 'Счета', glyph: 'wallet', items: [{ id: 'all', label: 'Все счета', route: '/all' }] },
                     { id: 'g2', items: [{ id: 'pay', label: 'Оплаты' }] },
                     { id: 'g3', label: 'Документы', items: [{ id: 'acts', label: 'Акты', route: '/acts' }] },
                 ],
@@ -175,6 +175,17 @@ describe('RtPagePhoneMenuComponent', (): void => {
 
         expect(ids(fixture)).toEqual(['home', 'alarms', 'reports', 'money', 'docs']);
         expect(back(fixture)).toBeNull();
+    });
+
+    it('SC-UKV-2256 — «Назад» puts the focus on the row of the section it left', async (): Promise<void> => {
+        const fixture: ComponentFixture<RtPagePhoneMenuComponent> = setup(new Set<string>(['money']));
+        document.body.appendChild(fixture.nativeElement as HTMLElement);
+
+        press(fixture, back(fixture) as HTMLElement);
+        await fixture.whenStable();
+
+        expect(document.activeElement).toBe(rowOf(fixture, 'money'));
+        (fixture.nativeElement as HTMLElement).remove();
     });
 
     it('SC-UKV-2256 — a new set with the same current section after «Назад» keeps the sections', (): void => {

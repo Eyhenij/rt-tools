@@ -294,7 +294,8 @@ an icon shows the label alone
 Given the current page is an item of a section with a panel
 When the burger is pressed
 Then that section is open with «Back» as the first row and the item marked, «Back» returns to the
-sections, and with no such section the sections are listed
+sections with the focus on the row of the section it left, and with no such section the sections are
+listed
 
 ### SC-UKV-2257 — a group title of the section panel carries the group icon
 

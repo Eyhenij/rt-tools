@@ -255,7 +255,7 @@ export const PAGE_SECTIONS: ReadonlyArray<IRtPageHeader.Item> = [
                     {
                         id: 'bookings-group',
                         label: 'Заезды',
-                        icon: 'calendar',
+                        glyph: 'calendar',
                         items: [
                             { id: 'all', label: 'Все брони', route: '/', routerLinkActiveExact: true },
                             { id: 'calendar', label: 'Календарь', route: '/calendar' },
@@ -265,7 +265,7 @@ export const PAGE_SECTIONS: ReadonlyArray<IRtPageHeader.Item> = [
                     {
                         id: 'payments-group',
                         label: 'Оплата',
-                        icon: 'wallet',
+                        glyph: 'wallet',
                         items: [
                             { id: 'booking-invoices', label: 'Счета брони', route: '/booking-invoices' },
                             { id: 'refunds', label: 'Возвраты', route: '/refunds' },
@@ -327,7 +327,7 @@ export const PAGE_SECTIONS: ReadonlyArray<IRtPageHeader.Item> = [
                     {
                         id: 'accounts',
                         label: 'Счета',
-                        icon: 'credit-card',
+                        glyph: 'credit-card',
                         items: [
                             { id: 'accounts-all', label: 'Все счета', route: '/accounts' },
                             { id: 'transactions', label: 'Транзакции', route: '/transactions' },
@@ -337,7 +337,7 @@ export const PAGE_SECTIONS: ReadonlyArray<IRtPageHeader.Item> = [
                     {
                         id: 'documents',
                         label: 'Документы',
-                        icon: 'file',
+                        glyph: 'file',
                         items: [
                             { id: 'new-transaction', label: 'Создать транзакцию', route: '/transactions/new' },
                             { id: 'statements', label: 'Акты сверки', route: '/statements' },

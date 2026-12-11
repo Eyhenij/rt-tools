@@ -1,4 +1,5 @@
 import {
+    afterNextRender,
     computed,
     inject,
     input,
@@ -6,6 +7,8 @@ import {
     output,
     ChangeDetectionStrategy,
     Component,
+    ElementRef,
+    Injector,
     InputSignal,
     OutputEmitterRef,
     Signal,
@@ -50,6 +53,10 @@ export class RtPagePhoneMenuComponent {
     /** Открытый раздел: стартует на текущем и идёт за ним, пока человек не открыл другой или не нажал «Назад». */
     readonly #openId: WritableSignal<string | null> = linkedSignal<string | null>((): string | null => this.#currentPanelId());
 
+    readonly #host: ElementRef<HTMLElement> = inject(ElementRef);
+
+    readonly #injector: Injector = inject(Injector);
+
     protected readonly t: Signal<TRtKitLabelMap> = inject(RT_KIT_LABELS);
 
     protected readonly EntryKind: typeof ERtPageHeaderEntry = ERtPageHeaderEntry;
@@ -77,8 +84,13 @@ export class RtPagePhoneMenuComponent {
         this.#openId.set(id);
     }
 
+    /** «Назад» уходит со страницы вместе с разделом: фокус встаёт на строку раздела, из которого вышли. */
     protected back(): void {
+        const left: string | null = this.#openId();
         this.#openId.set(null);
+        afterNextRender((): void => this.#host.nativeElement.querySelector<HTMLElement>(`[data-id="${left}"]`)?.focus(), {
+            injector: this.#injector,
+        });
     }
 
     protected onButton(entry: IRtPageHeaderView.Entry): void {
