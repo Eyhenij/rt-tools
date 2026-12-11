@@ -28,9 +28,9 @@ Rewritten by every session, not appended to.
 - [x] 3.2 Write `stickyHeaderRange`, `stickyHeaderShift` and `stuckBottom` in the logic file of the table
 - [x] 4.1 Write the spec SC-UKV-2267 of the directive: the host class and the range properties with the attribute, the idle range in the cards view, a recompute on a resize of the document
 - [x] 4.2 Write `RtTableStickyHeaderDirective` and export it from the barrel of the table
-- [>] 4.3 Write the styles spec SC-UKV-2268: the header and filter rows move by the range, are positioned (`position: relative`) and stand at `z-index: 2` above the pinned body cells, the header cells draw the top line, the column lines and the line under the header as inset shadows, and no rule of the sticky header names `:after`
-- [ ] 4.4 Add the sticky header rules to the stylesheet of the table
-- [ ] 4.5 Run the snapshots of the table stories that exist, unchanged
+- [x] 4.3 Write the styles spec SC-UKV-2268: the header and filter rows move by the range, are positioned (`position: relative`) and stand at `z-index: 2` above the pinned body cells, the header cells draw the top line, the column lines and the line under the header as inset shadows, and no rule of the sticky header names `:after`
+- [x] 4.4 Add the sticky header rules to the stylesheet of the table
+- [>] 4.5 Run the snapshots of the table stories that exist, unchanged
 - [ ] 5.1 Add the story `StickyHeader` in both looks and the dark theme with a page strip, a pinned column and enough rows to scroll, its play function measuring the `::after` of the pinned header cell, the computed `z-index` of the moved header row over the pinned body cell and the x of a header column line against the body line within 0.5 px, and take its snapshot
 - [ ] 5.2 Measure `StickyHeader` at the width 375 against the frame in both looks and the dark theme, show the story to the owner and record the match and the showcase approval
 - [ ] 5.3 Record `StickyHeader` scrolled down and sideways in Safari on the iPhone simulator, with the application's rule over `:after` added and without it, into the scratchpad of the session (the recording goes to the owner as a file, not into the tree), and write a line «Кадры шапки:» with the colours of the pinned strip of the header and of the first row into the progress
