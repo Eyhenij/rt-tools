@@ -1,4 +1,4 @@
-// rt-kit v0.51.0 · task-flow/measure/design.mjs · 139e48fa5175 · правится надстройкой, не здесь
+// rt-kit v0.51.0 · task-flow/measure/design.mjs · c8c9e3b836b4 · правится надстройкой, не здесь
 /**
  * The measurer «measure.design» — exit 8 beside the footprint: the code of the head holds what the
  * decision of the plan promised, the plan text: plan.md of the newest commit that added or changed it. `gaps` is the list of the
@@ -12,7 +12,7 @@
  *
  * The reading of the decision, the history and the answer of the coupling command come through ports.
  */
-import { escaped, footprintRows, LINKS, liftLines, liftsPath as lifts, taskFolder } from './text.mjs';
+import { escaped, footprintRows, LINKS, liftLines, liftsPath as lifts } from './text.mjs';
 
 const CODE = /\.(?:[mc]?[jt]sx?|sh|py)$/;
 const COPY = /^(?:#!.*\n)?(?:\/\/|#|<!--|\/\*\*?) rt-kit v\d/;
@@ -207,9 +207,9 @@ function couplingGaps(rows, head, coupling, sha, design) {
 }
 
 /** The lines that may lift: the items of the decisions of the progress and, once the folder is taken apart, of the own commits. */
-function liftsOf(git, head, design, folder) {
-    const progress = design.decisions(git.lastVersion(`${folder}/progress.md`) ?? '');
-    const commits = head.files.includes(`${folder}/progress.md`) ? [] : head.after.map((commit) => commit.text ?? '');
+function liftsOf(head, design, decided) {
+    const progress = design.decisions(decided.progress);
+    const commits = decided.commits ? head.after.map((commit) => commit.text ?? '') : [];
     // The template of the effective plan decides too: a lift the fingerprint does not hold lifts nothing.
     return liftLines([progress, ...commits]).filter((item) => !design.lift || design.lift.test(item));
 }
@@ -230,19 +230,18 @@ const alone = (item, { path, symbol }) => {
 const known = new WeakMap();
 
 /** The mismatches of the code with the decision of the plan, each as one line. */
-export function gaps({ git, design, coupling }) {
+export function gaps({ git, design, coupling, folder }) {
     return () => {
         const at = git.head();
-        if (known.get(git)?.at !== at) known.set(git, { at, list: listOf(git, design, coupling) });
+        if (known.get(git)?.at !== at) known.set(git, { at, list: listOf(git, design, coupling, folder) });
         return known.get(git).list;
     };
 }
 
-function listOf(git, design, coupling) {
+function listOf(git, design, coupling, folder) {
     const branch = git.branch();
-    const folder = taskFolder(branch);
-    const sha = branch ? git.addedBy(`${folder}/plan.md`) : null;
-    const plan = sha ? git.versionAt(`${folder}/plan.md`, git.lastChangedBy(`${folder}/plan.md`) ?? sha) : null;
+    const sha = branch ? folder.anchor(branch) : null;
+    const plan = sha ? folder.plan(branch) : null;
     const { state, rows } = plan === null ? { state: 'absent', rows: [] } : design.rows(plan);
     if (state !== 'table' && state !== 'none') return [];
     const head = headOf(git, sha);
@@ -250,13 +249,13 @@ function listOf(git, design, coupling) {
         ...placeGaps(rows, head), ...suiteGaps(rows, head, sha), ...fileGaps(rows, head, plan, design),
         ...budgetGaps(rows, head, sha, design), ...couplingGaps(rows, head, coupling, sha, design),
     ];
-    const items = found.length > 0 ? liftsOf(git, head, design, folder) : [];
+    const items = found.length > 0 ? liftsOf(head, design, folder.decisions(branch)) : [];
     const lifted = ({ keys, symbol, links = false }) => items.filter((item) => LINKS.test(item) === links).some((item) => keys.some((key) => lifts(item, key)) || (symbol && alone(item, symbol)));
     const left = found.filter((one) => one.hard || !lifted(one));
     return [...new Set(left.map(({ text }) => text))];
 }
 
 /** The code holds what the decision promised. */
-export function held({ git, design, coupling }) {
-    return (data) => gaps({ git, design, coupling })(data).length === 0;
+export function held({ git, design, coupling, folder }) {
+    return (data) => gaps({ git, design, coupling, folder })(data).length === 0;
 }

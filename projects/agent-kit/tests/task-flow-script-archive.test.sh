@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# rt-suite-part-of: task-flow-script.test.sh
 # Сценарии движка task flow после разбора папки задачи: команда шага, ход отката, прерванный запуск,
 # второй прогон перед PR и отказ конца хода. Подключается из `task-flow-script.test.sh`; отдельно —
 # с `TF_ALONE=1`.

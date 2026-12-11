@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.51.0 · hooks/task-flow-context.sh · 1bc4b529a2d3 · правится надстройкой, не здесь
+# rt-kit v0.51.0 · hooks/task-flow-context.sh · effb519c25d8 · правится надстройкой, не здесь
 # Shared parsing for the work-conduct guards. NOT a guard: it has no `rt-hook:` declaration and
 # is not attached to any agent event. The guards themselves source it — the same way they source
 # the shared refusal tail.
@@ -45,7 +45,7 @@ rt_tf_laid_out() {
 }
 
 rt_task_flow_context() {
-    rt_tf_hooks_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    rt_tf_hooks_dir="$(case ${BASH_SOURCE[0]} in (*/*) cd "${BASH_SOURCE[0]%/*}" ;; esac && pwd)"
 
     # shellcheck disable=SC1090
     . "$rt_tf_hooks_dir/utf8.sh" 2>/dev/null || true
@@ -197,7 +197,7 @@ EOF
     git rev-parse --is-inside-work-tree >/dev/null 2>&1 || return 1
 
     # shellcheck disable=SC1091
-    command -v rt_fact_branch >/dev/null 2>&1 || . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/facts.sh" 2>/dev/null
+    command -v rt_fact_branch >/dev/null 2>&1 || . "$(case ${BASH_SOURCE[0]} in (*/*) cd "${BASH_SOURCE[0]%/*}" ;; esac && pwd)/facts.sh" 2>/dev/null
     RT_TF_BRANCH="$(rt_fact_branch)"
     [ -z "$RT_TF_BRANCH" ] && return 1   # a detached HEAD is not about this case
 

@@ -1,4 +1,4 @@
-<!-- rt-kit v0.51.0 · pitfalls/task-flow-start.md · d96804c12c59 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.51.0 · pitfalls/task-flow-start.md · c48d37c72208 · правится надстройкой, не здесь -->
 # Starting the work — cold part
 
 The pattern `task-flow-start` whole: every section with its code and its reasons. Its hot part names the sections and the opening of each.
@@ -160,11 +160,12 @@ answer among its variants without a mark, and is decided anew.
 
 The turn does not end on this boundary. A closed grill looks like a finished piece — the answers are
 on disk, the file is committed, there is something to report — and the report takes the place of the
-agreement. It is written in the same turn, by the roles pipeline or by the executor's hand.
+agreement. It is written in the same turn, by the roles pipeline or by the executor's hand. In a
+`workcopy` tree (`flow.taskFolder`) the grill stays uncommitted on disk.
 
 **Next move:** the agreement checked against the grill is committed, and in the same turn the task,
 the branch and the folder are created — and if the grill produced a series, the epic is declared
-first.
+first. A `workcopy` tree commits the agreement too, never the folder.
 
 ### State `договорённость-записана`: a series of tasks is declared an epic
 
@@ -261,12 +262,14 @@ limit drags along a subarea of its spec. Four of the five revisions of one plan 
 
 **Next move:** under the header the task footprint and the stages are written and the plan is
 committed; the roles read it, then plan-red and the window, and plan-red again marks the answer. Only
-with the mark does the first stage begin, in the same turn.
+with the mark does the first stage begin, in the same turn. A `workcopy` tree
+(`flow.taskFolder`) keeps the plan out of history: `plan-red` freezes it instead of a commit.
 
 ### State `замысел-записан`: the first stage begins in the same turn
 
 The plan is committed — the work moves into the first stage at once, without giving up the turn. The
-state line is rewritten to `этап-идёт`, and from there the work is led by the resume pattern.
+state line is rewritten to `этап-идёт`, and from there the work is led by the resume pattern. A
+`workcopy` tree moves on from the frozen plan the same way.
 
 ```markdown
 - **State:** `этап-идёт`
@@ -276,7 +279,8 @@ state line is rewritten to `этап-идёт`, and from there the work is led b
 The turn does not end on this boundary. A written plan looks like a finished piece — the file is
 committed, there is something to report — and the report takes the place of the work: a session
 ended with "next step — such-and-such" at a window fill of about two percent. A turn ends with the
-scenario or with the owner's stop word or Esc; a pattern read to the end is none of them.
+scenario or with the owner's stop word or Esc; a pattern read to the end is none of them. In a
+`workcopy` tree the plan is frozen, not committed, and the trap is the same.
 
 **Next move:** the first stage is done in the same turn. `task-flow-script.mjs step` runs the check
 of each of its steps and marks the step done itself; a hand mark is refused.

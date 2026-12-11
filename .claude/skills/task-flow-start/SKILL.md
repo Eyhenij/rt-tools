@@ -4,7 +4,7 @@ kind: pattern
 rule: task-flow
 description: Pattern of rule task-flow. Load at the start of work from the owner — exploration before the first question, the six mandatory questions, the product agreement, creating the task, the branch and the folder. Returning to work — pattern task-flow-resume.
 ---
-<!-- rt-kit v0.51.0 · patterns/task-flow-start.md · 7e4eaa57f6ae · правится надстройкой, не здесь -->
+<!-- rt-kit v0.51.0 · patterns/task-flow-start.md · c2541347e728 · правится надстройкой, не здесь -->
 
 # Starting the work
 
@@ -47,7 +47,8 @@ The header names the cause and its source in the line `**Cause:**` of the templa
 
 ### State `замысел-записан`: the first stage begins in the same turn
 
-The plan is committed — the work moves into the first stage at once, without giving up the turn.
+The plan is committed — the work moves into the first stage at once, without giving up the turn. A
+`workcopy` tree (`flow.taskFolder`) commits no plan: `plan-red` freezes it at approval, and the work moves on the same way.
 
 ## Common misses
 

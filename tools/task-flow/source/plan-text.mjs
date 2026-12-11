@@ -1,4 +1,4 @@
-// rt-kit v0.51.0 · task-flow/source/plan-text.mjs · 9e1a1908aae8 · правится надстройкой, не здесь
+// rt-kit v0.51.0 · task-flow/source/plan-text.mjs · c246915a468e · правится надстройкой, не здесь
 /**
  * The source «source.plan-text» of the task flow description: the effective plan of a task and its
  * fingerprint. The one home of the revision templates: the engine of the steps and the measurer of the
@@ -14,7 +14,10 @@
  *                                   added plan.md (the start of the work), `sha` the newest commit that added
  *                                   or changed it, `text` plan.md of `sha`, `hash` its fingerprint, `edited`
  *                                   the working plan.md, read from the root of the copy, differs from it or is
- *                                   gone from a folder that still stands; null where the branch added no plan
+ *                                   gone from a folder that still stands; null where the branch added no plan.
+ *                                   In a tree whose task folder lives in the working copy: plan.md of the
+ *                                   disk, else its frozen copy; `base` and `sha` the approval head, `edited`
+ *                                   never, and `written` the last write of the file
  *   heldText(folder)                the same read by the history of this copy, and `sameAt(sha)` — plan.md of
  *                                   that commit is the plan text, line ends and trailing spaces aside
  *   freshOf(git, at, path)          the progress without the replacement items of a step check an edit of
@@ -24,10 +27,13 @@
  *                                   with the revisions of the course of work; `sha` is the start of the work
  */
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
+import { read as frozenFile } from './frozen.mjs';
 import { open as openGit } from './git.mjs';
+import { marksDir, open as openMarks } from './marks.mjs';
 import { open as openSteps } from './steps.mjs';
 
 /** The text a fingerprint is taken of: line ends without `\r`, lines without trailing spaces. */
@@ -84,12 +90,33 @@ export function effectivePlan(plan, progress, bodies = [], last = progress) {
     return revisions.length === 0 ? `${base}\n` : `${base}\n\n## Revisions\n\n${revisions.join('\n')}\n`;
 }
 
+const textHash = (text) => planHash(effectivePlan(text, '', []));
+
+/**
+ * The plan text of a folder that lives in the working copy: plan.md of the disk, or its frozen copy once
+ * the folder is gone. The commit it stands at is the approval head: the head of the mark while that head
+ * is an ancestor of HEAD, else HEAD.
+ */
+function diskTextAt(git, folder) {
+    const branch = git.branch();
+    const file = join(git.root?.() || '', folder, 'plan.md');
+    const onDisk = existsSync(file);
+    const text = !branch || !folder.endsWith(`/${branch}`) ? null : onDisk ? readFileSync(file, 'utf8') : frozenFile(marksDir(), branch, 'plan.md');
+    if (text === null) return null;
+    const head = openMarks().approval(branch)?.head;
+    const kept = head && spawnSync('git', ['merge-base', '--is-ancestor', head, 'HEAD']).status === 0;
+    const sha = kept ? head : git.head();
+    const { mtimeMs, ctimeMs } = onDisk ? statSync(file) : { mtimeMs: 0, ctimeMs: 0 };
+    return { base: sha, sha, text, hash: textHash(text), edited: false, written: Math.max(mtimeMs, ctimeMs) };
+}
+
 /**
  * The plan text of a folder: plan.md of the newest commit of the branch that added or changed it. The
  * approval mark is held by its fingerprint; the course of work never enters it. The fingerprint is the
  * one of an effective plan without revisions, so a mark given to a plan nobody revised still holds.
  */
 export function planTextAt(git, folder) {
+    if (git.profile?.().taskFolder === 'workcopy') return diskTextAt(git, folder);
     const file = `${folder}/plan.md`;
     const base = git.addedBy(file);
     if (!base) return null;
@@ -97,7 +124,7 @@ export function planTextAt(git, folder) {
     const text = git.versionAt(file, sha) ?? '';
     const full = join(git.root?.() || '', file);
     const edited = existsSync(full) ? normalized(readFileSync(full, 'utf8')) !== normalized(text) : existsSync(dirname(full));
-    return { base, sha, text, hash: planHash(effectivePlan(text, '', [])), edited };
+    return { base, sha, text, hash: textHash(text), edited };
 }
 
 export function heldText(folder) {
@@ -149,6 +176,8 @@ export function planOf(git, folder) {
     const own = git.commits().filter((commit) => commit.own);
     const after = own.slice(own.findIndex((commit) => commit.sha === sha) + 1);
     const bodies = after.filter((commit) => !(commit.deleted ?? []).includes(file)).map((commit) => commit.text ?? '');
-    const text = effectivePlan(at.text, progress, bodies, last);
+    // A progress kept off the history is gone with its folder: a commit carries the lines «Файл добавлен» too.
+    const added = git.profile?.().taskFolder === 'workcopy' ? bodies.flatMap((body) => body.split('\n').filter((line) => LIFT.added.test(line))) : [];
+    const text = effectivePlan(at.text, [progress, ...added].join('\n'), bodies, last);
     return { sha, text, hash: planHash(text) };
 }

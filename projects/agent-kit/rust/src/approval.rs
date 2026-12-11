@@ -2,12 +2,12 @@
 //! carries an answer that approves the plan of the task (`approvalOf` of the source `owner`), names the
 //! place of the answer, and the plan text is the one it was given for (`heldText` of `plan-text.mjs`).
 
-use std::{fs, path::Path, process::{Command, Stdio}};
+use std::{fs, path::{Path, PathBuf}, process::{Command, Stdio}};
 
 use regex::Regex;
 use serde_json::Value;
 
-use crate::{js_regex::JsRegex, owner_words::{js_space, js_trim, typed_of}, sha256};
+use crate::{js_regex::JsRegex, owner_words::{js_space, js_trim, typed_of}, sha256, tree_profile::TreeProfile};
 
 fn rx(pattern: &str) -> Regex { Regex::new(pattern).expect("an approval pattern") }
 fn js(pattern: &str) -> JsRegex { JsRegex::new(pattern, "iu").expect("an approval pattern") }
@@ -104,9 +104,9 @@ fn normalized(text: &str) -> String { text.replace('\r', "").split('\n').map(|l|
 /// The fingerprint of a plan text with no revisions, as `planHash(effectivePlan(text, '', []))`.
 pub fn plan_hash(text: &str) -> String { sha256::digest(&format!("{}\n", normalized(text).trim_end_matches('\n'))) }
 
-/// The commits of the branch over `origin/main`, oldest first: the sha and the paths it added and changed.
-fn branch_commits() -> Vec<(String, Vec<String>, Vec<String>)> {
-    let log = git(&["log", "--reverse", "--cc", "--no-renames", "--name-status", "--format=%x1e%H", "origin/main..HEAD"]).unwrap_or_default();
+/// The commits of the branch over the base of the tree on the server, oldest first: the sha and the paths it added and changed.
+fn branch_commits(base: &str) -> Vec<(String, Vec<String>, Vec<String>)> {
+    let log = git(&["log", "--reverse", "--cc", "--no-renames", "--name-status", "--format=%x1e%H", &format!("{base}..HEAD")]).unwrap_or_default();
     log.split('\x1e').filter(|r| !r.trim().is_empty()).map(|record| {
         let mut lines = record.split('\n');
         let sha = lines.next().unwrap_or("").trim().to_string();
@@ -120,19 +120,59 @@ fn branch_commits() -> Vec<(String, Vec<String>, Vec<String>)> {
 }
 
 /// The plan of a folder the mark holds: its text at the newest commit that changed it, its fingerprint,
-/// whether the working copy edited it, and a way to read it at another commit.
-struct Held { text: String, hash: String, edited: bool, file: String }
+/// whether the working copy edited it, whether it lives in the working copy only, and a way to read it at
+/// another commit.
+struct Held { text: String, hash: String, edited: bool, on_disk: bool, file: String }
+
+/// The root of the tree and the directory of the marks.
+fn root_and_marks() -> (PathBuf, PathBuf) {
+    let ask = |args: &[&str]| PathBuf::from(git(args).map(|r| r.trim().to_string()).unwrap_or_default());
+    (ask(&["rev-parse", "--show-toplevel"]), ask(&["rev-parse", "--path-format=absolute", "--git-common-dir"]).join("rt-kit"))
+}
+
+/// The plan of a folder that lives in the working copy, as `diskTextAt`: plan.md of the disk, or its
+/// frozen copy once the folder is gone.
+fn disk_text(folder: &str, root: &Path, marks: &Path) -> Option<Held> {
+    let branch = git(&["branch", "--show-current"])?.trim().to_string();
+    if branch.is_empty() || !folder.ends_with(&format!("/{branch}")) { return None; }
+    let file = format!("{folder}/plan.md");
+    let text = fs::read_to_string(root.join(&file)).or_else(|_| fs::read_to_string(marks.join("approval").join(&branch).join("plan.md"))).ok()?;
+    Some(Held { hash: plan_hash(&text), text, edited: false, on_disk: true, file })
+}
+
+/// The files of a frozen copy under `dir`, relative to it; a file the system or an editor writes is none.
+fn frozen_files(dir: &Path, under: &str, found: &mut Vec<String>) {
+    for entry in fs::read_dir(dir).into_iter().flatten().flatten() {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        let path = if under.is_empty() { name.clone() } else { format!("{under}/{name}") };
+        if entry.path().is_dir() { frozen_files(&entry.path(), &path, found); } else if !rx(r"^(?:\.DS_Store|Thumbs\.db|\..*\.sw[a-p]|.*~)$").is_match(&name) { found.push(path); }
+    }
+}
+
+/// Why the mark of a folder in the working copy does not hold, its plan text aside, as `frozenFault`:
+/// its head stays in HEAD and its copy keeps the fingerprints of the mark.
+fn frozen_fault(mark: &Value, head: &str) -> Option<String> {
+    if git(&["merge-base", "--is-ancestor", head, "HEAD"]).is_none() { return Some("the approval head is no ancestor of HEAD: a rebase dropped it".into()); }
+    let copy = root_and_marks().1.join("approval").join(mark.get("branch").and_then(Value::as_str).unwrap_or("undefined"));
+    let mut files = Vec::new();
+    frozen_files(&copy, "", &mut files);
+    let prints = mark.get("files").and_then(Value::as_object).cloned().unwrap_or_default();
+    let held = !prints.is_empty() && prints.len() == files.len() && prints.iter().all(|(file, print)| fs::read(copy.join(file)).is_ok_and(|bytes| print.as_str() == Some(sha256::digest_of(&bytes).as_str())));
+    (!held).then(|| "the frozen copy differs from the fingerprints of the approval mark".into())
+}
 
 fn held_text(folder: &str) -> Option<Held> {
+    let (root, marks) = root_and_marks();
+    let profile = TreeProfile::read(&root);
+    if profile.workcopy { return disk_text(folder, &root, &marks); }
     let file = format!("{folder}/plan.md");
-    let commits = branch_commits();
+    let commits = branch_commits(&profile.remote_base());
     let base = commits.iter().find(|c| c.1.contains(&file))?.0.clone();
     let sha = commits.iter().rev().find(|c| c.1.contains(&file) || c.2.contains(&file)).map_or(base, |c| c.0.clone());
     let text = git(&["show", &format!("{sha}:{file}")]).unwrap_or_default();
-    let root = git(&["rev-parse", "--show-toplevel"]).map(|r| r.trim().to_string()).unwrap_or_default();
-    let full = Path::new(&root).join(&file);
+    let full = root.join(&file);
     let edited = match fs::read_to_string(&full) { Ok(now) => normalized(&now) != normalized(&text), Err(_) => full.parent().is_some_and(Path::exists) };
-    Some(Held { hash: plan_hash(&text), text, edited, file })
+    Some(Held { hash: plan_hash(&text), text, edited, on_disk: false, file })
 }
 
 /// Why the approval mark does not hold, as `approvalFault`; None when it holds.
@@ -143,7 +183,8 @@ pub fn approval_fault(mark: Option<&Value>, task: &str) -> Option<String> {
     if approval_of(&answers, task).is_none() { return Some("the answer of the mark approves no plan of the task".into()); }
     let place = |k: &str| mark.get("place").and_then(|p| p.get(k)).is_some_and(crate::decide_walk::truthy);
     if !place("record") || !place("uuid") { return Some("the approval mark names no place of the answer".into()); }
-    fingerprint_fault(mark, task)
+    let head = mark.get("head").filter(|v| crate::decide_walk::truthy(v)).map(crate::decide_walk::js_string);
+    head.and_then(|h| frozen_fault(mark, &h)).or_else(|| fingerprint_fault(mark, task))
 }
 
 fn fingerprint_fault(mark: &Value, task: &str) -> Option<String> {
@@ -162,6 +203,7 @@ fn fingerprint_fault(mark: &Value, task: &str) -> Option<String> {
     let Some(path) = path else { return Some("the approval mark names no path of the plan".into()) };
     let folder = Path::new(&path).parent().map(|p| p.to_string_lossy().into_owned()).filter(|p| !p.is_empty()).unwrap_or_else(|| ".".into());
     let Some(at) = held_text(&folder) else { return Some(format!("the branch holds no plan: {again}")) };
+    if at.on_disk != mark.get("head").is_some_and(crate::decide_walk::truthy) { return Some(format!("the mark was given to a plan kept elsewhere: {again}")); }
     if at.edited { return Some(format!("plan.md is edited after the approval: commit the edit of the plan, then {again}")); }
     if sha == Some(at.hash.as_str()) { return None; }
     let former = sha.is_none() || mark.get("grillSha256").is_some();

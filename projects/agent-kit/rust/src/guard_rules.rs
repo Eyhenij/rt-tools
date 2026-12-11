@@ -19,6 +19,8 @@ pub enum Verdict { Pass, Refuse(String), HandOff }
 /// What the rules read of the tree and of the session.
 pub struct Ctx<'a> {
     pub branch: String, pub key: Option<String>, pub tasks_dir: String, pub plans_dir: String, pub marks_dir: String, pub override_path: String, pub legacy: Vec<String>,
+    /// The task folder of the branch in a tree of branches `fix/RT-7`, empty where the branch has none; None in another tree.
+    pub own_folder: Option<String>,
     pub read: &'a dyn Fn(&str) -> Option<String>,
     pub committed: &'a dyn Fn(&str) -> Option<String>,
     pub approval_fault: &'a dyn Fn() -> Option<String>,
@@ -135,7 +137,7 @@ pub fn judge_call(call: &Call, ctx: &Ctx) -> Verdict {
     let some = |r: Option<String>| r.map_or(Verdict::Pass, Verdict::Refuse);
     if call.tool == "Bash" {
         let protected = |p: Option<&str>| judge_protected(p, ctx, &plan_path);
-        let shell = ShellCtx { tasks_dir: ctx.tasks_dir.clone(), plans_dir: ctx.plans_dir.clone(), marks_dir: ctx.marks_dir.clone(), override_path: ctx.override_path.clone(), plan_path: plan_path.clone(), read: ctx.read, chooses_side: ctx.chooses_side, protected: &protected };
+        let shell = ShellCtx { tasks_dir: ctx.tasks_dir.clone(), plans_dir: ctx.plans_dir.clone(), marks_dir: ctx.marks_dir.clone(), override_path: ctx.override_path.clone(), plan_path: plan_path.clone(), own_folder: ctx.own_folder.clone(), read: ctx.read, chooses_side: ctx.chooses_side, protected: &protected };
         return some(guard_shell::judge_shell(&call.command, &shell, 0, HashMap::new(), Some(".".into())));
     }
     let path = call.path.as_str();
