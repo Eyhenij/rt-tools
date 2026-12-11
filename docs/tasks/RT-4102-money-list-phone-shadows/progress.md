@@ -30,8 +30,8 @@ Rewritten by every session, not appended to.
 - [x] 4.2 Write `RtTableStickyHeaderDirective` and export it from the barrel of the table
 - [x] 4.3 Write the styles spec SC-UKV-2268: the header and filter rows move by the range, are positioned (`position: relative`) and stand at `z-index: 2` above the pinned body cells, the header cells draw the top line, the column lines and the line under the header as inset shadows, and no rule of the sticky header names `:after`
 - [x] 4.4 Add the sticky header rules to the stylesheet of the table
-- [>] 4.5 Run the snapshots of the table stories that exist, unchanged
-- [ ] 5.1 Add the story `StickyHeader` in both looks and the dark theme with a page strip, a pinned column and enough rows to scroll, its play function measuring the `::after` of the pinned header cell, the computed `z-index` of the moved header row over the pinned body cell and the x of a header column line against the body line within 0.5 px, and take its snapshot
+- [x] 4.5 Run the snapshots of the table stories that exist, unchanged
+- [>] 5.1 Add the story `StickyHeader` in both looks and the dark theme with a page strip, a pinned column and enough rows to scroll, its play function measuring the `::after` of the pinned header cell, the computed `z-index` of the moved header row over the pinned body cell and the x of a header column line against the body line within 0.5 px, and take its snapshot
 - [ ] 5.2 Measure `StickyHeader` at the width 375 against the frame in both looks and the dark theme, show the story to the owner and record the match and the showcase approval
 - [ ] 5.3 Record `StickyHeader` scrolled down and sideways in Safari on the iPhone simulator, with the application's rule over `:after` added and without it, into the scratchpad of the session (the recording goes to the owner as a file, not into the tree), and write a line «Кадры шапки:» with the colours of the pinned strip of the header and of the first row into the progress
 - [ ] 5.4 Write the text of the application's edit — the rule and the border to drop, the directive to drop, the kit attribute with the page strip to put, the `z-index` above 2 of the page strip — into the progress under «Текст для приложения»
@@ -96,6 +96,10 @@ Rewritten by every session, not appended to.
 - **Файл добавлен:** `projects/ui-kit-v2/src/lib/util/scroll-rest.ts` — пришёл в ветку эпика задачами RT-4097…RT-4100 и слиянием главной; эта задача его не правит.
 - **Файл добавлен:** `tools/kit-weight-threshold.json` — пришёл в ветку эпика задачами RT-4097…RT-4100 и слиянием главной; эта задача его не правит.
 - **Файл добавлен:** `tools/ngdoctor-threshold.json` — пришёл в ветку эпика задачами RT-4097…RT-4100 и слиянием главной; эта задача его не правит.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/table/stories/component/test-table-sticky-header.component.html` — шаблон истории `StickyHeader`: правило кита требует у компонента три файла, шаблон в `template:` запрещён.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/table/stories/component/test-table-sticky-header.component.scss` — стили той же истории по тому же правилу.
+- **Файл добавлен:** `tools/task-flow/source/session.mjs` — локальная заплатка движка, которую владелец наложил сам («поправь движок локально но не комить это только для твоей работы!»): роли сдают ответ без инструмента сдачи. В коммиты ветки не входит; откат правки движка сторож исполнителю запрещает — перед разбором папки её снимает владелец.
+- **Копия макета приведена к киту:** сверка витрины с кадром `9255:3759` нашла расхождения в копии, а не в ките — тёмная таблица в ките `#1b1f22` (в копии `#222629`), подписи шапки тёмной темы `#fafafa` с прозрачностью 0.5, полоса страницы на токенах поверхности и линии (`#ffffff`/`#e0e0e0`, `#222629`/`#33383d`), таблица поджата на 1 px под полосу, как велит договорённость. Копия исправлена; заголовок «Сумма» в истории без значка сортировки — сортировка не предмет задачи.
 - **Цена:** —
 - **Отменено:** нет
 

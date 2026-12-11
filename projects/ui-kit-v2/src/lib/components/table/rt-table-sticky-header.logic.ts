@@ -61,10 +61,7 @@ export interface IRtStickyHeaderBox {
     readonly headerHeight: number;
 }
 
-/**
- * Сдвиг шапки для браузера без анимации по прокрутке. Пока таблица не ушла под верхний край, сдвига
- * нет; ушла — шапка опускается на столько же, но не ниже последней строки.
- */
+/** Сдвиг шапки без анимации по прокрутке: на сколько таблица ушла под край, но не ниже последней строки */
 export function stickyHeaderShift(box: IRtStickyHeaderBox): number {
     const behind: number = box.stickTop - box.naturalTop;
     const room: number = box.tableBottom - box.headerHeight - box.naturalTop;
