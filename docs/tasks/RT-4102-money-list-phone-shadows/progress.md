@@ -1,85 +1,43 @@
-# RT-4102 — Липкая шапка таблицы кита: линии и тень закреплённой колонки в шапке
+# Progress
 
-Задача RT-4102 эпика RT-4089, запись от 2026-12-11. Прежний адрес: `docs/tasks/RT-4102-money-list-phone-shadows/`.
+## Where we stand
 
-## Согласия владельца по киту
+Rewritten by every session, not appended to.
 
-### Согласия
+- **State:** `разбор-кончился`
+- **Stage:** 5 of 5 done; two review rounds closed, the epic branch merged in — the plan `72b213500656` is approved by the owner («Одобряю план RT-4102»)
+- **Done:** the source of the remark found (remark 20 of the reviewer's thread, the table «По каналам»);
+  the cause measured in Safari on the iPhone simulator: the application takes the kit's
+  `.cdk-header-cell:after` for its sticky header line, and the kit's pinned shadow in the header is
+  gone; the owner chose the best fix — the kit gets a sticky header of its own; the card is retitled.
+  The plan, the grill and the agreement passed four readings of the three roles; the last verdicts are
+  all ok on plan `f5fe3a6f…` and grill `6c23177a…`.
+- **Next step:** the push set on a clean copy, then the PR body, the take-apart commit, the push and
+  the PR into `RT-4089-phone-review-fixes`. The engine file
+  `tools/task-flow/source/session.mjs` carries the owner's local patch (roles without the hand-back
+  tool): never committed, `git checkout` before the take-apart commit.
+- **PR:** not open yet
 
-- **Макет:** «да, одобряю» — https://www.figma.com/design/vyV42sJXccfKNG8yFSCpSL?node-id=9255-3759
-- **Совпадение:** 60 из 60 чисел
-- **Витрина:** «Если матчится с макетом и ты проверял живьем то одобряю»
+## Steps
 
-## Просьба владельца
+- [x] 1.1 Draw at the width 375 a page strip and a table scrolled down and sideways with its header stuck under the strip, its column lines standing and the pinned column's edge shadow running through the header in the Figma file of the second kit, measure it and record the owner's approval with the frame link in the approvals of the task
+- [x] 2.1 Give the epic's scenarios SC-UKV-2249…SC-UKV-2254 free numbers in the five spec files of the kit that still carry the doubled ones
+- [x] 2.2 Run the scenario check over the whole tree
+- [x] 2.3 Reword point G, the retold list of remarks (a retelling by the session, not the owner's quote), the plan's opening and the task row of RT-4102 in the epic plan from the money list to the table header with a pinned column
+- [x] 3.1 Write the specs SC-UKV-2265 and SC-UKV-2266 of the range and the shift: no shift before the table reaches the edge, a shift equal to the scroll inside the range, a stop at the last row, a table shorter than the window, the 1 px tuck
+- [x] 3.2 Write `stickyHeaderRange`, `stickyHeaderShift` and `stuckBottom` in the logic file of the table
+- [x] 4.1 Write the spec SC-UKV-2267 of the directive: the host class and the range properties with the attribute, the idle range in the cards view, a recompute on a resize of the document
+- [x] 4.2 Write `RtTableStickyHeaderDirective` and export it from the barrel of the table
+- [x] 4.3 Write the styles spec SC-UKV-2268: the header and filter rows move by the range, are positioned (`position: relative`) and stand at `z-index: 2` above the pinned body cells, the header cells draw the top line, the column lines and the line under the header as inset shadows, and no rule of the sticky header names `:after`
+- [x] 4.4 Add the sticky header rules to the stylesheet of the table
+- [x] 4.5 Run the snapshots of the table stories that exist, unchanged
+- [x] 5.1 Add the story `StickyHeader` in both looks and the dark theme with a page strip, a pinned column and enough rows to scroll, its play function measuring the `::after` of the pinned header cell, the computed `z-index` of the moved header row over the pinned body cell and the x of a header column line against the body line within 0.5 px, and take its snapshot
+- [x] 5.2 Measure `StickyHeader` at the width 375 against the frame in both looks and the dark theme, show the story to the owner and record the match and the showcase approval
+- [x] 5.3 Record `StickyHeader` scrolled down and sideways in Safari on the iPhone simulator, with the application's rule over `:after` added and without it, into the scratchpad of the session (the recording goes to the owner as a file, not into the tree), and write a line «Кадры шапки:» with the colours of the pinned strip of the header and of the first row into the progress
+- [x] 5.4 Write the text of the application's edit — the rule and the border to drop, the directive to drop, the kit attribute with the page strip to put, the `z-index` above 2 of the page strip — into the progress under «Текст для приложения»
+- [x] 5.5 Bind the rules of the agreement to the code, mark the covered scenarios, write the directive into the table overview and merge the agreement into the domain spec `docs/specs/ui-kit-v2/table-sticky-header/`, removing its directory under `proposed/`
 
-> веди эпик кита в него включи все что касается правок кита, то что нужно в приложении править дай
-> мне текстом я разберусь
-
-Задача — пункт 6 эпика RT-4089. Её источник — замечание 20 из ветки ревьюера «ревью мобильной вёрстки»
-от 9 декабря 2026: «тени и бордеры в таблице», со снимком телефона: таблица «По каналам» на экране
-«Каналы продаж». Эпик пересказал его неверно как «список сумм», и карточка была написана по этому
-пересказу.
-
-Слова владельца в этой задаче, 11 декабря 2026, на вопрос, о каком блоке замечание:
-
-> что требуется в запросе?
-
-и после того, как был показан снимок ревьюера:
-
-> не хватает бордера и тени у ячейки в хедере! ну очевидно же!
-
-## Вопросы и ответы
-
-**О каком блоке замечание «тени и бордеры в таблице»?**
-«что требуется в запросе?» — затем найден снимок ревьюера: таблица «По каналам».
-
-**Что делать с тенью закреплённой колонки?**
-«не хватает бордера и тени у ячейки в хедере! ну очевидно же!»
-
-**Причина — в правиле приложения поверх кита; как чинить?**
-«правь и проверяй, нужно лучшее решение проблемы»
-
-## Что показал замер
-
-- Safari на симуляторе iPhone рисует тень шапки кита: на снимке истории пиксели полосы шапки равны
-  пикселям первой строки (255 252 248 … 216 в обеих).
-- Приложение держит шапку таблицы под заголовком страницы, пока страница прокручивается. Для этого оно
-  берёт `.cdk-header-cell:after` кита у каждой ячейки шапки (`inset: auto 0 0`, линия снизу) и снимает
-  у ячейки её нижнюю рамку. Псевдоэлемент закреплённой ячейки шапки становится высотой 0 px, и тень
-  края кита пропадает. То же правило, добавленное в историю кита, даёт картинку ревьюера.
-- Директива приложения говорит о себе: «Снимается, когда липкая шапка появится в самом ките». Шапки,
-  которая стоит под заголовком страницы при прокрутке, киту и не хватает.
-
-## Решения разбора
-
-- **У таблицы кита своя липкая шапка: строка шапки стоит под заданным верхним краем, пока страница
-  прокручивается, а нижнюю линию кит рисует без псевдоэлемента, которым рисуется тень закреплённой
-  колонки.** — лучшее решение по слову владельца: приложение снимает своё правило и директиву, а тень и
-  рамка закреплённой колонки кита в шапке остаются целыми. Отклонено: только текст для приложения
-  (перенести его линию в `::before`) — приложение всё равно перебивало бы кит; перенос тени кита в
-  другой псевдоэлемент — перебивание остаётся.
-- **Ячейка шапки закреплённой колонки держит ту же тень края и рамку, что ячейки тела, в обоих видах
-  кита, липкая шапка тоже.** — слово владельца.
-- **Карточка RT-4102 переименована на шапку таблицы.** — список сумм не предмет задачи.
-- **Правка приложения идёт владельцу текстом, не в приложение.** — слово владельца «то что нужно в
-  приложении править дай мне текстом я разберусь». Текст называет правило над `.cdk-header-cell:after`
-  и снятую нижнюю рамку ячейки — убрать, директиву — убрать, и `stickyHeader` с полосой страницы в
-  `stickyHeaderUnder` — поставить. Он стоит в разделе «Оставшийся шаг» PR и в ответе владельцу при
-  открытии PR.
-- **Результат доказан на истории кита с правилом приложения и без него, в Safari на симуляторе
-  iPhone.** — с правилом шапка теряет тень, как на экране ревьюера; со `stickyHeader` и без правила
-  шапка её держит.
-- **Пункт G эпика переписан со списка сумм на шапку таблицы.** — «список сумм» эпика был неверным
-  пересказом замечания 20; владелец одобряет новую формулировку вместе с планом.
-- **Порядок согласий — китовый:** кадр Figma, одобрение владельца, код, замеренная история, второе
-  одобрение.
-
-## Что осталось неясным
-
-- Ничто не держит работу: `stickyHeaderUnder` по умолчанию `null`, верх окна; история показывает
-  липкое состояние, прокрученное под полосой страницы.
-
-## Решения по ходу
+## Decisions along the way
 
 - **Файл добавлен:** `docs/specs/ui-kit-v2/aside/phone-sheet/implementation.md` — пришёл в ветку эпика задачами RT-4097…RT-4100 и слиянием главной; эта задача его не правит.
 - **Файл добавлен:** `docs/specs/ui-kit-v2/aside/phone-sheet/scenarios.md` — пришёл в ветку эпика задачами RT-4097…RT-4100 и слиянием главной; эта задача его не правит.
@@ -218,42 +176,10 @@
 5. **Проверить.** На телефоне прокрутить страницу вниз и таблицу вбок: шапка стоит под полосой, линии
    колонок на месте, тень закреплённой колонки идёт через шапку так же, как через строки.
 
-## Цитаты из разбора и хода работы
+## Sessions
 
-- **Stage:** 5 of 5 done; two review rounds closed, the epic branch merged in — the plan `72b213500656` is approved by the owner («Одобряю план RT-4102»)
+### 2026-12-11
 
-- **Done:** the source of the remark found (remark 20 of the reviewer's thread, the table «По каналам»);
-  the cause measured in Safari on the iPhone simulator: the application takes the kit's
-  `.cdk-header-cell:after` for its sticky header line, and the kit's pinned shadow in the header is
-  gone; the owner chose the best fix — the kit gets a sticky header of its own; the card is retitled.
-  The plan, the grill and the agreement passed four readings of the three roles; the last verdicts are
-  all ok on plan `f5fe3a6f…` and grill `6c23177a…`.
-
-- [x] 5.3 Record `StickyHeader` scrolled down and sideways in Safari on the iPhone simulator, with the application's rule over `:after` added and without it, into the scratchpad of the session (the recording goes to the owner as a file, not into the tree), and write a line «Кадры шапки:» with the colours of the pinned strip of the header and of the first row into the progress
-
-## Одобрение плана
-
-«Одобряю план RT-4102»
-
-## Чем подтверждено
-
-- Путь: полный. Первый круг — `qa-engineer`, `goal-critic`, `product-strategist`; правки коммитом «после первого круга ревью».
-- Второй круг: `node tools/review-path.mjs --round-two --base 47babd7a9 --serious 1 --since f37876c13` → «второй круг: нужен — серьёзных находок первого круга 1». Правки коммитами «после второго круга ревью» и «после перечитки второго круга ревью»; QA на последней голове: `PLAN-DIFF … match`.
-- Модульные тесты директивы, логики и стилей липкой шапки: 18 из 18; тесты меню телефона и рейки после смены номеров: 36 из 36.
-- Совпадение витрины с кадром Figma `9255:3759`: 60 из 60 чисел — замерено до перехода WebKit на `top` и до второго листа, на последней голове не перемерялось.
-- Живая проверка: Chrome — тело и документ прибиты к 1200, блок 300 над таблицей; без прокрутки участок остался 197, первый кадр прокрутки поставил 497, шапка стоит под полосой (55 при 56). После переноса стилей во второй лист: Chrome — во всех четырёх таблицах истории шапка на 55 при полосе 56 на прокрутке 197–652; Safari на симуляторе iPhone у конца первой таблицы, где владелец видел строки над шапкой, — шапка под полосой, тень закреплённой колонки идёт через шапку.
-- Сборка админки, `auth-example-admin` и `chat-talks-page` прошла с бюджетом листа компонента 9 кБ.
-- Набор проверок перед отправкой: зелёный, 47 шагов на голове `68f3c25f4` против ветки эпика `fe33798c2`. Первый прогон был красным: слой листа, свойства участка и тени ячеек, покрытие витрины, пороги Angular Doctor и веса кита, пакет правил агента — исправлено коммитом `d7da444dd`. Шаг ответа QA (`PLAN-DIFF … match`) отмечен владельцем вручную: движок засчитывает ответ роли только через вызов `SubagentHandback`, которого у роли здесь нет.
-- Не проверено: экран приложения (правка приложения в «Оставшемся шаге»); путь без анимации прокрутки — только модульными тестами; отставание шапки в Chrome при быстром свайпе не замерить — снимок вкладки ждёт основной поток, поэтому в Chrome оставлен `transform`; кадр Safari посреди быстрого свайпа не снят — симулятор снимает экран после остановки; в Safari на iPhone шапка едет по `top`, это анимация основного потока, и её отставание при быстром свайпе не замерено. WebKit узнаётся по `navigator.vendor` («Apple Computer, Inc.»): путь `top` получают Safari на компьютере и все браузеры iOS.
-- Открыто, низкое: после роста над таблицей без смены размеров шапка может стоять неточно до первого кадра прокрутки; при прокрутке раскладка читается раз в кадр на таблицу; в браузере без `ResizeObserver` смена одного края на другой ловится прокруткой.
-- Превышения, записанные в ходе работы: новых файлов кода 5 при бюджете 2 (история, её компонент и второй лист стилей); исходящие связи директивы 0 → 2 (токен `WINDOW`), компонента истории 0 → 5.
-
-## Оставшийся шаг
-
-1. Выпуск версии кита с липкой шапкой таблицы.
-2. Правка приложения после выпуска, её делает владелец:
-   1. Убрать своё правило над шапкой таблицы: снять правило, которое берёт `.cdk-header-cell:after` каждой ячейки шапки под линию снизу (`inset: auto 0 0`), и строку, которая снимает у ячейки шапки нижнюю рамку.
-   2. Убрать свою директиву липкой шапки, помеченную «пока липкая шапка не появится в самом ките», и её вызовы из шаблонов.
-   3. Поставить на `rt-table` (или `table[rt-table]`) атрибут `rtTableStickyHeader` и во вход `rtTableStickyHeaderUnder` передать липкую полосу заголовка страницы; директиву импортировать из `@rt-tools/ui-kit-v2`.
-   4. Поднять полосу страницы над шапкой: `z-index` выше 2 (например 3).
-   5. Проверить на телефоне: прокрутить вниз и вбок — шапка под полосой, линии колонок на месте, тень закреплённой колонки идёт через шапку.
+- The card's «money list» was a wrong retelling; the reviewer's screenshot shows the table header.
+- Safari snapshot of the story: the header shadow pixels equal the first row's; with the
+  application's rule added the header loses the shadow and the line, as on the reviewer's screen.
