@@ -111,6 +111,13 @@ describe('dayMetrics', () => {
     it('неизвестное число дерева не становится нулём', () => {
         expect(dayMetrics([], ASSETS, { ...FACTS, rulesDead: null, entryChars: null })).not.toHaveProperty('rulesDead');
     });
+
+    it('SC-AK-2740 — день без посчитанного входа не шлёт его числа', () => {
+        const line: Readonly<Record<string, number>> = dayMetrics([], ASSETS, { ...FACTS, entryChars: null });
+
+        expect(line).not.toHaveProperty('entryChars');
+        expect({ ...line, entryChars: FACTS.entryChars }).toEqual(FACTS);
+    });
 });
 
 describe('результат работы в строке дня', () => {

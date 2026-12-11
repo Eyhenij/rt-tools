@@ -13,6 +13,10 @@ statement: a removed statement is removed together with its line.
 - **Characters and bytes are both printed.** — `projects/agent-kit/src/lib/cost.ts:weigh`
 - **The command writes nothing and goes to no network.** — `projects/agent-kit/src/lib/cost.ts:costOf`
 - **The output is machine-readable on demand.** — `projects/agent-kit/src/lib/cost.ts:costLines`
+- **An entry over the limit stops the push.** — `tools/check-entry.mjs:main` — the parts are named by `judge`; the step stands in `.claude/rt-kit/project.sh:rt_push_checks`
+- **The limit lies in a file, and never above 8000 characters.** — `tools/check-entry.mjs:threshold` — the ceiling is `OWNER_LIMIT`
+- **An entry that is not counted stops the push too.** — `tools/check-entry.mjs:entry`
+- **A day without a counted entry sends no number of it.** — `projects/agent-kit/src/lib/metric-lines.ts:add` — a zero is not added to the line
 
 A scenario is tied to its test by `scenarios.md` next to it: there each of them carries a coverage
 line.
