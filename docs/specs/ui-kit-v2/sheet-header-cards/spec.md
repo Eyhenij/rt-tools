@@ -134,7 +134,9 @@ cards with a radio button, a checkbox or a switch on the right. The question bef
   returned is no change. The sheets of a time, of a date and of a period ask with a value chosen and
   not applied; the other field sheets ask with a mark not applied. The question offers three answers: apply, do not apply, cancel. It stands at the
   bottom of the screen as an action sheet of a phone, two cards: the first holds the title, the
-  message, the red «do not apply» and «apply», the second holds «cancel» alone. The focus goes to
+  message, the red «do not apply» and «apply», the second holds «cancel» alone. The three answers
+  are one type and share font, size and weight, 16 regular, «cancel» included; the title is
+  semibold. Changed by task RT-4101: until it «cancel» was semibold. The focus goes to
   «apply»; the sheet under it is out of reach, and the cancel answer returns the focus to where
   the close was asked from. The answer
   "do not apply" is reported apart from the closing: the page filters pass it to the application,
@@ -248,3 +250,4 @@ None.
 | 2026-11-28 | The action of every field sheet in the footer, the date without time with «Apply», the reset of the   |
 |            | page filters in the header, the field sheets ask; scenarios 1755, 1760, 1762, 1763, 1767, 1793 and    |
 |            | 1918 follow their tests; the field sheets are the subdomain `../sheet-fields/spec.md` (RT-3748)       |
+| 2026-12-11 | The three answers of the question share one weight, «cancel» is regular, scenario 2258 (RT-4101)      |

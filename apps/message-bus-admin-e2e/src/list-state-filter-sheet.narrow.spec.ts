@@ -74,5 +74,10 @@ test.describe('отбор по состоянию в шторке', () => {
         await expect(confirm.locator('[qa-dataid="bottom-sheet-confirm-apply"]')).toHaveText('Применить');
         await expect(confirm.locator('[qa-dataid="bottom-sheet-confirm-discard"]')).toHaveText('Не применять');
         await expect(confirm.locator('[qa-dataid="bottom-sheet-confirm-cancel"]')).toHaveText('Отмена');
+
+        // SC-UKV-2258 — строки ответа одного типа и одной жирности: «Отмена» не выделена своей.
+        for (const row of ['apply', 'discard', 'cancel']) {
+            await expect(confirm.locator(`[qa-dataid="bottom-sheet-confirm-${row}"]`)).toHaveCSS('font-weight', '400');
+        }
     });
 });

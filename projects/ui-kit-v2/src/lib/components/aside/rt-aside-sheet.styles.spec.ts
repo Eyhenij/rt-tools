@@ -140,4 +140,13 @@ describe('стили панели-шторки', (): void => {
             `padding: calc(var(--rt-space-2) + var(--rt-space-1)) ${inline}`
         );
     });
+
+    it('SC-UKV-2258 — строки ответа шторки подтверждения одной жирности: обычной, без своей у «Остаться»', (): void => {
+        expect(ruleBody(confirm, '.rt-bottom-sheet__confirm-row')).toContain('font-weight: var(--rt-font-weight-regular)');
+        expect(confirm).not.toContain('.rt-bottom-sheet__confirm-row--stay');
+        expect(ruleBody(confirm, '.rt-bottom-sheet__confirm-row:last-child')).not.toContain('font-weight');
+        expect(ruleBody(confirm, '.rt-bottom-sheet__confirm-row:only-child')).not.toContain('font-weight');
+        // Жирность задают два правила: заголовок вопроса и строка ответа.
+        expect(confirm.match(/font-weight:/g)?.length).toBe(2);
+    });
 });
