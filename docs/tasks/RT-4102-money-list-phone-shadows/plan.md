@@ -113,7 +113,7 @@ Stage 1 waits for the owner; stages 2, 3 and 4 do not wait for it.
     2. Run the scenario check over the whole tree
        Check: `node tools/check-specs.mjs` → exit 0
     3. Reword point G, the plan's opening and the task row of RT-4102 in the epic plan from the money list to the table header with a pinned column
-       Check: `grep -q "список сумм" docs/plans/phone-review-fixes.md` → exit 1
+       Check: `grep -qE "списк[а-я]* сумм" docs/plans/phone-review-fixes.md` → exit 1
 - **Readiness sign:** no scenario number is used twice; the epic plan names the table header.
 - **Verified by:** `node tools/check-specs.mjs` — exit 0.
 
@@ -134,7 +134,7 @@ Stage 1 waits for the owner; stages 2, 3 and 4 do not wait for it.
        Check: `grep -c "SC-UKV-2267" projects/ui-kit-v2/src/lib/components/table/rt-table-sticky-header.directive.spec.ts` → >= 1
     2. Write `RtTableStickyHeaderDirective` and export it from the barrel of the table
        Check: `set -o pipefail; pnpm exec nx test @rt-tools/ui-kit-v2 --testFile=src/lib/components/table/rt-table-sticky-header.directive.spec.ts --maxWorkers=2 --skip-nx-cache --output-style=static 2>&1 | grep -o '[0-9]* passed' | tail -1 | grep -o '[0-9]*'` → >= 3
-    3. Write the styles spec SC-UKV-2268: the header and filter rows move by the range and stand on a layer above the pinned body cells, the header cells draw the top line, the column lines and the line under the header as inset shadows, and no rule of the sticky header names `:after`
+    3. Write the styles spec SC-UKV-2268: the header and filter rows move by the range, are positioned (`position: relative`) and stand at `z-index: 2` above the pinned body cells, the header cells draw the top line, the column lines and the line under the header as inset shadows, and no rule of the sticky header names `:after`
        Check: `set -o pipefail; pnpm exec nx test @rt-tools/ui-kit-v2 --testFile=src/lib/components/table/rt-table-sticky-header.styles.spec.ts --maxWorkers=2 --skip-nx-cache --output-style=static 2>&1 | grep -o '[0-9]* passed' | tail -1 | grep -o '[0-9]*'` → >= 3
     4. Add the sticky header rules to the stylesheet of the table
        Check: `grep -c "rt-table--sticky-header" projects/ui-kit-v2/src/lib/components/table/rt-table.component.scss` → >= 2
@@ -146,16 +146,17 @@ Stage 1 waits for the owner; stages 2, 3 and 4 do not wait for it.
 ### 5. The texts, the showcase and the live check
 
 - **Steps:**
-    1. Add the story `StickyHeader` in both looks and the dark theme with a page strip, a pinned column and enough rows to scroll, its play function measuring the `::after` of the pinned header cell, and take its snapshot
+    1. Add the story `StickyHeader` in both looks and the dark theme with a page strip, a pinned column and enough rows to scroll, its play function measuring the `::after` of the pinned header cell, the computed `z-index` of the moved header row over the pinned body cell and the x of a header column line against the body line within 0.5 px, and take its snapshot
        Check: `test -f projects/ui-kit-v2/.storybook/__snapshots__/organisms-table-table--sticky-header.png` → exit 0
     2. Measure `StickyHeader` at the width 375 against the frame in both looks and the dark theme, show the story to the owner and record the match and the showcase approval
        Check: `grep -cE "^- \*\*(Совпадение|Витрина):\*\*" docs/tasks/RT-4102-money-list-phone-shadows/approvals.md` → = 2
-    3. Record `StickyHeader` scrolled down and sideways in Safari on the iPhone simulator, with the application's rule over `:after` added and without it, and write a line «кадры шапки: …» with the pixels of the header strip and the first row and the file of the recording into the progress
-       Check: `test -f docs/tasks/RT-4102-money-list-phone-shadows/sticky-header-4102.mov` → exit 0
-    4. Write the text of the application's edit — the rule and the border to drop, the directive to drop, the kit attribute with the page strip to put — into the progress under «Текст для приложения»
+    3. Record `StickyHeader` scrolled down and sideways in Safari on the iPhone simulator, with the application's rule over `:after` added and without it, into the scratchpad of the session (the recording goes to the owner as a file, not into the tree), and write a line «Кадры шапки:» with the colours of the pinned strip of the header and of the first row into the progress
+       Check: `grep -qE "^- \*\*Кадры шапки:\*\* .*#[0-9a-f]{6}.*#[0-9a-f]{6}" docs/tasks/RT-4102-money-list-phone-shadows/progress.md` → exit 0
+    4. Write the text of the application's edit — the rule and the border to drop, the directive to drop, the kit attribute with the page strip to put, the `z-index` above 2 of the page strip — into the progress under «Текст для приложения»
        Check: `grep -c "rtTableStickyHeaderUnder" docs/tasks/RT-4102-money-list-phone-shadows/progress.md` → >= 1
-    5. Bind the rules of the agreement to the code, mark the covered scenarios, write the directive into the table overview and merge the agreement into the domain spec `docs/specs/ui-kit-v2/table-sticky-header/`
+    5. Bind the rules of the agreement to the code, mark the covered scenarios, write the directive into the table overview and merge the agreement into the domain spec `docs/specs/ui-kit-v2/table-sticky-header/`, removing its directory under `proposed/`
        Check: `grep -c "rt-table-sticky-header" docs/specs/ui-kit-v2/table-sticky-header/implementation.md` → >= 3
+       Check: `test -d docs/specs/ui-kit-v2/proposed/table-sticky-header` → exit 1
 - **Readiness sign:** the spec is merged and bound, the approvals, the recording and the text stand.
 - **Verified by:** `node tools/check-specs.mjs` — exit 0, `node tools/verify-ui-kit-v2-docs.cjs` — exit 0, and the checks of steps 5.2–5.4.
 

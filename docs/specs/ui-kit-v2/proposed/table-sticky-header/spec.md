@@ -40,7 +40,8 @@ The person sees no label: only the header staying in place and its lines.
   the table; skeleton rows count as rows.
 - **The sticky header tucks 1 px under the top edge.** Without it a rounding gap showed the rows
   through. The element named as the top edge paints above the header.
-- **The sticky header paints above the rows and the pinned body cells.**
+- **The sticky header paints above the rows and the pinned body cells.** The moved rows are
+  positioned and stand at `z-index: 2`; the element named as the top edge needs a `z-index` above 2.
 - **The cards view has no header and no shift.**
 - **The side scroll stays at the application's wrapper:** the header rows move sideways with their columns.
 
@@ -49,6 +50,7 @@ The person sees no label: only the header staying in place and its lines.
 - **The cells of a sticky header draw their own lines as inset shadows, not as borders and not in
   their `::after`.** The collapsed grid lines belong to the table and stay behind when the rows move;
   the cells of the header draw the top line, the line between columns and the line under the header.
+  A line between header columns stands on the same x as the collapsed line of the body, within 0.5 px.
 - **The header cell of a pinned column keeps the edge shadow and the lines of the body cells**, in
   the sticky header and in a header in place, in both looks and both themes of the kit.
 
