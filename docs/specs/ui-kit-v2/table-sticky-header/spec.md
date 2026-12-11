@@ -37,7 +37,8 @@ The person sees no label: only the header staying in place and its lines.
   table reaches the edge they stand in their place; past it they move down by as much as the table
   went under the edge.
 - **The sticky header never goes below the last row.** It leaves the window together with the end of
-  the table; skeleton rows count as rows.
+  the table; skeleton rows count as rows, and the filter row that moves with the header stops at the
+  last row too.
 - **The sticky header tucks 1 px under the top edge.** Without it a rounding gap showed the rows
   through. The element named as the top edge paints above the header.
 - **The sticky header paints above the rows and the pinned body cells.** The moved rows are
@@ -59,9 +60,10 @@ The person sees no label: only the header staying in place and its lines.
 - **Where the browser has scroll-driven animation, the header moves in the scroll frame.** The
   directive sets the range of the page scroll and the shift at its ends; the browser moves the header.
 - **Elsewhere the shift comes from a scroll handler.**
-- **The range is set again when the window is resized, when the top element or the document changes
-  height and after every render of the table.** Rows come from the server, and content above the table
-  can grow, which moves the table without a scroll.
+- **The range is set again when the window is resized and when the table, the top element, the page
+  body or the document changes height.** Rows come from the server, and content above the table can
+  grow, which moves the table without a scroll. The directive reads no layout on renders that change
+  none of these sizes.
 
 ## What is out of scope
 

@@ -15,7 +15,10 @@ import { RtTableStickyHeaderDirective } from './rt-table-sticky-header.directive
     template: `
         <div #strip class="strip"></div>
         <rt-table rtTableStickyHeader [rtTableStickyHeaderUnder]="withStrip() ? strip : null" [class.rt-table--cards]="cards()">
-            <table><tr class="cdk-header-row"></tr></table>
+            <table>
+                <tr class="cdk-header-row"></tr>
+                <tr class="rt-table__filter-row"></tr>
+            </table>
         </rt-table>
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,7 +39,29 @@ interface ILayout {
     readonly fixture: ComponentFixture<StickyHeaderHostComponent>;
     readonly table: HTMLElement;
     readonly header: HTMLElement;
+    readonly filters: HTMLElement;
     readonly strip: HTMLElement;
+}
+
+/** Наблюдатели размера, поднятые директивой: тест вызывает их так, как вызвал бы браузер */
+const observed: { readonly callback: ResizeObserverCallback; readonly nodes: Element[] }[] = [];
+
+/** Наблюдатель размера для окружения без раскладки: запоминает, за кем следит директива */
+class ResizeObserverStub {
+    readonly #entry: { readonly callback: ResizeObserverCallback; readonly nodes: Element[] };
+
+    constructor(callback: ResizeObserverCallback) {
+        this.#entry = { callback, nodes: [] };
+        observed.push(this.#entry);
+    }
+
+    public observe(node: Element): void {
+        this.#entry.nodes.push(node);
+    }
+
+    public disconnect(): void {
+        this.#entry.nodes.length = 0;
+    }
 }
 
 function setup(scrollDriven: boolean): ILayout {
@@ -49,12 +74,14 @@ function setup(scrollDriven: boolean): ILayout {
     const root: HTMLElement = fixture.nativeElement as HTMLElement;
     const table: HTMLElement = root.querySelector('rt-table') as HTMLElement;
     const header: HTMLElement = root.querySelector('.cdk-header-row') as HTMLElement;
+    const filters: HTMLElement = root.querySelector('.rt-table__filter-row') as HTMLElement;
     const strip: HTMLElement = root.querySelector('.strip') as HTMLElement;
     Object.defineProperty(header, 'offsetHeight', { configurable: true, value: 50 });
+    Object.defineProperty(filters, 'offsetHeight', { configurable: true, value: 0 });
     jest.spyOn(strip, 'getBoundingClientRect').mockReturnValue(rect(0, 101));
     jest.spyOn(header, 'getBoundingClientRect').mockReturnValue(rect(600, 650));
     jest.spyOn(table, 'getBoundingClientRect').mockReturnValue(rect(600, 2000));
-    return { fixture, table, header, strip };
+    return { fixture, table, header, filters, strip };
 }
 
 function place(layout: ILayout): void {
@@ -67,6 +94,8 @@ function place(layout: ILayout): void {
 describe('RtTableStickyHeaderDirective', (): void => {
     afterEach((): void => {
         Reflect.deleteProperty(window, 'CSS');
+        Reflect.deleteProperty(window, 'ResizeObserver');
+        observed.length = 0;
         jest.restoreAllMocks();
     });
 
@@ -105,6 +134,29 @@ describe('RtTableStickyHeaderDirective', (): void => {
         place(layout);
         jest.spyOn(layout.header, 'getBoundingClientRect').mockReturnValue(rect(800, 850));
         window.dispatchEvent(new Event('resize'));
+
+        expect(layout.table.style.getPropertyValue('--rt-table-head-from')).toBe('700px');
+    });
+
+    it('SC-UKV-2267 — строка отборов едет с шапкой и тоже не переходит последней строки', (): void => {
+        const layout: ILayout = setup(true);
+        Object.defineProperty(layout.filters, 'offsetHeight', { configurable: true, value: 40 });
+        place(layout);
+
+        expect(layout.table.style.getPropertyValue('--rt-table-head-to')).toBe('1810px');
+        expect(layout.table.style.getPropertyValue('--rt-table-head-to-shift')).toBe('1310px');
+    });
+
+    it('SC-UKV-2267 — таблица и тело страницы под наблюдением: рост содержимого над таблицей ставит участок заново', (): void => {
+        Object.defineProperty(window, 'ResizeObserver', { configurable: true, value: ResizeObserverStub });
+        const layout: ILayout = setup(true);
+        const watcher: { readonly callback: ResizeObserverCallback; readonly nodes: Element[] } | undefined = observed.find(
+            (entry: { readonly nodes: Element[] }): boolean => entry.nodes.includes(document.body)
+        );
+
+        expect(watcher?.nodes).toEqual(expect.arrayContaining([layout.table, document.body, document.documentElement]));
+        jest.spyOn(layout.header, 'getBoundingClientRect').mockReturnValue(rect(800, 850));
+        watcher?.callback([], {} as ResizeObserver);
 
         expect(layout.table.style.getPropertyValue('--rt-table-head-from')).toBe('700px');
     });

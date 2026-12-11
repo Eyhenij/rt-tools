@@ -5,7 +5,7 @@ paths are given from the root of the tree.
 
 - **A table without the sticky header directive keeps its header in place as before.** — `projects/ui-kit-v2/src/lib/components/table/rt-table-sticky-header.directive.ts:RtTableStickyHeaderDirective` — the rules live under the host class the directive sets; without it the snapshots of the table stories are unchanged. Scenario `SC-UKV-2267`
 - **With the directive the header rows stay under the top edge while the page scrolls.** — `projects/ui-kit-v2/src/lib/components/table/rt-table-sticky-header.logic.ts:stickyHeaderRange`; scenario `SC-UKV-2265`
-- **The sticky header never goes below the last row.** — `projects/ui-kit-v2/src/lib/components/table/rt-table-sticky-header.logic.ts:stickyHeaderShift`; scenario `SC-UKV-2266`
+- **The sticky header never goes below the last row.** — `projects/ui-kit-v2/src/lib/components/table/rt-table-sticky-header.logic.ts:stickyHeaderShift` — the height that must stay above the last row is the header with its filter row, `projects/ui-kit-v2/src/lib/components/table/rt-table-sticky-header.directive.ts:FILTER_ROW_SELECTOR`. Scenarios `SC-UKV-2266`, `SC-UKV-2267`
 - **The sticky header tucks 1 px under the top edge.** — `projects/ui-kit-v2/src/lib/components/table/rt-table-sticky-header.logic.ts:STICKY_HEADER_TUCK`; scenario `SC-UKV-2265`
 - **The sticky header paints above the rows and the pinned body cells.** — `projects/ui-kit-v2/src/lib/components/table/rt-table.component.scss:rt-table-head-stick` — the moved header and filter rows are positioned at `z-index: 2`. Scenario `SC-UKV-2268`
 - **The cards view has no header and no shift.** — `projects/ui-kit-v2/src/lib/components/table/rt-table-sticky-header.directive.ts:IDLE_RANGE`; scenario `SC-UKV-2267`
@@ -14,7 +14,7 @@ paths are given from the root of the tree.
 - **The header cell of a pinned column keeps the edge shadow and the lines of the body cells** — `projects/ui-kit-v2/src/lib/components/table/rt-table.component.scss:cdk-table-sticky-border-elem-left` — the sticky header names no `::after`, so the pinned edge keeps its shadow. Scenario `SC-UKV-2269`
 - **Where the browser has scroll-driven animation, the header moves in the scroll frame.** — `projects/ui-kit-v2/src/lib/components/table/rt-table-sticky-header.directive.ts:SCROLL_TIMELINE_SUPPORT`; scenario `SC-UKV-2267`
 - **Elsewhere the shift comes from a scroll handler.** — `projects/ui-kit-v2/src/lib/components/table/rt-table-sticky-header.logic.ts:stickyHeaderShift`; scenario `SC-UKV-2267`
-- **The range is set again when the window is resized, when the top element or the document changes height and after every render of the table.** — `projects/ui-kit-v2/src/lib/components/table/rt-table-sticky-header.directive.ts:afterEveryRender` — with a window resize listener and a size observer on the document and the top element. Scenario `SC-UKV-2267`
+- **The range is set again when the window is resized and when the table, the top element, the page body or the document changes height.** — `projects/ui-kit-v2/src/lib/components/table/rt-table-sticky-header.directive.ts:ResizeObserver` — a window resize listener and size observers on the table, the page body, the document and the top element. Scenario `SC-UKV-2267`
 
 The scenarios of the subdomain are bound to the tests by the number in the title of a test, not by a
 table here: the bond is checked both ways by the checking of the specs.

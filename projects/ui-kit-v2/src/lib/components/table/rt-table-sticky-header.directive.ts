@@ -1,5 +1,4 @@
 import {
-    afterEveryRender,
     afterNextRender,
     DestroyRef,
     Directive,
@@ -18,6 +17,9 @@ import { IRtStickyHeaderRange, stickyHeaderRange, stickyHeaderShift, stuckBottom
 
 /** Строка шапки таблицы */
 const HEADER_ROW_SELECTOR: string = '.cdk-header-row';
+
+/** Строка отборов под шапкой: едет вместе с ней */
+const FILTER_ROW_SELECTOR: string = '.rt-table__filter-row';
 
 /** Карточный вид узкого экрана: шапки у таблицы нет */
 const CARDS_CLASS: string = 'rt-table--cards';
@@ -78,14 +80,16 @@ export class RtTableStickyHeaderDirective {
             if (!this.#scrollDriven) {
                 doc.addEventListener('scroll', place, { passive: true });
             }
-            // Строки приходят ответом сервера, содержимое над таблицей растёт: раскладка меняется без прокрутки
+            // Строки приходят ответом сервера, содержимое над таблицей растёт: раскладка меняется без
+            // прокрутки. Таблица, тело страницы и корень документа меняют при этом высоту
             const observer: ResizeObserver | null = 'ResizeObserver' in this.#window ? new ResizeObserver(place) : null;
-            observer?.observe(doc.documentElement);
+            [this.#host, doc.body, doc.documentElement].forEach((node: HTMLElement): void => observer?.observe(node));
             this.#destroyRef.onDestroy((): void => {
                 this.#window.removeEventListener('resize', place);
                 doc.removeEventListener('scroll', place);
                 observer?.disconnect();
             });
+            place();
         });
         effect((onCleanup: (cleanup: () => void) => void): void => {
             const under: HTMLElement | null = this.rtTableStickyHeaderUnder();
@@ -97,7 +101,6 @@ export class RtTableStickyHeaderDirective {
             observer.observe(under);
             onCleanup((): void => observer.disconnect());
         });
-        afterEveryRender((): void => this.place());
     }
 
     /** Ставит участок прокрутки или сдвиг по нынешней раскладке */
@@ -115,7 +118,9 @@ export class RtTableStickyHeaderDirective {
         const shifted: number = !transform || transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m42;
         const naturalTop: number = header.getBoundingClientRect().top - shifted;
         const tableBottom: number = this.#host.getBoundingClientRect().bottom;
-        const headerHeight: number = header.offsetHeight;
+        // Строка отборов едет вместе с шапкой: последней строки не должна переходить ни одна из них
+        const filters: HTMLElement | null = this.#host.querySelector(FILTER_ROW_SELECTOR);
+        const headerHeight: number = header.offsetHeight + (filters?.offsetHeight ?? 0);
 
         if (this.#scrollDriven) {
             const scrollY: number = this.#window.scrollY;

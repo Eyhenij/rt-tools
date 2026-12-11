@@ -1,15 +1,18 @@
 /** На сколько шапка таблицы заходит под верхний край: без этого щель от округления показывала строки */
-export const STICKY_HEADER_TUCK: number = 1;
+const STICKY_HEADER_TUCK: number = 1;
 
-/** Положение шапки таблицы в документе, в точках от верха документа */
+/**
+ * Положение шапки таблицы и её соседей: участку — в точках от верха документа, сдвигу — от верха окна.
+ * Низ верхнего края всегда от верха окна; высота шапки — вместе со строкой отборов.
+ */
 export interface IRtStickyHeaderTrack {
     /** Верх шапки таблицы на её месте в раскладке, без сдвига */
     readonly naturalTop: number;
     /** Низ верхнего края от верха окна: выше него шапка таблицы не поднимается */
     readonly stickTop: number;
-    /** Низ таблицы */
+    /** Низ таблицы: ниже него шапка не опускается */
     readonly tableBottom: number;
-    /** Высота шапки таблицы */
+    /** Высота строк, которые едут: шапки и строки отборов */
     readonly headerHeight: number;
 }
 
@@ -49,20 +52,8 @@ export function stickyHeaderRange(track: IRtStickyHeaderTrack): IRtStickyHeaderR
     };
 }
 
-/** Положение шапки и её соседей в окне, в точках от верха окна */
-export interface IRtStickyHeaderBox {
-    /** Верх шапки таблицы на её месте в раскладке, без сдвига */
-    readonly naturalTop: number;
-    /** Низ верхнего края: выше него шапка таблицы не поднимается */
-    readonly stickTop: number;
-    /** Низ таблицы: ниже него шапка не опускается */
-    readonly tableBottom: number;
-    /** Высота шапки таблицы */
-    readonly headerHeight: number;
-}
-
 /** Сдвиг шапки без анимации по прокрутке: на сколько таблица ушла под край, но не ниже последней строки */
-export function stickyHeaderShift(box: IRtStickyHeaderBox): number {
+export function stickyHeaderShift(box: IRtStickyHeaderTrack): number {
     const behind: number = box.stickTop - box.naturalTop;
     const room: number = box.tableBottom - box.headerHeight - box.naturalTop;
 

@@ -62,6 +62,11 @@ function measureTable(table: HTMLElement, strip: HTMLElement, index: number): vo
     const headLine: number = headCell.getBoundingClientRect().left;
     const bodyLine: number = bodyCell.getBoundingClientRect().left;
     demand(Math.abs(headLine - bodyLine) <= LINE_TOLERANCE, `таблица ${index}: линия колонки шапки ${headLine}, тела ${bodyLine}`);
+    // Рамки ячеек одной колонки совпадают по раскладке при любой линии: меряется и то, чем линия нарисована
+    const headShadow: string = getComputedStyle(headCell).boxShadow;
+    const bodyBorder: string = getComputedStyle(bodyCell).borderLeftWidth;
+    demand(/1px 0px 0px 0px inset/.test(headShadow), `таблица ${index}: у ячейки шапки нет левой линии тенью: ${headShadow}`);
+    demand(bodyBorder === '1px', `таблица ${index}: левая линия ячейки тела ${bodyBorder}, а не 1px`);
 }
 
 /**
