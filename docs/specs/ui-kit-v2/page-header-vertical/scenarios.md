@@ -282,6 +282,27 @@ Given the phone menu is open
 When an item is chosen
 Then the choice is reported and the column closes, and a disabled item does neither
 
+### SC-UKV-2255 — a group title of the phone menu carries the group icon
+
+Given the phone menu shows an opened section with groups
+When it is drawn
+Then each group is its own node, its title shows the group icon and the label, and a group without
+an icon shows the label alone
+
+### SC-UKV-2256 — the phone menu opens on the current section
+
+Given the current page is an item of a section with a panel
+When the burger is pressed
+Then that section is open with «Back» as the first row and the item marked, «Back» returns to the
+sections, and with no such section the sections are listed
+
+### SC-UKV-2257 — a group title of the section panel carries the group icon
+
+Given a section panel with groups
+When it opens
+Then each group title shows the group icon and the label, and a group without an icon shows the
+label alone
+
 ### SC-UKV-1206 — the open «More» trigger shows its state
 
 Given a strip in the «More» mode with tabs in the menu
