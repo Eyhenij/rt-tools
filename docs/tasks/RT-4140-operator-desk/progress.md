@@ -31,6 +31,8 @@
 - **Файл добавлен:** `tools/kit-weight-threshold.json` — обновлён порог веса кита (+51 байт правила `rt-icon-button[hidden]`)
 - **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/component/test-operator-desk.component.spec.ts` — дымовой тест обёртки историй для `check:ngdoctor`
 - **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/workspace-details/stories/component/test-workspace-details-person.component.spec.ts` — дымовой тест обёртки историй для `check:ngdoctor`
+- **Цена:** пять новых файлов кода вместо одного по плану (две истории и две обёртки витрины учтены счётчиком наравне с логикой порога); вес кита плюс 51 байт; 19 эталонов витрины, из них 10 прежних пересняты; набор перед пушем трижды красный — ссылка на снятую запись архива, снимки витрины, бинарник пакета правил после слияния main 0.52.0; три мелкие находки `qa-engineer` к описанию рабочего стола
+- **Отменено:** нет
 - **Отступление от «Что считается готовым»:** прежние истории чата изменились в 10 эталонах (`chat-fill`, `chat-scheduled`, `chat-widget` на 375 и 480): скрепку вложений при выключенных вложениях убирает SC-UKV-2257, это задуманный итог правки кнопки-значка, а не регресс
 - **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-chat-chat-widget--phone-confirm-email.png` — эталон переснят: скрепка вложений скрыта по SC-UKV-2257
 - **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-chat-chat-widget--phone-conversation.png` — эталон переснят: скрепка вложений скрыта по SC-UKV-2257
