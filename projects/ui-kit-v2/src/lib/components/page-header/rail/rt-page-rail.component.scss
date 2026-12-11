@@ -166,10 +166,22 @@
             display: flex;
             height: 32px;
             align-items: center;
-            color: var(--rt-nav-panel-group-color);
-            font-size: var(--rt-nav-panel-group-font-size);
-            font-weight: var(--rt-nav-panel-group-font-weight);
+            color: var(--rt-color-text-primary);
+            font-size: var(--rt-text-md);
+            font-weight: var(--rt-font-weight-semibold);
+            gap: var(--rt-space-2);
             padding-inline: var(--rt-space-2);
+        }
+
+        &__group-icon {
+            flex-shrink: 0;
+        }
+
+        &__group-label {
+            overflow: hidden;
+            min-width: 0;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         &__panel-item {

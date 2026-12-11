@@ -241,7 +241,7 @@ export const TAB_LABELS_LONG: readonly string[] = [
     'Номера',
 ];
 
-/** Разделы кадров: у «Брони» открыта «Все брони», у «Гости» есть непрочитанное. */
+/** Разделы кадров: у «Брони» открыта «Все брони» в группе «Заезды», у «Гости» есть непрочитанное. */
 export const PAGE_SECTIONS: ReadonlyArray<IRtPageHeader.Item> = [
     { id: 'home', label: 'Главная', glyph: 'home', route: '/home' },
     {
@@ -254,11 +254,21 @@ export const PAGE_SECTIONS: ReadonlyArray<IRtPageHeader.Item> = [
                 groups: [
                     {
                         id: 'bookings-group',
-                        label: 'Брони',
+                        label: 'Заезды',
+                        glyph: 'calendar',
                         items: [
                             { id: 'all', label: 'Все брони', route: '/', routerLinkActiveExact: true },
                             { id: 'calendar', label: 'Календарь', route: '/calendar' },
                             { id: 'requests', label: 'Заявки', route: '/requests' },
+                        ],
+                    },
+                    {
+                        id: 'payments-group',
+                        label: 'Оплата',
+                        glyph: 'wallet',
+                        items: [
+                            { id: 'booking-invoices', label: 'Счета брони', route: '/booking-invoices' },
+                            { id: 'refunds', label: 'Возвраты', route: '/refunds' },
                         ],
                     },
                 ],
@@ -317,6 +327,7 @@ export const PAGE_SECTIONS: ReadonlyArray<IRtPageHeader.Item> = [
                     {
                         id: 'accounts',
                         label: 'Счета',
+                        glyph: 'credit-card',
                         items: [
                             { id: 'accounts-all', label: 'Все счета', route: '/accounts' },
                             { id: 'transactions', label: 'Транзакции', route: '/transactions' },
@@ -326,6 +337,7 @@ export const PAGE_SECTIONS: ReadonlyArray<IRtPageHeader.Item> = [
                     {
                         id: 'documents',
                         label: 'Документы',
+                        glyph: 'file',
                         items: [
                             { id: 'new-transaction', label: 'Создать транзакцию', route: '/transactions/new' },
                             { id: 'statements', label: 'Акты сверки', route: '/statements' },
