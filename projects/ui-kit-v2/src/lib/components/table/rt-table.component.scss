@@ -1,4 +1,5 @@
 @use '../../../styles/mixins' as kv;
+@use './rt-table-sticky-header' as sticky;
 
 @layer rt-kit.components {
     /* rt-table — common/ui таблица поверх cdk-table. ViewEncapsulation.None:
@@ -226,48 +227,8 @@
             content: '';
         }
 
-        /* Липкая шапка (`rtTableStickyHeader`): строки шапки и отборов едут с прокруткой поверх строк и
-           закреплённых ячеек (слой 1). Слитые линии сетки при сдвиге остались бы на месте: ячейки шапки рисуют
-           их внутренней тенью, а `::after` остаётся тени закреплённой колонки. */
-        &--sticky-header:not(.rt-table--cards) {
-            .cdk-header-row,
-            .rt-table__filter-row {
-                position: relative;
-                z-index: 2;
-                top: var(--rt-table-head-shift, 0);
-
-                @supports (animation-timeline: scroll()) {
-                    animation: rt-table-head-stick linear both;
-                    animation-range: var(--rt-table-head-from, 0) var(--rt-table-head-to, 0);
-                    animation-timeline: scroll(root block);
-                }
-            }
-
-            .cdk-header-cell {
-                border: none;
-                box-shadow:
-                    inset 0 var(--rt-table-border-width) 0 var(--rt-color-border-subtle),
-                    inset var(--rt-table-border-width) 0 0 var(--rt-color-border-subtle),
-                    inset 0 calc(-1 * var(--rt-table-border-width)) 0 var(--rt-color-border-subtle);
-            }
-
-            .rt-table__filter-cell {
-                border: none;
-                box-shadow:
-                    inset var(--rt-table-border-width) 0 0 var(--rt-color-border-subtle),
-                    inset 0 calc(-1 * var(--rt-table-border-width)) 0 var(--rt-color-border-subtle);
-            }
-
-            .cdk-header-cell:first-child {
-                box-shadow:
-                    inset 0 var(--rt-table-border-width) 0 var(--rt-color-border-subtle),
-                    inset 0 calc(-1 * var(--rt-table-border-width)) 0 var(--rt-color-border-subtle);
-            }
-
-            .rt-table__filter-cell:first-child {
-                box-shadow: inset 0 calc(-1 * var(--rt-table-border-width)) 0 var(--rt-color-border-subtle);
-            }
-        }
+        /* Липкая шапка (`rtTableStickyHeader`) — в отдельном куске листа. */
+        @include sticky.rows;
 
         /* Строки-ссылки: курсор + focus-ring. Активацию (click/Enter/Space) и
            table-семантику обеспечивает директива rtTableRow на самой строке.
@@ -477,14 +438,5 @@
         @include kv.radius-steps('--rt-table-card-radius');
     }
 
-    /* Строки липкой шапки едут вслед за прокруткой документа от начала участка до его конца. */
-    @keyframes rt-table-head-stick {
-        from {
-            top: var(--rt-table-head-from-shift, 0);
-        }
-
-        to {
-            top: var(--rt-table-head-to-shift, 0);
-        }
-    }
+    @include sticky.keyframes;
 }

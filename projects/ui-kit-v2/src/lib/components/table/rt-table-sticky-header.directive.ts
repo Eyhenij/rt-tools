@@ -23,12 +23,12 @@ const FILTER_ROW_SELECTOR: string = '.rt-table__filter-row';
 
 /** Карточный вид узкого экрана: шапки у таблицы нет */
 const CARDS_CLASS: string = 'rt-table--cards';
-
-/** Признак анимации, привязанной к прокрутке: её браузер двигает в кадре прокрутки */
+/** Признак анимации, привязанной к прокрутке */
 const SCROLL_TIMELINE_SUPPORT: string = 'animation-timeline: scroll()';
-
 /** Свойство сдвига для браузера без такой анимации */
 const SHIFT_PROPERTY: string = '--rt-table-head-shift';
+/** WebKit гонит `transform` по прокрутке в своём слое и рисует шапку ниже полосы: ему сдвиг в `top` */
+const WEBKIT_VENDOR: string = 'Apple Computer, Inc.';
 
 /** Свойства участка прокрутки и сдвига на его краях */
 const RANGE_PROPERTIES: Readonly<Record<keyof IRtStickyHeaderRange, string>> = {
@@ -47,15 +47,13 @@ const IDLE_RANGE: IRtStickyHeaderRange = { from: 0, to: 0, fromShift: 0, toShift
  *
  * Липкость стилями здесь не работает: таблица лежит в обёртке с поперечной прокруткой, и липкая шапка
  * цепляется за обёртку, а не за окно. Строки шапки и отборов двигает анимация, привязанная к прокрутке
- * документа: директива ставит ей участок прокрутки и сдвиг на его краях, и шапка едет в том же кадре,
- * что и строки. Браузер без такой анимации получает сдвиг из обработчика прокрутки.
- *
- * Без `rtTableStickyHeaderUnder` шапка встаёт под верх окна. Верхний край должен рисоваться выше шапки:
- * его `z-index` больше 2.
+ * документа: директива ставит ей участок прокрутки и сдвиг на его краях. Браузер без такой анимации
+ * получает сдвиг из обработчика прокрутки. Без `rtTableStickyHeaderUnder` шапка встаёт под верх окна;
+ * верхний край рисуется выше шапки: его `z-index` больше 2.
  */
 @Directive({
     selector: 'rt-table[rtTableStickyHeader], table[rt-table][rtTableStickyHeader]',
-    host: { class: 'rt-table--sticky-header' },
+    host: { class: 'rt-table--sticky-header', '[class.rt-table--sticky-header-top]': 'topShift' },
 })
 export class RtTableStickyHeaderDirective {
     readonly #host: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -65,6 +63,9 @@ export class RtTableStickyHeaderDirective {
 
     /** Шапку двигает анимация прокрутки */
     readonly #scrollDriven: boolean = this.#window.CSS?.supports(SCROLL_TIMELINE_SUPPORT) ?? false;
+
+    /** Сдвиг идёт в `top`, а не в `transform` слоя */
+    protected readonly topShift: boolean = this.#window.navigator?.vendor === WEBKIT_VENDOR;
 
     /** Значения свойств, поставленные последними */
     readonly #applied: Map<string, number> = new Map<string, number>();
@@ -92,8 +93,7 @@ export class RtTableStickyHeaderDirective {
                   };
             this.#window.addEventListener('resize', place);
             doc.addEventListener('scroll', onScroll, { passive: true });
-            // Строки приходят ответом сервера, содержимое над таблицей растёт: раскладка меняется без
-            // прокрутки. Таблица, тело страницы и корень документа меняют при этом высоту
+            // Строки приходят ответом сервера, содержимое над таблицей растёт: таблица, тело и корень меняют высоту
             const observer: ResizeObserver | null = 'ResizeObserver' in this.#window ? new ResizeObserver(place) : null;
             [this.#host, doc.body, doc.documentElement].forEach((node: HTMLElement): void => observer?.observe(node));
             this.#destroyRef.onDestroy((): void => {
@@ -135,8 +135,10 @@ export class RtTableStickyHeaderDirective {
         }
 
         const stickTop: number = this.#stickTop();
-        // Место строки в раскладке — её рамка без нынешнего сдвига: сдвиг стоит в `top`, его ставит анимация
-        const shifted: number = Number.parseFloat(this.#window.getComputedStyle(header).top) || 0;
+        // Место строки в раскладке — её рамка без нынешнего сдвига: его ставит анимация в `top` или `transform`
+        const { top, transform }: CSSStyleDeclaration = this.#window.getComputedStyle(header);
+        const moved: number = !transform || transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m42;
+        const shifted: number = (Number.parseFloat(top) || 0) + moved;
         const naturalTop: number = header.getBoundingClientRect().top - shifted;
         const tableBottom: number = this.#host.getBoundingClientRect().bottom;
         // Строка отборов едет вместе с шапкой: последней строки не должна переходить ни одна из них

@@ -109,6 +109,25 @@ describe('RtTableStickyHeaderDirective', (): void => {
         expect(layout.table.style.getPropertyValue('--rt-table-head-to-shift')).toBe('1350px');
     });
 
+    it('SC-UKV-2267 — в WebKit таблица несёт признак сдвига по `top`, в другом движке — нет', (): void => {
+        expect(setup(true).table.classList.contains('rt-table--sticky-header-top')).toBe(true);
+
+        jest.spyOn(window.navigator, 'vendor', 'get').mockReturnValue('Google Inc.');
+        expect(setup(true).table.classList.contains('rt-table--sticky-header-top')).toBe(false);
+    });
+
+    it('SC-UKV-2267 — уже сдвинутая шапка меряется без своего сдвига: участок тот же', (): void => {
+        const layout: ILayout = setup(true);
+        const style: CSSStyleDeclaration = window.getComputedStyle(layout.header);
+        jest.spyOn(window, 'getComputedStyle').mockImplementation((node: Element): CSSStyleDeclaration =>
+            node === layout.header ? { ...style, top: '150px', transform: 'none' } : style
+        );
+        jest.spyOn(layout.header, 'getBoundingClientRect').mockReturnValue(rect(750, 800));
+        place(layout);
+
+        expect(layout.table.style.getPropertyValue('--rt-table-head-from')).toBe('500px');
+    });
+
     it('SC-UKV-2267 — без края шапка встаёт под верх окна', (): void => {
         const layout: ILayout = setup(true);
         layout.fixture.componentInstance.withStrip.set(false);

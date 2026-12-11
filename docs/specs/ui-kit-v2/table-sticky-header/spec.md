@@ -120,21 +120,24 @@ Several tables on one page each watch the page scroll and move their own header.
 
 ### Performance
 
-With scroll-driven animation the browser moves the header, and one check per scroll frame per table
+With scroll-driven animation the browser moves the header, off the main thread where it moves
+`transform`; in WebKit the `top` of the header rows is computed with the page each frame. One check
+per scroll frame per table
 reads the header and table bounds and the top element's size, writing a range property only when its
 value changes. Without it one handler reads three bounds per scroll event and writes one property only
 when its value changes by a tenth of a pixel.
 
 ## Decisions
 
-- **The kit moves the header rows by their `top` offset, not by `position: sticky`.** The table lies in
-  a wrapper that scrolls sideways, and a sticky header clings to that wrapper and never sees the window.
+- **The kit moves the header rows by an animation, not by `position: sticky`.** The table lies in a
+  wrapper that scrolls sideways, and a sticky header clings to that wrapper and never sees the window.
   Rejected: CSS stickiness — it does not work inside the side scroll.
-- **The scroll animation moves `top`, not `transform`.** Safari on the iPhone runs a scroll-bound
-  `transform` on its compositor with the progress off by the screen's top inset: the script read the
-  header under the strip while the screen showed it about 40 points lower, with rows above it. A `top`
-  animation is computed with the page, and the header is drawn where the range puts it. Rejected:
-  `transform`, which a compositor may run on a scroll position of its own.
+- **The animation moves `transform`, and in WebKit it moves `top`.** Seen in Safari on the iPhone: the
+  script read the header under the strip, while the screen showed it about 40 points lower with rows
+  above it; a `top` animation in the same place draws the header under the strip. Chrome runs a
+  scroll-bound `transform` off the main thread, so the header keeps pace with a fast scroll; a `top`
+  animation waits for the main thread. The engine is told by `navigator.vendor`. Rejected: `top`
+  everywhere, which can lag in Chrome; `transform` everywhere, which draws the gap in Safari.
 - **The sticky header is a directive on the table, not inputs of `rt-table`.** The table component is
   at the line limit of the tree, and the behaviour is one an application turns on. Rejected: two
   inputs of the component, which would push it past the limit.
