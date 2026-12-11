@@ -31,6 +31,7 @@
  *
  * The decisions take the entries as they are and never read the clock or the disk.
  */
+import { taskKeyOfBranch } from './flow-profile.mjs';
 
 /** The opening of a text that the host or another session writes, not a person. */
 export const WRAPPER =
@@ -256,7 +257,7 @@ const INTERRUPT = /^\[Request interrupted/;
 const ANSWERED = /^(?:The user answered|Your questions have been answered)/;
 
 /** The task of a branch: its key, or the branch itself when it names no task. */
-export const taskOf = (branch) => (branch ? (branch.match(/^([A-Z]+-\d+)(?:-|$)/)?.[1] ?? branch) : null);
+export const taskOf = (branch) => (branch ? (branch.match(/^([A-Z]+-\d+)(?:-|$)/)?.[1] ?? taskKeyOfBranch(branch, 'type/key-number') ?? branch) : null);
 
 /**
  * The events of the entries, oldest first — what every count below is made of, and what the hook at

@@ -29,6 +29,7 @@ mod probes;
 mod prose;
 mod sha256;
 mod shell_words;
+mod tree_profile;
 
 /// What the tests of several modules share.
 #[cfg(test)]

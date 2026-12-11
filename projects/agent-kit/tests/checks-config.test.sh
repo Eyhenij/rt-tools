@@ -58,7 +58,7 @@ cp "$CHECKS/board.github.mjs" "$TREE/tools/board.mjs"
 cp "$CHECKS/board-runs.github.mjs" "$TREE/tools/board-runs.mjs"
 cp "$CHECKS/board-epic-link.github.mjs" "$TREE/tools/board-epic-link.mjs"
 cp "$CHECKS/board-epic-plan.github.mjs" "$TREE/tools/board-epic-plan.mjs"
-cp "$CHECKS/board-task-dirs.github.mjs" "$TREE/tools/board-task-dirs.mjs"
+cp "$CHECKS/board-task-dirs.mjs" "$TREE/tools/board-task-dirs.mjs"
 cp "$CHECKS/board-gh.github.mjs" "$TREE/tools/board-gh.mjs"
 mkdir -p "$TREE/docs/tasks/RT-40-plain" "$TREE/docs/tasks/chore/41-nested" \
     "$TREE/docs/tasks/_template" "$TREE/docs/tasks/_draft-idea" "$TREE/docs/tasks/archive/2026"
@@ -103,7 +103,7 @@ cp "$CHECKS/board.github.mjs" "$TREE/tools/board.mjs"
 cp "$CHECKS/board-runs.github.mjs" "$TREE/tools/board-runs.mjs"
 cp "$CHECKS/board-epic-link.github.mjs" "$TREE/tools/board-epic-link.mjs"
 cp "$CHECKS/board-epic-plan.github.mjs" "$TREE/tools/board-epic-plan.mjs"
-cp "$CHECKS/board-task-dirs.github.mjs" "$TREE/tools/board-task-dirs.mjs"
+cp "$CHECKS/board-task-dirs.mjs" "$TREE/tools/board-task-dirs.mjs"
 cp "$CHECKS/board-gh.github.mjs" "$TREE/tools/board-gh.mjs"
 
 answer_for() {

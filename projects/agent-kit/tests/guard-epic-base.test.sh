@@ -14,7 +14,7 @@ cp "$CHECKS/board-runs.github.mjs" "$GE_TREE/tools/board-runs.mjs"
 cp "$CHECKS/board-gh.github.mjs" "$GE_TREE/tools/board-gh.mjs"
 cp "$CHECKS/board-epic-link.github.mjs" "$GE_TREE/tools/board-epic-link.mjs"
 cp "$CHECKS/board-epic-plan.github.mjs" "$GE_TREE/tools/board-epic-plan.mjs"
-cp "$CHECKS/board-task-dirs.github.mjs" "$GE_TREE/tools/board-task-dirs.mjs"
+cp "$CHECKS/board-task-dirs.mjs" "$GE_TREE/tools/board-task-dirs.mjs"
 
 cat > "$GE_TREE/.claude/rt-kit/checks.json" <<'CFG'
 {

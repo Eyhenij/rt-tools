@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.51.0 · hooks/push-ahead-run.sh · da7253357c20 · правится надстройкой, не здесь
+# rt-kit v0.52.0 · hooks/push-ahead-run.sh · da7253357c20 · правится надстройкой, не здесь
 # The number of a running set run ahead of the push, and whether that set is alive.
 #
 # NOT a guard: it has no `rt-hook:` declaration and hooks into no agent event. Three hooks source it:

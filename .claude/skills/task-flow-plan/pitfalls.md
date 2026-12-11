@@ -1,4 +1,4 @@
-<!-- rt-kit v0.51.0 · pitfalls/task-flow-plan.md · f6c2739c5235 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.52.0 · pitfalls/task-flow-plan.md · f6c2739c5235 · правится надстройкой, не здесь -->
 # Work conduct — the folder, the plan and the progress — cold part
 
 This part of the rule `task-flow` keeps its statements hot and its explanation in the cold part

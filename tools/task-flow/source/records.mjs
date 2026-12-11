@@ -1,4 +1,4 @@
-// rt-kit v0.51.0 · task-flow/source/records.mjs · 8ae207980f2c · правится надстройкой, не здесь
+// rt-kit v0.52.0 · task-flow/source/records.mjs · 9fc9760b7c01 · правится надстройкой, не здесь
 /**
  * The record directories of this repository: the directories where the harness keeps the session
  * records of every working copy, one per copy. The harness names a directory by the path of its copy
@@ -21,6 +21,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
+import * as frozen from './frozen.mjs';
 import { approvalOf, wordOf } from './owner.mjs';
 import { heldText } from './plan-text.mjs';
 import { linesOf } from './session.mjs';
@@ -35,7 +36,13 @@ export function approvalFault(mark, task) {
     if (!mark || typeof mark.answer !== 'string') return 'there is no approval mark';
     if (!approvalOf({ type: 'user', message: { role: 'user', content: mark.answer } }, task)) return 'the answer of the mark approves no plan of the task';
     if (!mark.place?.record || !mark.place?.uuid) return 'the approval mark names no place of the answer';
-    return fingerprintFault(mark, task);
+    return (mark.head ? frozenFault(mark) : null) ?? fingerprintFault(mark, task);
+}
+
+/** Why the mark of a folder in the working copy does not hold, its plan text aside: its head stays in HEAD and its copy keeps its fingerprints. */
+function frozenFault(mark) {
+    if (spawnSync('git', ['merge-base', '--is-ancestor', mark.head, 'HEAD']).status !== 0) return 'the approval head is no ancestor of HEAD: a rebase dropped it';
+    return frozen.held(mark.branch, mark.files) ? null : 'the frozen copy differs from the fingerprints of the approval mark';
 }
 
 /** The list of the marks without fingerprints that still hold: written once, by the first call of the plan hook. */
@@ -69,6 +76,8 @@ function fingerprintFault(mark, task) {
     if (!path) return 'the approval mark names no path of the plan';
     const at = heldText(dirname(path));
     if (!at) return `the branch holds no plan: ${again}`;
+    // A mark given in another kind of tree holds nothing: the folder moved between the history and the disk.
+    if ((at.written === undefined) === Boolean(mark.head)) return `the mark was given to a plan kept elsewhere: ${again}`;
     if (at.edited) return `plan.md is edited after the approval: commit the edit of the plan, then ${again}`;
     if (mark.planSha256 === at.hash) return null;
     // Only a mark of the former edition is held by the text of its plan commit: a new one names the start of the work.

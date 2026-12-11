@@ -94,7 +94,8 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 | `loading`          | `boolean`                                 | `false`   | заглушки вместо значений полей и сумм             |
 | `busy`             | `boolean`                                 | `false`   | панель занята: действия не принимаются            |
 | `profile`          | `IRtWorkspaceDetails.Profile \| null`     | `null`    | верх сведений о человеке над строками             |
-| `rows`             | `readonly IRtWorkspaceDetails.Row[]`      | `[]`      | поля «подпись — значение»                         |
+| `notice`           | `IRtWorkspaceDetails.Notice \| null`      | `null`    | плашка под верхом карточки человека, над строками |
+| `rows`             | `readonly IRtWorkspaceDetails.Row[]`      | `[]`      | поля «подпись — значение» (опционально с меткой `tag`) |
 | `agentEdit`        | `IRtWorkspaceDetails.AgentEdit \| null`   | `null`    | смена исполнителя: варианты и признак загрузки    |
 | `money`            | `readonly IRtWorkspaceDetails.MoneyRow[]` | `[]`      | денежные строки с итогом                          |
 | `toggles`          | `readonly IRtWorkspaceDetails.Toggle[]`   | `[]`      | переключатели свойств записи                      |

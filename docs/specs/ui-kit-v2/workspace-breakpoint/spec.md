@@ -1,6 +1,6 @@
 # The single-column threshold of the workspace
 
-**Status:** in force · **Revision:** 2026-11-16 · **Scenario prefix:** `SC-UKV`
+**Status:** in force · **Revision:** 2026-12-11 · **Scenario prefix:** `SC-UKV`
 **Depends on:** `docs/specs/ui-kit-v2/workspace-slots/spec.md`
 **Laws:** `frontend-application`, `verifiability`
 **Procedures:** none
@@ -21,6 +21,7 @@ application had no way to move it. A tablet has room for the list and the conver
 | The single-column threshold | the width of the page place at which the list and the centre stop sharing |
 | The panel over the window   | the details panel opened as a side panel with a dimmed background         |
 | The title of the panel      | the name of the record whose details are open, given by the application   |
+| The narrow view             | what the centre draws at a place not wider than 1080: centre or details  |
 
 ### What it is called in the interface
 
@@ -39,8 +40,14 @@ application had no way to move it. A tablet has room for the list and the conver
 - **A details template of tabs is laid out as tabs of a side panel.** The strip of tabs stands right under the header and keeps the inset of the panel; the content of a tab scrolls.
 - **The panel over the window closes by the arrow back, by the button «Close», by a press on the dimmed background and by the key Esc.** After any of them the workspace reports the panel as closed.
 - **At a place not wider than the threshold the details panel opens over the window as well.** One column has no room for the details either, so they open as the same side panel, the whole window wide. The arrow back and the button «Close» close it, and the record stays open; on a phone «×» of the sheet closes it the same way.
+- **With the input of the narrow view the centre draws the centre or the details at a place not wider than 1080.** The application says which by `narrowView`: `center` or `aside`. The details open neither over the window nor over the centre, and the workspace draws no strip with the arrow back and the details button: both buttons are the application's, and `asideButtonInHeader` tells it so.
+- **The centre hidden under the details stays alive.** A reply typed and not sent is there when the person comes back to the conversation.
+- **Wider than 1080, or without a details template, the input of the narrow view changes nothing.**
+- **Without the input of the narrow view the workspace is drawn as before.**
 
 ## What is out of scope
+
+- **The buttons that switch the narrow view.** They stand in the templates of the application.
 
 - **The content of the details panel.** It is the template of the application.
 - **The threshold of the third column.** It stays 1080 and is not an input.
@@ -65,6 +72,7 @@ Not applicable: nothing is stored.
 | Between the threshold and 1080         | the list and the centre; the details open over the window |
 | Not wider than the threshold           | one column; the details open over the window, full width  |
 | No threshold input, not wider than 768 | one column, as before                                     |
+| The narrow view, not wider than 1080   | the conversation or the details in the centre, no strip   |
 
 ## Cross-cutting requirements
 
@@ -92,6 +100,8 @@ Not applicable.
 - **The panel over the window is the side panel of the kit, not a layer inside the workspace.** The argument: the dimmed background covers the whole window, and the focus trap and the key Esc are already there. The price: the workspace depends on the side panel.
 - **The panel over the window has the header of a side panel.** The argument: the approved frame of the application shows the arrow, «Details» and the name of the guest, and the owner asked for the ordinary side panel of the kit. The price: the content of the panel gets the inset of the side panel, and a template written for a column without insets has to drop its own. The header had been left out on 2026-11-12 by the frame of that day.
 - **«Details» above the title is a label of its own, not `uiDetails`.** The argument: `uiDetails` already names a tab and the button of a notification, and in Russian it reads «Детали». The price: an application adds one key to its dictionaries.
+- **What the centre draws on a narrow place is an input, not a signal inside the workspace.** The argument: the application switches it by its own buttons and its own address. The price: an application that gives the input draws both buttons.
+- **The conversation under the details is hidden, not removed.** The argument: a removed conversation loses the reply typed into it. The price: both templates live at once while the details are shown.
 
 ## Open questions
 
@@ -103,3 +113,4 @@ Not applicable.
 - 2026-11-13 — the header of the panel over the window, the inputs of the title and of the content layout, by the task RT-3267.
 - 2026-11-16 — one column opens the details over the window too, by the task RT-3350.
 - 2026-11-25 — the header with the arrow and the button «Close» hold from 481 points, up to 480 the panel is a sheet; scenarios `SC-UKV-1244`, `SC-UKV-1251`…`SC-UKV-1253` and `SC-UKV-1320` are drawn at 481 points, by the task RT-3532.
+- 2026-12-11 — the narrow view: the centre draws the conversation or the details, by the task RT-4140.

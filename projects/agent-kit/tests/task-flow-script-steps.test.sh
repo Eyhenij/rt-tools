@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# rt-suite-part-of: task-flow-script.test.sh
 # Случаи шага плана и одобрения движка task flow: `step`, форма плана, `plan-red` и замена проверки.
 # Набор запускается сам, и его подключает `task-flow-script.test.sh`: тот считает эти случаи в своём выводе
 # и целиком не помещается в предел длины. Подключённый, набор берёт у него `TF_DIR`, `TESTS` и `report`.
@@ -190,7 +191,7 @@ console.log(lines('- **Check of step 1.2 replaced:** \`cat docs/tasks/RT-1-x/a\`
 # SC-AK-1506 — форма ожидаемого, добавленная в описание, принимается step без правки движка
 mkdir -p "$TF_DIR/kit"
 cp -R "$TESTS/../assets/task-flow" "$TF_DIR/kit/task-flow"
-cp "$TESTS/../assets/checks/work-steps-lib.mjs" "$TESTS/../assets/checks/record-count.mjs" "$TF_DIR/kit/"
+cp "$TESTS/../assets/checks/work-steps-lib.mjs" "$TESTS/../assets/checks/record-count.mjs" "$TESTS/../assets/checks/flow-profile.mjs" "$TF_DIR/kit/"
 node -e "
 const fs = require('fs');
 const f = process.argv[1];

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.51.0 · defaults/project.sh · 247f9ceec41a · правится надстройкой, не здесь
+# rt-kit v0.52.0 · defaults/project.sh · 980c66b58d08 · правится надстройкой, не здесь
 # Tree profile: what checks an edit here and what counts as reinvention.
 #
 # The package default. Everything the trees of this workshop have in common lives here: the Nx
@@ -40,10 +40,14 @@ RT_STANDS_RAISED_BY="${RT_STANDS_RAISED_BY:-}"
 RT_CHECKS_DIR="${RT_CHECKS_DIR:-tools}"
 RT_HOOKS_TESTS="${RT_HOOKS_TESTS:-.claude/hooks/tests/run.sh}"
 
+# The folder of this file without starting `dirname`; a file sourced by a bare name lies in `.`.
+rt_defaults_dir="${BASH_SOURCE[0]%/*}"
+[ "$rt_defaults_dir" = "${BASH_SOURCE[0]}" ] && rt_defaults_dir=.
+
 # The push set — what runs before a push, which of it is heavy, whether the branch touched only
 # texts — lives in a neighbouring file: together with it the profile outgrew the length limit.
 # shellcheck disable=SC1090
-[ -f "$(dirname "${BASH_SOURCE[0]}")/push.sh" ] && . "$(dirname "${BASH_SOURCE[0]}")/push.sh"
+[ -f "$rt_defaults_dir/push.sh" ] && . "$rt_defaults_dir/push.sh"
 
 # Which document must travel by the same commit as this file. Prints a path pattern or stays silent.
 rt_docs_pair_for_default() {
@@ -113,7 +117,7 @@ RT_WINDOW_MARGIN_PCT="${RT_WINDOW_MARGIN_PCT:-5}"
 
 # Where the session-closing command puts the handover file. Outside the tree: the work state and the
 # handover section live in the progress and are committed, while the file retells them and does not
-# travel into history.
+# travel into history. A `workcopy` tree (`flow.taskFolder`) commits no progress either.
 RT_HANDOFF_DIR="${RT_HANDOFF_DIR:-.claude/handoff}"
 
 # The commands that pass after the stop threshold: the session closes with them. Refusing them would
@@ -137,21 +141,55 @@ RT_RULES_DIR="${RT_RULES_DIR:-.claude/skills}"
 # rules.
 RT_PLANS_DIR="${RT_PLANS_DIR:-docs/plans}"
 
+# Whether the key is named in the JSON file at all: `rt_config_names <file> <key>`. A key named nowhere
+# needs no `jq`; the one named is read by it, so a word inside a value costs a parse and changes nothing.
+rt_config_names() {
+    [ -f "$1" ] && [ -r "$1" ] || return 1
+    case "$(<"$1")" in *"\"$2\""*) return 0 ;; esac
+    return 1
+}
+
+# A field of the block `flow` of the tree config, or the default given: `rt_flow_field base main`.
+# The block is the tree profile the engine reads too; `false` is a value, not an absent field.
+rt_flow_field() {
+    local value
+    rt_config_names "${CLAUDE_PROJECT_DIR:-.}/.claude/rt-kit.json" flow || { printf '%s' "$2"; return; }
+    # `null` is an absent field and spaces around a value are no part of it, as the engine reads them.
+    value="$(jq -r --arg k "$1" 'if (.flow | type) == "object" and (.flow | has($k)) and .flow[$k] != null
+        then .flow[$k] | tostring | gsub("^\\s+|\\s+$"; "") else empty end' \
+        "${CLAUDE_PROJECT_DIR:-.}/.claude/rt-kit.json" 2>/dev/null)"
+    printf '%s' "${value:-$2}"
+}
+
+# The hosting of the tree, `variants.host` of `.claude/rt-kit.json`: `github` without the field. The
+# delivery guards judge by it what a PR call of the tree is called and which conditions hold there.
+rt_tree_host() {
+    local value
+    rt_config_names "${CLAUDE_PROJECT_DIR:-.}/.claude/rt-kit.json" variants || { printf 'github'; return; }
+    value="$(jq -r '.variants.host // empty' "${CLAUDE_PROJECT_DIR:-.}/.claude/rt-kit.json" 2>/dev/null)"
+    printf '%s' "${value:-github}"
+}
+
 # The main branch. The guard needs it to find the common ancestor and understand what the branch did
 # with the task folder and with the archive. If there is no common ancestor, there is nothing to
-# compare with — the check stays silent.
-RT_MAIN_BRANCH="${RT_MAIN_BRANCH:-main}"
+# compare with — the check stays silent. The tree names it by `flow.base`; without the field — `main`.
+RT_MAIN_BRANCH="${RT_MAIN_BRANCH:-$(rt_flow_field base main)}"
 RT_PUSH_READY_HOOKS="${RT_PUSH_READY_HOOKS:-}" # the guards asked before the push set whether a PR would open, by spaces
 
 # The name of the hosting client in the launch line. By it the restart guard recognises the call:
-# each kind of hosting has its own client, and a guessed name matches nothing. The default is
-# written for the most common kind; a tree with other hosting names its own.
-RT_HOST_CLI="${RT_HOST_CLI:-gh}"
+# each kind of hosting has its own client, and a guessed name matches nothing. The default follows
+# `variants.host`: `az` on Azure DevOps, `gh` otherwise; a tree with other hosting names its own.
+if [ -z "${RT_HOST_CLI:-}" ]; then
+    RT_HOST_CLI=gh
+    [ "$(rt_tree_host)" = azure ] && RT_HOST_CLI=az
+fi
 
 # The PR body by its number. A bypass of a requirement is written in the PR, and the merge command
 # does not carry it — only the number is there. An empty reply means "nobody to ask": then the
 # bypass is looked for only in the command text.
 rt_report_body_default() {
+    # A tree on Azure DevOps has no `gh` to ask: the bypass is looked for in the command text only.
+    [ "$(rt_tree_host)" = azure ] && return 1
     command -v gh >/dev/null 2>&1 || return 1
     gh pr view "$1" --json body -q '.body' 2>/dev/null
 }
@@ -209,36 +247,12 @@ rt_copy_relative() {
 # file: together with it the profile outgrew the length limit, and these two functions are read
 # apart.
 # shellcheck disable=SC1090
-[ -f "$(dirname "${BASH_SOURCE[0]}")/shell.sh" ] && . "$(dirname "${BASH_SOURCE[0]}")/shell.sh"
+[ -f "$rt_defaults_dir/shell.sh" ] && . "$rt_defaults_dir/shell.sh"
 
-# The name of a branch from which a PR may be opened: the task number stands in the name. The prefix
-# is either the kind of edit or the work queue label: both forms carry the number, and that is what
-# is needed.
-#
-# The tail after the number is lowercase and hyphenated. A branch name is read by eye in a list and
-# typed by hand, and case in it distinguishes two branches that differ only by it — and the one
-# needed is not found at the first switch.
-rt_task_branch_ok_default() {
-    printf '%s' "$1" \
-        | grep -qE '^([A-Z]+-)?[0-9]+-[a-z0-9][a-z0-9-]*$|^(feat|fix|refactor|docs|chore|style|perf|test|build|ci)/[0-9]+-[a-z0-9][a-z0-9-]*$'
-}
-
-# The task number from the branch name. A second question to the same name: the form answers "is it
-# fit", this one — "what is it", and they cannot be folded into one: one returns a code, the other a
-# string.
-#
-# The forms are the same the form check above knows: the prefix is either the task key with a
-# hyphen, or the kind of edit with a slash, or there is none at all. Having drifted from it, the
-# parse would leave the form lawful and the number empty — and the check of the branch number
-# against the PR title number would be skipped silently while looking matched.
-#
-# The tail after the number is deliberately not judged here. `RT-9_guest` is a miss in the
-# separator, not a deliberately taskless branch, and the number has to be taken out of it so that
-# the name form has something to be checked against. Requiring the hyphen left such a name without a
-# number, and the guard let it through as a trial branch.
-rt_task_branch_number_default() {
-    printf '%s' "$1" | sed -nE 's#^([A-Za-z]+[-/])?([0-9]+).*#\2#p'
-}
+# The form of a task branch — whether a name is fit and the task number in it — lives in a
+# neighbouring file: together with it the profile outgrew the length limit.
+# shellcheck disable=SC1090
+[ -f "$rt_defaults_dir/branch.sh" ] && . "$rt_defaults_dir/branch.sh"
 
 # The address of the production storage: the pattern by which it is recognised on the command line —
 # the tunnel port, the host, the domain. Any write by it is refused outright, and the opt-out does
@@ -256,12 +270,21 @@ RT_LOCAL_CONNECTIONS="${RT_LOCAL_CONNECTIONS:-}"
 # at all.
 RT_SCRATCH_PORT_RE="${RT_SCRATCH_PORT_RE:-}"
 
-# The form of the number in the PR title. The same number stands on the task and on the branch.
-RT_TASK_TITLE_RE="${RT_TASK_TITLE_RE:-^\[[A-Za-z]+-[0-9]+\][[:space:]]+[^[:space:]]}"
+# The form of the number in the PR title. The same number stands on the task and on the branch. On
+# Azure the title is `[<Category>] <text>` and carries no number: the task is its one linked work item.
+if [ "$(rt_tree_host)" = azure ]; then
+    RT_TASK_TITLE_RE="${RT_TASK_TITLE_RE:-^\[[^]]+\][[:space:]]+[^[:space:]]}"
+else
+    RT_TASK_TITLE_RE="${RT_TASK_TITLE_RE:-^\[[A-Za-z]+-[0-9]+\][[:space:]]+[^[:space:]]}"
+fi
 
 # What creates a task and what audits the work queue. They go into the refusal text of the delivery
 # guard: a refusal without an action is bypassed, not carried out.
 RT_TASK_NEW_CMD="${RT_TASK_NEW_CMD:-npm run task:new}"
+# The queue audit is silent on Azure DevOps: there a work item is shown by `az`.
+if [ "$(rt_tree_host)" = azure ]; then
+    RT_BOARD_CHECK_CMD="${RT_BOARD_CHECK_CMD:-az boards work-item show --id <number>}"
+fi
 RT_BOARD_CHECK_CMD="${RT_BOARD_CHECK_CMD:-npm run check:board}"
 
 # What removes the archive records that outstayed their term. The progress guard does not judge this
@@ -319,7 +342,12 @@ RT_PULL_CLOSES_LINE="${RT_PULL_CLOSES_LINE:-}"
 # column — the one the task leaves when it is taken into work. The name has no default: the tree
 # names the columns in its own words, and an invented one would match nothing and silently turn off
 # the column check.
-RT_TASK_MOVE_CMD="${RT_TASK_MOVE_CMD:-npm run task:move}"
+# On Azure DevOps the layout writes no package script: the move is the queue helper itself.
+if [ "$(rt_tree_host)" = azure ]; then
+    RT_TASK_MOVE_CMD="${RT_TASK_MOVE_CMD:-node tools/board.mjs move}"
+else
+    RT_TASK_MOVE_CMD="${RT_TASK_MOVE_CMD:-npm run task:move}"
+fi
 RT_BOARD_BACKLOG="${RT_BOARD_BACKLOG:-}"
 
 # The label of an epic card: by it the guard tells the branch of an epic from the branch of a task,
@@ -386,48 +414,11 @@ rt_conflicting_pulls_default() {
     printf '%s' "$state" | jq -r '.conflicting[]? | "#\(.number) \(.branch)"'
 }
 
-# The requests merged or closed since a day, for the package metrics: one JSON object per line. The
-# default asks GitHub, and another hosting declares the function by the same shape, which is named in
-# `hooks/pull-outcomes.sh`. A failing exit code means «nobody to ask», and such a tree is counted
-# apart. The task comes from the title: the head of a revert request names the request, not the task.
-# An epic is told by the label of its card, as the delivery guard tells it: a request carries none.
-# A request never handed over counts apart, so the hosting is asked no more about it: one call per
-# request made a first read of a busy tree outlive the report.
-rt_pull_outcomes_default() {
-    command -v gh >/dev/null 2>&1 || return 3
-    command -v jq >/dev/null 2>&1 || return 3
-    list="$(gh pr list --state all --limit 1000 --search "closed:>=$1" \
-        --json number,state,headRefName,title,closedAt 2>/dev/null)" || return 4
-    printf '%s' "$list" | jq -c '.[] | select(.state != "OPEN")' | while IFS= read -r pull; do
-        number="$(printf '%s' "$pull" | jq -r '.number')"
-        head="$(printf '%s' "$pull" | jq -r '.headRefName')"
-        task="$(printf '%s' "$pull" | jq -r '(.title | capture("\\[[A-Za-z]+-(?<n>[0-9]+)\\]").n)? // empty')"
-        commits='[]'
-        labels='[]'
-        if ! command -v rt_handover_known >/dev/null 2>&1 || rt_handover_known "$head"; then
-            commits="$(gh api "repos/{owner}/{repo}/pulls/$number/commits?per_page=100" \
-                --jq '[.[] | {sha, tree: .commit.tree.sha, parents: (.parents | length)}]' 2>/dev/null)"
-            [ -n "$commits" ] || return 4
-            [ -z "$task" ] || labels="$(gh api "repos/{owner}/{repo}/issues/$task" --jq '[.labels[].name]' 2>/dev/null)"
-        fi
-        printf '%s' "$pull" | jq -c --argjson commits "$commits" --argjson labels "${labels:-[]}" \
-            --arg task "$task" --arg epic "${RT_BOARD_EPIC_LABEL:-}" '{
-            number,
-            commits: $commits,
-            head: .headRefName,
-            merged: (.state == "MERGED"),
-            closed: (.closedAt // "" | .[0:10]),
-            task: (if $task == "" then null else ($task | tonumber) end),
-            revert: (.title | startswith("Revert")),
-            epic: ($epic != "" and ($labels | index($epic) != null))
-        }'
-    done
-}
-
-# Reading the merges and the packages — what the epic windows and the release are judged by — lives
-# in a neighbouring file: together with it the profile outgrew the length limit.
+# Reading the merges, the packages and the outcomes of requests — what the epic windows, the release
+# and the metrics are judged by — lives in a neighbouring file: together with it the profile outgrew
+# the length limit.
 # shellcheck disable=SC1090
-[ -f "$(dirname "${BASH_SOURCE[0]}")/merges.sh" ] && . "$(dirname "${BASH_SOURCE[0]}")/merges.sh"
+[ -f "$rt_defaults_dir/merges.sh" ] && . "$rt_defaults_dir/merges.sh"
 
 # What counts as reinvention in this tree. One line per "pattern<tab>replacement". The patterns are
 # narrow on purpose: the guard checks only NEW text, and a wide pattern would refuse an edit that

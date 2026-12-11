@@ -131,6 +131,11 @@
                 <span rtElem="profile-contact">{{ person.contact }}</span>
             </div>
         }
+        @if (notice(); as cardNotice) {
+            <rt-message rtElem="notice" qa-dataid="workspace-details-notice" live="status" [severity]="cardNotice.severity">
+                {{ cardNotice.text }}
+            </rt-message>
+        }
         @if (rows().length > 0) {
             <rt-detail-list>
                 @for (row of rows(); track row.label) {
@@ -182,6 +187,8 @@
                                         (clicked)="cancelEditAgent()" />
                                 </div>
                             }
+                        } @else if (row.tag; as severity) {
+                            <rt-tag [severity]="severity" [value]="row.value" />
                         } @else {
                             {{ row.value }}
                         }

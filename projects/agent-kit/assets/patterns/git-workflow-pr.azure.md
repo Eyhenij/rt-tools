@@ -18,9 +18,9 @@ Pattern of the rule `git-workflow`. What must be true — the law
 - The draft is lifted, and the work is handed over for review.
 - The PR state is read before anything is said about it to the owner.
 
-## The work item number stands in its title and in the PR title
+## The PR title names its category, the work item stands in `--work-items`
 
-One form for both — `[<номер>] <текст>`. The number stands in the title itself, not only in the body: the PR list shows no bodies.
+The form is `[<Category>] <текст>` — `[Fix]`, `[Feature]`, `[Chore]` — and no number in the title: the work item is bound by `--work-items <номер>`, the number of the branch, and the host shows the link on the PR.
 
 ## What is not ready to merge opens as a draft
 

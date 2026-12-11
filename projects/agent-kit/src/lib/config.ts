@@ -8,6 +8,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { type IFlowAzure, azureFieldNamed, azureOf } from './config-azure.js';
+import { ConfigError, isConfigObject, configText } from './config-value.js';
+
 /** Род ресурса. Он же имя каталога в `assets/` пакета и ключ раскладки. */
 export type TKind =
     | 'laws'
@@ -173,6 +176,34 @@ export interface IConfig {
     readonly startLimit: number | null;
     /** Команда установки бинарника, которую называет отказ диспетчера; нет ключа — `npx agent-kit sync`. */
     readonly binaryInstall: string;
+    /** Профиль дерева для движка task flow, гардов и проверок: блок `flow`. */
+    readonly flow: IFlow;
+    /** Поля блока `flow`, которые читает только Azure DevOps; не названы — пусто. */
+    readonly flowAzure: IFlowAzure;
+}
+
+/** The form of a task branch name. */
+export enum EBranchForm {
+    KeyNumberSlug = 'key-number-slug',
+    TypeKeyNumber = 'type/key-number',
+}
+
+/** Where the task folder lives. */
+export enum ETaskFolder {
+    History = 'history',
+    Workcopy = 'workcopy',
+}
+
+/**
+ * The tree profile of the task flow. The engine and the hooks read the same block from the file
+ * themselves; here it is only checked, so a typo refuses the layout instead of falling back silently.
+ */
+export interface IFlow {
+    /** The base branch; empty — `main`. */
+    readonly base: string;
+    readonly branch: EBranchForm;
+    readonly taskFolder: ETaskFolder;
+    readonly epics: boolean;
 }
 
 const DEFAULT_BINARY_INSTALL: string = 'npx agent-kit sync';
@@ -235,16 +266,11 @@ export const DEFAULT_LAYOUT: Readonly<Record<TKind, string>> = {
     'task-flow': 'tools/task-flow',
 };
 
-export class ConfigError extends Error {}
-
-const isRecord: (value: unknown) => value is Record<string, unknown> = (value: unknown): value is Record<string, unknown> =>
-    typeof value === 'object' && value !== null && !Array.isArray(value);
-
 function stringMap(value: unknown, where: string): Record<string, string> {
     if (value === undefined) {
         return {};
     }
-    if (!isRecord(value)) {
+    if (!isConfigObject(value)) {
         throw new ConfigError(`${where}: ожидается объект «имя — значение»`);
     }
     const result: Record<string, string> = {};
@@ -256,18 +282,6 @@ function stringMap(value: unknown, where: string): Record<string, string> {
     }
 
     return result;
-}
-
-/** Строковый ключ конфига. Ключа нет — пустая строка: значение необязательное у всех четырёх. */
-function textOf(value: unknown, where: string): string {
-    if (value === undefined || value === null) {
-        return '';
-    }
-    if (typeof value !== 'string') {
-        throw new ConfigError(`${where}: ожидается строка`);
-    }
-
-    return value.trim();
 }
 
 function countOf(value: unknown, where: string): number | null {
@@ -290,6 +304,34 @@ function idList(value: unknown, where: string): readonly string[] {
     return list as string[];
 }
 
+function choiceOf<T extends string>(value: unknown, allowed: readonly T[], fallback: T, where: string): T {
+    if (value === undefined) {
+        return fallback;
+    }
+    if (!allowed.includes(value as T)) {
+        throw new ConfigError(`${where}: «${String(value)}» — допустимо ${allowed.join(', ')}`);
+    }
+
+    return value as T;
+}
+
+function flowOf(value: unknown): IFlow {
+    if (value !== undefined && !isConfigObject(value)) {
+        throw new ConfigError('flow: ожидается объект');
+    }
+    const flow: Record<string, unknown> = isConfigObject(value) ? value : {};
+    if (flow['epics'] !== undefined && typeof flow['epics'] !== 'boolean') {
+        throw new ConfigError(`flow.epics: «${String(flow['epics'])}» — допустимо true, false`);
+    }
+
+    return {
+        base: configText(flow['base'], 'flow.base'),
+        branch: choiceOf(flow['branch'], Object.values(EBranchForm), EBranchForm.KeyNumberSlug, 'flow.branch'),
+        taskFolder: choiceOf(flow['taskFolder'], Object.values(ETaskFolder), ETaskFolder.History, 'flow.taskFolder'),
+        epics: flow['epics'] !== false,
+    };
+}
+
 export function parseConfig(text: string): IConfig {
     let raw: unknown;
     try {
@@ -297,7 +339,7 @@ export function parseConfig(text: string): IConfig {
     } catch (error: unknown) {
         throw new ConfigError(`${CONFIG_PATH} — не разбирается как JSON: ${(error as Error).message}`);
     }
-    if (!isRecord(raw)) {
+    if (!isConfigObject(raw)) {
         throw new ConfigError(`${CONFIG_PATH}: ожидается объект`);
     }
 
@@ -320,24 +362,54 @@ export function parseConfig(text: string): IConfig {
         derived[`${word.replace(/s$/, '')}sDir`] = layout[kind];
     }
 
+    const variants: Readonly<Record<string, string>> = stringMap(raw['variants'], 'variants');
+    const flow: IFlow = flowOf(raw['flow']);
+    const flowAzure: IFlowAzure = azureOf(isConfigObject(raw['flow']) ? raw['flow'] : {});
+
     return {
         only,
         skip,
+        variants,
+        flow,
+        flowAzure,
         vars: { ...derived, ...stringMap(raw['vars'], 'vars') },
         layout: layout as Record<TKind, string>,
-        variants: stringMap(raw['variants'], 'variants'),
         has: idList(raw['has'], 'has'),
         // Выключателем считается только явное «нет»: ключа нет — запись идёт, как и у гарда.
         observe: raw['observe'] !== false,
         send: raw['send'] !== false,
         rolesOff: idList(raw['rolesOff'], 'rolesOff'),
-        intake: textOf(raw['intake'], 'intake'),
-        token: textOf(raw['token'], 'token'),
-        tree: textOf(raw['tree'], 'tree'),
-        postmortems: textOf(raw['postmortems'], 'postmortems') || DEFAULT_POSTMORTEMS_DIR,
+        intake: configText(raw['intake'], 'intake'),
+        token: configText(raw['token'], 'token'),
+        tree: configText(raw['tree'], 'tree'),
+        postmortems: configText(raw['postmortems'], 'postmortems') || DEFAULT_POSTMORTEMS_DIR,
         startLimit: countOf(raw['startLimit'], 'startLimit'),
-        binaryInstall: textOf(raw['binaryInstall'], 'binaryInstall') || DEFAULT_BINARY_INSTALL,
+        binaryInstall: configText(raw['binaryInstall'], 'binaryInstall') || DEFAULT_BINARY_INSTALL,
     };
+}
+
+/**
+ * Сочетание профиля, которое раскладка не начинает: хостинг, которого движок не читает; Azure DevOps с
+ * эпиками — его чтения не знают связи карточки с эпиком, и движок ждал бы её вечно; поле Azure на
+ * дереве GitHub — его ничто не читает, а выглядит оно заданным. Прочие команды такой конфиг читают —
+ * `doctor` должен работать.
+ */
+export function flowFault(config: IConfig): string | null {
+    const host: string = config.variants['host'] ?? 'github';
+    if (host !== 'github' && host !== 'azure') {
+        return `variants.host: «${host}» — движок читает только github и azure`;
+    }
+    if (host === 'azure' && config.flow.epics) {
+        return 'flow.epics: при variants.host «azure» эпики не читаются — впиши "epics": false';
+    }
+    if (host === 'github') {
+        const named: string | undefined = azureFieldNamed(config.flowAzure);
+        if (named !== undefined) {
+            return `flow.${named}: поле только Azure — на дереве github его ничто не читает`;
+        }
+    }
+
+    return null;
 }
 
 /** Конфиг проекта; его отсутствие — не отказ, а повод сказать про `agent-kit init`. */

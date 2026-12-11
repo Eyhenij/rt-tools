@@ -92,12 +92,18 @@ rt_delivery_conflict() {
                 ;;
         esac
     fi
-    if [ -z "$taking" ] \
-        && printf '%s' "$cmd" | grep -qE '(^|[;&|[:space:]])git[[:space:]]+(checkout([[:space:]]+-[A-Za-z-]+)*[[:space:]]+-b|switch([[:space:]]+-[A-Za-z-]+)*[[:space:]]+-c)[[:space:]]+[A-Za-z]+-[0-9]+'; then
-        taking='creating a branch for a task'
+    # A move by `az boards work-item update` or by the MCP tool names a state, not a word: the queue
+    # helper says which column the state stands for. Only a move call asks it.
+    if [ -z "$taking" ] && command -v rt_pr_call >/dev/null 2>&1 && rt_pr_call "$cmd" move && rt_pr_is move \
+        && [ -n "${pr_number:-}" ] && [ -f "${RT_BOARD_HELPER:-tools/board.mjs}" ] \
+        && [ "$(node "${RT_BOARD_HELPER:-tools/board.mjs}" column "$pr_number" "${pr_state:-}" 2>/dev/null | jq -r '.column // empty' 2>/dev/null)" = in-progress ]; then
+        taking='moving the column into work'
     fi
     if [ -z "$taking" ] \
-        && printf '%s' "$cmd" | grep -qE "${RT_CMD_BOUND}(gh[[:space:]]+pr[[:space:]]+create|glab[[:space:]]+mr[[:space:]]+create)([[:space:]]|\$)"; then
+        && printf '%s' "$cmd" | grep -qE '(^|[;&|[:space:]])git[[:space:]]+(checkout([[:space:]]+-[A-Za-z-]+)*[[:space:]]+-b|switch([[:space:]]+-[A-Za-z-]+)*[[:space:]]+-c)[[:space:]]+([A-Za-z]+-[0-9]+|('"${RT_BRANCH_TYPES}"')/[A-Z]+-[0-9]+)'; then
+        taking='creating a branch for a task'
+    fi
+    if [ -z "$taking" ] && command -v rt_pr_call >/dev/null 2>&1 && rt_pr_call "$cmd" open && rt_pr_is open; then
         taking='opening a request'
     fi
     [ -z "$taking" ] && return 0

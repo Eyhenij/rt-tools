@@ -202,9 +202,10 @@
                                             <span
                                                 rtElem="message-status"
                                                 qa-dataid="chat-message-status"
+                                                [attr.role]="m.status === MessageStatus.Failed ? 'group' : 'img'"
                                                 [attr.data-status]="m.status"
                                                 [rtMod]="{ status: m.status }"
-                                                [attr.aria-label]="m.status | rtChatStatusLabel">
+                                                [attr.aria-label]="m.status | rtChatStatusLabel: t()">
                                                 @if (m.status === MessageStatus.Failed) {
                                                     <rt-icon rtElem="status-icon" name="exclamation-circle" size="sm" />
                                                     <rt-icon-button

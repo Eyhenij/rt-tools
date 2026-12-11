@@ -149,4 +149,23 @@ report "SC-AK-1569 — снятый деревом хук назван, а не 
 RT_DECISION_HOOKS="$TMP/hooks" node "$TABLE_CMD" --coverage >/dev/null 2>&1
 report "SC-AK-1569 — покрытие в дереве со снятым хуком зелёное" "$?" 0
 
+# --- SC-AK-2226 — ответы проб хранятся по тексту хуков ---------------------------------------------
+# Таблица из одной строки с пробой: прогон пишет ответ; подменённый ответ читается вторым прогоном,
+# а правка любого файла хуков даёт новый отпечаток, и проба идёт заново.
+jq '{hooks, states: [], rows: [.rows[] | select(.probe and .decision == "allow")][:1]} + (del(.rows, .hooks, .states))' "$ASSETS/checks/decision-table.json" > "$TMP/one.json"
+mkdir -p "$TMP/kept" "$TMP/hooks-kept"
+cp "$ASSETS/hooks/"*.sh "$ASSETS/hooks/"*.md "$TMP/hooks-kept/"
+one() { TMPDIR="$TMP/kept" RT_DECISION_TABLE="$TMP/one.json" RT_DECISION_HOOKS="$TMP/hooks-kept" node "$TABLE_CMD" --conform 2>&1 | tail -1; }
+report "SC-AK-2226 — первый прогон сверяет строку" "$(one)" "rows 1, mismatch 0"
+kept="$(ls "$TMP/kept/rt-decision-probes/"*.json 2>/dev/null | head -1)"
+report "SC-AK-2226 — ответ записан под временным каталогом" "$([ -s "$kept" ] && echo yes)" yes
+jq '.answers |= map_values(.decision = "deny")' "$kept" > "$kept.x" && mv "$kept.x" "$kept"
+# Подменены и ответы помощников: прогон без единого запуска хука краснеет на каждом.
+report "SC-AK-2226 — второй прогон на тех же текстах читает записанный ответ" "$(one | grep -c ', mismatch 0$')" 0
+printf '\n' >> "$TMP/hooks-kept/$(jq -r '.rows[0].hook' "$TMP/one.json")"
+report "SC-AK-2226 — правка хука даёт новый отпечаток, проба идёт заново" "$(one)" "rows 1, mismatch 0"
+jq '.born = 0' "$kept" > "$kept.x" && mv "$kept.x" "$kept"
+mv "$TMP/hooks-kept/$(jq -r '.rows[0].hook' "$TMP/one.json")" "$TMP/x" && cp "$ASSETS/hooks/$(jq -r '.rows[0].hook' "$TMP/one.json")" "$TMP/hooks-kept/"
+report "SC-AK-2226 — ответ старше получаса не читается" "$(one)" "rows 1, mismatch 0"
+
 suite_result "таблица решений хуков"

@@ -52,6 +52,14 @@ the permission window of the host.
   `GITHUB_ACTIONS`, do not reach the hook: a hook that passes everything on the pipeline would make
   the sweep there disagree with the table. Today only `CI` is read by a hook; `GITHUB_ACTIONS` is
   dropped with it so that a hook that starts to read it is still judged as the session sees it.
+- **The answer of a probe is kept for half an hour by the texts it runs.** The key is the digest of
+  every file of the hooks, the checks, the defaults, the engine, the harness, the table and the native
+  binary. A second mode in one check reads the kept answers and runs no probe; an edit of any of those
+  files changes the digest, and the probes run anew. The run of the suites names one place of the
+  answers for all its suites, `KIT_PROBES_DIR`; a sweep over hooks of its own does not write there.
+  The half hour counts from the first answer of the file, and a new key does not prolong it. A sweep
+  that names no binary in `RT_KIT_BIN` keeps nothing: its digest would not see a rebuilt one. The
+  answer of a hook that ended by a code other than 0 and 2, or by a signal, is given once and not kept.
 - **No state is dead.** In every state of every area at least one action is allowed.
 - **A refusal names a move the table allows in the same state.** A refusal whose named move is
   denied there is a chain, and a chain is a defect, not a description.
@@ -117,7 +125,7 @@ a hook with a decision, and marks a context hook and a git-side hook as helpers.
 | `git-guard-delivery-conflict.sh` | — (tier of delivery) | helper | takes_new_work, own_pr_conflicting, neighbour_pr_conflicting | Bash:task-new, Bash:task-move-in-progress, Bash:git-branch-create, Bash:gh-pr-create | deny / context (via git-guard-delivery) |
 | `git-guard-delivery-draft.sh` | — (tier of delivery) | helper | pr_reviewed, pr_conflicting, task_folder_in_branch | Bash:gh-pr-ready | deny (via git-guard-delivery) |
 | `git-guard-delivery-epic.sh` | — (tier of delivery) | helper | task_in_epic, epic_branch_unique_remote, base_has_epic_tip, epic_has_main_tip, pr_base_is_epic, branch_has_epic_tip, epic_folders_left | Bash:git-branch-create, Bash:gh-pr-create | deny (via git-guard-delivery) |
-| `git-guard-delivery-folder.sh` | — (tier of delivery) | helper | task_folder_in_branch, archive_gained, draft_spec_merged, folder_skip_declared | Bash:gh-pr-create, Bash:gh-pr-ready, Bash:gh-pr-merge | deny (via git-guard-delivery) |
+| `git-guard-delivery-folder.sh` | — (tier of delivery) | helper | task_folder_in_branch, archive_gained, task_folder_on_disk, task_folder_added, draft_spec_merged, folder_skip_declared | Bash:gh-pr-create, Bash:gh-pr-ready, Bash:gh-pr-merge | deny (via git-guard-delivery) |
 | `git-guard-delivery-identity.sh` | — (tier of delivery) | helper | pr_author_is_reviewer, token_answers_foreign | Bash:gh-pr-create | deny (via git-guard-delivery) |
 | `git-guard-delivery-merge.sh` | — (tier of delivery) | helper | pr_tip_run_green | Bash:gh-pr-merge | deny (via git-guard-delivery) |
 | `git-guard-delivery-merged.sh` | — (tier of delivery) | helper | branch_pr_merged | Bash:git-push | deny (via git-guard-delivery) |
@@ -126,12 +134,12 @@ a hook with a decision, and marks a context hook and a git-side hook as helpers.
 | `git-guard-delivery-task.sh` | — (tier of delivery) | helper | task_exists, task_open, task_on_board, task_assigned, task_numbered, task_column | Bash:git-branch-create, Bash:git-push, Bash:gh-pr-create | deny (via git-guard-delivery) |
 | `git-guard-delivery-tree.sh` | — (tier of delivery) | helper | command_in_foreign_tree | — | — |
 | `git-guard-delivery.sh` | PreToolUse Bash\|webstorm terminal/tool | guard | branch_is_task_branch, task_exists, task_open, task_on_board, task_assigned, task_column_taken, base_has_main_tip, branch_has_main_tip, pr_title_numbered, pr_author_not_reviewer; the tier facts above | Bash: branch, commit, push, PR create/ready/merge, task:new, task:move | deny / context |
-| `git-guard-discard.sh` | PreToolUse Bash\|webstorm | guard | tree_dirty, discard_declared | Bash:git-reset-hard, Bash:git-checkout--, Bash:git-restore, Bash:git-clean-f | deny |
+| `git-guard-discard.sh` | PreToolUse Bash\|webstorm | guard | tree_dirty, task_folder_on_disk, discard_declared | Bash:git-reset-hard, Bash:git-checkout--, Bash:git-restore, Bash:git-clean-f | deny |
 | `git-guard-main.sh` | PreToolUse Bash\|webstorm | guard | branch_is_main | Bash:git-commit | deny |
 | `git-guard-no-verify.sh` | PreToolUse Bash\|webstorm | guard | hooks_skipped | Bash:git-commit, Bash:git-push | deny |
 | `git-guard-push-ahead.sh` | — (run by hand/agent) | helper | tree_dirty, push_adds_commits, push_node_pinned; writes push_marks_green | — | — (exit codes to its caller) |
 | `git-guard-push-marks.sh` | — | helper | push_marks_green, tree_dirty, push_adds_commits | — | — |
-| `git-guard-push-ready.sh` | — (sourced by the run ahead) | helper | branch_has_epic_tip, branch_has_main_tip, epic_folders_left | — | — (lines to its caller) |
+| `git-guard-push-ready.sh` | — (sourced by the run ahead) | helper | branch_has_epic_tip, branch_has_main_tip, epic_folders_left, task_folder_added | — | — (lines to its caller) |
 | `git-guard-push-tests.sh` | PreToolUse Bash\|webstorm\|mcp__terminal__run_in_terminal | guard | push_plain_single, push_from_session_copy, push_adds_commits, push_node_pinned, push_marks_green, tree_dirty | Bash:git-push, mcp:terminal-push | deny |
 | `git-guard-tree-assignment.sh` | — (tier of delivery) | helper | copy_assignment_ok, assigned_epic_open | Bash:git-branch-create | deny (via git-guard-delivery) |
 | `glossary-load.sh` | SessionStart startup\|resume\|compact\|clear | guard·ctx | glossary_present, banned_section_present | SessionStart (the path and one section, within its ceiling) | context-only |
@@ -273,3 +281,10 @@ None.
   «delivery» too.
 - 2026-11-17 — the hooks decide by the table through one decider; the reverse probe and the rows of
   the two hooks of git closed both open questions.
+- 2026-12-03 — the facts `task_folder_on_disk` and `task_folder_added` of a tree whose task folder
+  lives in the working copy: the delivery helper, the discard guard and the check before a push.
+- 2026-12-04 — the answers of the probes are kept by the digest of the texts: a check that compares
+  with the snapshot and then conforms ran a thousand probes twice, about 16 minutes, past the limit
+  of a step.
+- 2026-12-11 — the kept answers outlive one run of the suites, and the binary joined their digest
+  (RT-3923).

@@ -3,7 +3,7 @@ name: spec-critic
 description: Hunts gaps and double readings in a product agreement. Use right after spec-writer.
 tools: Read, Grep, Glob, Bash
 ---
-<!-- rt-kit v0.51.0 · agents/spec-critic.md · f0e910379691 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.52.0 · agents/spec-critic.md · f0e910379691 · правится надстройкой, не здесь -->
 
 You review a product agreement before code is written by it. You answer
 **in English**.

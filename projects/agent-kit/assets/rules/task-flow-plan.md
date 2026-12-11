@@ -21,7 +21,7 @@ Rule under the law `docs/constitution/work-conduct.md`. Cold part: `pitfalls.md`
 - **The plan header carries the cause and its source.** `**Cause:** <what is broken at the root> — <source>`: a path in backticks to a file on disk, `#N`, a task key, the owner's word in «»; a placeholder is no source. Written only so.
 - **The plan is handed to the owner as a file in the side panel before its approval window.** The plan text, plan.md of its last commit, named by its fingerprint; the window waits for it, and its refusal lays the file: the executor does not write it.
 - **A task folder is created for any work, no exceptions.**
-- **The task folder goes into the branch by a commit, not lives in one working tree.**
+- **The task folder goes into the branch by a commit, not lives in one working tree.** A `workcopy` tree (`flow.taskFolder`) keeps it in the working copy only: frozen at approval, never committed.
 - **The plan guard is the lower bound of the requirement, not its limit.**
 - **A taken task does not end a turn.**
 - **The stages of a plan cover its done-sign whole.**

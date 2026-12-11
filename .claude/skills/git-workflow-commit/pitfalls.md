@@ -1,4 +1,4 @@
-<!-- rt-kit v0.51.0 · pitfalls/git-workflow-commit.github.md · 76bd51d41a2e · правится надстройкой, не здесь -->
+<!-- rt-kit v0.52.0 · pitfalls/git-workflow-commit.github.md · 0c4b17a0c490 · правится надстройкой, не здесь -->
 # Task, branch and commit — cold part
 
 The pattern `git-workflow-commit` whole: every section with its code and its reasons. Its hot part names the sections and the opening of each.
@@ -233,6 +233,7 @@ a draft left behind, an edit of a neighbouring session. A directory added whole 
 and what this work never asked for leaves for the main branch.
 
 ```bash
+# a workcopy tree (flow.taskFolder) never adds its task folder: it names the files of the code
 git add docs/tasks/<КЛЮЧ>-<номер>-<slug>/plan.md docs/tasks/<КЛЮЧ>-<номер>-<slug>/progress.md
 git diff --cached --name-only     # what actually got into the index
 ```
@@ -296,9 +297,8 @@ as in `git commit -F -` with the text after it.
 - Two commits chained in one call: a commit refused by the message check leaves its files in the
   index, and the next `git commit` takes them under its own subject. One commit is one call, and
   its outcome is read before the next; a swallowed one is split by `git reset --soft HEAD~1` and two
-  commits anew. A push chained after a commit is refused whole when a heavy step of the push runs
-  ahead (`RT_PUSH_HEAVY_AHEAD=1`): the guard reads the copy dirty at the launch of the line, trusts no
-  mark, and the commit never runs.
+  commits anew. A push chained after a commit under `RT_PUSH_HEAVY_AHEAD=1` is refused whole: the
+  guard reads the copy dirty at the launch of the line, and the commit never runs.
 - The push set listed by hand without the package defaults: the tree profile extends the package
   one through the default function, and sourced alone it calls an undefined function. The error
   goes to a stream nobody reads, and the list loses lint, unit tests, the build and the spec audit
