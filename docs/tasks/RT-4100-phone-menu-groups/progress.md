@@ -4,7 +4,7 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `этап-идёт`
+- **State:** `этапы-кончились`
 - **Stage:** 3 of 3 — The texts, the showcase and the live check
 - **Done:** code, specs and stories; match 92 of 92; the showcase approved («Одобряю витрину»)
 - **Next step:** the review round over the branch diff
@@ -22,7 +22,7 @@ Rewritten by every session, not appended to.
 - [x] 3.1 Write SC-UKV-2255…SC-UKV-2257 and the rules into the spec of the vertical header, bind them in its implementation table and say in `CONTEXT.md` of the header that the phone menu opens on the current section with focus on «Назад» and the group titles of the vertical menu carry the icon
 - [x] 3.2 Give «Брони» of the story data a second group with new exact routes, every group of «Брони» and «Финансы» an icon, let `PhoneMenu` and `PhoneMenuDisabled` reach the sections through «Назад» and `PhoneMenuNested` show the section the current page opens, with no play pressing the row «Брони»
 - [x] 3.3 Measure `PhoneMenuNested` at the width 375 and `PanelOpen` against the frames, retake the ten snapshots of the phone menu and the panel, show the stories to the owner and record the match and the showcase approval
-- [>] 3.4 Record the burger of `PhoneMenuNested` in Safari on the iPhone simulator and write a line «кадры меню: …» naming the opened section «Брони», the file of the recording and its times into the progress
+- [x] 3.4 Record the burger of `PhoneMenuNested` in Safari on the iPhone simulator and write a line «кадры меню: …» naming the opened section «Брони», the file of the recording and its times into the progress
 
 ## Decisions along the way
 
