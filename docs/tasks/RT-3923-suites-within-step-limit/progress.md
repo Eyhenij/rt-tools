@@ -19,6 +19,9 @@
 
 ## Decisions along the way
 
+- **Цена:** сверх плана — второй круг ревью и метки `rt-suite-waits` у трёх наборов: без них холодный прогон
+  шёл 534–563 с; холодная сборка бинарника на пустом `target` дольше на 38 с.
+- **Отменено:** нет.
 - **Файл добавлен:** `docs/specs/agent-kit/dispatch-binary/spec.md` — прогон наборов описан там, в разделе «The suites»
 - **Файл добавлен:** `docs/specs/agent-kit/dispatch-binary/scenarios.md` — сценарии прогона: в `decision-table` файл упёрся бы в предел 500 строк
 - **Файл добавлен:** `docs/specs/agent-kit/dispatch-binary/implementation.md` — привязки статей прогона к коду
