@@ -104,7 +104,7 @@ function recordOf(branch) {
 /** The faults of one record, each a line for the refusal; empty means approved. */
 export function faultsOf(name, record) {
     if (record === null) {
-        return [`${name}: no approval record, in approvals.md of the task folder or in the archive record — the mockup and the showcase lines, or the line «Без вида» with the owner's approval of the plan`];
+        return [`${name}: no approval record, in approvals.md of the task folder or in the archive record, on disk or in the history — the mockup and the showcase lines, or the line «Без вида» with the owner's approval of the plan`];
     }
 
     const found = parseApprovals(record.text);
@@ -169,8 +169,8 @@ export function taskRecordOf(task) {
  * The history is read full: the plain one skips a record that came and went inside a merged epic.
  */
 function prunedRecordOf(task) {
-    const heads = ['HEAD', 'origin/main'].filter((ref) => spawnOk('git', ['rev-parse', '--verify', '--quiet', ref]));
-    const written = git('log', '-1', '--full-history', '--diff-filter=AM', '--name-only', '--format=%H', ...heads, '--', `docs/archive/${task}-*`);
+    const order = ['-1', '--full-history', '--diff-filter=AM', '--name-only', '--format=%H'];
+    const written = git('log', ...order, 'HEAD', 'origin/main', '--', `docs/archive/${task}-*`);
     const [sha, path] = written.split('\n').filter(Boolean);
 
     return path === undefined ? null : { path: `${path} (${sha.slice(0, 9)})`, text: git('show', `${sha}:${path}`) };
