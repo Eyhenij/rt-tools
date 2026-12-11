@@ -58,7 +58,7 @@ const IDLE_RANGE: IRtStickyHeaderRange = { from: 0, to: 0, fromShift: 0, toShift
 export class RtTableStickyHeaderDirective {
     readonly #host: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     readonly #renderer: Renderer2 = inject(Renderer2);
-    readonly #window: Window = inject(WINDOW);
+    readonly #window: Window & typeof globalThis = inject(WINDOW) as Window & typeof globalThis;
     readonly #destroyRef: DestroyRef = inject(DestroyRef);
 
     /** Шапку двигает анимация прокрутки */
