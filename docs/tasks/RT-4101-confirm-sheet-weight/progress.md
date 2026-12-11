@@ -28,6 +28,8 @@ Rewritten by every session, not appended to.
   «Сохранить и закрыть», «Остаться» — `font-weight` 400, 16px each; the title 600; match with the
   frame 47 of 47 numbers. The reference `organisms-aside-asidesheet--unsaved-question.png` retaken,
   the second run 18 of 18.
+- The push set found the question in `organisms-aside-bottomsheet--header.png` changed by this work
+  (542 pixels: «Отмена» regular in both presets); the reference retaken, looked at, the second run 6 of 6.
 - кадры шторки: «Остаться» той же обычной жирности, что и «Сохранить и закрыть» — Safari на симуляторе iPhone 18 Pro, история `UnsavedQuestion`, запись `/private/tmp/claude-501/s/057979797499/scratchpad/phone-sheet-4101.mov`, 5,5 с: на 0–3 с грузится страница, с 4 по 5,5 с шторка открыта.
 
 ## Review rounds
