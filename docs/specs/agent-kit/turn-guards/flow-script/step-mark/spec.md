@@ -56,7 +56,7 @@ prints a line per fixture.
 - **The marks are kept by branch, and the latest measurement of a step in any working copy is the one that holds.**
 - **On a taken-apart task folder the step command puts the folder back from the history for its run.**
   The files come from the parent of the commit that removed the folder and leave after the run; the
-  step is measured with the progress as it stood when it was measured, and a match writes its mark.
+  step is measured on the progress of the final rerun, and a match writes its mark.
   Files left on disk where the folder is taken apart stop the run: the refusal names them, and the
   mark stays.
 - **A step the last progress of the history does not mark done is refused on a taken-apart folder, with the move `git revert` of the commit that took it apart.**
@@ -95,13 +95,15 @@ prints a line per fixture.
 - **The final rerun reads the plan and the progress from the history when the task folder is already taken apart.**
 - **The final rerun runs on the node the tree pins in `.nvmrc` when that version is installed.**
   The session may carry another default, and a tree with an engines field refuses it.
-- **On the final rerun a check sees the progress as it stood before the first commit that marks its step done.**
-  The last progress has every step done; a check that reads it would see a state it never measured.
-- **The replacement lines of a step come to that progress from the last one.** A replacement
-  written in the commit that marks its step done would otherwise be lost: the progress before that
-  commit lacks it. The replacement lines of the chosen version are swapped for those of the last
-  progress, so a replacement the owner took away stays away. Of two lines for one step the later wins,
-  when a step is marked and when it is rerun alike.
+- **On the final rerun a check sees the last progress with the marks of the steps as they stood before the first commit that marks its step done.**
+  The last progress has every step done, and a check that reads the marks would see a state it never
+  measured. The recorded lines are the last ones: the check measures the code of the head, and a line
+  written in the commit of the mark or rewritten later stands for that code. A step the earlier
+  version lacks is read as not begun. A check that counts such lines exactly does not match once a
+  later step adds one.
+- **The replacement lines of a step are those of the last progress.** A replacement the owner took
+  away stays away. Of two lines for one step the later wins, when a step is marked and when it is
+  rerun alike.
 - **A check that changes a tracked file does not match.** A check measures; one that edits the tree
   could make itself green.
 - **A check that fails on the network does not match, and the refusal names the network as the cause.**

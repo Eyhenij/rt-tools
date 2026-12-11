@@ -1,5 +1,5 @@
 @if (part() === 'presets') {
-    <app-story-presets caption="Переписка в обоих наборах">
+    <app-story-presets>
         <ng-template>
             <ng-container [ngTemplateOutlet]="frame" />
         </ng-template>
@@ -9,15 +9,21 @@
 }
 
 <ng-template #frame>
-    <div class="app-chat-widget" qa-dataid="chat-widget-frame" [style.width.px]="frameWidth()" [style.height.px]="frameHeight()">
+    <div class="app-chat-widget" qa-dataid="chat-widget-frame" [style.width]="frameWidth()" [style.height]="frameHeight()">
         <rt-chat-widget
             status="Отвечаем в течение часа"
             placeholder="Напишите сообщение…"
             [open]="open()"
             [view]="view()"
+            [launcher]="launcher()"
+            [glyph]="glyph()"
+            [signInPrompt]="state() === State.SignIn"
+            [signedIn]="signedIn()"
+            [confirmEmail]="state() === State.ConfirmEmail ? confirmEmail : ''"
             [unread]="state() === State.CollapsedUnread ? 3 : 0"
             [quickQuestions]="questions"
             [sending]="state() === State.IntakeSending"
+            [intakeFailed]="state() === State.IntakeFailed"
             [captchaError]="
                 state() === State.CaptchaFailed
                     ? 'Проверка «я не робот» не загрузилась. Откройте окно ещё раз или отключите блокировщик рекламы.'

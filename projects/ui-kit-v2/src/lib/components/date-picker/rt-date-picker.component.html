@@ -7,9 +7,11 @@
             rtElem="field"
             qa-dataid="date-picker-control"
             type="text"
-            inputmode="numeric"
             autocomplete="off"
             spellcheck="false"
+            [attr.inputmode]="useSheet() ? 'none' : 'numeric'"
+            [readOnly]="useSheet()"
+            [attr.aria-haspopup]="useSheet() ? 'dialog' : null"
             [value]="text()"
             [disabled]="isDisabled()"
             [attr.placeholder]="shape()"
@@ -18,6 +20,7 @@
             [attr.id]="effectiveControlId()"
             [attr.aria-label]="ariaLabel()"
             [attr.aria-invalid]="isInvalid() || textInvalid() || null"
+            (click)="onFieldPress()"
             (input)="onTyped($event)"
             (blur)="onBlur()" />
         @if (showClearButton()) {
@@ -77,6 +80,7 @@
                     отмечает; выбранное и не применённое шторка перед закрытием спрашивает. Над кнопкой
                     стоит отмеченное, у времени — время барабана.
                 -->
+                <!-- У даты без времени выбранная дата стоит в самой панели над «Сегодня», справка пуста. -->
                 @if (sheetPanel()?.sheetInfo(); as info) {
                     <span sheetInfo qa-dataid="date-picker-sheet-info" aria-live="polite">{{ info }}</span>
                 }

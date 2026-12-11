@@ -1,4 +1,4 @@
-// rt-kit v0.49.0 · checks/plan-proof.mjs · 8ee6e692f02b · правится надстройкой, не здесь
+// rt-kit v0.51.0 · checks/plan-proof.mjs · d9b3806354a7 · правится надстройкой, не здесь
 /**
  * The gate of a plan: do the roles of the path prove they read the current fingerprint, and does a
  * window stand in the exact form. Pure functions: the records, the texts and the fingerprints come as
@@ -23,10 +23,18 @@ import { createHash } from 'node:crypto';
 
 const sha = (text) => createHash('sha256').update(text).digest('hex');
 
+/** The call without one leading `cd <absolute path> &&` a host forces on a role; null for any other form of `cd`. */
+export const bareCall = (command) => {
+    const text = String(command ?? '');
+    if (!/^\s*cd(?:\s|$)/.test(text)) return text;
+    return text.match(/^\s*cd\s+\/[^\s'"$`~;&|<>()]*\s*&&\s*(?!\s*cd\b)(.*)$/s)?.[1] ?? null;
+};
+
 /** A canonical call: `node <…>task-flow-script.mjs <command> <file> [--part N]`, no pipe, redirection or chain. */
-const canonical = (command, name) =>
-    !/[|><;&`$]/.test(command) &&
-    new RegExp(`^\\s*node\\s+\\S*task-flow-script\\.mjs\\s+${name}\\s+\\S+(?:\\s+--part\\s+\\d+)?\\s*$`).test(command);
+const canonical = (command, name) => {
+    const bare = bareCall(command);
+    return bare !== null && !/[|><;&`$]/.test(bare) && new RegExp(`^\\s*node\\s+\\S*task-flow-script\\.mjs\\s+${name}\\s+\\S+(?:\\s+--part\\s+\\d+)?\\s*$`).test(bare);
+};
 
 /** The part of a reading between its markers, the hash of the part checked against the markers. */
 function partOf(output, hash) {
@@ -88,7 +96,7 @@ export function verdictOf(record) {
 
 /** The prompt a refusal hands over: the role runs the canonical command and ends with the verdict line. */
 const promptFor = (role, hash, file) =>
-    `${role}: run \`node tools/task-flow-script.mjs plan-read ${file}\` over every part${role === 'qa-engineer' ? ` and \`plan-run ${file}\`` : ''}, give the cause as a line \`Cause: <what is broken at the root>\`, then end the answer with \`PLAN-REVIEW ${hash} ok\` or \`PLAN-REVIEW ${hash} blockers <N>\``;
+    `${role}: run \`node tools/task-flow-script.mjs plan-read ${file}\`, then \`--part N\` for every part, each as a call of its own — no pipe, redirection or other command, at most one leading \`cd <absolute path> &&\`${role === 'qa-engineer' ? ` and \`plan-run ${file}\`` : ''}, give the cause as a line \`Cause: <what is broken at the root>\`, then end the answer with \`PLAN-REVIEW ${hash} ok\` or \`PLAN-REVIEW ${hash} blockers <N>\``;
 
 export function planProofFault({ hash, grillHash = null, roles, records, planFile = 'plan.md', grillFile = 'grill.md', cause = true }) {
     const missing = [];
@@ -99,7 +107,9 @@ export function planProofFault({ hash, grillHash = null, roles, records, planFil
         const read = mine.findLast((record) => readProof(record, own)?.whole);
         if (!read) {
             const partial = mine.map((record) => readProof(record, own)).findLast(Boolean);
-            missing.push({ role, why: partial ? `read ${partial.seen.size} of ${partial.parts} parts` : 'no canonical reading of this fingerprint', prompt: promptFor(role, own, file) });
+            const stray = mine.flatMap((record) => record.calls ?? []).map((call) => call.command).findLast((command) => /task-flow-script\.mjs\s+plan-read\b/.test(command ?? '') && !canonical(command, 'plan-read'));
+            const why = stray ? `${partial ? `read ${partial.seen.size} of ${partial.parts} parts; ` : ''}the call \`${stray}\` is not counted: the bare form is \`node tools/task-flow-script.mjs plan-read ${file}\`` : partial ? `read ${partial.seen.size} of ${partial.parts} parts` : 'no canonical reading of this fingerprint';
+            missing.push({ role, why, prompt: promptFor(role, own, file) });
             continue;
         }
         if (role === 'qa-engineer') {

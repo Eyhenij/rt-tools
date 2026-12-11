@@ -1,4 +1,4 @@
-<!-- rt-kit v0.49.0 · pitfalls/git-workflow.github.md · 99808ecf5b34 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.51.0 · pitfalls/git-workflow.github.md · 99808ecf5b34 · правится надстройкой, не здесь -->
 # Delivery — cold part
 
 Pitfalls: traps already stepped on in a tree on GitHub. Loaded not with the rule but on demand —

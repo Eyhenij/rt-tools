@@ -76,7 +76,8 @@ screen are those of the subdomain `sheet-more`.
   of several values in the list look and the dynamic selector picking several values show
   «Выбрано: N», «Выбрано: 0» included. A change of the line is announced to a screen reader
   politely. What the footer of the panel showed moves there and is not shown twice. The other field
-  sheets have no info line.
+  sheets have no info line. The date without time draws its line in the panel, above «Сегодня»,
+  and «Сегодня» stands above the main action (the owner's word on the mockup, 10 December 2026).
 - **«Выбрано: N» counts the marks of the open sheet.** The choice of several values counts the
   marked options, disabled ones included, and not a value outside the options; the dynamic selector
   counts the rows marked in this sheet, not the records the field already holds.

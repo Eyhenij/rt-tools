@@ -3,6 +3,7 @@ import { ComponentFixture } from '@angular/core/testing';
 
 import { classesOf, createRtFixture, el, qa, textOf } from '../../../testing/rt-kit-testing';
 import { RtWorkspaceComponent } from './rt-workspace.component';
+import { IRtWorkspace } from './rt-workspace.model';
 import { RtWorkspaceAsideDirective, RtWorkspaceCenterDirective, RtWorkspaceListDirective } from './rt-workspace.directives';
 
 /**
@@ -18,6 +19,7 @@ import { RtWorkspaceAsideDirective, RtWorkspaceCenterDirective, RtWorkspaceListD
         <rt-workspace
             [hasActive]="hasActive"
             [cards]="cards"
+            [background]="background"
             [storageKey]="storageKey"
             [listDefaultWidth]="listDefaultWidth"
             [listMinWidth]="listMinWidth">
@@ -32,6 +34,7 @@ import { RtWorkspaceAsideDirective, RtWorkspaceCenterDirective, RtWorkspaceListD
 class WorkspaceHostComponent {
     public hasActive: boolean = false;
     public cards: boolean = false;
+    public background: IRtWorkspace.Background = 'page';
     public storageKey: string | null = null;
     public listDefaultWidth: number = 320;
     public listMinWidth: number = 240;
@@ -121,6 +124,16 @@ describe('RtWorkspaceComponent', (): void => {
 
             expect(plain.classList.contains('rt-workspace--cards')).toBe(false);
             expect(cards.classList.contains('rt-workspace--cards')).toBe(true);
+        });
+
+        it('SC-UKV-2169 — фон surface ставит белый рабочий стол, page и без входа — подложка страницы', (): void => {
+            const plain: HTMLElement = setup().nativeElement.querySelector('rt-workspace');
+            const page: HTMLElement = setup({ cards: true, background: 'page' }).nativeElement.querySelector('rt-workspace');
+            const surface: HTMLElement = setup({ cards: true, background: 'surface' }).nativeElement.querySelector('rt-workspace');
+
+            expect(plain.classList.contains('rt-workspace--surface')).toBe(false);
+            expect(page.classList.contains('rt-workspace--surface')).toBe(false);
+            expect(surface.classList.contains('rt-workspace--surface')).toBe(true);
         });
     });
 

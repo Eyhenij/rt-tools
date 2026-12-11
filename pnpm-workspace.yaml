@@ -72,5 +72,5 @@ minimumReleaseAgeExclude:
   - '@rt-tools/auth-contract@0.1.0'
   - '@rt-tools/auth-server@0.2.1'
   - '@rt-tools/cms-contract@0.1.0'
-  - '@rt-tools/ui-kit-v2@0.23.3 || 0.60.0'
-  - '@rt-tools/agent-kit@0.48.0 || 0.49.0'
+  - '@rt-tools/ui-kit-v2@0.23.3 || 0.60.0 || 0.61.0'
+  - '@rt-tools/agent-kit@0.48.0 || 0.49.0 || 0.50.0 || 0.51.0'

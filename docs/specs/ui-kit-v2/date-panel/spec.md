@@ -1,6 +1,6 @@
 # The kit's own panel of the date field
 
-**Status:** in force · **Revision:** 2026-11-07 · **Scenario prefix:** `SC-UKV`
+**Status:** in force · **Revision:** 2026-12-10 · **Scenario prefix:** `SC-UKV`
 **Depends on:** the popover directive, the bottom sheet, the calendar and the breakpoints service of
 the kit
 **Laws:** `frontend-application`, `reuse-first`, `verifiability`
@@ -46,7 +46,13 @@ kit. The mockup draws a panel of its own for all three types, the same in every 
   corrected silently.
 
 - **The panel opens by the button at the end of the field and closes by Escape or a click outside.**
-  A click into the text does not open it: the person may be typing.
+  A click into the text does not open it: the person may be typing. Where the panel opens in the
+  bottom sheet the rule below holds instead.
+
+- **Where the panel opens in the bottom sheet, a tap on the field opens it and no keyboard rises.**
+  The field is read-only there, for all three types: on a phone the number keyboard lifted the
+  footer and covered the field. The button at the end and the clear cross work as before. Wider than
+  a phone and with the input `sheet` off the field takes typing.
 
 - **The date panel shows a month with paging, and its title opens a choice of month and year.** A
   month picked in that choice returns to its days.
@@ -95,6 +101,17 @@ kit. The mockup draws a panel of its own for all three types, the same in every 
 - **On a phone the panel opens in the kit's bottom sheet, with days of 44px under a finger.**
   For a date with time a switch «Дата | Время» shows the month or the columns. The phone sign is
   the breakpoints service's, as elsewhere in the kit; the input `sheet` switches the sheet off.
+
+- **In the bottom sheet the seven columns of days fill its width with square cells.** At the width
+  375 a day is 46px on a side, the number is 16px and the month arrows are 44px; the calendar
+  outside the sheet keeps its size.
+
+- **In the bottom sheet «Сегодня» is an outlined button across the width and always shows the days
+  of the current month.** A tap marks today and shows its month, also from the month or year grid
+  and when today was already marked; the field is written by «Применить». Where «Применить» stands outside
+  the panel, as in the sheet of the date field, the panel itself draws the chosen date, or «Дата не
+  выбрана», above «Сегодня», and its footer info stays empty; a panel in a sheet with no «Применить»
+  outside it draws no such line.
 
 - **In the bottom sheet the panel keeps the 20px side padding of the sheet header and footer.** The
   body of the sheet has no side padding of its own, and without it the days and the arrows touch
@@ -188,9 +205,10 @@ Not applicable: the kit is not indexed.
 
 ### Mobile layout
 
-On a narrow screen the panel opens in the bottom sheet; days are 44px, and a date with time switches
-between the month and the columns. The panel keeps 20px at the sides, and the grids take the rest of
-the width.
+On a narrow screen a tap on the field opens the panel in the bottom sheet with no keyboard; the days
+fill the width with square cells, «Сегодня» is an outlined button across it, and a date with time
+switches between the month and the columns. The panel keeps 20px at the sides, and the grids take
+the rest of the width.
 
 ### Several objects
 

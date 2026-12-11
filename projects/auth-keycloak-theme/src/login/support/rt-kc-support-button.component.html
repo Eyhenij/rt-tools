@@ -1,0 +1,11 @@
+@if (narrow()) {
+    <rt-icon-button
+        icon="ico-support"
+        variant="ghost"
+        size="md"
+        radius="full"
+        qa-dataid="kc-support-open"
+        [ariaLabel]="label()"
+        [indicator]="store.unread() > 0"
+        (clicked)="store.show(true)" />
+}

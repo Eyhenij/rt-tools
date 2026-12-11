@@ -219,7 +219,26 @@ Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
 Given a step whose check counts the steps not begun in the progress, measured while one step was not begun
 And the task folder taken apart after every step was marked done
 When the final rerun runs
-Then the step matches: its check reads the progress before the commit that marked the step done
+Then the step matches: its check reads the marks as they stood before the commit that marked the step done
+
+Covered: `projects/agent-kit/tests/task-flow-script-recheck.test.sh`.
+
+### SC-AK-2560 — the rerun sees a line written in the commit of the mark
+
+Given a step whose check reads a line of the progress written in the commit that marks the step done
+And the task folder taken apart
+When the final rerun runs, and when `step` measures that step alone
+Then the step matches
+And a step that the progress before the mark lacks is read as not begun
+
+Covered: `projects/agent-kit/tests/task-flow-script-recheck.test.sh`.
+
+### SC-AK-2561 — the rerun reads the last form of a recorded line
+
+Given a step whose check reads a line of the progress
+And a commit after the mark that rewrites the line, or removes it
+When the final rerun runs on the folder taken apart
+Then the check reads the rewritten line, and a removed line is not brought back
 
 Covered: `projects/agent-kit/tests/task-flow-script-recheck.test.sh`.
 
@@ -256,7 +275,7 @@ Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
 
 Given a branch whose task folder is taken apart, and steps 1.1 and 1.2 the last progress marks done with no marks
 When `step 1.1` and `step 1.2` are run
-Then each matches and writes its mark, step 1.2 on the progress as it stood when it was measured
+Then each matches and writes its mark, step 1.2 on the marks as they stood before it was done
 And after each run the folder and the record of the run are gone, a file the check wrote into it included
 And `step --done` measures the done steps the same way
 And a file left where the folder is taken apart refuses the step by its name, and the mark stays
@@ -387,3 +406,21 @@ When `step <N.M>` and `step --done` run
 Then each prints and marks as it did
 
 Covered: `projects/agent-kit/tests/flow-stage.test.sh`.
+
+### SC-AK-2543 — a handover section in the progress refuses the step and the diff reading
+
+Given a progress on disk with the section «Handover of the session» or its Russian twin, then one at the head
+When `step <N.M>` runs, then `plan-diff-read`, and the question of the review path by `--base` or `--round-two`
+Then each is refused, names the section and says to remove it from the progress, commit and repeat
+And a progress without the section is measured and read as before, and the path by the plan, by the check and by the roles is answered as before
+
+Covered: `projects/agent-kit/tests/step-progress-miss.test.sh`, `tools/tests/review-path.test.sh`.
+
+### SC-AK-2544 — a step waits for a committed progress with one step going on
+
+Given a plan whose progress after it is not committed, or committed only with every step done or none begun
+When `step <N.M>` runs
+Then it is refused with the move: commit the progress with the first step at `[>]`, then measure
+And a history with one such version, later all done, a branch of `words.legacyBranches` and `step --done` go as before
+
+Covered: `projects/agent-kit/tests/step-progress-miss.test.sh`, `projects/agent-kit/tests/flow-stage.test.sh`, `projects/agent-kit/tests/task-flow-script-steps.test.sh`.

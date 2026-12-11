@@ -39,4 +39,46 @@ report 'the main branch is counted apart' "$(count "[[${main_ok}]]")" 'main.laun
 report 'a start with no call that went through is not judged' "$(count "[[${refused}]]")" 'none'
 report 'two journals are two launches' "$(count "[[${bash_ok}],[${skills},${bash_ok}]]")" 'task.launch=1/2'
 
+# The text of a rule laid by a hook: «laid <id> <event> <header> <rule>…» is the record of the context.
+frames() { for rule in "$@"; do printf '=== .claude/skills/%s/SKILL.md ===\\ntext\\n' "$rule"; done; }
+laid() { printf '{"type":"attachment","attachment":{"type":"hook_additional_context","hookEvent":"%s","toolUseID":"%s","content":["%s\\n\\n%s"]}}' "$2" "$1" "$3" "$(frames "${@:4}")"; }
+refusal() { printf '{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"%s","is_error":true,"content":"%s\\n%s"}]}}' "$1" "$2" "$(frames "${@:3}")"; }
+STEP='Rules of the step «stage» come by themselves'
+both="$(laid b1 PostToolUse "$STEP" task-flow task-delivery-loop)"
+
+report 'rules laid beside the first call count as loaded' "$(count "[[${bash_ok},${both}]]")" 'task.launch=1/1'
+report 'one rule laid of the two is not enough' "$(count "[[${bash_ok},$(laid b1 PostToolUse "$STEP" task-flow)]]")" 'task.launch=0/1'
+later="$(use $B b2 Bash '{"command":"ls"}'),$(result b2 false),$(laid b2 PostToolUse "$STEP" task-flow task-delivery-loop)"
+report 'rules laid beside the second call come after the first' "$(count "[[${bash_ok},${later}]]")" 'task.launch=0/1'
+gate="$(use $B g1 Edit '{}'),$(refusal g1 'PreToolUse:Edit hook error: Refused by the rules gate' task-flow task-delivery-loop)"
+report 'rules inside the refusal of a hook count as loaded' "$(count "[[${gate},${bash_ok}]]")" 'task.launch=1/1'
+failed="$(use $B g1 Bash '{}'),$(refusal g1 'Exit code 1' task-flow task-delivery-loop)"
+report 'the same frames in the output of a failed command do not' "$(count "[[${failed},${bash_ok}]]")" 'task.launch=0/1'
+
+# Prints «<count>/<edited>/<beginning>/<step>» of the вложения of the journals given as JSON.
+delivered() {
+    node --input-type=module -e "
+        import { deliveriesOf } from '$TOOLS/session-time-rules.mjs';
+        const d = deliveriesOf(JSON.parse(process.argv[1]));
+        console.log([d.count, d.edited, d.beginning, d.step].join('/') + (d.chars > 0 ? ' chars' : ''));
+    " "$1"
+}
+edit="$(use $B e1 Edit '{}'),$(result e1 false)"
+step="$(use $B b3 Bash '{"command":"ls"}'),$(result b3 false),$(laid b3 PostToolUse "$STEP" task-flow-plan)"
+report 'вложения of a start are counted, and both came before the edit' "$(delivered "[[${bash_ok},${both},${step},${edit}]]")" '2/1/1/1 chars'
+report 'a rule of the step laid after the edit did not come before it' "$(delivered "[[${bash_ok},${both},${edit},${step}]]")" '2/1/1/0 chars'
+report 'an edit before any rule is a start without them' "$(delivered "[[${edit},${bash_ok},${both}]]")" '1/1/0/0 chars'
+report 'a start without an edit gives only the count' "$(delivered "[[${bash_ok},${both}]]")" '1/0/0/0 chars'
+area="$(laid b1 PreToolUse 'Passed by the rules gate' doc-style)"
+report 'a rule of an area laid by the gate is no вложение of the step' "$(delivered "[[${bash_ok},${area},${edit}]]")" '0/1/0/0'
+report 'the main branch gives none' "$(delivered "[[$(use main m2 Edit '{}'),$(result m2 false)]]")" '0/0/0/0'
+# The report knows a delivery by the words of the hook: an edit of either alone would count none in silence.
+hook="$(cat "$TOOLS/../projects/agent-kit/assets/hooks/step-rules.sh")"
+said="$(printf '%s\n' "$hook" | grep -c 'text="Rules of the step «') $(printf '%s\n' "$hook" | grep -c '^=== ${rules_dir}/${name}/SKILL.md ===$')"
+report 'the hook of the step rules says the words the report looks for' "$said" '1 1'
+lines="$(node --input-type=module -e "
+    import { deliveryLines } from '$TOOLS/session-time-rules.mjs';
+    console.log(deliveryLines({ count: 2, chars: 900, edited: 3, beginning: 2, step: 1 }).join(' | '));")"
+report 'the lines name the вложения and the starts' "$lines" 'Вложения правил шага: 2, знаков 900 | Старты с правкой на ветке задачи: 3; правила начала до первой правки — 2, вложение правил шага до неё — 1'
+
 suite_result 'session-time-rules'

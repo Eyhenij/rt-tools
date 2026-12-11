@@ -233,6 +233,24 @@
                     gap: 0;
                 }
             }
+
+            // Уже 768 карточки плоские: белый фон, у колонок нет рамки и скругления, блоки во всю
+            // ширину. На самих 768 карточки остаются — порог на долю пикселя ниже `$rt-bp-md`
+            @include bp.place-max(767.98px) {
+                background: var(--rt-color-bg-surface);
+
+                .rt-workspace__list,
+                .rt-workspace__center,
+                .rt-workspace__aside {
+                    border: 0;
+                    border-radius: 0;
+                }
+            }
+        }
+
+        // Белый фон рабочего стола вместо подложки страницы
+        &--surface {
+            background: var(--rt-color-bg-surface);
         }
 
         &--resizing {

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.49.0 · hooks/prose-style-guard.sh · e34a5fb6bb58 · правится надстройкой, не здесь
+# rt-kit v0.51.0 · hooks/prose-style-guard.sh · 59d5028a0610 · правится надстройкой, не здесь
 # rt-hook: PreToolUse Edit|Write|MultiEdit|Bash|mcp__webstorm__execute_terminal_command|mcp__webstorm__execute_tool
 # Requires: checks/check-prose-style.mjs, hooks/deny-tail.sh, hooks/write-targets.sh
 # Prose guard: officialese and words that are not written in this tree do not reach the file.
@@ -179,9 +179,11 @@ for candidate in "$rt_hooks_dir/../checks/check-prose-style.mjs" "$rt_hooks_dir/
 done
 [ -z "$check" ] && exit 0
 
-tmp="$(mktemp -t prose)" || exit 0
+# A template with its X is taken by every mktemp: without them busybox and GNU fail, and the guard passed all.
+tmp="$(mktemp "${TMPDIR:-/tmp}/prose.XXXXXX")" || exit 0
 printf '%s\n' "$added" > "$tmp"
-found="$(node "$check" "$tmp" 2>&1 | grep -- '—' | sed 's|.*proba*[^:]*:|  line |' | head -8)"
+# The check names the file it read; the reader gets the line of the new text instead of a temporary path.
+found="$(node "$check" "$tmp" 2>&1 | grep -- '—' | RT_PROSE_TMP="$tmp:" awk '{ p = ENVIRON["RT_PROSE_TMP"] } (i = index($0, p)) { $0 = "  line " substr($0, i + length(p)); sub(/^  line [0-9]+/, "& of the new text") } 1' | head -8)"
 rm -f "$tmp"
 [ -z "$found" ] && exit 0
 

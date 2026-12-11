@@ -230,6 +230,14 @@ export class RtDatePickerComponent extends RtFormControlBase<string> {
         }
     }
 
+    /**
+     * Касание поля там, где панель открывается шторкой: поле только для чтения и без клавиатуры,
+     * поэтому касание открывает шторку, как значок. Шире телефона касание ставит курсор для набора.
+     */
+    protected onFieldPress(): void {
+        this.openPanel();
+    }
+
     protected closePanel(): void {
         this.sheetOpen.set(false);
         this.popover()?.close();

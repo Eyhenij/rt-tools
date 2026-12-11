@@ -1,6 +1,8 @@
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { NgTemplateOutlet } from '@angular/common';
+import { BooleanInput } from '@angular/cdk/coercion';
 import {
+    booleanAttribute,
     computed,
     effect,
     inject,
@@ -10,6 +12,7 @@ import {
     Component,
     Injectable,
     InputSignal,
+    InputSignalWithTransform,
     Injector,
     Signal,
     WritableSignal,
@@ -31,6 +34,7 @@ export enum ETestChatWidgetState {
     CollapsedUnread = 'collapsed unread',
     Intake = 'intake',
     IntakeSending = 'intake sending',
+    IntakeFailed = 'intake failed',
     Captcha = 'captcha',
     CaptchaFailed = 'captcha failed',
     Loading = 'loading',
@@ -38,9 +42,13 @@ export enum ETestChatWidgetState {
     Conversation = 'conversation',
     SendFailed = 'send failed',
     Unavailable = 'unavailable',
+    SignIn = 'sign in',
+    SignedIn = 'signed in',
+    SignedInEmpty = 'signed in empty',
+    ConfirmEmail = 'confirm email',
 }
 
-/** Ширина кадра: 1440 и 768 — окно в углу, 375 — во весь экран. */
+/** Ширина кадра: 1440 — окно в углу, 768 и 375 — во весь экран (порог 1080). */
 export enum ETestChatWidgetWidth {
     Desktop = 1440,
     Tablet = 768,
@@ -54,13 +62,7 @@ export type TTestChatWidgetPart = 'frame' | 'presets';
  * Кадр половины пары: окно 400 на 600 с кнопкой под ним и отступом от угла. Ширина макета в паре
  * не нужна — сравнивается окрас, а не место на странице.
  */
-const PRESET_FRAME: Readonly<{ width: number; height: number }> = { width: 480, height: 760 };
-
-const HEIGHT: Readonly<Record<ETestChatWidgetWidth, number>> = {
-    [ETestChatWidgetWidth.Desktop]: 900,
-    [ETestChatWidgetWidth.Tablet]: 1024,
-    [ETestChatWidgetWidth.Phone]: 812,
-};
+const PRESET_FRAME: Readonly<{ width: number; height: number }> = { width: 480, height: 712 };
 
 /** Время постоянное: вычисленное на месте, оно уводило бы кадр каждый день. */
 const NOW: string = '2026-03-14T12:40:00.000Z';
@@ -70,9 +72,13 @@ const TIME: string = '12:40';
 
 const PEER: string = 'Анна Смирнова';
 
+/** Адрес вымышленный: текст плашки пишет приложение. */
+const CONFIRM_EMAIL: string = 'Мы отправили ссылку на anna@example.com. Подтвердите почту — и разговор сохранится в вашей учётной записи.';
+
 const QUESTIONS: readonly IRtChatWidget.QuickQuestion[] = [
     { id: 1, text: 'Сколько стоит?' },
     { id: 2, text: 'Как подключить канал?' },
+    { id: 3, text: 'Как попробовать демо?' },
 ];
 
 function thread(failed: boolean): IRtChat.Message[] {
@@ -90,6 +96,41 @@ function thread(failed: boolean): IRtChat.Message[] {
         { id: 3, author: PEER, own: false, text: 'Спасибо, отлично!', createdAt: NOW, dateLabel: TIME },
     ];
 }
+
+/** Разговор вошедшего: поддержка знает его по имени. */
+const SIGNED_IN_THREAD: readonly IRtChat.Message[] = [
+    {
+        id: 1,
+        author: 'Поддержка',
+        own: false,
+        text: 'Здравствуйте, Анна! Второй канал подключается в настройках организации.',
+        createdAt: NOW,
+        dateLabel: TIME,
+    },
+    {
+        id: 2,
+        author: 'Вы',
+        own: true,
+        status: ERtChatMessageStatus.Read,
+        text: 'Спасибо! А тариф для этого менять нужно?',
+        createdAt: NOW,
+        dateLabel: TIME,
+    },
+    { id: 3, author: 'Поддержка', own: false, text: 'Нет, он входит в ваш тариф.', createdAt: NOW, dateLabel: TIME },
+];
+
+/** Первое письмо человека, чья почта ещё не подтверждена. */
+const FIRST_MESSAGE: readonly IRtChat.Message[] = [
+    {
+        id: 1,
+        author: 'Вы',
+        own: true,
+        status: ERtChatMessageStatus.Read,
+        text: 'Здравствуйте! Сколько стоит подключение второго канала?',
+        createdAt: NOW,
+        dateLabel: TIME,
+    },
+];
 
 /** Подменный наблюдатель порогов: окно во весь экран в кадре 375 не зависит от ширины окна витрины. */
 @Injectable()
@@ -122,12 +163,23 @@ class TestNarrowObserver {
 export class TestRtChatWidgetComponent {
     protected readonly State: typeof ETestChatWidgetState = ETestChatWidgetState;
 
+    protected readonly confirmEmail: string = CONFIRM_EMAIL;
+
     protected readonly questions: readonly IRtChatWidget.QuickQuestion[] = QUESTIONS;
 
-    protected readonly frameWidth: Signal<number> = computed((): number => (this.part() === 'presets' ? PRESET_FRAME.width : this.width()));
+    /**
+     * Кадр занимает холст и не шире ширины макета: холст Storybook уже 1440, и кадр в пикселях макета
+     * давал прокрутку по обеим осям. Размер снимка задаёт окно, объявленное у истории.
+     */
+    protected readonly frameWidth: Signal<string> = computed((): string => {
+        if (this.part() === 'presets') {
+            return `${PRESET_FRAME.width}px`;
+        }
+        return this.width() === ETestChatWidgetWidth.Desktop ? '100%' : `${this.width()}px`;
+    });
 
-    protected readonly frameHeight: Signal<number> = computed((): number =>
-        this.part() === 'presets' ? PRESET_FRAME.height : HEIGHT[this.width()]
+    protected readonly frameHeight: Signal<string> = computed((): string =>
+        this.part() === 'presets' ? `${PRESET_FRAME.height}px` : '100vh'
     );
 
     protected readonly open: Signal<boolean> = computed(
@@ -140,6 +192,7 @@ export class TestRtChatWidgetComponent {
             ETestChatWidgetState.Empty,
             ETestChatWidgetState.Conversation,
             ETestChatWidgetState.SendFailed,
+            ETestChatWidgetState.ConfirmEmail,
         ];
         if (conversation.includes(this.state())) {
             return ERtChatWidgetView.Conversation;
@@ -148,12 +201,24 @@ export class TestRtChatWidgetComponent {
         return this.state() === ETestChatWidgetState.Unavailable ? ERtChatWidgetView.Unavailable : ERtChatWidgetView.Intake;
     });
 
-    protected readonly messages: Signal<IRtChat.Message[]> = computed((): IRtChat.Message[] => {
-        if (this.state() === ETestChatWidgetState.Empty || this.state() === ETestChatWidgetState.Loading) {
-            return [];
-        }
+    /** Вошедший: вид остаётся «форма», а окно показывает переписку. */
+    protected readonly signedIn: Signal<boolean> = computed(
+        (): boolean => this.state() === ETestChatWidgetState.SignedIn || this.state() === ETestChatWidgetState.SignedInEmpty
+    );
 
-        return thread(this.state() === ETestChatWidgetState.SendFailed);
+    protected readonly messages: Signal<readonly IRtChat.Message[]> = computed((): readonly IRtChat.Message[] => {
+        switch (this.state()) {
+            case ETestChatWidgetState.Empty:
+            case ETestChatWidgetState.Loading:
+            case ETestChatWidgetState.SignedInEmpty:
+                return [];
+            case ETestChatWidgetState.SignedIn:
+                return SIGNED_IN_THREAD;
+            case ETestChatWidgetState.ConfirmEmail:
+                return FIRST_MESSAGE;
+            default:
+                return thread(this.state() === ETestChatWidgetState.SendFailed);
+        }
     });
 
     protected readonly captcha: Signal<boolean> = computed(
@@ -166,9 +231,17 @@ export class TestRtChatWidgetComponent {
 
     public readonly width: InputSignal<ETestChatWidgetWidth> = input<ETestChatWidgetWidth>(ETestChatWidgetWidth.Desktop);
 
+    /** Круглая кнопка в углу: без неё окно открывает страница. */
+    public readonly launcher: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(true, {
+        transform: booleanAttribute,
+    });
+
+    /** Свой значок шапки и кнопки; пустой оставляет пузырь. */
+    public readonly glyph: InputSignal<string | null> = input<string | null>(null);
+
     constructor() {
         // Порог окна во весь экран берётся у ширины кадра, а не у окна витрины.
         const observer: TestNarrowObserver = inject(TestNarrowObserver);
-        effect((): void => observer.narrow.set(this.part() === 'frame' && this.width() === ETestChatWidgetWidth.Phone));
+        effect((): void => observer.narrow.set(this.part() === 'frame' && this.width() !== ETestChatWidgetWidth.Desktop));
     }
 }

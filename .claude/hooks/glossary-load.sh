@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.49.0 · hooks/glossary-load.sh · 2f796d30e5ae · правится надстройкой, не здесь
+# rt-kit v0.51.0 · hooks/glossary-load.sh · 2f796d30e5ae · правится надстройкой, не здесь
 # rt-hook: SessionStart startup|resume|compact|clear
 # rt-start: 60 1000
 # Requires: hooks/start-fit.sh

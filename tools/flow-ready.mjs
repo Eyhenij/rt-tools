@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.49.0 · checks/flow-ready.mjs · 57ea204be0f0 · правится надстройкой, не здесь
+// rt-kit v0.51.0 · checks/flow-ready.mjs · 57ea204be0f0 · правится надстройкой, не здесь
 /**
  * Whether the task folder of the checked-out branch can be taken apart: every step done, the
  * footprint of the plan touched, and plan.md as its last commit holds it.

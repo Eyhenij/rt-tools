@@ -5,6 +5,11 @@
         --rt-chat-widget-inset: var(--rt-space-5);
         --rt-chat-widget-gap: var(--rt-space-4);
         --rt-chat-widget-width: 400px;
+
+        /* Колонка тела и поля ответа в окне во весь экран: шапка во всю ширину, содержимое по центру. */
+        --rt-chat-widget-content-max-width: 560px;
+        --rt-chat-widget-bubble-max-width: 320px;
+        --rt-chat-widget-thread-min-height: 280px;
         --rt-chat-widget-height: 600px;
         --rt-chat-widget-radius: var(--rt-radius-xl);
         --rt-chat-widget-launcher-size: var(--rt-control-height-xl);
@@ -95,11 +100,40 @@
 
         /* Ноль по обеим осям: переписка лежит в ячейке грида, и без него ячейка тянулась бы по
            строке поля ответа, а не по окну. */
-        &__thread {
+        &__talk {
+            display: flex;
             min-width: 0;
             min-height: 0;
             box-sizing: border-box;
+            flex-direction: column;
             padding: var(--rt-space-4);
+            gap: var(--rt-space-4);
+            overflow-y: auto;
+        }
+
+        /* Плашка о почте стоит на месте, прокручивается лента под ней. Адрес в ней бывает длиннее
+           строки и переносится, а не режется краем окна. */
+        &__confirm {
+            flex: 0 0 auto;
+            overflow-wrap: anywhere;
+        }
+
+        &__thread {
+            min-width: 0;
+            min-height: 0;
+            flex: 1 1 0;
+        }
+
+        /* На телефоне набок плашка забрала бы всю высоту у ленты: переписка держит свою, и тело
+           окна прокручивается вместе с плашкой. */
+        &__confirm + &__thread {
+            min-height: var(--rt-chat-widget-thread-min-height);
+        }
+
+        /* Доля от узкого окна рвала бы реплику на лишние строки, а на планшете пузырь растянулся
+           бы по колонке: предел у него один. */
+        &__thread.rt-chat {
+            --rt-chat-message-max-width: min(100%, var(--rt-chat-widget-bubble-max-width));
         }
 
         &__intake {
@@ -121,6 +155,21 @@
             padding-inline: var(--rt-space-1);
         }
 
+        &__sign-in {
+            display: flex;
+            align-items: center;
+            gap: calc(var(--rt-space-2) + var(--rt-space-1));
+        }
+
+        &__sign-in-lead {
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+
+        &__sign-in-button {
+            flex: 0 0 auto;
+        }
+
         &__lead {
             margin: 0;
             color: var(--rt-color-text-muted);
@@ -140,20 +189,26 @@
             white-space: normal;
         }
 
+        /* Проверка «я не робот» тянется на всю ширину тела формы: грид растягивает шаблон потребителя. */
         &__captcha {
-            display: flex;
+            display: grid;
         }
 
         &__submit {
             width: 100%;
         }
 
+        /* Заглушка ошибки стоит по центру тела окна. */
         &__unavailable {
             display: grid;
-            align-content: start;
+            align-content: center;
             padding: var(--rt-space-4);
-            gap: var(--rt-space-4);
-            justify-items: start;
+            justify-items: center;
+        }
+
+        &__column {
+            width: 100%;
+            box-sizing: border-box;
         }
 
         &__launcher {
@@ -170,7 +225,13 @@
             }
         }
 
-        /* Уже 640 пикселей окно — сама переписка во весь экран, а не окошко поверх страницы. Размер
+        /* Без кнопки в углу окно опускается на её место, к нижнему краю. */
+        &--no-launcher &__panel {
+            bottom: var(--rt-chat-widget-inset);
+            height: min(var(--rt-chat-widget-height), 100dvh - 2 * var(--rt-chat-widget-inset));
+        }
+
+        /* Уже 1080 пикселей окно — сама переписка во весь экран, а не окошко поверх страницы. Размер
            задают четыре края: закреплённое окно растёт с видимой областью, когда панель браузера
            телефона прячется, а высота в `dvh` мерила бы окно браузера, а не блок, в котором оно стоит. */
         &--fullscreen &__panel {
@@ -180,6 +241,23 @@
             border-radius: 0;
             box-shadow: none;
             inset: 0; // native-ok — окно во весь экран; у rt-dialog и rt-bottom-sheet нет вида окна без затемнения, растущего из кнопки
+        }
+
+        /* Во весь экран тело окна и поле ответа — колонка по центру не шире свойства блока, шапка
+           остаётся во всю ширину: строка длиной в экран планшета не читается. Колонка мерится
+           вместе с полями тела, как в макете: на 768 содержимое 528, на 375 поля 16 не теряются. */
+        &--fullscreen &__talk,
+        &--fullscreen &__intake {
+            width: 100%;
+            max-width: var(--rt-chat-widget-content-max-width);
+            box-sizing: border-box;
+            justify-self: center;
+        }
+
+        /* Заглушка стоит внутри тела с его полями, поэтому её колонка уже на два поля. */
+        &--fullscreen &__column {
+            max-width: calc(var(--rt-chat-widget-content-max-width) - 2 * var(--rt-space-4));
+            justify-self: center;
         }
 
         /* Поверх открытой переписки кнопка закрыла бы поле ответа: закрыть есть чем — крестик в шапке. */

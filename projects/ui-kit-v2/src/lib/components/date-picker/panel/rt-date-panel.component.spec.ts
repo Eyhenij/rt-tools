@@ -457,4 +457,44 @@ describe('RtDatePanelComponent', (): void => {
         expect(start).toBeGreaterThan(-1);
         expect(sheet).toContain('padding-inline: var(--rt-space-5);');
     });
+
+    // Шторка с отложенным применением; сегодня по часам спеков — 29.09.2026.
+    function sheetPanel(value: string, extra: Readonly<Record<string, unknown>> = {}): IPanel {
+        return setup({ type: 'date', value, sheet: true, applyOutside: true, ...extra });
+    }
+
+    function todayOf(panel: IPanel): HTMLButtonElement {
+        return qa(panel.fixture, 'date-panel-today')?.nativeElement as HTMLButtonElement;
+    }
+    it.each<[string, string, number]>([
+        ['SC-UKV-2253 — без выбранного дня', '', 3],
+        ['SC-UKV-2253 — с выбранным сегодняшним днём', '2026-09-29', 2],
+        ['SC-UKV-2253 — с другим днём текущего месяца', '2026-09-10', 1],
+        ['SC-UKV-2253 — из сетки месяцев другого года', '2026-09-29', 0],
+    ])('%s «Сегодня» показывает дни текущего месяца и отмечает сегодня', (_: string, value: string, pages: number): void => {
+        const { fixture, picked }: IPanel = sheetPanel(value);
+        const away: string[] = pages > 0 ? Array(pages).fill('calendar-next-month') : ['calendar-month-title', 'date-panel-next-year'];
+        away.forEach((id: string): void => press(fixture, iconButton(fixture, id) ?? qa(fixture, id)));
+        press(fixture, qa(fixture, 'date-panel-today'));
+
+        expect(textOf(qa(fixture, 'calendar-month-title'))).toBe('Сентябрь 2026');
+        expect(pressedLabels(fixture, 'calendar-day')).toEqual(['29']);
+        expect(picked).toEqual([]);
+    });
+
+    it('SC-UKV-2253 — сегодня за границами: «Сегодня» в шторке выключено', (): void => {
+        expect(todayOf(sheetPanel('', { min: '2026-10-01' })).disabled).toBe(true);
+    });
+
+    it('SC-UKV-2254 — в шторке «Сегодня» — outlined-кнопка среднего размера на всю ширину, в поповере — малая текстовая, без кнопки снаружи строки даты нет', (): void => {
+        const look: (panel: IPanel) => string = (panel: IPanel): string =>
+            Array.from(todayOf(panel).classList)
+                .filter((name: string): boolean => /--(outlined|text|sm)$/.test(name))
+                .join(' ');
+        const styles: string = readFileSync(join(__dirname, 'rt-date-panel.component.scss'), 'utf8');
+        expect(qa(setup({ type: 'date', value: '', sheet: true }).fixture, 'date-panel-info')).toBeNull();
+        expect(look(sheetPanel(''))).toBe('rt-button--outlined');
+        expect(look(setup({ type: 'date', value: '' }))).toMatch(/^(rt-button--text rt-button--sm|rt-button--sm rt-button--text)$/);
+        expect(styles).toMatch(/&--sheet &__today \{[^}]*inline-size: 100%;/);
+    });
 });

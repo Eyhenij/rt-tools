@@ -4,6 +4,7 @@
     .rt-chat {
         --rt-chat-bubble-radius: var(--rt-radius-lg);
         --rt-chat-message-border-width: var(--rt-border-width-thin);
+        --rt-chat-message-max-width: min(80%, 480px);
         --rt-chat-transition-duration: var(--rt-duration-fast);
         --rt-chat-typing-radius: var(--rt-radius-full);
         --rt-chat-typing-shadow: var(--rt-shadow-sm);
@@ -228,7 +229,7 @@
         // кнопку (она снаружи пузыря) непрерывен: кнопка не пропадает в зазоре.
         &__message-row {
             display: flex;
-            max-width: min(80%, 480px);
+            max-width: var(--rt-chat-message-max-width);
             align-items: center;
 
             // Входящие — влево, свои — вправо. max-width на строке: пузырь + кнопка

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.49.0 · hooks/role-once-guard.sh · bc638e762e67 · правится надстройкой, не здесь
+# rt-kit v0.51.0 · hooks/role-once-guard.sh · bc638e762e67 · правится надстройкой, не здесь
 # rt-hook: PreToolUse Agent|Task
 # Requires: hooks/hook-input.sh, hooks/decide.sh, hooks/utf8.sh
 #

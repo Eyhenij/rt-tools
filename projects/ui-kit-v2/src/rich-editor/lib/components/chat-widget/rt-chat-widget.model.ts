@@ -4,7 +4,7 @@ export enum ERtChatWidgetView {
     Intake = 'intake',
     /** Переписка на `rt-chat`. */
     Conversation = 'conversation',
-    /** Переписка не загрузилась: сообщение и «Попробовать снова». */
+    /** Переписка не загрузилась: заглушка ошибки и «Попробовать снова». */
     Unavailable = 'unavailable',
 }
 
@@ -38,7 +38,16 @@ export namespace IRtChatWidget {
         readonly message: string;
         readonly messagePlaceholder: string;
         readonly submit: string;
+        /** Первое письмо не ушло: сообщение под полями. */
+        readonly intakeFailed: string;
+        /** Заголовок заглушки «переписка не загрузилась». */
         readonly unavailable: string;
+        /** Описание той же заглушки. */
+        readonly unavailableHint: string;
         readonly retry: string;
+        /** Текст плашки над формой, которая зовёт войти того, кто уже писал. */
+        readonly signInLead: string;
+        /** Кнопка той же плашки. */
+        readonly signIn: string;
     }
 }

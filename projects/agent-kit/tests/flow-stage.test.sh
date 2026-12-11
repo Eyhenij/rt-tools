@@ -86,6 +86,8 @@ edit() {
 # The fingerprint of the plan as the engine writes it.
 states
 progress '>      '
+# SC-AK-2544 — закоммить progress с первым шагом на `[>]`: without it `step N.M` is refused.
+fixture_commit "$R" "docs/tasks/$B/progress.md" "$(cat "$P")" 'docs: progress'
 step 1.1
 PRINT="$(node -p "require('$MARKS/1.1.json').plan")"
 

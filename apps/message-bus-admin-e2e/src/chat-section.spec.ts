@@ -231,6 +231,40 @@ test.describe('раздел чата', () => {
         await expect(retry).toHaveCount(0);
     });
 
+    test('SC-UKV-2179 — отказ чтения списка нарисован заглушкой ошибки кита: знак danger на подложке danger', async ({
+        page,
+    }: {
+        page: Page;
+    }) => {
+        await page.route(
+            (url: URL): boolean => url.pathname.endsWith('/api/chat/conversations'),
+            async (route): Promise<void> => {
+                if (route.request().method() === 'GET') {
+                    await route.fulfill({ status: 503, body: '' });
+                    return;
+                }
+                await route.continue();
+            }
+        );
+
+        await openSection(page, 'chat');
+
+        const error: Locator = qa(page, 'chat-talks').locator('[qa-dataid="thread-list-error"]');
+        await expect(error).toBeVisible();
+        await expect(error).toHaveClass(/\brt-empty-state--danger\b/);
+
+        const tones: { wrap: string; danger: string } = await error.evaluate((host: Element): { wrap: string; danger: string } => {
+            const wrap: Element | null = host.querySelector('.rt-empty-state__icon-wrap');
+            const probe: HTMLElement = document.createElement('span');
+            probe.style.backgroundColor = 'var(--rt-color-state-danger-bg)';
+            host.appendChild(probe);
+            const danger: string = getComputedStyle(probe).backgroundColor;
+            probe.remove();
+            return { wrap: wrap === null ? '' : getComputedStyle(wrap).backgroundColor, danger };
+        });
+        expect(tones.wrap).toBe(tones.danger);
+    });
+
     test('SC-CH-80 — лента и поле ответа раздела нарисованы готовым чатом кита', async ({ page }: { page: Page }) => {
         await openSection(page, 'chat');
 
@@ -322,6 +356,25 @@ test.describe('раздел чата', () => {
         await visitorSays(request, talk, ARRIVED_NEXT);
 
         await expect(qa(page, 'chat-message-text').last()).toHaveText(ARRIVED_NEXT);
+    });
+
+    test('SC-UKV-2248 — длинная реплика раздела не шире 480 и не сжата до ширины виджета', async ({ page }: { page: Page }) => {
+        // окно шире обычного: лента шире 600, и ширину реплики держит предел 480, а не доля ленты
+        await page.setViewportSize({ width: 1600, height: 900 });
+        await openSection(page, 'chat');
+        await talks(page).first().click();
+        await expect(qa(page, 'chat-message-text').first()).toBeVisible();
+
+        const long: string = 'Реплика длиннее одной строки переписки. '.repeat(8).trim();
+        await qa(page, 'message-composer-input').fill(long);
+        await qa(page, 'message-composer-send').click();
+        await expect(qa(page, 'chat-message-text').last()).toHaveText(long);
+
+        const thread: number = (await qa(page, 'chat-thread').boundingBox())?.width ?? 0;
+        expect(thread * 0.8).toBeGreaterThan(480);
+        await expect
+            .poll(async (): Promise<number> => Math.round((await qa(page, 'chat-message').last().boundingBox())?.width ?? 0))
+            .toBe(480);
     });
 
     test('SC-CH-44 — вошедший с правом, но не оператор чата, видит пустой список, а не отказ', async ({ page }: { page: Page }) => {

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.49.0 · checks/plan-window-count.mjs · bf6b7e2bca1c · правится надстройкой, не здесь
+// rt-kit v0.51.0 · checks/plan-window-count.mjs · bf6b7e2bca1c · правится надстройкой, не здесь
 /**
  * The count of the plan windows over the session records of the tree, the measure of the milestone
  * «one approval window per task».

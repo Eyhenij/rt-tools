@@ -1,6 +1,6 @@
 ---
 name: prose-editor
-description: Rewrites a paragraph refused by the prose check in plain words without changing the meaning. Returns the rewritten text and a list of what was changed. Use when the prose guard refused an edit.
+description: Rewrites a paragraph in plain words, same meaning. Use when the prose guard refused an edit.
 tools: Read, Grep
 ---
 

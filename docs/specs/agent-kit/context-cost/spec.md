@@ -1,6 +1,6 @@
 # The cost of context is counted by a command
 
-**Status:** in force · **Revision:** 6 December 2026 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 9 December 2026 · **Scenario prefix:** `SC-AK`
 **Depends on:** none
 **Laws:** `verifiability`, `project-documentation`
 **Procedures:** none
@@ -18,8 +18,9 @@ at the end.
 
 ## Terminology
 
-- **The cost of the entry** — the weight of what a session gets before its first edit: the
-  descriptions of the rules, the glossary, the flow map, the index of the laws.
+- **The cost of the entry** — the weight of what a session gets from the tree before its first edit,
+  in four parts: `CLAUDE.md` of the root, the list of rules and commands as `skillOverrides` shows it,
+  the descriptions of the roles with their tools, and the answer of the start hooks.
 - **The weight of a rule** — the weight of one rule together with its companion, exactly in the
   shape the session gets it in when it loads.
 - **The weight of the layer** — all the laws, rules and patterns at once. No session loads it; the
@@ -43,14 +44,30 @@ Not applicable: the command has no screen, it answers with the output of the lau
   descriptions are taken by the same field the agent sees them by; the glossary and the flow map by
   the output of the hooks themselves. The session never gets a file whole, and its weight would name
   the wrong cost.
+- **The entry is counted whole and by its parts.** A part left out makes the number lower than what
+  the session gets, and a cut then aims at the part already counted: the former count saw neither
+  `CLAUDE.md`, nor five of the eight start hooks, nor the roles and the commands.
+- **The list of rules and commands follows `skillOverrides` of both settings, the local one winning
+  by each key.** A name with no value, `on` or a value the host does not know costs the name and the
+  description; `name-only` costs the name; `user-invocable-only` and `off` cost nothing.
+- **The start is counted as the host runs it on a new session.** Only the hooks that declare their
+  place and a ceiling above zero by `# rt-start:` and whose `SessionStart` matcher is empty or matches
+  `startup` run, in the order of their places, with the input of a new session and the `env` of both
+  settings. A JSON object is unwrapped to its `additionalContext`, any other answer is taken as plain
+  text, and the parts are joined by an empty line, as the dispatcher reads and joins them. A hook that
+  fails is named in a refusal: counted as empty, it would lower the number silently. The handover of the
+  progress stays out by the definition of the entry, a session without a handover file: while the
+  section stands, a new session on the task branch gets up to the handover ceiling more.
 - **Characters and bytes are both printed.** In characters the writing systems are equal, in bytes
   they are not: a letter outside Latin has twice as many bytes. One number out of the two hides half
   the picture.
 - **The command writes nothing and goes to no network.** It answers a question, it does not edit the
   tree, and it will work for whoever has no network at all. The sending of the day lines reads the
-  number by itself.
+  number by itself. A start hook with a ceiling of zero puts nothing into the context and is not run;
+  every other one runs with `RT_KIT_TEST=1`, which stops a sending before its mark.
 - **The output is machine-readable on demand.** By this the numbers are put into an epic plan and
-  into the review of closed work without being retyped by hand.
+  into the review of closed work without being retyped by hand. The parts of the entry stand in it
+  next to its total, and the line «вес входа» of the metrics names the same total.
 
 ## What is out of scope
 
@@ -83,11 +100,15 @@ with lines.
 | Counted                                     | 0    | three weights and what they are taken by |
 | The named rule is not in the tree           | 1    | names that name and counts nothing       |
 | The rules layer is not laid out in the tree | 1    | says there is no layout                  |
+| A setting is not JSON                       | 1    | names the setting                        |
+| A declared start hook failed                | 1    | names the hooks that failed              |
+| No declared start hook answered             | 1    | names how many were run                  |
 
 ## Data
 
 The command keeps no data of its own. It reads the laws, rules and patterns laid out in the tree,
-the description field of the rules and the output of the session-start hooks. It writes nothing.
+the description field of the rules, the commands and the roles, `CLAUDE.md` of the root, the two
+settings of the agent and the output of the session-start hooks. It writes nothing.
 
 ## Screens and states
 
@@ -130,19 +151,22 @@ Not applicable: the command counts one tree — the one from whose root it was c
   between these numbers is larger than the very saving the epic looks for.
 - **The command has no threshold.** Rejected: making it a gate check — before the first measurement
   there is nothing to assign a threshold from, and one assigned at random turns the whole tree red.
+- **The start is repeated without the dispatcher.** Former question `Q-3`. Rejected: running the
+  dispatcher — it answers only an input that carries `source` and sends the metrics at the start, so
+  a count would go to the network and loop through the sending. Rejected too: a list of hook names —
+  it had drifted from the hooks by five names. The hooks are chosen by the same parses that lay out
+  the dispatcher and check the start ceilings.
 
 ## Open questions
 
 - **Q-2. What counts as "the heaviest" without the argument `--rule`.** Today it is the rule with
   the largest file. The second option: the one loaded more often than the rest by the observations
   digest. It is settled when the digest has accumulated enough days.
-- **Q-3. Whether the cost of the entry counts every start hook.** Today the command runs three of
-  them: the glossary, the entry of the turn and the index of the laws. The start output has eight
-  parts under declared ceilings, see `start-output`, and the glossary prints its path and one section
-  now, not the whole file: the number the command names is lower than what a session gets. The
-  glossary is still counted by the output of its hook, as `SC-AK-616` promises.
 
 ## History of changes
+
+- 2026-12-09 — the cost of the entry counts `CLAUDE.md`, the list by `skillOverrides`, the roles, the
+  commands and every start hook as the host runs it; `Q-3` is closed (RT-4115, epic RT-4054).
 
 - 2026-12-06 — the start hooks print their parts within ceilings; whether the cost of the entry
   counts all of them is left open as `Q-3` (RT-3965).

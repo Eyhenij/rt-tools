@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.49.0 · hooks/facts-start.sh · 515a9250d1a2 · правится надстройкой, не здесь
+# rt-kit v0.51.0 · hooks/facts-start.sh · 515a9250d1a2 · правится надстройкой, не здесь
 # NOT a guard: it has no `rt-hook:` declaration and hooks into no agent event.
 # Facts of the start of work, shared by the start hooks and the guards that judge the first calls:
 # the rules of the beginning, the name of the main branch and the tools that take down own background.

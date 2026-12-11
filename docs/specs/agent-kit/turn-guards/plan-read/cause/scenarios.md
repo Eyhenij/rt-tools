@@ -79,3 +79,11 @@ Then the push is refused, and the refusal asks the role for the line
 And an answer with the line passes, and a plan without the cause line takes none
 
 Covered: `projects/agent-kit/tests/cause-steps.test.sh`, `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2535 — the refusal of the cause line names where the cause and the source stand
+
+Given a plan whose cause line has no source after the first « — », or a source before it
+When the plan is judged
+Then the refusal says that the cause stands before the first « — » and the source after it
+
+Covered: `projects/agent-kit/tests/flow-decision.test.sh`.

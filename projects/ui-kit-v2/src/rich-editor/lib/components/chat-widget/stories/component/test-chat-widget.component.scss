@@ -5,6 +5,7 @@
 
         position: relative;
         overflow: hidden;
+        max-width: 100%;
         background-color: var(--rt-color-bg-surface-subtle);
 
         /* Коробка с преобразованием — containing block для закреплённых по окну окна и кнопки. */
@@ -12,8 +13,9 @@
 
         &__captcha {
             display: flex;
-            width: 300px;
+            width: 100%;
             height: 65px;
+            box-sizing: border-box;
             align-items: center;
             justify-content: center;
             border: var(--rt-app-chat-widget-captcha-border-width) dashed var(--rt-color-border-subtle);

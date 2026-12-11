@@ -11,6 +11,10 @@
         /* Наименьшая высота дня: панель поля даты поднимает её до размера под палец. */
         --rt-calendar-day-size: auto;
 
+        /* Число дня (своего и соседнего месяца) и стрелки месяца: шторка поля даты поднимает их под палец. */
+        --rt-calendar-day-number-size: var(--rt-text-sm);
+        --rt-calendar-nav-size: var(--rt-control-height-md);
+
         /* 1 — сетка держит высоту шести недель, месяц покороче стоит по центру; так ставит шторка. */
         --rt-calendar-six-weeks: 0;
 
@@ -41,6 +45,11 @@
 
         &__nav {
             flex: 0 0 auto;
+        }
+
+        /* Частный шаг, а не публичный `--rt-icon-button-size`: значение приложения выше доходит. */
+        &__nav .rt-icon-button {
+            --rt-icon-button-size-step: var(--rt-calendar-nav-size);
         }
 
         /* Заголовок в шапке стоит между стрелками и не держит нижнего отступа сетки. */
@@ -188,7 +197,7 @@
         }
 
         &__day-num {
-            font-size: var(--rt-text-sm);
+            font-size: var(--rt-calendar-day-number-size);
             font-weight: var(--rt-font-weight-medium);
         }
 
@@ -203,7 +212,7 @@
             align-items: center;
             justify-content: center;
             color: var(--rt-color-text-muted);
-            font-size: var(--rt-text-sm);
+            font-size: var(--rt-calendar-day-number-size);
             font-weight: var(--rt-font-weight-medium);
             min-block-size: var(--rt-calendar-day-size);
             opacity: 0.45;

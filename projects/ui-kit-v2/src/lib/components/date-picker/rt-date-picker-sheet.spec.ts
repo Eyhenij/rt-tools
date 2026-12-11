@@ -264,3 +264,110 @@ describe('RtDatePickerComponent — шторка: действие в подва
         expect(node(fixture, 'date-panel-minutes')?.querySelector('[aria-pressed="true"]')?.textContent?.trim()).toBe('00');
     });
 });
+
+/** Подмена наблюдателя ширины для экрана шире телефона. */
+class WideBreakpointsService {
+    public readonly viewportNarrow: () => boolean = (): boolean => false;
+    public readonly phone: () => boolean = (): boolean => false;
+}
+
+function field(type: IRtDatePicker.Type, wide: boolean, inputs: Record<string, unknown> = {}): TFixture {
+    const fixture: TFixture = createRtFixture(
+        RtDatePickerComponent,
+        { type, ...inputs },
+        { providers: [RU_LOCALE, { provide: BreakpointsService, useClass: wide ? WideBreakpointsService : NarrowBreakpointsService }] }
+    );
+    settle(fixture);
+
+    return fixture;
+}
+
+function control(fixture: TFixture): HTMLInputElement {
+    return node(fixture, 'date-picker-control') as HTMLInputElement;
+}
+
+function tapField(fixture: TFixture): void {
+    control(fixture).click();
+    settle(fixture);
+}
+
+function typeInto(fixture: TFixture, text: string): void {
+    const input: HTMLInputElement = control(fixture);
+    input.value = text;
+    input.dispatchEvent(new Event('input'));
+    settle(fixture);
+}
+
+describe('RtDatePickerComponent — касание поля открывает шторку', (): void => {
+    it.each<IRtDatePicker.Type>(['date', 'time', 'datetime-local'])(
+        'SC-UKV-2252 — у типа %s касание поля открывает шторку, поле только для чтения и без клавиатуры',
+        (type: IRtDatePicker.Type): void => {
+            const fixture: TFixture = field(type, false);
+
+            expect(control(fixture).readOnly).toBe(true);
+            expect(control(fixture).getAttribute('inputmode')).toBe('none');
+            expect(control(fixture).getAttribute('aria-haspopup')).toBe('dialog');
+
+            tapField(fixture);
+
+            expect(sheetOpen(fixture)).toBe(true);
+        }
+    );
+
+    it('SC-UKV-2252 — значок открывает шторку, крестик очищает поле, шторку не открывая', (): void => {
+        const byIcon: TFixture = field('date', false);
+        (el(byIcon, '[qa-dataid="date-picker-open"] [qa-dataid="icon-button-control"]')?.nativeElement as HTMLButtonElement).click();
+        settle(byIcon);
+        expect(sheetOpen(byIcon)).toBe(true);
+
+        const byCross: TFixture = field('date', false, { clearable: true });
+        byCross.componentInstance.writeValue('2026-09-27');
+        settle(byCross);
+        (el(byCross, '[qa-dataid="date-picker-clear"] [qa-dataid="icon-button-control"]')?.nativeElement as HTMLButtonElement).click();
+        settle(byCross);
+
+        expect(written(byCross)).toBe('');
+        expect(sheetOpen(byCross)).toBe(false);
+    });
+
+    it('SC-UKV-2252 — выключенное поле касанием шторку не открывает', (): void => {
+        const fixture: TFixture = field('date', false);
+        fixture.componentInstance.setDisabledState(true);
+        settle(fixture);
+
+        control(fixture).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        settle(fixture);
+
+        expect(sheetOpen(fixture)).toBe(false);
+    });
+
+    it('SC-UKV-2252 — на телефоне со входом `sheet="false"` поле принимает набор, касание шторку не открывает', (): void => {
+        const fixture: TFixture = field('date', false, { sheet: false });
+
+        expect(control(fixture).readOnly).toBe(false);
+        expect(control(fixture).getAttribute('inputmode')).toBe('numeric');
+        expect(node(fixture, 'date-picker-sheet')).toBeNull();
+
+        const changes: jest.Mock = jest.fn();
+        fixture.componentInstance.registerOnChange(changes);
+        typeInto(fixture, '27.09.2026');
+
+        expect(changes).toHaveBeenLastCalledWith('2026-09-27');
+    });
+
+    it('SC-UKV-2252 — шире телефона поле принимает набор, как раньше', (): void => {
+        const fixture: TFixture = field('date', true);
+
+        expect(control(fixture).readOnly).toBe(false);
+        expect(control(fixture).getAttribute('aria-haspopup')).toBeNull();
+        expect(control(fixture).getAttribute('inputmode')).toBe('numeric');
+
+        tapField(fixture);
+        expect(node(fixture, 'date-picker-sheet')).toBeNull();
+
+        const changes: jest.Mock = jest.fn();
+        fixture.componentInstance.registerOnChange(changes);
+        typeInto(fixture, '27.09.2026');
+        expect(changes).toHaveBeenLastCalledWith('2026-09-27');
+    });
+});

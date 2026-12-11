@@ -140,7 +140,7 @@ describe('Пункт меню — код диалога подтверждени
         expect(pending).toEqual([]);
     });
 
-    it('SC-UKV-2243 — пункт с вопросом просит код окна, когда нарисован, и окна не открывает', async (): Promise<void> => {
+    it('SC-UKV-2249 — пункт с вопросом просит код окна, когда нарисован, и окна не открывает', async (): Promise<void> => {
         const { fixture, pending } = setup();
 
         await flushDialogCode(fixture);
@@ -150,7 +150,7 @@ describe('Пункт меню — код диалога подтверждени
         expect(pending).toEqual([]);
     });
 
-    it('SC-UKV-2243 — отключённый пункт и пункт без вопроса кода окна не просят', async (): Promise<void> => {
+    it('SC-UKV-2249 — отключённый пункт и пункт без вопроса кода окна не просят', async (): Promise<void> => {
         const disabled: ComponentFixture<RtMenuItemComponent> = setup({
             label: 'Удалить',
             confirmMessage: 'Удалить запись?',

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.49.0 · hooks/flow-step-guard.sh · 2d6feff2d211 · правится надстройкой, не здесь
+# rt-kit v0.51.0 · hooks/flow-step-guard.sh · 802975305193 · правится надстройкой, не здесь
 # rt-hook: PreToolUse Edit|Write|MultiEdit|Bash
 # Requires: checks/task-flow-script.mjs, checks/flow-plan.mjs, checks/decide.mjs, hooks/decide.sh, hooks/deny-tail.sh, hooks/facts.sh, hooks/time-limit.sh, hooks/binary.sh
 # PreToolUse guard of the course of work: the scenario moves by a measurement, not by a declaration.
@@ -36,7 +36,7 @@ input="${RT_HOOK_INPUT:-$(cat 2>/dev/null)}"
 # directory of the tree's own name.
 tool="$(printf '%s' "$input" | jq -r '.tool_name // empty' 2>/dev/null)"
 if [ "$tool" = Bash ]; then
-    printf '%s' "$input" | grep -qE 'progress\.md|plan\.md|plans/|rt-kit|task-flow|flow-[a-z-]+\.mjs|\.claude/projects/' || exit 0
+    printf '%s' "$input" | grep -qE 'progress\.md|plan\.md|plan-[0-9a-f]{12}\.md|plans/|rt-kit|task-flow|flow-[a-z-]+\.mjs|\.claude/projects/' || exit 0
 fi
 
 # The engine lies next to the hooks in the package and in tools/ where it is laid out.
@@ -134,7 +134,7 @@ if [ "$tool" = Bash ]; then
     # shellcheck disable=SC1091
     . "$rt_hooks_dir/write-targets.sh" 2>/dev/null
     command -v rt_judged_part >/dev/null 2>&1 && part="$(rt_judged_part "$(printf '%s' "$input" | jq -r '.tool_input.command // empty' 2>/dev/null)" \
-        'progress.md|plan.md|plans/|rt-kit|task-flow|flow-|.claude/projects/')"
+        'progress.md|plan.md|plan-|plans/|rt-kit|task-flow|flow-|.claude/projects/')"
 fi
 params="$(jq -cn --arg v "$verdict" --arg a "$part" '{verdict:$v} + (if $a == "" then {} else {after:$a} end)')"
 # shellcheck disable=SC1091

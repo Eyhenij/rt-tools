@@ -1,4 +1,4 @@
-<!-- rt-kit v0.49.0 · pitfalls/agent-kit.md · 54406e01c670 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.51.0 · pitfalls/agent-kit.md · 54406e01c670 · правится надстройкой, не здесь -->
 # The portable rules layer — cold part
 
 Pitfalls and traps already stepped on. Loaded not with the skill but on demand: an ordinary

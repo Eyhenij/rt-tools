@@ -118,7 +118,7 @@ Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 
 Given a task branch with an approved plan and a code commit, and no finished `qa-engineer` turn that read every part of `plan-diff-read` by the bare command and ended with `PLAN-DIFF <D> <H> match` for the current diff
 When `plan-drift-call --push` runs
-Then it exits 1 with «роль не сверила итог с планом» and the ready command; a check of an older diff or a command with a prefix does not count, and the matching check passes
+Then it exits 8 with «роль не сверила итог с планом» and the ready command; a check of an older diff or a command with a prefix does not count, and the matching check passes
 
 Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 
@@ -129,6 +129,14 @@ When `plan-drift-call --push` runs
 Then it exits 1 with «роль нашла правку мимо плана: пересмотр или откат»
 
 Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2566 — a push that waits for the role alone has a code of its own
+
+Given a task branch with an approved plan and a code commit inside it, and no answer of the role that counts about this diff. There is none, or the reading is still going, judged a former diff, left a part unread or went through a pipe
+When `plan-drift-call --push` runs
+Then it exits 8; with an answer `drift`, or with a file outside the plan beside the lacking answer, it exits 1, and with `match` it exits 0
+
+Covered: `projects/agent-kit/tests/plan-drift-pending.test.sh`.
 
 ### SC-AK-2173 — the end of a turn and the push judge the branch by the same command
 
@@ -217,3 +225,70 @@ When `plan-drift-call` runs
 Then the refusal names the edit of plan.md to the full path and its commit before the roles and the window
 
 Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2553 — a reading of `qa-engineer` still going is named apart from a missed one
+
+Given a task branch whose only `qa-engineer` record is not finished yet and has read a part of the current diff by the bare `plan-diff-read`
+When the step of the result check judges the reading
+Then the refusal says the reading is still going and the set starts on its answer with `PLAN-DIFF <D> <H> match`, and does not call it missed; an unfinished record without that command, or one that read a former diff, is refused as a missed reading
+
+Covered: `projects/agent-kit/tests/cause-steps.test.sh`.
+
+### SC-AK-2554 — an answer about a former diff or plan is told to read again
+
+Given a finished `qa-engineer` record whose answer ends with `PLAN-DIFF <D> <H> match` for a diff or a plan a later commit moved
+When the step of the result check judges the reading
+Then the refusal says the answer checked the former diff or plan and a commit after the reading moved it. It tells the role to read again by the bare `plan-diff-read` and prints no template of the answer form
+
+Covered: `projects/agent-kit/tests/cause-steps.test.sh`.
+
+### SC-AK-2548 — a reading of the current diff that does not count names what is missing
+
+Given a finished `qa-engineer` record whose answer ends with the current `PLAN-DIFF <D> <H> match`, and whose reading went through a pipe or a prefix, or covered one part of two
+When the step of the result check judges the reading
+Then the refusal opens with «роль не сверила итог с планом» and names the move. A reading that is not bare is done again without a prefix, a pipe, a redirect or an argument but `--part N`. Unread parts are read by `--part N`. A bare reading of every part passes
+
+Covered: `projects/agent-kit/tests/cause-steps.test.sh`.
+
+### SC-AK-2536 — a role call after one `cd` to an absolute path counts
+
+Given a role that read every part of the plan or of the diff as `cd /abs && node …task-flow-script.mjs plan-read <file> --part N`
+When the reading is judged
+Then the reading counts, and the prompt of the role asks for a call of its own per part
+
+Covered: `projects/agent-kit/tests/plan-proof-cd.test.sh`.
+
+### SC-AK-2537 — another form of `cd` does not count and the refusal names the bare form
+
+Given a role call after `cd rel`, `cd ~/x`, `cd "$X"`, `cd /a;`, two `cd`, an assignment after `cd` or a pipe
+When the reading is judged
+Then the call is not counted, and the refusal names the bare form of the call
+
+Covered: `projects/agent-kit/tests/plan-proof-cd.test.sh`.
+
+### SC-AK-2539 — the reading of the diff hides the service directories
+
+Given a branch that edits code, `docs/plans/` and `.claude/rt-kit/assignments.md`
+When a role reads the diff by `plan-diff-read`
+Then the code stands in the reading, and the directories the verdict does not judge do not
+
+Covered: `projects/agent-kit/tests/plan-drift-base.test.sh`.
+
+### SC-AK-2540 — a branch of a chain is judged against its parent branch
+
+Given a task branch taken from the branch of another task of the same epic
+When the diff of the branch is judged
+Then the base is the parent branch, not the epic branch, and a file of the parent is not named outside the plan
+And the own copy of the branch on the server is never the base, and a parent edited after the branching stays the base
+And a pushed child carries the commit of the parent's plan, so it is never the base of the parent, before a fix of the parent and after it
+
+Covered: `projects/agent-kit/tests/plan-drift-base.test.sh`.
+
+### SC-AK-2546 — a branch without its own plan keeps the parent standing on its head
+
+Given a task branch just taken from a parent branch on the server, with no plan of its own yet
+When the diff of the branch is judged
+Then the parent standing on the head is the base, and no file of the parent is named «план не одобрен»
+And code committed before the plan is named against the parent, and a branch on the server ahead of the head is never the base
+
+Covered: `projects/agent-kit/tests/plan-drift-base.test.sh`.

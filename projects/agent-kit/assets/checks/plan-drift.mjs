@@ -12,7 +12,7 @@
  * plans and refuses its own commits with code; what was merged before is history.
  *
  * The verdict is one JSON line `{"refuse","text","outside"}`; `--push` prints the text and exits with 1 on a
- * refusal, for the set before a push. A broken check refuses: the turn and the push wait for its repair.
+ * refusal, for the set before a push, or with 8 when the answer of the role on this diff is all it lacks. A broken check refuses: the turn and the push wait for its repair.
  */
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -20,6 +20,8 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { bareCall } from './plan-proof.mjs';
+import { handoverMiss } from './work-steps-lib.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const near = (path) => [join(HERE, path), join(HERE, '..', path)].find((one) => existsSync(one));
@@ -27,8 +29,9 @@ const { planOf, LIFT, effectivePlan } = await import(pathToFileURL(near('task-fl
 const { open: openGit } = await import(pathToFileURL(near('task-flow/source/git.mjs')).href);
 
 /** The directories the course of the work writes: they are never judged against the plan. */
-const SERVICE = [/^docs\/tasks\//, /^docs\/archive\//, /^docs\/plans\//, /^\.claude\/rt-kit\/proposals/, /^\.claude\/rt-kit\/postmortems\//, /^\.claude\/rt-kit\/assignments\.md$/];
-const service = (file) => SERVICE.some((pattern) => pattern.test(file));
+// One list for the verdict and for the reading of the role: a role that reads what the verdict does not judge reports it.
+const SERVICE = ['docs/tasks/', 'docs/archive/', 'docs/plans/', '.claude/rt-kit/proposals', '.claude/rt-kit/postmortems/', '.claude/rt-kit/assignments.md'];
+const service = (file) => SERVICE.some((prefix) => file.startsWith(prefix));
 /** A document: a branch without a plan may change it. */
 // A text of a role, a rule or a spec is behaviour in this package: only the service directories are no code.
 const documentOf = service;
@@ -51,10 +54,24 @@ const ticked = (text) => [...text.matchAll(/`([^`]+)`/g)].map(([, one]) => one);
 /** An exact path from the root: a file of the root by its name with an extension or a leading dot; a directory, a mask and a bare word name nothing. */
 export const exact = (path) => (path.includes('/') ? !path.endsWith('/') : /^(?:[\w.-]+\.\w+|\.[\w.-]+)$/.test(path)) && !path.includes('*') && !path.includes('<');
 
+/** The rows of the footprint table: the name cell and the paths in backticks after it. */
+function footprintOf(text) {
+    const footprint = text.split(/^## /m).find((part) => /^(?:Task footprint|След задачи)/u.test(part)) ?? '';
+    return footprint.split('\n').filter((line) => /^\|/.test(line)).map((line) => ({ name: line.split('|')[1], paths: ticked(line.split('|').slice(2).join('|')) }));
+}
+
+/** The cells of the edited footprint rows that name no file, as refusals; `isDirectory` answers for a path of the tree. */
+export function footprintProblems(text, isDirectory) {
+    return footprintOf(text)
+        .filter(({ name }) => /\((?:правится|edited)\)/u.test(name))
+        .flatMap(({ paths }) => paths)
+        .filter((path) => !exact(path) || /^\.\/|[{}[\]?:\s]/.test(path) || isDirectory(path))
+        .map((path) => `the footprint names no file by \`${path}\`: an edited row lists files, each by its path from the root, or plan-drift counts none of them`);
+}
+
 /** The paths an effective plan names: the footprint, the Modules row and the lines «Файл добавлен». */
 export function namedOf(text) {
-    const footprint = text.split(/^## /m).find((part) => /^(?:Task footprint|След задачи)/u.test(part)) ?? '';
-    const rows = footprint.split('\n').filter((line) => /^\|/.test(line)).flatMap((line) => ticked(line.split('|').slice(2).join('|')));
+    const rows = footprintOf(text).flatMap(({ paths }) => paths);
     const modules = ticked(rowOf(text, 'Modules|Модули')).map((one) => one.split(':')[0]);
     const added = text.split('\n').map((line) => line.match(LIFT.added)?.[1]).filter(Boolean);
     return new Set([...rows, ...modules, ...added].filter(exact));
@@ -110,10 +127,20 @@ function mainMergeOf(git, tip, floor) {
 }
 
 /** The base the branch is judged against: the main branch, the epic branch it was taken from or a merge of the main branch over it not yet sent, the closest one. */
-function baseOf(git, root, branch) {
+function baseOf(git, root, branch, tasksDir = 'docs/tasks') {
     const plans = join(root, 'docs/plans');
-    const epics = existsSync(plans) ? lines(git(['ls-files', 'docs/plans'])).flatMap((file) => [...(readFileSync(join(root, file), 'utf8').matchAll(/\*\*(?:Ветка эпика|Epic branch|Branch):\*\*\s*`?([\w./-]+)`?/gu))].map(([, one]) => one)) : [];
-    const candidates = ['origin/main', ...epics.filter((one) => one !== branch).map((one) => `origin/${one}`)].filter((ref) => git(['rev-parse', '--verify', '--quiet', ref]) !== null);
+    const texts = existsSync(plans) ? lines(git(['ls-files', 'docs/plans'])).map((file) => readFileSync(join(root, file), 'utf8')) : [];
+    const epics = texts.flatMap((text) => [...text.matchAll(/\*\*(?:Ветка эпика|Epic branch|Branch):\*\*\s*`?([\w./-]+)`?/gu)].map(([, one]) => one));
+    // A branch of a stack is judged against its parent: the server branches of the other tasks of the epic plan that names this task, never a child of its own; a tie keeps main, then the epic.
+    const own = branch.match(/^([A-Z]+-\d+)-/)?.[1];
+    const keys = own ? [...new Set(texts.filter((text) => new RegExp(`\\b${own}\\b`).test(text)).flatMap((text) => text.match(/\b[A-Z]+-\d+\b/g) ?? []))].filter((key) => key !== own) : [];
+    // A child of the stack carries the commit that added this branch's plan, or HEAD itself: it is never the base.
+    const planned = lines(git(['log', '--format=%H', '--diff-filter=A', '--', `${tasksDir}/${branch}/plan.md`])).at(-1);
+    // Before its own plan the branch has no commit of its own: a parent standing on HEAD carries HEAD too, and only a ref ahead of HEAD is a child.
+    const head = git(['rev-parse', 'HEAD']);
+    const mine = (ref) => git(['merge-base', '--is-ancestor', planned ?? 'HEAD', ref]) !== null && (planned !== undefined || git(['rev-parse', ref]) !== head);
+    const tasks = keys.flatMap((key) => lines(git(['for-each-ref', '--format=%(refname:short)', `refs/remotes/origin/${key}-*`])));
+    const candidates = ['origin/main', ...epics.filter((one) => one !== branch).map((one) => `origin/${one}`), ...tasks.filter((ref) => ref !== `origin/${branch}` && !mine(ref))].filter((ref) => git(['rev-parse', '--verify', '--quiet', ref]) !== null);
     const ahead = (ref) => Number(git(['rev-list', '--count', `${ref}..HEAD`]) ?? Infinity);
     const sorted = candidates.sort((a, b) => ahead(a) - ahead(b));
     const floor = sorted.find((ref) => ref !== 'origin/main');
@@ -138,6 +165,7 @@ function taskFault(git, root, branch, base, ctx, merge = null) {
         return code.length > 0 ? [`план не одобрен: ${code.join(', ')} — план задачи, роли и окно до кода`] : [];
     }
     const faults = [];
+    let pending = false;
     const named = namedBy(namedOf(plan.text), root);
     const code = files.filter((file) => !documentOf(file));
     if (code.length > 0 && !ctx.holds(branch)) faults.push(`план изменён после одобрения: ${WINDOW}`);
@@ -148,7 +176,8 @@ function taskFault(git, root, branch, base, ctx, merge = null) {
     const inside = [...new Set(merges)].filter((file) => !outside.includes(file));
     if (ctx.push && code.length > 0) {
         const fault = diffProofFault(ctx.records(), { ...diffReadOf(git, plan, from), cause: /^\*\*(?:Причина|Cause):\*\*/imu.test(plan.text.split(/^##\s/mu)[0]) });
-        if (fault) faults.push(fault);
+        if (fault) faults.push(fault.text);
+        pending = fault?.pending ?? false;
     }
     if (outside.length > 0) faults.push(`файлы вне плана: ${outside.join(', ')} — на каждый строка хода работы «- **Файл добавлен:** \`<путь>\` — <причина>» или откат коммитом ветки`);
     if (inside.length > 0) faults.push(`правка внутри слияния в файле одной стороны: ${inside.join(', ')} — ремонт идёт коммитом ветки`);
@@ -165,7 +194,7 @@ function taskFault(git, root, branch, base, ctx, merge = null) {
         const gone = changesOf(git, git(['merge-base', base, server]), server).filter((file) => !service(file) && !named(file));
         if (gone.length > 0) faults.push(`ветка ушла мимо проверки: ${gone.join(', ')} — откат на сервере или пересмотр`);
     }
-    return { faults, outside: [...outside, ...inside] };
+    return { faults, outside: [...outside, ...inside], pending: pending && faults.length === 1 };
 }
 
 /** The verdict on an epic branch: the tasks merged after the hook came, by their plans; its own code commits. */
@@ -220,7 +249,7 @@ const sha = (text) => createHash('sha256').update(text).digest('hex');
 
 /** The text `qa-engineer` reads: the effective plan, then the diff of the code of the branch, without the folders of the work. */
 export function diffReadOf(git, plan, from) {
-    const diff = git(['diff', from, 'HEAD', '--', '.', ':!docs/tasks', ':!docs/archive']) ?? '';
+    const diff = git(['diff', from, 'HEAD', '--', '.', ...SERVICE.map((prefix) => `:!${prefix}*`)]) ?? '';
     const text = `${plan.text}\n=== DIFF ===\n${diff}\n`;
     const parts = [];
     let part = '';
@@ -232,10 +261,12 @@ export function diffReadOf(git, plan, from) {
     return { hash: plan.hash, diff: sha(diff), parts };
 }
 
+/** The verdict the last line of a role answer carries: diff, plan and `match` or `drift`. */
+const verdictOf = (record) => String(record.answer ?? '').trim().split('\n').pop().trim().match(/^PLAN-DIFF ([0-9a-f]{64}) ([0-9a-f]{64}) (match|drift)$/);
 const REMOVED = /^[\s>*`-]*(?:Cause removed|Причина снята)[*`]*:[*`]*[^\S\n]*[*`]*[^\s*`<]/mu;
 /** Whether `qa-engineer` read every part of this diff and plan by the canonical command and ended with `PLAN-DIFF … match`; a plan with a cause line also takes the line «Cause removed: …». */
 export function diffProofFault(records, { diff, hash, cause = false }) {
-    const canonical = (command) => /^\s*node\s+\S*task-flow-script\.mjs\s+plan-diff-read(?:\s+--part\s+\d+)?\s*$/.test(command ?? '');
+    const canonical = (command) => /^\s*node\s+\S*task-flow-script\.mjs\s+plan-diff-read(?:\s+--part\s+\d+)?\s*$/.test(bareCall(command) ?? '');
     const prompt = `qa-engineer: \`node tools/task-flow-script.mjs plan-diff-read\` по всем частям, ${cause ? 'в ответе строка `Cause removed: <как снята причина> — <чем подтверждено>`, ' : ''}ответ кончается строкой \`PLAN-DIFF ${diff} ${hash} match\` или \`… drift\``;
     for (const record of records.filter((one) => one.agentType === 'qa-engineer' && one.finished).reverse()) {
         const seen = new Map();
@@ -245,12 +276,31 @@ export function diffProofFault(records, { diff, hash, cause = false }) {
         }
         const k = [...seen.values()][0];
         if (!k || seen.size !== k) continue;
-        const verdict = String(record.answer ?? '').trim().split('\n').pop().trim().match(/^PLAN-DIFF ([0-9a-f]{64}) ([0-9a-f]{64}) (match|drift)$/);
+        const verdict = verdictOf(record);
         if (!verdict || verdict[1] !== diff || verdict[2] !== hash) continue;
-        if (verdict[3] !== 'match') return 'роль нашла правку мимо плана: пересмотр или откат';
-        return cause && !REMOVED.test(String(record.answer)) ? `роль не сказала, как снята причина плана — ${prompt}` : null;
+        if (verdict[3] !== 'match') return { text: 'роль нашла правку мимо плана: пересмотр или откат', pending: false };
+        return cause && !REMOVED.test(String(record.answer)) ? { text: `роль не сказала, как снята причина плана — ${prompt}`, pending: false } : null;
     }
-    return `роль не сверила итог с планом — ${prompt}`;
+    // Every case below waits for the role alone: no answer that counts judged this diff.
+    // A reading of the current diff still going is no missed one: the set waits for its answer, not a rerun.
+    const current = (call) => canonical(call.command) && (!call.output || String(call.output).includes(`DIFF-SHA256 ${diff} ${hash} `));
+    const going = records.some((one) => one.agentType === 'qa-engineer' && !one.finished && (one.calls ?? []).some(current));
+    if (going) return { text: `чтение qa-engineer ещё идёт: набор запускается на его ответе со строкой \`PLAN-DIFF ${diff} ${hash} match\``, pending: true };
+    // The last finished answer that ends with a verdict names why it was not counted: each case has its own move.
+    const last = records
+        .filter((one) => one.agentType === 'qa-engineer' && one.finished)
+        .map((one) => ({ one, verdict: verdictOf(one) }))
+        .filter((it) => it.verdict)
+        .pop();
+    const bare = '`node tools/task-flow-script.mjs plan-diff-read`';
+    const ends = `, в ответе ${cause ? 'строка `Cause removed: <как снята причина> — <чем подтверждено>`, ' : ''}последняя строка \`PLAN-DIFF ${diff} ${hash} match\``;
+    const missed = 'роль не сверила итог с планом';
+    if (last && (last.verdict[1] !== diff || last.verdict[2] !== hash))
+        return { text: `${missed} — ответ сверил прежний ${last.verdict[1] !== diff ? 'дифф' : 'план'}: коммит после чтения его сдвинул, qa-engineer читает заново ${bare}${ends}`, pending: true };
+    if (last && (last.one.calls ?? []).some((call) => canonical(call.command) && String(call.output ?? '').includes(`DIFF-SHA256 ${diff} ${hash} `)))
+        return { text: `${missed} — прочитаны не все части текущего диффа: qa-engineer читает недостающие ${bare.slice(0, -1)} --part N\`${ends}`, pending: true };
+    if (last) return { text: `${missed} — текущий дифф прочитан не голой командой: приставка, конвейер, перенаправление и аргументы кроме \`--part N\` не засчитываются, qa-engineer читает его ${bare}${ends}`, pending: true };
+    return { text: `${missed} — ${prompt}`, pending: true };
 }
 
 /** The verdict on the branch checked out in `root`, named `branch`. */
@@ -258,11 +308,11 @@ export function driftFault(ctx, branch) {
     const git = gitIn(ctx.root);
     const main = (git(['rev-parse', '--abbrev-ref', 'origin/HEAD']) ?? 'origin/main').replace(/^origin\//, '');
     if (!branch || branch === main) return { refuse: false, text: '', outside: [] };
-    const { base, epic, merge } = baseOf(git, ctx.root, branch);
+    const { base, epic, merge } = baseOf(git, ctx.root, branch, ctx.tasksDir);
     if (!base) return { refuse: true, text: 'plan-drift-call: no base branch on the server — git fetch', outside: [] };
     const found = epic ? epicFault(git, ctx.root) : taskFault(git, ctx.root, branch, base, ctx, merge);
-    const { faults, outside } = Array.isArray(found) ? { faults: found, outside: [] } : found;
-    return { refuse: faults.length > 0, text: faults.join('; '), outside };
+    const { faults, outside, pending = false } = Array.isArray(found) ? { faults: found, outside: [] } : found;
+    return { refuse: faults.length > 0, text: faults.join('; '), outside, ...(pending ? { pending } : {}) };
 }
 
 /** The path of the review by the tree's command: its `--check` answers 1 when a light plan has a full diff. */
@@ -280,8 +330,11 @@ function diffRead(ctx, args) {
     try {
         process.chdir(ctx.root);
         const plan = planOf(openGit(), `${ctx.tasksDir ?? 'docs/tasks'}/${branch}`);
-        const base = branch && baseOf(git, ctx.root, branch).base;
+        const base = branch && baseOf(git, ctx.root, branch, ctx.tasksDir).base;
         if (!plan || !base) return { lines: [`plan-diff-read: the branch ${branch} has no plan or no base on the server`], code: 1 };
+        // The handover section of a past session is no part of the work: a round that reads it reviews a retelling.
+        const handover = handoverMiss(git(['show', `HEAD:${ctx.tasksDir ?? 'docs/tasks'}/${branch}/progress.md`]));
+        if (handover) return { lines: [`plan-diff-read: ${handover}`], code: 1 };
         const read = diffReadOf(git, plan, fromOf(git, base));
         const at = args.indexOf('--part');
         const n = at >= 0 ? Number(args[at + 1]) : 1;
@@ -320,6 +373,7 @@ export function runDriftCommand(command, args, ctx) {
             rmSync(holder, { recursive: true, force: true });
         }
     }
-    if (args.includes('--push')) return { lines: verdict.refuse ? [verdict.text] : [], code: verdict.refuse ? 1 : 0 };
+    // 8 is «waits for the answer of a role»: the run ahead goes on past it, the push is refused by it as by 1.
+    if (args.includes('--push')) return { lines: verdict.refuse ? [verdict.text] : [], code: verdict.pending ? 8 : verdict.refuse ? 1 : 0 };
     return { lines: [JSON.stringify(verdict)], code: 0 };
 }

@@ -285,3 +285,16 @@ body {
     width: 132px;
     gap: var(--rt-space-1);
 }
+
+/**
+ * The support chat. Its window and its button stand a step further from the corner than the kit puts
+ * them, by the mockup of the entry pages. The service takes text alone, and the kit hides the paper
+ * clip of the message field by `hidden`, which the display of its own button overrules.
+ */
+.rt-chat-widget {
+    --rt-chat-widget-inset: var(--rt-space-6);
+}
+
+.rt-kc-support [hidden] {
+    display: none;
+}

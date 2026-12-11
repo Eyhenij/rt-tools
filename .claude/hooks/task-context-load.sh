@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.49.0 · hooks/task-context-load.sh · a8db0d025537 · правится надстройкой, не здесь
+# rt-kit v0.51.0 · hooks/task-context-load.sh · a8db0d025537 · правится надстройкой, не здесь
 # rt-hook: SessionStart startup|resume|compact|clear
 # rt-start: 20 1000
 # Requires: hooks/profile-check.sh, hooks/start-fit.sh

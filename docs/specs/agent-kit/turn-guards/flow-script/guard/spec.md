@@ -41,6 +41,7 @@ There is no interface: the guard answers the agent with a refusal or stays silen
 - **While a merge of a reviewed base runs, a side of a conflict block is taken in a guarded file without a plan.**
 - **The owner's last word is a message the owner typed or the options the owner chose in a menu.**
 - **A plan with no mark that holds the text is refused a check whose form hides its result, when it is written.**
+- **A plan with no mark that holds the text is refused an edited footprint row with a cell that names no file, when it is written.**
 - **A plan with no mark that holds the text is refused a decision that is not complete, and all it lacks is named at once.**
 - **The decision is a table of nine rows, or one line with the reason there is none.**
 - **The guard lets a call through when the engine is absent, fails or prints nothing.**
@@ -55,9 +56,9 @@ There is no interface: the guard answers the agent with a refusal or stays silen
 ## What is out of scope
 
 The engine, its measurers and the marks it writes are the subdomain one level up. A shell command
-is judged by its text: a script that computes a path itself is not seen. Of a plan write two forms of a
-check that hide a result are judged here, a pipe without `pipefail` and an absence counted by `grep -c`,
-and the decision. The rest is the command `plan-check` of the engine. The decision is judged by its text:
+is judged by its text: a script that computes a path itself is not seen. Of a plan write three forms of a
+check that hide a result are judged here — a pipe without `pipefail`, an absence counted by `grep -c`, a
+number or a code in backticks — with the cells of the edited footprint rows and the decision. The rest is the command `plan-check` of the engine. The decision is judged by its text:
 whether a place, a suite and a number match the code is not seen here, and neither is the case of every
 input form. The plan of an epic is not judged.
 
@@ -177,5 +178,7 @@ None.
   the dispatcher refuse it now; scenario SC-AK-2043.
 - 2026-11-26 — task RT-3691: while a merge of a reviewed base runs, a side of a conflict block is
   taken in a guarded file without a plan; scenario SC-AK-2016.
+- 2026-12-10 — task RT-4128: a number in backticks and a directory in an edited footprint row are
+  refused when the plan is written; scenarios SC-AK-2564 and SC-AK-2565.
 - 2026-12-06 — task RT-3960: the write of a plan is judged while no mark holds its text; a mark file alone
   lifts nothing; scenario SC-AK-2405.

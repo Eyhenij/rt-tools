@@ -174,8 +174,11 @@ for rule in task-flow task-delivery-loop; do mkdir -p "$REPO/.claude/skills/$rul
 AUTO="$(RT_START_RULES=task-delivery-loop said_of auto)"
 report 'SC-AK-2391 — указания называют путь передачи, состояние и следующий шаг' \
     "$(printf '%s' "$AUTO" | grep -c 'handover `docs/tasks/RT-1-probe/progress.md`.*state «`этап-идёт`».*next step «сценарии хука»')" 1
-report 'SC-AK-2392 — первая строка указаний — приказ загрузить оба правила начала' \
-    "$(printf '%s' "$AUTO" | head -n 1)" 'First, before any other call: load the rules `task-flow` and `task-delivery-loop` by the tool Skill.'
+report 'SC-AK-2392 — первая строка указаний — слово о том, что оба правила начала придут сами' \
+    "$(printf '%s' "$AUTO" | head -n 1)" 'First, before any other call: nothing is loaded by hand, the rules `task-flow` and `task-delivery-loop` come by themselves with it.'
+report 'SC-AK-2392 — на главной ветке первая строка велит загрузить правила' \
+    "$(RT_MAIN_BRANCH=RT-1-probe RT_START_RULES=task-delivery-loop said_of auto | head -n 1)" \
+    'First, before any other call of the work: the rules `task-flow` and `task-delivery-loop` are loaded by the tool Skill.'
 report 'SC-AK-2393 — ручное сжатие получает те же указания' "$(RT_START_RULES=task-delivery-loop said_of manual)" "$AUTO"
 LONG="$(i=0; while [ "$i" -lt 400 ]; do printf 'шаг '; i=$((i + 1)); done)"
 printf '# Ход работы\n\n## Где стоим\n\n- **Состояние:** `этап-идёт`\n- **Следующий шаг:** %s\n' "$LONG" > "$PROGRESS"

@@ -475,4 +475,17 @@ commit fix
 report "fixes since the first round are read" "$(two --serious 0 --since HEAD~1)" 'нужен'
 report "a test of the kit needs none" "$(light tt 5 '**Task:** RT-7'; put projects/ui-kit-v2/src/lib/a.spec.ts 'x'; commit t; two --serious 0)" 'не нужен'
 
+# --- SC-AK-2543 — the handover section of a past session in the progress on disk -----------------------
+light ho 10
+report "SC-AK-2543 — handover section on disk: none, the path is named" "$(path_of)" лёгкий
+put docs/tasks/RT-7-work/progress.md '# Ход работы\n\n## Handover of the session\n\nчто было'
+report "SC-AK-2543 — handover section on disk: --base is refused with the move" \
+    "$(run --base base --head HEAD | grep -c '^review-path: the progress holds the section «Handover of the session» of a past session: .*remove it from the progress, commit, then repeat$')" 1
+printf '%b\n' "**Путь:** лёгкий · 90 строк\n$ROW" > "$WORK/ho-plan.md"
+report "SC-AK-2543 — handover section on disk: --plan as before" "$(run --plan "$WORK/ho-plan.md" | head -1)" 'путь: лёгкий'
+report "SC-AK-2543 — handover section on disk: --roles as before" "$(run --roles "$WORK/ho-plan.md")" none
+report "SC-AK-2543 — handover section on disk: --check as before" "$(code_of)" 0
+report "SC-AK-2543 — handover section on disk: --round-two is refused too" \
+    "$(run --round-two --base base --serious 0 | grep -c '^review-path: the progress holds the section «Handover of the session»')" 1
+
 suite_result review-path

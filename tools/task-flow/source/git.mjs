@@ -1,4 +1,4 @@
-// rt-kit v0.49.0 · task-flow/source/git.mjs · 99952a538998 · правится надстройкой, не здесь
+// rt-kit v0.51.0 · task-flow/source/git.mjs · 99952a538998 · правится надстройкой, не здесь
 /**
  * The source «source.git» of the task flow description: the history of the branch, read by `git`.
  *

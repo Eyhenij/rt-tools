@@ -226,7 +226,7 @@
             rtPopoverFitViewport
             rtPopoverOffsetY="14"
             rtPopoverBackdropClass="rt-page-header-mobile-backdrop"
-            [attr.aria-label]="t().uiNavMenu"
+            [attr.aria-label]="burgerLabel()"
             [rtMod]="{ isOpen: mobileNavPopover.isOpen() }"
             [attr.aria-haspopup]="true"
             [attr.aria-expanded]="mobileNavPopover.isOpen()"
@@ -234,6 +234,9 @@
             [rtPopoverSheet]="sheet()"
             [rtPopoverSheetTitle]="t().uiNavMenu">
             <rt-icon rtElem="burger-icon" name="bars" size="md" />
+            @if (menuUnread()) {
+                <span rtElem="burger-marker" aria-hidden="true" qa-dataid="header-nav-burger-marker"></span>
+            }
         </button>
 
         <!--

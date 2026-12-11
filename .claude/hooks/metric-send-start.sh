@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.49.0 · hooks/metric-send-start.sh · 93d28eb9431e · правится надстройкой, не здесь
+# rt-kit v0.51.0 · hooks/metric-send-start.sh · 93d28eb9431e · правится надстройкой, не здесь
 # rt-hook: SessionStart startup|resume|compact|clear
 # rt-start: 80 0
 # rt-hook: Stop

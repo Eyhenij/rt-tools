@@ -205,7 +205,7 @@ describe('RtAiChatComponent — режим только для чтения', ()
     it('SC-UKV-2043 — пустой экран не зовёт задать вопрос, свои тексты приложения встают на место', (): void => {
         const fixture: ComponentFixture<ReadonlyHostComponent> = setup({ suggestions: ['Give me an overview'] });
 
-        expect(textOf(qa(fixture, 'ai-chat-empty'))).toBe('No messages yet.');
+        expect(textOf(qa(fixture, 'ai-chat-empty'))).toBe('No messages yet');
         expect(qa(fixture, 'ai-chat-suggestion')).toBeNull();
 
         fixture.componentInstance.emptyTitle.set('Nothing here');

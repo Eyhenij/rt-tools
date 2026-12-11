@@ -21,11 +21,21 @@ Covered by the spec of the date logic module and the component spec of the field
 
 ### SC-UKV-420 — the panel opens by the button, not by a click into the text
 
-Given a closed date field
+Given a closed date field wider than a phone
 When the person clicks into the text, then presses the button at the end of the field
 Then the panel stays closed after the first click and opens after the second; Escape closes it
 
 Covered by the component spec of the field.
+
+### SC-UKV-2252 — where the panel opens in the bottom sheet, a tap on the field opens it
+
+Given a field of each type on a phone with the sheet on
+When the person taps the field
+Then the bottom sheet opens and no keyboard rises: the field is read-only with no keyboard mode; the
+button at the end and the clear cross work as before; on a phone with the input `sheet` off and
+wider than a phone the field takes typing
+
+Covered: `projects/ui-kit-v2/src/lib/components/date-picker/rt-date-picker-sheet.spec.ts`.
 
 ### SC-UKV-421 — the month pages, and its title opens a choice of month and year
 
@@ -273,3 +283,27 @@ Then the number of today is in the action colour and semibold, inside its outlin
 
 Покрытие: частичное — the spec checks the rules in the calendar styles; the colour on the screen is
 shown by the frames of the date stories.
+
+### SC-UKV-2253 — «Сегодня» of the sheet always shows the current month
+
+Given a date panel in the bottom sheet, with no day chosen, with today chosen, with another day of
+the current month chosen, and one switched to the month grid of another year
+When the person pages away and taps «Сегодня»
+Then the days of the current month are shown and today alone is marked; the field is not written;
+with today outside the bounds «Сегодня» is switched off
+
+Covered: `projects/ui-kit-v2/src/lib/components/date-picker/panel/rt-date-panel.component.spec.ts`.
+
+### SC-UKV-2254 — the calendar of the sheet fills the width, «Сегодня» is outlined
+
+Given a date field on a phone at the width 375
+When its bottom sheet opens
+Then the days fill the width with square cells of 46px, the numbers are 16px and the arrows 44px;
+«Сегодня» is an outlined button across the width, the chosen date stands above it and the footer
+holds only «Применить»; in the popover «Сегодня» stays a small text button, and a panel in a sheet
+with no «Применить» outside it draws no chosen-date line
+
+Покрытие: частичное — the specs check the look of «Сегодня», the rule of its width and the place of
+the chosen date (`projects/ui-kit-v2/src/lib/components/date-picker/panel/rt-date-panel.component.spec.ts`,
+`projects/ui-kit-v2/src/lib/components/date-picker/rt-date-picker-sheet-footer.spec.ts`); the sizes
+on the screen are shown by the frames of the stories DateSheet.
