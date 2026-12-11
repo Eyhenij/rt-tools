@@ -35,19 +35,28 @@ other answer rows are regular, so the rows of one sheet differ in weight — #41
 строки обычные — выглядит чужим для кита. Как выровнять?** Recommended: all three answer rows regular,
 «Остаться» included, like the menu items of the kit; the title stays semibold like the titles of other
 sheets; then a Figma frame for approval. The owner asked first «какой запрос в задаче?»; the card text
-was given back word for word, and the question waits for the answer.
+was given back word for word.
+«имеется ввиду что шрифты и размеры должны быть одинаковые у одинаковых типов элементов (кнопок
+действий, иконок и тд)» — the three answer rows are one type, the action buttons of the sheet, so they
+take one font, one size and one weight: regular, as two of them have now and as the kit's menu items.
+The title is another type and keeps its semibold.
 
 ## Agreement
 
 **Spec:** `docs/specs/ui-kit-v2/sheet-header-cards/spec.md` — the rule of the weight of the confirm
 sheet's title and answer rows stands there, next to the rule «A sheet whose choice reaches the
 application only by a button asks before it closes…», with its scenario, by this same branch. The
-weight itself is the owner's answer to the question above.
+rule: the answer rows of the confirm sheet are one type and share font, size and weight.
 
 ## Decisions
 
-- None yet.
+- **The three answer rows are regular, «Остаться» included** — the owner's word: one type, one look;
+  regular is what two rows and the kit's menu items already have. Rejected: all rows semibold — it
+  would change two rows instead of one and differ from the menu items.
+- **The title keeps semibold** — it is another type of element, the question, not an action.
+- **The colour of «Не сохранять» stays red** — a colour of meaning, not of type; the owner named fonts
+  and sizes.
 
 ## What is left unclear
 
-- The weight of the rows waits for the owner's answer.
+- Nothing blocks the work: the look goes to a Figma frame for the owner's approval before the code.
