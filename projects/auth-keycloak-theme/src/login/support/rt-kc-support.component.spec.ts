@@ -95,10 +95,9 @@ describe('RtKcSupportComponent', () => {
 
         const words: string = [
             textOf(fixture),
-            // The kit names the state of a message for a screen reader by the key of its text, in every language.
-            ...Array.from(
-                root(fixture).querySelectorAll('[aria-label]:not([qa-dataid="chat-message-status"], [hidden], [hidden] *), [placeholder]')
-            ).flatMap((node: Element): string[] => [node.getAttribute('aria-label') ?? '', node.getAttribute('placeholder') ?? '']),
+            ...Array.from(root(fixture).querySelectorAll('[aria-label]:not([hidden], [hidden] *), [placeholder]')).flatMap(
+                (node: Element): string[] => [node.getAttribute('aria-label') ?? '', node.getAttribute('placeholder') ?? '']
+            ),
         ].join(' ');
         expect(words).toContain('Повторить отправку');
         expect(words.match(/[A-Za-z]{4,}/g)).toBeNull();

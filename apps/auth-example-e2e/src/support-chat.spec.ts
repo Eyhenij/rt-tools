@@ -184,11 +184,14 @@ test.describe('the support chat of the entry screens', () => {
         });
     });
 
-    test('SC-AUTH-155 — a reply appears without a reload after the feed broke', async ({ page }) => {
+    test('SC-AUTH-155, SC-UKV-2257 — a reply appears without a reload after the feed broke, and the hidden attach button takes no place', async ({
+        page,
+    }) => {
         const service: IService = await raiseService(page, [reply('Hello')]);
         await openEntry(page);
         await page.getByTestId('chat-widget-launcher').click();
         await expect(page.getByTestId('chat-message').filter({ hasText: 'Hello' })).toBeVisible();
+        await expect(page.getByTestId('chat-composer-tools-attach')).toBeHidden();
 
         service.messages.push(reply('We can do it today'));
         await expect(page.getByTestId('chat-message').filter({ hasText: 'We can do it today' })).toHaveCount(1);

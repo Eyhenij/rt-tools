@@ -1,3 +1,5 @@
+import { RT_KIT_LABELS_EN } from '../../../lib/i18n/rt-kit-labels.en';
+
 import { ERtChatMessageStatus } from '../components/chat/rt-chat.model';
 import { RtChatStatusLabelPipe } from './rt-chat-status-label.pipe';
 
@@ -13,6 +15,14 @@ describe('RtChatStatusLabelPipe', (): void => {
 
     it('SC-UKV-915 — недоставленный статус читается своей подписью', (): void => {
         expect(pipe.transform(ERtChatMessageStatus.Undelivered)).toBe('rtKit.chatStatusUndelivered');
+    });
+
+    it('SC-UKV-2256 — с подписями кита каждому статусу отдаётся слово, а не ключ', (): void => {
+        expect(pipe.transform(ERtChatMessageStatus.Sending, RT_KIT_LABELS_EN)).toBe(RT_KIT_LABELS_EN.chatStatusSending);
+        expect(pipe.transform(ERtChatMessageStatus.Sent, RT_KIT_LABELS_EN)).toBe(RT_KIT_LABELS_EN.chatStatusSent);
+        expect(pipe.transform(ERtChatMessageStatus.Read, RT_KIT_LABELS_EN)).toBe(RT_KIT_LABELS_EN.chatStatusRead);
+        expect(pipe.transform(ERtChatMessageStatus.Failed, RT_KIT_LABELS_EN)).toBe(RT_KIT_LABELS_EN.chatStatusFailed);
+        expect(pipe.transform(ERtChatMessageStatus.Undelivered, RT_KIT_LABELS_EN)).toBe(RT_KIT_LABELS_EN.chatStatusUndelivered);
     });
 
     it('ключи у статусов разные — иначе доставленное и прочитанное звучали бы одинаково', (): void => {

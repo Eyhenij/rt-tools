@@ -58,7 +58,7 @@ Not applicable: nothing is stored.
 | ------------------------------- | --------------------------------------------------------------- |
 | The e-mail is confirmed         | the name, the contact, the rows, a green tag in the last row    |
 | The e-mail is not confirmed     | the same with a yellow tag                                      |
-| A visitor without an account    | the rows about the visit, a yellow tag                          |
+| A visitor without an account    | the rows about the visit, a green tag                           |
 | Looks like a person known before | the notice under the contact, the rows, a button in the footer |
 
 ## Cross-cutting requirements

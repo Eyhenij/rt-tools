@@ -176,7 +176,7 @@ test.describe('раздел чата', () => {
         expect(sides[0]).toBe('Посетитель');
     });
 
-    test('SC-CH-41, SC-CH-81 — отправленная реплика видна в ленте до ответа сервиса, и стоит уходящей', async ({
+    test('SC-CH-41, SC-CH-81, SC-UKV-2256 — отправленная реплика видна в ленте до ответа сервиса, и статус назван словом', async ({
         page,
     }: {
         page: Page;
@@ -199,7 +199,10 @@ test.describe('раздел чата', () => {
         await qa(page, 'message-composer-send').click();
 
         await expect(qa(page, 'chat-message-text').last()).toHaveText('Ответ набора');
-        await expect(qa(page, 'chat-message-status').last()).toHaveAttribute('data-status', 'sending');
+        const status: Locator = qa(page, 'chat-message-status').last();
+        await expect(status).toHaveAttribute('data-status', 'sending');
+        await expect(status).toHaveAttribute('role', 'img');
+        await expect(status).toHaveAttribute('aria-label', 'Уходит');
     });
 
     test('SC-UKV-2090 — отказ первого чтения списка показан с повтором, повтор читает список', async ({ page }: { page: Page }) => {
