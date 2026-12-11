@@ -111,8 +111,8 @@ The section of RT-4100 stands in the branch of RT-4101 (PR #4173), which this br
    goes to `pitfalls.md` for room. Metric: `turn-exit-guard` refusals in a row while waiting.
 5. **The e2e suites the coverage guard will demand are named at plan time** — tree,
    `task-delivery-loop-run`: `rt_kit2_reaches` over the footprint; an `E2E-skip` line goes in the first
-   code commit. Related: `.claude/hooks/e2e-coverage-guard.sh:125` passes `apps/auth-example`, which does
-   not exist; `apps/auth-example-admin` is meant. Metric: refusals before any check runs.
+   code commit. Related: `.claude/hooks/e2e-coverage-guard.sh:125` passes an application folder named
+   without its `-admin` suffix, which does not exist; `apps/auth-example-admin` is meant. Metric: refusals before any check runs.
 6. **The critic's file is not taken from the prompt** — package, agent `goal-critic`: the engine counts the
    grill's fingerprint, a reading of the plan is none. Metric: as 2.
 7. **An enabled action in grey reads as disabled** — package, `interface-review-principles`, table «UI

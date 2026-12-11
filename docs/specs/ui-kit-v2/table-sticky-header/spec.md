@@ -1,6 +1,6 @@
 # A sticky header of the second kit's table
 
-**Status:** proposed · **Revision:** 11 December 2026 · **Scenario prefix:** `SC-UKV`
+**Status:** in force · **Revision:** 11 December 2026 · **Scenario prefix:** `SC-UKV`
 **Depends on:** the second kit's table `rt-table`; its pinned column; the kit's styling tokens and the dark theme
 **Laws:** `frontend-application`, `verifiability`, `reuse-first`
 **Procedures:** none
@@ -72,14 +72,11 @@ The person sees no label: only the header staying in place and its lines.
 
 ## Contract
 
-A new directive of the table, exported with it:
-
-| Name | Kind | Default | What it does |
-| --- | --- | --- | --- |
-| `rtTableStickyHeader` | attribute of `rt-table` | absent | keeps the header rows under the top edge while the page scrolls |
-| `rtTableStickyHeaderUnder` | input, `HTMLElement \| null` | `null` | the element whose stuck bottom is the top edge; `null` — the top of the window |
-
-The host gets the class `rt-table--sticky-header`. `rt-table` itself gets no new input or output.
+A new directive of the table, exported with it. Its attribute on `rt-table` keeps the header rows under
+the top edge while the page scrolls; absent, nothing changes. Its one input takes the element whose
+stuck bottom is the top edge, or `null` for the top of the window, `null` by default. The names stand
+in the table overview of the kit. The host gets the class `rt-table--sticky-header`. `rt-table` itself
+gets no new input or output.
 
 ## Data
 
@@ -142,3 +139,5 @@ None left.
 ## History of changes
 
 - 11 December 2026 — proposed by task RT-4102.
+- 11 December 2026 — in force: the directive `rtTableStickyHeader`, its logic and the rules of the
+  stylesheet of the table, task RT-4102.
