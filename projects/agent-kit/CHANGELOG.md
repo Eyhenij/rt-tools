@@ -1,3 +1,14 @@
+# [0.52.0](https://github.com/Eyhenij/rt-tools/compare/rt-agent-kit%400.51.0...rt-agent-kit%400.52.0) (2026-12-11)
+
+**Метрика выпуска:** нет. Профиль дерева без надстроек движка и прогон проверок в пределе шага
+
+- **RT-3861** Пакет правил: база, хост, форма ветки и папка задачи дерева задаются полями конфига ([#3882](https://github.com/Eyhenij/rt-tools/pull/3882))
+- **RT-3870** Пакет правил: папка задачи живёт только в рабочей копии по полю flow.taskFolder ([#3895](https://github.com/Eyhenij/rt-tools/pull/3895))
+- **RT-3871** Сдача на Azure DevOps: проверки PR, карточки Boards и запуски CI через az ([#3940](https://github.com/Eyhenij/rt-tools/pull/3940))
+- **RT-3923** Прогон проверок пакета правил укладывается в предел шага ([#4167](https://github.com/Eyhenij/rt-tools/pull/4167))
+- **RT-3942** Одобрение плана работает, когда папка задачи лежит только на диске ([#4151](https://github.com/Eyhenij/rt-tools/pull/4151))
+- **RT-3944** Ветку эпика можно отправить, когда папка задачи лежит только на диске ([#4158](https://github.com/Eyhenij/rt-tools/pull/4158))
+
 # [0.51.0](https://github.com/Eyhenij/rt-tools/compare/rt-agent-kit%400.50.0...rt-agent-kit%400.51.0) (2026-12-10)
 
 **Метрика выпуска:** правило не загружено, вниз

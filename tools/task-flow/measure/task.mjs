@@ -1,4 +1,4 @@
-// rt-kit v0.51.0 · task-flow/measure/task.mjs · 6798a0e2373e · правится надстройкой, не здесь
+// rt-kit v0.52.0 · task-flow/measure/task.mjs · 6798a0e2373e · правится надстройкой, не здесь
 /**
  * The measurer «measure.task» — exit 4: the task the branch carries is open, or closed by its merge,
  * and left the first column of the work queue; the task folder belongs to the branch, as the source

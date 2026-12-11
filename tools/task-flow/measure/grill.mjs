@@ -1,4 +1,4 @@
-// rt-kit v0.51.0 · task-flow/measure/grill.mjs · 7f442199e11a · правится надстройкой, не здесь
+// rt-kit v0.52.0 · task-flow/measure/grill.mjs · 7f442199e11a · правится надстройкой, не здесь
 /**
  * The measurer «measure.grill» — exit 1: the grill of the branch, or of a draft in the working copy,
  * holds the owner's request as a quote and an answer. The source of the folder reads the grill of

@@ -1,4 +1,4 @@
-// rt-kit v0.51.0 · task-flow/measure/plan.mjs · bc007db6e8ab · правится надстройкой, не здесь
+// rt-kit v0.52.0 · task-flow/measure/plan.mjs · bc007db6e8ab · правится надстройкой, не здесь
 /**
  * The measurer «measure.plan» — exit 5: the source of the folder gives the plan text and the commit it
  * is read at; every step of that plan has a check line whose expected result is a form of `expect`; and

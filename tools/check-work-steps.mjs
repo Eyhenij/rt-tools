@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.51.0 · checks/check-work-steps.mjs · 6c5d3f241267 · правится надстройкой, не здесь
+// rt-kit v0.52.0 · checks/check-work-steps.mjs · 6c5d3f241267 · правится надстройкой, не здесь
 /**
  * The check that the steps of the progress match the steps of the plan.
  *

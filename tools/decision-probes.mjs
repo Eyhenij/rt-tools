@@ -1,4 +1,4 @@
-// rt-kit v0.51.0 · checks/decision-probes.mjs · a17d56eb26ea · правится надстройкой, не здесь
+// rt-kit v0.52.0 · checks/decision-probes.mjs · a17d56eb26ea · правится надстройкой, не здесь
 /**
  * How the probes of the decision table run: side by side, and from their kept answers. One run of
  * `--conform` takes about a thousand hook runs, and an answer depends only on the texts the probe runs

@@ -1,4 +1,4 @@
-// rt-kit v0.51.0 · task-flow/source/plan-text.mjs · c246915a468e · правится надстройкой, не здесь
+// rt-kit v0.52.0 · task-flow/source/plan-text.mjs · c246915a468e · правится надстройкой, не здесь
 /**
  * The source «source.plan-text» of the task flow description: the effective plan of a task and its
  * fingerprint. The one home of the revision templates: the engine of the steps and the measurer of the

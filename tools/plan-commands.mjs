@@ -1,4 +1,4 @@
-// rt-kit v0.51.0 · checks/plan-commands.mjs · 7ea07068167a · правится надстройкой, не здесь
+// rt-kit v0.52.0 · checks/plan-commands.mjs · 7ea07068167a · правится надстройкой, не здесь
 /**
  * The commands of the plan gate, one entry for the engine and its hook. A command works on the plan text when the
  * file is the plan of the checked-out branch — plan.md of its last commit, without the course of work — else on the

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.51.0 · hooks/metric-marks.sh · 4a6aee48c78e · правится надстройкой, не здесь
+# rt-kit v0.52.0 · hooks/metric-marks.sh · 4a6aee48c78e · правится надстройкой, не здесь
 # Signs of content and of calls for the package metrics. NOT a guard: it has no `rt-hook:`
 # declaration and hooks into no agent event. The refusal record and the push set source it.
 #

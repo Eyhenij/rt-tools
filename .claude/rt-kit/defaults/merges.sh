@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.51.0 · defaults/merges.sh · 797e832ce1e0 · правится надстройкой, не здесь
+# rt-kit v0.52.0 · defaults/merges.sh · 797e832ce1e0 · правится надстройкой, не здесь
 # Reading the merges, the packages and the outcomes of requests of the tree: what the epic windows,
 # the release and the package metrics are judged by.
 #

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.51.0 · hooks/turn-entry-load.sh · 078c728dd2e6 · правится надстройкой, не здесь
+# rt-kit v0.52.0 · hooks/turn-entry-load.sh · 078c728dd2e6 · правится надстройкой, не здесь
 # rt-hook: SessionStart startup|resume|compact|clear
 # rt-start: 30 5400
 # Requires: hooks/handoff-write.sh, hooks/start-fit.sh

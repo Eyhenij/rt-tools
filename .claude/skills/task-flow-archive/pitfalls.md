@@ -1,4 +1,4 @@
-<!-- rt-kit v0.51.0 · pitfalls/task-flow-archive.md · a3f86b319d6d · правится надстройкой, не здесь -->
+<!-- rt-kit v0.52.0 · pitfalls/task-flow-archive.md · a3f86b319d6d · правится надстройкой, не здесь -->
 # Taking the task folder apart and the rules review of the work — cold part
 
 The pattern `task-flow-archive` whole: every section with its code and its reasons. Its hot part names the sections and the opening of each.

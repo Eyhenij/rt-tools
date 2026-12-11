@@ -1,4 +1,4 @@
-// rt-kit v0.51.0 · task-flow/source/folder-history.mjs · 27f6fbed9981 · правится надстройкой, не здесь
+// rt-kit v0.52.0 · task-flow/source/folder-history.mjs · 27f6fbed9981 · правится надстройкой, не здесь
 /**
  * The reads of a task folder that goes into the history of the branch: a commit of the branch adds
  * it, the plan is the version of its last edit, and a commit that removes it and adds a

@@ -1,4 +1,4 @@
-// rt-kit v0.51.0 · checks/board-task-dirs.mjs · f92d778ebb03 · правится надстройкой, не здесь
+// rt-kit v0.52.0 · checks/board-task-dirs.mjs · f92d778ebb03 · правится надстройкой, не здесь
 /**
  * The task folders of the tree: recognising a number in a name, walking the folders and removing
  * the layout header from a copy of the template.

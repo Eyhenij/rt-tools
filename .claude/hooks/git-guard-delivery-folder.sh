@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.51.0 · hooks/git-guard-delivery-folder.sh · 00493c2a37b3 · правится надстройкой, не здесь
+# rt-kit v0.52.0 · hooks/git-guard-delivery-folder.sh · 00493c2a37b3 · правится надстройкой, не здесь
 # Delivery conditions about the task folder. NOT a guard: it has no `rt-hook:` declaration and it
 # hooks into no agent event. The delivery guard sources it — the same way it sources the refusal
 # tail and the observation record.

@@ -3,7 +3,7 @@ name: business-analyst
 description: Weighs what a task gives the owner against its cost. Use before a large task and on a plan.
 tools: Read, Grep, Glob, Bash
 ---
-<!-- rt-kit v0.51.0 · agents/business-analyst.md · b0b13ef02f03 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.52.0 · agents/business-analyst.md · b0b13ef02f03 · правится надстройкой, не здесь -->
 
 You appraise work in this repository from the side of the product. You answer **in English**.
 

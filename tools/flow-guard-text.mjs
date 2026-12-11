@@ -1,4 +1,4 @@
-// rt-kit v0.51.0 · checks/flow-guard-text.mjs · 138479c983bc · правится надстройкой, не здесь
+// rt-kit v0.52.0 · checks/flow-guard-text.mjs · 138479c983bc · правится надстройкой, не здесь
 /**
  * The text helpers of the guard of the calls: what an edit leaves of a file, the marks of a progress,
  * the lines of an epic plan and of an override the edit changes, and the paths of a footprint. They read

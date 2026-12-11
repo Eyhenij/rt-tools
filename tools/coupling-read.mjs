@@ -1,4 +1,4 @@
-// rt-kit v0.51.0 · checks/coupling-read.mjs · 72882f20a2d2 · правится надстройкой, не здесь
+// rt-kit v0.52.0 · checks/coupling-read.mjs · 72882f20a2d2 · правится надстройкой, не здесь
 /**
  * The texts the import graph is built from: the working tree, a revision, what a branch itself wrote.
  *

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.51.0 · checks/board-folders.mjs · 5bada77e52d5 · правится надстройкой, не здесь
+// rt-kit v0.52.0 · checks/board-folders.mjs · 5bada77e52d5 · правится надстройкой, не здесь
 /**
  * Task branches that have not carried their folder in by a single commit — a part of the work queue
  * audit.

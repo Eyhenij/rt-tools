@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.51.0 · checks/pr-call.mjs · 44fc5f19cbee · правится надстройкой, не здесь
+// rt-kit v0.52.0 · checks/pr-call.mjs · 44fc5f19cbee · правится надстройкой, не здесь
 /**
  * The PR call of a hook input for the shell: the guards read the record of the reader, never the flags.
  *
