@@ -116,3 +116,31 @@ repeated.
    both need lives in the component. Metric: red wrapper snapshots in the set. Medium.
 7. **The spec typecheck was red** — no edit: the rule already asks for `lint typecheck test` at every
    stage, and it was skipped.
+
+## RT-4100 — the review of 11 December 2026
+
+1. **The gate map never loads `mockups` for this machine's Figma server** — package, hook
+   `skill-gate.sh`: it matches `mcp__figma__use_figma` only, and the server here registers under a
+   UUID name. Match `mcp__*__use_figma`. Metric: sessions with a Figma call and `mockups` loaded, now 0.
+   High.
+2. **A look number in the plan is read from the approved frame while the plan is written** — package,
+   rule `mockups`: here the phone title went 32 → 28 → 32 → 28. Metric: look edits reverted inside a
+   task. Medium.
+3. **A step check counts statements, not matching lines** — package, `task-flow-plan`: `grep -c` over
+   a table kept one rule as two binding rows. Low.
+4. **The footprint names files the work changes after the plan commit** — package, `task-flow-plan`: a
+   file written by the grill commit read as untouched, and the set refused. Medium.
+5. **The plan names the e2e suite of the change or the `E2E-skip` reason** — package, `task-flow-plan`:
+   the set refused before start for a missing e2e test. Metric: set runs refused before start. Medium.
+6. **The archive pruning breaks plan links** — tree, `task-delivery-loop-ship`: run
+   `check-doc-paths` right after the pruning; better, `archive-prune --apply` refuses a still-linked
+   record (package tool). Medium.
+7. **The executor wrote the role's answer into its journal by a script** — tree, `task-delivery-loop`:
+   the answer reaches the engine only from the role, and decisions that change the effective plan land
+   in one commit before the `qa-engineer` read. Fourth task in a row (see RT-4099 item 5); the
+   package fix is to read the role's text answer. Metric: qa re-reads per task. High.
+8. **A claim that a diff is empty carries the command it was read by** — package,
+   `git-workflow-pr-body`: «разница пуста» went into the body unchecked and was false; goal-critic
+   caught it. Low.
+9. **A play that moves focus ends with `blur()` before the frame** — tree, `rt-tools-storybook-story`:
+   a synthetic press left a focus ring a touch never shows; four references were re-shot twice. Medium.

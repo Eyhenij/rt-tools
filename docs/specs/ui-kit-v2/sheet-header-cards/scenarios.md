@@ -136,6 +136,16 @@ Then the application learns of the apply only in the first case
 
 Covered: `projects/ui-kit-v2/src/lib/components/bottom-sheet/rt-bottom-sheet-unsaved.spec.ts`.
 
+### SC-UKV-2258 — the answers of the question share one weight
+
+Given the question before closing
+When it is shown
+Then apply, do not apply and cancel are 16 regular, cancel has no weight of its own, and the title
+is semibold
+
+Covered: `projects/ui-kit-v2/src/lib/components/aside/rt-aside-sheet.styles.spec.ts`; in the
+application by `apps/message-bus-admin-e2e/src/list-state-filter-sheet.narrow.spec.ts`.
+
 ### SC-UKV-1871 — a value typed or picked and returned in the page filters is no change
 
 Given the page filters open in the sheet
