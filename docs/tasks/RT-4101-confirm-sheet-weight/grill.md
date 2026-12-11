@@ -37,6 +37,13 @@ other answer rows are regular, so the rows of one sheet differ in weight — #41
 sheets; then a Figma frame for approval. The owner asked first «какой запрос в задаче?»; the card text
 was given back word for word, and the question waits for the answer.
 
+## Agreement
+
+**Spec:** `docs/specs/ui-kit-v2/sheet-header-cards/spec.md` — the rule of the weight of the confirm
+sheet's title and answer rows stands there, next to the rule «A sheet whose choice reaches the
+application only by a button asks before it closes…», with its scenario, by this same branch. The
+weight itself is the owner's answer to the question above.
+
 ## Decisions
 
 - None yet.
