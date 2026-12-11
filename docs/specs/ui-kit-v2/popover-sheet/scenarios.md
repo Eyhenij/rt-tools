@@ -186,7 +186,7 @@ Covered: `projects/ui-kit-v2/src/lib/components/menu/rt-menu-sheet.spec.ts`.
 
 Given the actions menu open in the bottom sheet, with the item «Удалить» asking for a confirmation
 When the item is pressed and the window answers «Подтвердить», «Отмена» or closes without an answer
-Then the sheet slides down as the window rises and stays while the window code (SC-UKV-2249 of
+Then the sheet slides down as the window rises and stays while the window code (SC-UKV-2259 of
 `popover-sheet-lazy`) has not come; «Подтвердить» runs the action once, «Отмена» and a closed window
 nothing; after every answer no sheet stays and the focus is on the menu button; the menu opened again
 before the answer brings the same sheet back; on a wide screen the panel stays under the window

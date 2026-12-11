@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The scenarios of the touched stories: which story files an edit reaches and when it is everything.
-# Covers SC-UKV-1911, SC-UKV-1912 and SC-UKV-2250 of the spec `docs/specs/ui-kit-v2/snapshots`.
+# Covers SC-UKV-1911, SC-UKV-1912 and SC-UKV-2260 of the spec `docs/specs/ui-kit-v2/snapshots`.
 #
 # A one-off kit with three story files. `card` draws itself through a barrel, a template and a style;
 # `chart` takes a neighbour package and an `import()`; `plain` takes nothing. An edit the command
@@ -319,27 +319,27 @@ for script in visual/visual-gate visual/visual-snapshots-v2 visual/affected-stor
 done
 report "another tool is no story" "$(put tools/check-docs.mjs one; short "$(answer)"; back)" 'нечего'
 
-# SC-UKV-2250: an edit of a step script whose every line is a comment or blank touches no story.
+# SC-UKV-2260: an edit of a step script whose every line is a comment or blank touches no story.
 put tools/visual/visual-gate.mjs '/**' ' * The gate.' ' */' 'export const gate = 1;'
 put tools/shot/shot-browser.mjs 'export const shot = 1;'
 save step-scripts
 STEP=tools/visual/visual-gate.mjs
 add_to() { local path="$1"; shift; printf '%s\n' "$@" >> "$path"; }
-report "SC-UKV-2250: a line comment in a step script is no story" "$(after_change add_to $STEP '// a note')" 'нечего'
-report "SC-UKV-2250: a block comment in a step script is no story" "$(after_change add_to $STEP '/**' ' * a note' ' */')" 'нечего'
-report "SC-UKV-2250: blank lines in a step script are no story" "$(after_change add_to $STEP '' '')" 'нечего'
-report "SC-UKV-2250: a removed comment line is no story" "$(after_change perl -ni -e 'print unless /The gate/' $STEP)" 'нечего'
-report "SC-UKV-2250: a comment in the shot script is no story" "$(after_change add_to tools/shot/shot-browser.mjs '// a note')" 'нечего'
-report "SC-UKV-2250: code after the end of a comment is everything" "$(after_change add_to $STEP '/* a' '*/ const x = 1;')" 'всё'
-report "SC-UKV-2250: one code line among comments is everything" "$(after_change add_to $STEP '// a' 'const y = 2;' '// b')" 'всё'
-report "SC-UKV-2250: a deleted step script is everything" "$(after_change git rm -q $STEP)" 'всё'
-report "SC-UKV-2250: a removed lone end of a comment is everything" "$(after_change perl -ni -e 'print unless m#^ \*/$#' $STEP)" 'всё'
-report "SC-UKV-2250: an added lone start of a comment is everything" "$(after_change add_to $STEP '/*')" 'всё'
+report "SC-UKV-2260: a line comment in a step script is no story" "$(after_change add_to $STEP '// a note')" 'нечего'
+report "SC-UKV-2260: a block comment in a step script is no story" "$(after_change add_to $STEP '/**' ' * a note' ' */')" 'нечего'
+report "SC-UKV-2260: blank lines in a step script are no story" "$(after_change add_to $STEP '' '')" 'нечего'
+report "SC-UKV-2260: a removed comment line is no story" "$(after_change perl -ni -e 'print unless /The gate/' $STEP)" 'нечего'
+report "SC-UKV-2260: a comment in the shot script is no story" "$(after_change add_to tools/shot/shot-browser.mjs '// a note')" 'нечего'
+report "SC-UKV-2260: code after the end of a comment is everything" "$(after_change add_to $STEP '/* a' '*/ const x = 1;')" 'всё'
+report "SC-UKV-2260: one code line among comments is everything" "$(after_change add_to $STEP '// a' 'const y = 2;' '// b')" 'всё'
+report "SC-UKV-2260: a deleted step script is everything" "$(after_change git rm -q $STEP)" 'всё'
+report "SC-UKV-2260: a removed lone end of a comment is everything" "$(after_change perl -ni -e 'print unless m#^ \*/$#' $STEP)" 'всё'
+report "SC-UKV-2260: an added lone start of a comment is everything" "$(after_change add_to $STEP '/*')" 'всё'
 wrap() { perl -pi -e 's#^export const gate#/*\nexport const gate#; s#^(export const gate = 1;)$#$1\n*/#' $STEP; }
-report "SC-UKV-2250: code put under /* and */ is everything" "$(after_change wrap)" 'всё'
-report "SC-UKV-2250: a piece that closes a comment before it opens one is everything" "$(after_change add_to $STEP '*/' '* 2' '/*')" 'всё'
-report "SC-UKV-2250: a line comment that ends a block is everything" "$(after_change add_to $STEP '// */')" 'всё'
-report "SC-UKV-2250: a line comment naming a glob is no story" "$(after_change add_to $STEP '// reads tools/shot/*.mjs')" 'нечего'
+report "SC-UKV-2260: code put under /* and */ is everything" "$(after_change wrap)" 'всё'
+report "SC-UKV-2260: a piece that closes a comment before it opens one is everything" "$(after_change add_to $STEP '*/' '* 2' '/*')" 'всё'
+report "SC-UKV-2260: a line comment that ends a block is everything" "$(after_change add_to $STEP '// */')" 'всё'
+report "SC-UKV-2260: a line comment naming a glob is no story" "$(after_change add_to $STEP '// reads tools/shot/*.mjs')" 'нечего'
 report "an unknown path is everything" "$(put something/new.txt one; short "$(answer)"; back)" 'всё'
 report "a new file of the copy is judged before it is committed" "$(put $CARD/stories/card-new.stories.ts 'export default { title: "Atoms/New" };'; short "$(answer)"; back)" 'card-new'
 

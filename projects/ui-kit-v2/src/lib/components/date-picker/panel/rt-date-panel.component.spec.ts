@@ -467,10 +467,10 @@ describe('RtDatePanelComponent', (): void => {
         return qa(panel.fixture, 'date-panel-today')?.nativeElement as HTMLButtonElement;
     }
     it.each<[string, string, number]>([
-        ['SC-UKV-2253 — без выбранного дня', '', 3],
-        ['SC-UKV-2253 — с выбранным сегодняшним днём', '2026-09-29', 2],
-        ['SC-UKV-2253 — с другим днём текущего месяца', '2026-09-10', 1],
-        ['SC-UKV-2253 — из сетки месяцев другого года', '2026-09-29', 0],
+        ['SC-UKV-2263 — без выбранного дня', '', 3],
+        ['SC-UKV-2263 — с выбранным сегодняшним днём', '2026-09-29', 2],
+        ['SC-UKV-2263 — с другим днём текущего месяца', '2026-09-10', 1],
+        ['SC-UKV-2263 — из сетки месяцев другого года', '2026-09-29', 0],
     ])('%s «Сегодня» показывает дни текущего месяца и отмечает сегодня', (_: string, value: string, pages: number): void => {
         const { fixture, picked }: IPanel = sheetPanel(value);
         const away: string[] = pages > 0 ? Array(pages).fill('calendar-next-month') : ['calendar-month-title', 'date-panel-next-year'];
@@ -482,11 +482,11 @@ describe('RtDatePanelComponent', (): void => {
         expect(picked).toEqual([]);
     });
 
-    it('SC-UKV-2253 — сегодня за границами: «Сегодня» в шторке выключено', (): void => {
+    it('SC-UKV-2263 — сегодня за границами: «Сегодня» в шторке выключено', (): void => {
         expect(todayOf(sheetPanel('', { min: '2026-10-01' })).disabled).toBe(true);
     });
 
-    it('SC-UKV-2254 — в шторке «Сегодня» — outlined-кнопка среднего размера на всю ширину, в поповере — малая текстовая, без кнопки снаружи строки даты нет', (): void => {
+    it('SC-UKV-2264 — в шторке «Сегодня» — outlined-кнопка среднего размера на всю ширину, в поповере — малая текстовая, без кнопки снаружи строки даты нет', (): void => {
         const look: (panel: IPanel) => string = (panel: IPanel): string =>
             Array.from(todayOf(panel).classList)
                 .filter((name: string): boolean => /--(outlined|text|sm)$/.test(name))
