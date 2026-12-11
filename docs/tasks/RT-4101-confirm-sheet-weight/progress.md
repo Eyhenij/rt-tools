@@ -4,10 +4,10 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `этап-идёт`
-- **Stage:** 2 of 3 — The sheet
-- **Done:** the plan approved («Одобряю план RT-4101»); the mockup approved («Одобряю макет»)
-- **Next step:** the styles spec SC-UKV-2258
+- **State:** `этапы-кончились`
+- **Stage:** 3 of 3 — The texts, the showcase and the live check
+- **Done:** code, tests, spec texts; match 47 of 47; the mockup and the showcase approved
+- **Next step:** the review round over the branch diff
 - **PR:** not open yet
 
 ## Steps
@@ -19,8 +19,16 @@ Rewritten by every session, not appended to.
 - [x] 2.2 Remove the semibold modifier of «Остаться» from the stylesheet and the template of `RtBottomSheetConfirmComponent` and drop it from the comment above the row
 - [x] 2.3 Add to the admin app's narrow filter sheet test that the computed `font-weight` of «Отмена» equals that of «Применить» and «Не применять»
 - [x] 3.1 Write SC-UKV-2258 and the rule into the spec of the sheet header cards and bind it in its implementation table
-- [>] 3.2 Measure `UnsavedQuestion` at the width 375 against the frame, the computed weight of the three rows included, retake its snapshot, show the story to the owner and record the match and the showcase approval
-- [ ] 3.3 Record `UnsavedQuestion` in Safari on the iPhone simulator and write a line «кадры шторки: …» naming «Остаться», the file of the recording and its times into the progress
+- [x] 3.2 Measure `UnsavedQuestion` at the width 375 against the frame, the computed weight of the three rows included, retake its snapshot, show the story to the owner and record the match and the showcase approval
+- [x] 3.3 Record `UnsavedQuestion` in Safari on the iPhone simulator and write a line «кадры шторки: …» naming «Остаться», the file of the recording and its times into the progress
+
+## Live check
+
+- Showcase at 375 (`UnsavedQuestion`, a 375-wide frame of the story): «Закрыть без сохранения»,
+  «Сохранить и закрыть», «Остаться» — `font-weight` 400, 16px each; the title 600; match with the
+  frame 47 of 47 numbers. The reference `organisms-aside-asidesheet--unsaved-question.png` retaken,
+  the second run 18 of 18.
+- кадры шторки: «Остаться» той же обычной жирности, что и «Сохранить и закрыть» — Safari на симуляторе iPhone 18 Pro, история `UnsavedQuestion`, запись `/private/tmp/claude-501/s/057979797499/scratchpad/phone-sheet-4101.mov`, 5,5 с: на 0–3 с грузится страница, с 4 по 5,5 с шторка открыта.
 
 ## Decisions along the way
 
