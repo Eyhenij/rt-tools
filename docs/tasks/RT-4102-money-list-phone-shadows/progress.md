@@ -4,23 +4,38 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `задача-взята`
-- **Stage:** 0 of 5 — the plan is written and committed, fingerprint `f5fe3a6f7400`, not approved yet
+- **State:** `замысел-записан`
+- **Stage:** 1 of 5 — the plan `72b213500656` is approved by the owner («Одобряю план RT-4102»)
 - **Done:** the source of the remark found (remark 20 of the reviewer's thread, the table «По каналам»);
   the cause measured in Safari on the iPhone simulator: the application takes the kit's
   `.cdk-header-cell:after` for its sticky header line, and the kit's pinned shadow in the header is
   gone; the owner chose the best fix — the kit gets a sticky header of its own; the card is retitled.
   The plan, the grill and the agreement passed four readings of the three roles; the last verdicts are
   all ok on plan `f5fe3a6f…` and grill `6c23177a…`.
-- **Next step:** the roles read the plan once more, in a new session: in this session the roles
-  `af70b4da6f55b1228`, `ac2e2caec61b45e4f` and `a32b8157384502df7` lost the hand-back tool, so
-  plan-red does not count their answers, and `role-once-guard` refuses fresh ones on this branch. The
-  owner allowed a fresh launch on 11 December («запускай заново»). In the new session: launch the three
-  roles by the prompts plan-red prints, then plan-red, the plan file to the owner, plan-window, plan-red.
-  The renumbering of the docs of stage 2.1 lies in the working copy uncommitted (eight files: the
-  specs, `review-findings-to-checks.md`, two suites of `tools/tests/`); the five spec files of the kit
-  wait for stage 2.
+- **Next step:** stage 1 — the Figma frame to the owner; meanwhile stage 2 — the renumbering (the
+  docs part lies uncommitted in the working copy) and stage 3 — the logic. The engine file
+  `tools/task-flow/source/session.mjs` carries the owner's local patch (roles without the hand-back
+  tool): never committed, `git checkout` before the take-apart commit.
 - **PR:** not open yet
+
+## Steps
+
+- [>] 1.1 Draw at the width 375 a page strip and a table scrolled down and sideways with its header stuck under the strip, its column lines standing and the pinned column's edge shadow running through the header in the Figma file of the second kit, measure it and record the owner's approval with the frame link in the approvals of the task
+- [ ] 2.1 Give the epic's scenarios SC-UKV-2249…SC-UKV-2254 free numbers in the five spec files of the kit that still carry the doubled ones
+- [ ] 2.2 Run the scenario check over the whole tree
+- [ ] 2.3 Reword point G, the retold list of remarks (a retelling by the session, not the owner's quote), the plan's opening and the task row of RT-4102 in the epic plan from the money list to the table header with a pinned column
+- [ ] 3.1 Write the specs SC-UKV-2265 and SC-UKV-2266 of the range and the shift: no shift before the table reaches the edge, a shift equal to the scroll inside the range, a stop at the last row, a table shorter than the window, the 1 px tuck
+- [ ] 3.2 Write `stickyHeaderRange`, `stickyHeaderShift` and `stuckBottom` in the logic file of the table
+- [ ] 4.1 Write the spec SC-UKV-2267 of the directive: the host class and the range properties with the attribute, the idle range in the cards view, a recompute on a resize of the document
+- [ ] 4.2 Write `RtTableStickyHeaderDirective` and export it from the barrel of the table
+- [ ] 4.3 Write the styles spec SC-UKV-2268: the header and filter rows move by the range, are positioned (`position: relative`) and stand at `z-index: 2` above the pinned body cells, the header cells draw the top line, the column lines and the line under the header as inset shadows, and no rule of the sticky header names `:after`
+- [ ] 4.4 Add the sticky header rules to the stylesheet of the table
+- [ ] 4.5 Run the snapshots of the table stories that exist, unchanged
+- [ ] 5.1 Add the story `StickyHeader` in both looks and the dark theme with a page strip, a pinned column and enough rows to scroll, its play function measuring the `::after` of the pinned header cell, the computed `z-index` of the moved header row over the pinned body cell and the x of a header column line against the body line within 0.5 px, and take its snapshot
+- [ ] 5.2 Measure `StickyHeader` at the width 375 against the frame in both looks and the dark theme, show the story to the owner and record the match and the showcase approval
+- [ ] 5.3 Record `StickyHeader` scrolled down and sideways in Safari on the iPhone simulator, with the application's rule over `:after` added and without it, into the scratchpad of the session (the recording goes to the owner as a file, not into the tree), and write a line «Кадры шапки:» with the colours of the pinned strip of the header and of the first row into the progress
+- [ ] 5.4 Write the text of the application's edit — the rule and the border to drop, the directive to drop, the kit attribute with the page strip to put, the `z-index` above 2 of the page strip — into the progress under «Текст для приложения»
+- [ ] 5.5 Bind the rules of the agreement to the code, mark the covered scenarios, write the directive into the table overview and merge the agreement into the domain spec `docs/specs/ui-kit-v2/table-sticky-header/`, removing its directory under `proposed/`
 
 ## Decisions along the way
 
