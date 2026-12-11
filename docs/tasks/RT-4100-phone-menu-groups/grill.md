@@ -52,6 +52,13 @@ item.
 «Подменю «Склад» (Рекомендуется)» — the menu opens on the items of the current section, the current
 item marked, «Назад» on top; the kit does it itself, the application sets nothing.
 
+## Agreement
+
+**Spec:** `docs/specs/ui-kit-v2/page-header-vertical/spec.md` — the new rules (the group title of the
+phone menu with the group icon in the look of the mobile menu; the menu opens on the section whose
+panel holds the active item) stand in the section «The phone» of the vertical header spec and its
+scenarios by this same branch.
+
 ## Decisions
 
 - **The group title takes the look of the mobile menu of the horizontal header** — one look of the kit
