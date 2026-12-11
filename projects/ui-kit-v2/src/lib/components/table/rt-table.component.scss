@@ -1,5 +1,4 @@
 @use '../../../styles/mixins' as kv;
-@use './rt-table-sticky-header' as sticky;
 
 @layer rt-kit.components {
     /* rt-table — common/ui таблица поверх cdk-table. ViewEncapsulation.None:
@@ -227,9 +226,6 @@
             content: '';
         }
 
-        /* Липкая шапка (`rtTableStickyHeader`) — в отдельном куске листа. */
-        @include sticky.rows;
-
         /* Строки-ссылки: курсор + focus-ring. Активацию (click/Enter/Space) и
            table-семантику обеспечивает директива rtTableRow на самой строке.
            Карточка узкого экрана открывает запись так же, как строка: вид у неё тот же. */
@@ -437,6 +433,4 @@
         /* Шаг входа `radius` переназначает скругление карточки узкого вида; у широкого вида углов нет. */
         @include kv.radius-steps('--rt-table-card-radius');
     }
-
-    @include sticky.keyframes;
 }

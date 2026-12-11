@@ -93,7 +93,7 @@ const DEFAULT_EMPTY_KEY: TRtKitLabelKey = 'uiNoRows';
     selector: 'rt-table, table[rt-table]',
     exportAs: 'rtTable',
     templateUrl: './rt-table.component.html',
-    styleUrl: './rt-table.component.scss',
+    styleUrls: ['./rt-table.component.scss', './rt-table-sticky-header.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
     imports: [

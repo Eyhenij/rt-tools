@@ -3,15 +3,18 @@ import { join } from 'node:path';
 import * as sass from 'sass';
 
 /**
- * Липкая шапка объявлена стилями: jsdom раскладку и слои не считает, поэтому спека компилирует лист
+ * Липкая шапка объявлена стилями: jsdom раскладку и слои не считает, поэтому спека компилирует листы
  * таблицы и читает собранный CSS.
  */
 
-const SHEET: string = join(__dirname, 'rt-table.component.scss');
+/** Листы компонента таблицы в порядке `styleUrls`: липкая шапка стоит вторым листом. */
+const SHEETS: string[] = [join(__dirname, 'rt-table.component.scss'), join(__dirname, 'rt-table-sticky-header.scss')];
 const SCOPE: string = '.rt-table--sticky-header:not(.rt-table--cards)';
 
 function compile(): string {
-    return sass.compile(SHEET, { style: 'expanded', loadPaths: [join(__dirname, '..', '..', '..')] }).css;
+    return SHEETS.map(
+        (sheet: string): string => sass.compile(sheet, { style: 'expanded', loadPaths: [join(__dirname, '..', '..', '..')] }).css
+    ).join('\n');
 }
 
 /** Тело первого правила, в списке селекторов которого стоит `selector`. */
@@ -33,7 +36,7 @@ describe('липкая шапка таблицы', (): void => {
         expect(css).toContain(`${SCOPE} .rt-table__filter-row`);
         expect(row).toContain('position: relative');
         expect(row).toContain('z-index: 2');
-        expect(row).toContain('translateY(var(--rt-table-head-shift, 0))');
+        expect(row).toContain('translateY(var(--rt-table-head-shift))');
         expect(css).toContain('animation-timeline: scroll(root block)');
     });
 
@@ -42,11 +45,11 @@ describe('липкая шапка таблицы', (): void => {
         const row: string = ruleBody(css, `${SCOPE}.rt-table--sticky-header-top .cdk-header-row`);
 
         expect(css).toContain(`${SCOPE}.rt-table--sticky-header-top .rt-table__filter-row`);
-        expect(row).toContain('top: var(--rt-table-head-shift, 0)');
+        expect(row).toContain('top: var(--rt-table-head-shift)');
         expect(row).toContain('animation-name: rt-table-head-stick-top');
         expect(row).toContain('transform: none');
-        expect(css).toMatch(/@keyframes rt-table-head-stick-top\s*\{\s*from\s*\{\s*top: var\(--rt-table-head-from-shift, 0\)/);
-        expect(css).toContain('animation-range: var(--rt-table-head-from, 0) var(--rt-table-head-to, 0)');
+        expect(css).toMatch(/@keyframes rt-table-head-stick-top\s*\{\s*from\s*\{\s*top: var\(--rt-table-head-from-shift\)/);
+        expect(css).toContain('animation-range: var(--rt-table-head-from) var(--rt-table-head-to)');
         expect(css).toContain('@keyframes rt-table-head-stick');
     });
 
@@ -54,14 +57,17 @@ describe('липкая шапка таблицы', (): void => {
         const css: string = compile();
         const cell: string = ruleBody(css, `${SCOPE} .cdk-header-cell {`);
 
+        const shadow: string = ruleBody(css, '.rt-table--sticky-header {');
+
         expect(cell).toContain('border: none');
-        expect(cell).toMatch(/box-shadow:[^;]*inset 0 var\(--rt-table-border-width\) 0/);
-        expect(cell).toMatch(/inset var\(--rt-table-border-width\) 0 0/);
-        expect(cell).toMatch(/inset 0 calc\(-1 \* var\(--rt-table-border-width\)\) 0/);
+        expect(cell).toContain('box-shadow: var(--rt-table-head-cell-shadow)');
+        expect(shadow).toMatch(/--rt-table-head-cell-shadow:[^;]*inset 0 var\(--rt-table-border-width\) 0/);
+        expect(shadow).toMatch(/--rt-table-head-cell-shadow:[^;]*inset var\(--rt-table-border-width\) 0 0/);
+        expect(shadow).toMatch(/--rt-table-head-cell-shadow:[^;]*inset 0 calc\(-1 \* var\(--rt-table-border-width\)\) 0/);
     });
 
     it('SC-UKV-2268 — ни одно правило липкой шапки не берёт `::after` ячеек', (): void => {
-        const css: string = compile();
+        const css: string = compile().replace(/\/\*[\s\S]*?\*\//g, '');
         const selectors: string[] = css
             .split('{')
             .map((chunk: string): string => chunk.slice(chunk.lastIndexOf('}') + 1).trim())

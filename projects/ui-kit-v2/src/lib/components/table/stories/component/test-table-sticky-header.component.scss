@@ -20,6 +20,8 @@
         }
 
         &__strip {
+            --app-table-sticky-strip-border-width: var(--rt-border-width-thin);
+
             position: sticky;
             z-index: 3;
             top: 0;
@@ -27,7 +29,7 @@
             height: 56px;
             box-sizing: border-box;
             align-items: center;
-            border-bottom: var(--rt-border-width-thin) solid var(--rt-color-border-default);
+            border-bottom: var(--app-table-sticky-strip-border-width) solid var(--rt-color-border-default);
             background: var(--rt-color-bg-surface);
             color: var(--rt-color-text-primary);
             font-size: var(--rt-text-lg);
