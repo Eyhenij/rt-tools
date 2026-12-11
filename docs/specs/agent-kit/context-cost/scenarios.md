@@ -146,13 +146,14 @@ Given an entry one character over its limit, one part of which is above the numb
 and then an entry over a lowered limit with no part above its number
 When the check of the entry runs
 Then it ends with the code 1 and names the entry, the limit and that part with both numbers and no other; the
-second time it names all four parts
+second time it names all four parts. A part the file does not know counts as grown
 
 Covered: `tools/tests/check-entry.test.sh`.
 
 ### SC-AK-2737 — an entry that is not counted stops the push
 
-Given a tree without the built package, then one whose command refuses, answers no JSON, or answers no number
+Given a tree without the built package, then one whose command refuses, answers no JSON, or answers no number or no
+parts
 When the check of the entry runs
 Then it ends with the code 1 each time and says the entry is not counted; the refusal of the command is told
 in its own words

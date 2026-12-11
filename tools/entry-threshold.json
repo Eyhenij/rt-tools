@@ -1,0 +1,9 @@
+{
+  "limit": 8000,
+  "parts": {
+    "claudeMd": 1027,
+    "rules": 2253,
+    "agents": 2216,
+    "start": 2504
+  }
+}

@@ -105,6 +105,12 @@ node tools/push-set-runs.mjs --since 2026-11-10 --until 2026-12-09
 # characters and bytes; `--json` for the machine. The entry is what a new session gets from the tree
 node dist/agent-kit/bin/agent-kit.js cost --json
 
+# The entry against its limit, 8000 characters: the limit and the accepted weight of every part lie in
+# `tools/entry-threshold.json`, and a step of the push set is red over the limit or where the entry is not
+# counted. The weights add up to the limit, so that a red one always names a part; the start has the
+# reserve, as its text changes with the work. A part accepted as grown is written by hand
+node tools/check-entry.mjs
+
 # Raise the applications on one's own machine. The database is needed only by the receiver;
 # the admin panel proxies /api to port 3000, and without the receiver it shows empty lists and a
 # read refusal — that is its honest state rather than a breakage.
