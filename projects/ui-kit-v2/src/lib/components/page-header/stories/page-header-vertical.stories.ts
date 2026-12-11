@@ -85,9 +85,10 @@ const openPanel: TPlay = async ({ canvasElement }: { canvasElement: HTMLElement 
     await openStoryOverlay(canvasElement, { event: 'mouseenter', within: '[qa-dataid="rail-item"][data-id="finance"]', wait: 200 });
 };
 
-const openPhoneSection: TPlay = async ({ canvasElement }: { canvasElement: HTMLElement }): Promise<void> => {
+/** Меню открывается на текущем разделе «Брони»; к списку разделов ведёт «Назад». */
+const openPhoneSections: TPlay = async ({ canvasElement }: { canvasElement: HTMLElement }): Promise<void> => {
     await openStoryOverlay(canvasElement, { within: BURGER, wait: 200 });
-    await openStoryOverlay(canvasElement, { within: '[qa-dataid="phone-menu-row"][data-id="bookings"]', wait: 200 });
+    await openStoryOverlay(canvasElement, { within: '[qa-dataid="phone-menu-back"]', wait: 200 });
 };
 
 export const Rail: TStory = { args: { bar: true } };
@@ -185,22 +186,22 @@ export const PhoneMenu: TStory = {
     globals: PHONE,
     parameters: openedAt(PHONE_MENU, PHONE_VIEW),
     args: { bar: true, tabs: 5, overlay: true },
-    play: openOn(BURGER),
+    play: openPhoneSections,
 };
 
 export const PhoneMenuDisabled: TStory = {
     globals: PHONE,
     parameters: openedAt(PHONE_MENU, PHONE_VIEW),
     args: { bar: true, tabs: 5, disabledSection: true, overlay: true },
-    play: openOn(BURGER),
+    play: openPhoneSections,
 };
 
-/** Раздел с панелью открыт на месте списка: «Назад» и пункты с названиями групп. */
+/** Бургер открывает текущий раздел «Брони» на месте списка: «Назад» и группы со значком. */
 export const PhoneMenuNested: TStory = {
     globals: PHONE,
     parameters: openedAt(PHONE_MENU, PHONE_VIEW),
     args: { bar: true, tabs: 5, overlay: true },
-    play: openPhoneSection,
+    play: openOn(BURGER),
 };
 
 export const PhoneTabsMore: TStory = {
