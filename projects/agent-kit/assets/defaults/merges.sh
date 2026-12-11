@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Reading the merges and the packages of the tree: what the epic windows and the release are judged by.
+# Reading the merges, the packages and the outcomes of requests of the tree: what the epic windows,
+# the release and the package metrics are judged by.
 #
 # The package default, part of the tree profile — loaded from `project.sh`, next to which it lies. A
-# separate file because together they outgrow the length limit, and these three functions have one
-# reader: `hooks/pull-merges.sh`.
+# separate file because together they outgrow the length limit. The three functions of the merges have
+# one reader, `hooks/pull-merges.sh`; the outcomes of requests have theirs, `hooks/pull-outcomes.sh`.
 
 # The requests for the epic windows and the release, one JSON object per line: the requests merged
 # since a day and the open ones — an open request tells a task branch from an epic branch before the
@@ -12,6 +13,8 @@
 # of a large request. The shape is named in `hooks/pull-merges.sh`; a failing exit code is a broken
 # read.
 rt_merge_facts_default() {
+    # The default asks GitHub only: a tree on Azure DevOps is «nobody to ask» until it declares its own.
+    [ "$(rt_tree_host)" = azure ] && return 3
     command -v gh >/dev/null 2>&1 || return 3
     command -v jq >/dev/null 2>&1 || return 3
     fields='number,state,headRefName,baseRefName,title,mergedAt,mergeCommit'
@@ -46,3 +49,43 @@ rt_package_ignored_default() { printf '%s' '(^|/)graphify-out/'; }
 rt_merge_facts() { rt_merge_facts_default "$@"; }
 rt_package_dirs() { rt_package_dirs_default "$@"; }
 rt_package_ignored() { rt_package_ignored_default "$@"; }
+
+# The requests merged or closed since a day, for the package metrics: one JSON object per line. The
+# default asks GitHub, and another hosting declares the function by the same shape, which is named in
+# `hooks/pull-outcomes.sh`. A failing exit code means «nobody to ask», and such a tree is counted
+# apart. The task comes from the title: the head of a revert request names the request, not the task.
+# An epic is told by the label of its card, as the delivery guard tells it: a request carries none.
+# A request never handed over counts apart, so the hosting is asked no more about it: one call per
+# request made a first read of a busy tree outlive the report.
+rt_pull_outcomes_default() {
+    # The default asks GitHub only: a tree on Azure DevOps is «nobody to ask» until it declares its own.
+    [ "$(rt_tree_host)" = azure ] && return 3
+    command -v gh >/dev/null 2>&1 || return 3
+    command -v jq >/dev/null 2>&1 || return 3
+    list="$(gh pr list --state all --limit 1000 --search "closed:>=$1" \
+        --json number,state,headRefName,title,closedAt 2>/dev/null)" || return 4
+    printf '%s' "$list" | jq -c '.[] | select(.state != "OPEN")' | while IFS= read -r pull; do
+        number="$(printf '%s' "$pull" | jq -r '.number')"
+        head="$(printf '%s' "$pull" | jq -r '.headRefName')"
+        task="$(printf '%s' "$pull" | jq -r '(.title | capture("\\[[A-Za-z]+-(?<n>[0-9]+)\\]").n)? // empty')"
+        commits='[]'
+        labels='[]'
+        if ! command -v rt_handover_known >/dev/null 2>&1 || rt_handover_known "$head"; then
+            commits="$(gh api "repos/{owner}/{repo}/pulls/$number/commits?per_page=100" \
+                --jq '[.[] | {sha, tree: .commit.tree.sha, parents: (.parents | length)}]' 2>/dev/null)"
+            [ -n "$commits" ] || return 4
+            [ -z "$task" ] || labels="$(gh api "repos/{owner}/{repo}/issues/$task" --jq '[.labels[].name]' 2>/dev/null)"
+        fi
+        printf '%s' "$pull" | jq -c --argjson commits "$commits" --argjson labels "${labels:-[]}" \
+            --arg task "$task" --arg epic "${RT_BOARD_EPIC_LABEL:-}" '{
+            number,
+            commits: $commits,
+            head: .headRefName,
+            merged: (.state == "MERGED"),
+            closed: (.closedAt // "" | .[0:10]),
+            task: (if $task == "" then null else ($task | tonumber) end),
+            revert: (.title | startswith("Revert")),
+            epic: ($epic != "" and ($labels | index($epic) != null))
+        }'
+    done
+}

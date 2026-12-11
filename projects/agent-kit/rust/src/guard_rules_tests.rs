@@ -23,6 +23,7 @@ impl World {
         let resolves = |_: &Call| self.resolves;
         let side = |_: &[Option<String>]| false;
         let ctx = Ctx {
+            own_folder: None,
             branch: BRANCH.into(), key: Some("RT".into()), tasks_dir: "docs/tasks".into(), plans_dir: "docs/plans".into(), marks_dir: ".git/rt-kit".into(), override_path: OVERRIDE.into(), legacy: Vec::new(),
             read: &read, committed: &committed, approval_fault: &fault, is_record: &record, owner_last: &last, state_index: &index, resolves: &resolves, chooses_side: &side,
         };

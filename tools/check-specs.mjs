@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.51.0 · checks/check-specs.mjs · b2d3b9ec6fc6 · правится надстройкой, не здесь
+// rt-kit v0.52.0 · checks/check-specs.mjs · b2d3b9ec6fc6 · правится надстройкой, не здесь
 /**
  * The check that a domain spec has not diverged from the code.
  *

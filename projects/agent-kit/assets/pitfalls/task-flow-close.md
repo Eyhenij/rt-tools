@@ -133,7 +133,8 @@ words verbatim and the result, without the plan or an account of the work. A ses
 saying the work is done. Its reply is not reworded: a disagreement goes under it as a session line.
 
 **Next move:** the updated texts are committed, and in the same turn the task folder is taken apart
-— by the last commit of the branch, pattern `task-flow-archive`.
+— by the last commit of the branch, pattern `task-flow-archive`; a `workcopy` tree
+(`flow.taskFolder`) removes it from disk.
 
 ## State `папка-разобрана`: the work is handed in by a PR
 

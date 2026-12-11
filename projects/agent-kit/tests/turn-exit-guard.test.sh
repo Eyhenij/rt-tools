@@ -261,7 +261,7 @@ const ciHost = ({ pulls = [PR], runs = {}, bases = ['main'], silent = false, iss
 const EPIC_PLAN = '# Эпик\n\n**Эпик:** RT-3471\n**Ветка эпика:** `RT-3471-rework`\n\n| # | Задача | Состояние |\n| --- | --- | --- |\n| 1 | RT-3467 — CI | идёт |\n';
 const ciTree = (plans = {}) => ({ copyEpic: () => null, list: () => Object.keys(plans), read: (p) => plans[p.split('/').pop()] ?? null });
 const holdOf = ({ branch = PR.head, host = ciHost(), events = [], now = END + 60_000, word = null, plans = {} } = {}) =>
-    ci.hold({ git: { branch: () => branch }, host, tree: ciTree(plans), session: { events: () => events, now: () => now }, owner: { last: () => word } })(data);
+    ci.hold({ git: { branch: () => branch, taskOf: (name) => Number(name.match(/^[A-Z]+-(\d+)-/)?.[1]) || null }, host, tree: ciTree(plans), session: { events: () => events, now: () => now }, owner: { last: () => word } })(data);
 const kindOf = (h) => (h ? `${h.kind} ${h.run?.id ?? '-'}` : 'none');
 const runOf = (over) => ({ id: RUN, attempt: 1, status: 'completed', conclusion: 'failure', endedAt: END, ...over });
 const goingRun = runOf({ status: 'in_progress', conclusion: null, endedAt: null });

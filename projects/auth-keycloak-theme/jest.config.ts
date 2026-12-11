@@ -22,6 +22,7 @@ export default {
         // versions: a change there must turn the theme red here.
         '^@rt-tools/core$': '<rootDir>/../core/src/index.ts',
         '^@rt-tools/utils$': '<rootDir>/../utils/src/index.ts',
+        '^@rt-tools/ui-kit-v2/rich-editor$': '<rootDir>/../ui-kit-v2/src/rich-editor/public-api.ts',
         '^@rt-tools/ui-kit-v2$': '<rootDir>/../ui-kit-v2/src/public-api.ts',
         // The mock contexts import it; it reads `import.meta`, which a CommonJS run cannot load.
         '^(?:\\.\\./)+lib/BASE_URL$': '<rootDir>/src/testing/keycloakify-base-url.ts',

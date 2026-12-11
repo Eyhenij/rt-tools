@@ -57,6 +57,10 @@ services:
             # Номера счётчиков страниц входа по продуктам: `область=ga:метрика` через запятую. Тема
             # читает их свойством из окружения Keycloak; у области без записи счётчики не грузятся.
             COUNTERS_BY_REALM: ${COUNTERS_BY_REALM:-}
+            # Чат поддержки страниц входа по продуктам: `область=адрес сервиса` и `область=ключ проверки`
+            # через запятую. У области без любого из двух чата нет.
+            SUPPORT_API_BY_REALM: ${SUPPORT_API_BY_REALM:-}
+            SUPPORT_CAPTCHA_BY_REALM: ${SUPPORT_CAPTCHA_BY_REALM:-}
         volumes:
             # Тема входа: файл кладёт выкатка рядом с составом.
             - ./providers:/opt/keycloak/providers:ro

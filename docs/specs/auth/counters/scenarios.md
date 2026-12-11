@@ -70,8 +70,8 @@ a malformed entry loads no counter
 
 Given the entry page of the realm `rt`
 When Keycloak answers with it
-Then the security policy lets a frame of `https://mc.yandex.ru` in next to its own, and the other
-security headers keep their values
+Then the security policy lets in the frames of `https://mc.yandex.ru` and of the robot check of the
+support chat next to its own, no others, and the other security headers keep their values
 
 ### SC-AUTH-124 — the flag in the address marks an operator's machine and stores the key
 

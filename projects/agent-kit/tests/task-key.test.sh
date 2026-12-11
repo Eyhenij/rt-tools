@@ -28,18 +28,15 @@ tk_run() {
 
 # --- SC-AK-2034: меню несёт ключ ветки задачи ------------------------------------------------------
 tk_run <<'JS'
-import { readFileSync } from 'node:fs';
 import { buildModel } from '../assets/checks/flow-model.mjs';
+import { taskKeyOfBranch } from '../assets/checks/flow-profile.mjs';
 import { holdReason, menuCause, menuOptions } from '../assets/checks/flow-verdict.mjs';
 
 const model = buildModel(new URL('../assets/task-flow/flow.js', import.meta.url).pathname);
 const out = (label, got, want) => console.log(`${label}|${got}|${want}`);
 
-// Выражение, которым движок берёт ключ и номер задачи из ветки, читается из его исходника.
-const source = readFileSync(new URL('../assets/checks/task-flow-script.mjs', import.meta.url), 'utf8');
-const taken = source.match(/const task = branch\?\.match\((\/.+\/)\)\?\.\[1\] \?\? null;/)?.[1] ?? null;
-const pattern = taken ? new RegExp(taken.slice(1, -1)) : null;
-const taskOf = (branch) => (pattern ? branch.match(pattern)?.[1] ?? null : 'no expression');
+// Ключ задачи движок берёт из ветки функцией профиля дерева; у дерева без блока `flow` форма `key-number-slug`.
+const taskOf = (branch) => taskKeyOfBranch(branch, 'key-number-slug');
 
 const stage = { state: 'этап-идёт', index: 7, reason: null };
 const forbidden = (name) => (name === 'measure.session.forbidden' ? 'git-guard-delivery' : false);

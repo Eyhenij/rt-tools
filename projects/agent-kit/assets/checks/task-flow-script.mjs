@@ -37,7 +37,7 @@
  * read from a broken description would measure what nobody wrote.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -48,6 +48,7 @@ import { judgeCall } from './flow-guard.mjs';
 import { callOf, guardContext } from './flow-guard-run.mjs';
 import { isWriteCommand, saysStop } from './flow-data.mjs';
 import { FlowModelError, buildModel } from './flow-model.mjs';
+import { readProfile } from './flow-profile.mjs';
 import { monitorVerdict } from './flow-monitor.mjs';
 import { overridePath, removedLines } from './flow-override.mjs';
 import { holdsOf, planAskInput, planProblems, readRecord, runPlanRed } from './flow-plan.mjs';
@@ -55,6 +56,7 @@ import { runDriftCommand } from './plan-drift.mjs';
 import { runPlanCommand } from './plan-commands.mjs';
 import { plansDirOf } from './plan-epic.mjs';
 import { runStage } from './flow-stage.mjs';
+import { planOfBranch } from './flow-plan-of.mjs';
 import { runStepCommand } from './flow-step.mjs';
 import { FlowSyntaxError } from './flow-syntax.mjs';
 import { currentStep, decide, holdReason, menuCause, menuOptions, nightAction, stageStep, stopHold } from './flow-verdict.mjs';
@@ -62,6 +64,7 @@ import { currentStep, decide, holdReason, menuCause, menuOptions, nightAction, s
 const HERE = dirname(fileURLToPath(import.meta.url));
 // The history source puts a taken-apart folder back; it lies next to the laid-out engine, one level up in the package.
 const history = await import(pathToFileURL([join(HERE, 'task-flow/source/git.mjs'), join(HERE, '../task-flow/source/git.mjs')].find((path) => existsSync(path))).href);
+const frozenCopy = await import(pathToFileURL([join(HERE, 'task-flow/source/frozen.mjs'), join(HERE, '../task-flow/source/frozen.mjs')].find((path) => existsSync(path))).href);
 
 /** Where the description lies: next to the laid-out engine, or in the package. */
 export function flowPath(given) {
@@ -112,6 +115,9 @@ export function measureStates(model, read) {
     };
     const exits = {};
     let firstUnknown = null;
+    // What the hosting said when it did not answer: a refusal of its settings reads the same as
+    // silence, and the line names it so the cause is not guessed.
+    let hosting = null;
     for (const [index, state] of model.states.entries()) {
         let met;
         try {
@@ -120,13 +126,14 @@ export function measureStates(model, read) {
             if (error?.name !== SILENT) throw error;
             exits[state.key] = 'unknown';
             firstUnknown ??= index;
+            hosting ??= String(error.message ?? '').split('\n')[0].trim() || null;
             continue;
         }
         exits[state.key] = met;
-        if (!met) return { state: state.title, index: index + 1, reason: null, exits, ...gapsOf(model, state.exit, measured) };
+        if (!met) return { state: state.title, index: index + 1, reason: null, ...(hosting && { hosting }), exits, ...gapsOf(model, state.exit, measured) };
     }
     if (firstUnknown !== null) {
-        return { state: model.states[firstUnknown].title, index: firstUnknown + 1, reason: 'the hosting did not answer twice', exits };
+        return { state: model.states[firstUnknown].title, index: firstUnknown + 1, reason: 'the hosting did not answer twice', ...(hosting && { hosting }), exits };
     }
     return { state: null, index: model.states.length + 1, reason: 'the end of the scenario', exits };
 }
@@ -142,10 +149,12 @@ export async function openSources(model, base, given = {}) {
         if (!(s.entry in given)) modules[s.entry] = await import(pathToFileURL(join(base, s.file)).href);
     }
     const opened = { ...given };
-    return (name) => {
-        if (!(name in opened)) opened[name] = modules[name].open();
+    // A source over other sources, `openOver`, is opened over the ones given: the doubles of a suite reach it.
+    const get = (name) => {
+        if (!(name in opened)) opened[name] = modules[name].openOver ? modules[name].openOver(get) : modules[name].open();
         return opened[name];
     };
+    return get;
 }
 
 /**
@@ -177,6 +186,7 @@ export function measureLines(model, result, night = null) {
         lines.push(`state: ${result.state} (${result.index} of ${total})`);
         lines.push(`next: ${nightAction(state, night)} (${state.pattern ?? ''})`);
         if (result.reason) lines.push(`reason: ${result.reason}`);
+        if (result.hosting) lines.push(`hosting: ${result.hosting}`);
         lines.push(...(result.gaps ?? []).map((gap) => `not held: ${gap}`));
     }
     for (const [i, s] of model.states.entries()) {
@@ -192,7 +202,7 @@ export function measureJson(model, result, night = null) {
     return { ...result, action: nightAction(state, night) || null, pattern: state?.pattern ?? null };
 }
 
-const USAGE = 'usage: node task-flow-script.mjs states | measure [--json] | rules | step <N.M>|<N>|--done [--pr] | plan-check <plan.md> | plan-claims <plan.md> [--at <sha>] | plan-red | guard | verdict | stop | stop-call | monitor-call | night-call | plan-drift-call [--branch <name>] [--push] | plan-diff-read [--part N] | forecast --days N [--until <date>] [--per-mille] [--guard]  [--flow <flow.js>]';
+const USAGE = 'usage: node task-flow-script.mjs states | measure [--json] | rules | step <N.M>|<N>|--done [--pr] | plan-check <plan.md> | plan-claims <plan.md> [--at <sha>] | plan-red | restore | guard | verdict | stop | stop-call | monitor-call | night-call | plan-drift-call [--branch <name>] [--push] | plan-diff-read [--part N] | forecast --days N [--until <date>] [--per-mille] [--guard]  [--flow <flow.js>]';
 
 /**
  * What the guard guards: where the task folders and the epic plans lie, the tree override, and the
@@ -264,8 +274,9 @@ async function runVerdict(model, base) {
         const source = await openSources(model, base);
         step = stageStep(source('git'), source('marks'), folder, branch, text);
     }
-    // The key and number of the task as the branch carries them: `VM-4171-x` gives `VM-4171`.
-    const task = branch?.match(/^([A-Z]+-\d+)-/)?.[1] ?? null;
+    // The key and number of the task as the branch carries them in the form of the tree profile:
+    // `VM-4171-x` or `fix/VM-4171` gives `VM-4171`.
+    const task = branch ? history.open().taskKeyOf(branch) : null;
     const cause = menuCause(measured);
     return withNight({ block: holdReason(model, result, step, { cause, task, night: night() }) });
 }
@@ -333,7 +344,24 @@ export function cleanBrokenRun() {
     return broken;
 }
 
-const COMMANDS = ['states', 'measure', 'rules', 'step', 'plan-check', 'plan-red', 'guard', 'verdict', 'forecast', 'stop', 'stop-call', 'monitor-call', 'night-call', 'plan-read', 'plan-run', 'plan-window', 'plan-ask-call', 'plan-claims', 'plan-drift-call', 'plan-diff-read'];
+/**
+ * `restore`: a folder of the working copy lost from disk comes back from its frozen copy, and its
+ * progress is written anew from the steps of the frozen plan — a green mark done, the next one going on.
+ */
+export function runRestore({ git, steps, marks }, model) {
+    const plan = planOfBranch(git, model.words);
+    if (!plan.frozen) return `restore: the task folder lives in the history: a taken-apart folder comes back by a revert of its commit`;
+    if (existsSync(plan.folder)) return `restore: ${plan.folder} stands on disk; nothing to restore`;
+    frozenCopy.restore(plan.frozen.dir, plan.branch, plan.folder, ['progress.md']);
+    const done = (s) => marks.step(plan.branch, s.number)?.matched === true && marks.step(plan.branch, s.number).plan === plan.fingerprint;
+    const planned = steps.ofPlan(plan.text);
+    const next = planned.find((s) => !done(s))?.number;
+    const lines = planned.map((s) => `- [${done(s) ? 'x' : s.number === next ? '>' : ' '}] ${s.number} ${s.name}`);
+    writeFileSync(`${plan.folder}/progress.md`, ['# Progress', '', '## Steps', '', ...lines, ''].join('\n'));
+    return null;
+}
+
+const COMMANDS = ['states', 'measure', 'rules', 'step', 'plan-check', 'plan-red', 'guard', 'verdict', 'forecast', 'stop', 'stop-call', 'monitor-call', 'night-call', 'plan-read', 'plan-run', 'plan-window', 'plan-ask-call', 'plan-claims', 'plan-drift-call', 'plan-diff-read', 'restore'];
 /** The commands the hooks call: they judge by the package description when the override breaks. */
 const HOOK_COMMANDS = ['guard', 'rules', 'verdict', 'stop', 'stop-call', 'monitor-call', 'night-call', 'plan-ask-call', 'plan-drift-call'];
 
@@ -363,6 +391,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
             if (!override || !HOOK_COMMANDS.includes(command)) throw error;
             console.error(`task-flow-script: the override does not build, the hook judges by the package description — ${error.message}`);
             model = buildModel(path);
+        }
+        // A tree whose folder lives in the working copy is given the action of its own form, `workcopy`.
+        if (readProfile(process.cwd()).taskFolder === 'workcopy') {
+            model = { ...model, states: model.states.map((s) => (s.workcopy ? { ...s, action: s.workcopy } : s)) };
         }
         if (['plan-read', 'plan-run', 'plan-window', 'plan-ask-call', 'plan-claims'].includes(command)) {
             const source = await openSources(model, dirname(path));
@@ -418,6 +450,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
             const root = process.env.RT_FLOW_RECORDS || join(homedir(), '.claude', 'projects');
             const argv = process.argv.slice(3).filter((arg, index, all) => arg !== '--flow' && all[index - 1] !== '--flow');
             console.log(await runForecast({ argv, model, base: dirname(path), openReaders, tree, root, settings: GUARD_SETTINGS }));
+        } else if (command === 'restore') {
+            const source = await openSources(model, dirname(path));
+            const refused = runRestore({ git: source('git'), steps: source('steps'), marks: source('marks') }, model);
+            console.log(refused ?? 'restore: the task folder is put back from the frozen copy, the progress marks the green steps');
+            process.exit(refused ? 1 : 0);
         } else if (command === 'plan-red') {
             const source = await openSources(model, dirname(path));
             const sources = { git: source('git'), steps: source('steps'), marks: source('marks') };

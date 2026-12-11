@@ -9,9 +9,10 @@ echo "команда: единственная задача разбора"
 
 ST_TREE="$(mktemp -d)"
 mkdir -p "$ST_TREE/tools/task-flow/measure" "$ST_TREE/.claude/rt-kit" "$ST_TREE/docs/plans"
-for ST_NAME in board board-runs board-gh board-epic-link board-epic-plan board-task-dirs task-new task-new-queue task-new-epic task-new-single; do
+for ST_NAME in board board-runs board-gh board-epic-link board-epic-plan task-new task-new-queue task-new-epic task-new-single; do
     cp "$CHECKS/$ST_NAME.github.mjs" "$ST_TREE/tools/$ST_NAME.mjs"
 done
+cp "$CHECKS/board-task-dirs.mjs" "$ST_TREE/tools/board-task-dirs.mjs"
 cp "$CHECKS/rt-kit-checks.config.mjs" "$CHECKS/tree-assignment.mjs" "$ST_TREE/tools/"
 cp "$CHECKS/../task-flow/measure/text.mjs" "$ST_TREE/tools/task-flow/measure/"
 
