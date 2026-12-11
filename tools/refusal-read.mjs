@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.51.0 · checks/refusal-read.mjs · 886defa7e691 · правится надстройкой, не здесь
+// rt-kit v0.52.0 · checks/refusal-read.mjs · 886defa7e691 · правится надстройкой, не здесь
 /**
  * The refusals of every branch by source, read from the journals of sessions.
  *

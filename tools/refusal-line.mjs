@@ -1,4 +1,4 @@
-// rt-kit v0.51.0 · checks/refusal-line.mjs · 5acf44338c9f · правится надстройкой, не здесь
+// rt-kit v0.52.0 · checks/refusal-line.mjs · 5acf44338c9f · правится надстройкой, не здесь
 /**
  * The refusal line: one definition of a refusal for every report that counts refusals by branch.
  *
