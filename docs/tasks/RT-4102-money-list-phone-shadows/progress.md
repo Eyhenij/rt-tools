@@ -5,15 +5,15 @@
 Rewritten by every session, not appended to.
 
 - **State:** `этап-идёт`
-- **Stage:** 1 of 5 — the plan `72b213500656` is approved by the owner («Одобряю план RT-4102»)
+- **Stage:** 4 of 5 — the plan `72b213500656` is approved by the owner («Одобряю план RT-4102»)
 - **Done:** the source of the remark found (remark 20 of the reviewer's thread, the table «По каналам»);
   the cause measured in Safari on the iPhone simulator: the application takes the kit's
   `.cdk-header-cell:after` for its sticky header line, and the kit's pinned shadow in the header is
   gone; the owner chose the best fix — the kit gets a sticky header of its own; the card is retitled.
   The plan, the grill and the agreement passed four readings of the three roles; the last verdicts are
   all ok on plan `f5fe3a6f…` and grill `6c23177a…`.
-- **Next step:** stage 1 — the Figma frame to the owner; meanwhile stage 2 — the renumbering (the
-  docs part lies uncommitted in the working copy) and stage 3 — the logic. The engine file
+- **Next step:** stage 5 — the story `StickyHeader`, then the match, the Safari recording, the text
+  for the application and the merge of the agreement. The engine file
   `tools/task-flow/source/session.mjs` carries the owner's local patch (roles without the hand-back
   tool): never committed, `git checkout` before the take-apart commit.
 - **PR:** not open yet
