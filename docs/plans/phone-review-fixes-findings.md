@@ -89,3 +89,35 @@ repeated.
    pointed at a function older than the change. Low.
 9. **Commit scopes are the `scope-enum` list** — tree, `git-workflow-push` «This tree»: `rt:docs` is no
    scope. Low.
+
+## RT-4101 — the review of 11 December 2026
+
+The section of RT-4100 stands in the branch of RT-4101 (PR #4173), which this branch was not taken from.
+
+1. **A look edit re-takes every reference the branch moves** — tree, `ui-component-tests-screens`, after
+   «A reference is re-taken deliberately and one at a time»: `node tools/visual/affected-stories.mjs
+   --base <base>` before the first re-take, and each moved reference enters the footprint by a plan
+   revision. The push set went red on `organisms-aside-bottomsheet--header.png`, which draws the same
+   question. Metric: push-set runs red on a snapshot per task.
+2. **A ready launch frame for reading the plan** — tree, pattern `task-delivery-loop-run`, after the
+   `plan-check` block: the bare `plan-read` call, no pipe; `goal-critic` reads the grill. Two readings were
+   not counted. Metric: `plan_unread` refusals per task.
+3. **An owner's question about an approved look is answered before a redraw** — tree, `kit-approval`,
+   after «The showcase is shown to the owner and approved by a second answer». The question «а кнопка
+   сохранить не должна быть акент!» was met with a menu of accents; three looks followed and were turned
+   down. Metric: reverted redraws after an approval.
+4. **A notice is answered by a call before the turn ends again** — package, `turn-conduct`, article
+   «Waiting for someone else's step is never the last action of a turn»; the sentence about the CI watch
+   goes to `pitfalls.md` for room. Metric: `turn-exit-guard` refusals in a row while waiting.
+5. **The e2e suites the coverage guard will demand are named at plan time** — tree,
+   `task-delivery-loop-run`: `rt_kit2_reaches` over the footprint; an `E2E-skip` line goes in the first
+   code commit. Related: `.claude/hooks/e2e-coverage-guard.sh:125` passes `apps/auth-example`, which does
+   not exist; `apps/auth-example-admin` is meant. Metric: refusals before any check runs.
+6. **The critic's file is not taken from the prompt** — package, agent `goal-critic`: the engine counts the
+   grill's fingerprint, a reading of the plan is none. Metric: as 2.
+7. **An enabled action in grey reads as disabled** — package, `interface-review-principles`, table «UI
+   polish»: an action keeps the action or danger colour. The owner: «юзер может подумать что задизеблена
+   кнопка». Metric: looks taken back at the showcase.
+8. **`kit-approval` comes with a kit component style edit** — tree, `.claude/rt-kit/gate-map.sh`, a branch
+   for `*/projects/ui-kit-v2/src/lib/components/*.scss` before the generic `*.scss`. Metric: sessions with a
+   kit scss edit and no `kit-approval` loaded.
