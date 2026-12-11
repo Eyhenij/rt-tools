@@ -57,6 +57,9 @@ the permission window of the host.
   binary. A second mode in one check reads the kept answers and runs no probe; an edit of any of those
   files changes the digest, and the probes run anew. The run of the suites names one place of the
   answers for all its suites, `KIT_PROBES_DIR`; a sweep over hooks of its own does not write there.
+  The half hour counts from the first answer of the file, and a new key does not prolong it. A sweep
+  that names no binary in `RT_KIT_BIN` keeps nothing: its digest would not see a rebuilt one. The
+  answer of a hook that ended by a code other than 0 and 2, or by a signal, is given once and not kept.
 - **No state is dead.** In every state of every area at least one action is allowed.
 - **A refusal names a move the table allows in the same state.** A refusal whose named move is
   denied there is a chain, and a chain is a defect, not a description.

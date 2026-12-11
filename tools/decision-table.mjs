@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.51.0 · checks/decision-table.mjs · 8b4b648a4d4b · правится надстройкой, не здесь
+// rt-kit v0.51.0 · checks/decision-table.mjs · db27875f45d6 · правится надстройкой, не здесь
 /**
  * The decision table of the package hooks: the facts of the tree and an action give «allow»,
  * «deny» or «ask». Every hook is described here by rows or by a mark, and five modes read it.
@@ -225,6 +225,8 @@ const PROBE_TEXTS = { dirs: [HOOKS, HERE, join(HERE, '../defaults'), join(HERE, 
  * side by side, and a shared file would hand one probe the text of another.
  */
 function runProbe(row, extraEnv = {}) {
+    // Without a named binary the key would not see a rebuilt one: such a sweep probes anew.
+    if (!process.env.RT_KIT_BIN) return probeRun(row, extraEnv).then(({ keep, ...answer }) => answer);
     return keptAnswer(PROBE_TEXTS, [row.hook, row.probe, extraEnv, HOOKS, process.cwd()], () => probeRun(row, extraEnv));
 }
 
@@ -244,7 +246,7 @@ function probeRun(row, extraEnv = {}) {
         // probe copy counts as the main branch.
         row.hook === 'skill-gate.sh' ? 'copy="$(printf \'%s\' "$json" | jq -r \'.cwd // empty\')"; export RT_MAIN_BRANCH="$(git -C "${copy:-${CLAUDE_PROJECT_DIR:-.}}" symbolic-ref --quiet --short HEAD 2>/dev/null)"' : '',
         `out="$(printf '%s' "$json" | "$HOOKS/${row.hook}" 2>"$probe_err")"; code=$?`,
-        `if [ "$code" = 2 ]; then echo deny; elif [ -z "$out" ]; then echo allow; else printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecision // .hookSpecificOutput.decision.behavior // .decision // "allow"' | sed 's/^block$/deny/'; fi`,
+        `echo "$code"; if [ "$code" = 2 ]; then echo deny; elif [ -z "$out" ]; then echo allow; else printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecision // .hookSpecificOutput.decision.behavior // .decision // "allow"' | sed 's/^block$/deny/'; fi`,
         `printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecisionReason // .hookSpecificOutput.decision.message // .reason // empty' 2>/dev/null | tr '\\n' ' '`,
         `tr '\\n' ' ' < "$probe_err"; rm -f "$probe_err"`,
     ].join('\n');
@@ -257,9 +259,11 @@ function probeRun(row, extraEnv = {}) {
         const child = spawn('bash', ['-c', script], { env, stdio: ['ignore', 'pipe', 'ignore'] });
         let stdout = '';
         child.stdout.on('data', (chunk) => (stdout += chunk));
-        child.on('close', () => {
-            const lines = stdout.split('\n');
-            resolve({ decision: lines[0]?.trim() || 'allow', text: lines.slice(1).join(' ') });
+        child.on('close', (_code, signal) => {
+            // The first line is the hook's exit: an answer is kept only from a hook that ended by 0 or 2.
+            const [hookCode, decision, ...text] = stdout.split('\n');
+            const keep = !signal && /^[02]$/.test(hookCode.trim());
+            resolve({ decision: decision?.trim() || 'allow', text: text.join(' '), keep });
         });
     });
 }

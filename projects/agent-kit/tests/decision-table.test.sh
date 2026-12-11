@@ -159,12 +159,12 @@ one() { TMPDIR="$TMP/kept" RT_DECISION_TABLE="$TMP/one.json" RT_DECISION_HOOKS="
 report "SC-AK-2226 — первый прогон сверяет строку" "$(one)" "rows 1, mismatch 0"
 kept="$(ls "$TMP/kept/rt-decision-probes/"*.json 2>/dev/null | head -1)"
 report "SC-AK-2226 — ответ записан под временным каталогом" "$([ -s "$kept" ] && echo yes)" yes
-jq 'map_values(.decision = "deny")' "$kept" > "$kept.x" && mv "$kept.x" "$kept"
+jq '.answers |= map_values(.decision = "deny")' "$kept" > "$kept.x" && mv "$kept.x" "$kept"
 # Подменены и ответы помощников: прогон без единого запуска хука краснеет на каждом.
 report "SC-AK-2226 — второй прогон на тех же текстах читает записанный ответ" "$(one | grep -c ', mismatch 0$')" 0
 printf '\n' >> "$TMP/hooks-kept/$(jq -r '.rows[0].hook' "$TMP/one.json")"
 report "SC-AK-2226 — правка хука даёт новый отпечаток, проба идёт заново" "$(one)" "rows 1, mismatch 0"
-touch -t 200001010000 "$kept"
+jq '.born = 0' "$kept" > "$kept.x" && mv "$kept.x" "$kept"
 mv "$TMP/hooks-kept/$(jq -r '.rows[0].hook' "$TMP/one.json")" "$TMP/x" && cp "$ASSETS/hooks/$(jq -r '.rows[0].hook' "$TMP/one.json")" "$TMP/hooks-kept/"
 report "SC-AK-2226 — ответ старше получаса не читается" "$(one)" "rows 1, mismatch 0"
 

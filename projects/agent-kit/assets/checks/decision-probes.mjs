@@ -9,7 +9,7 @@
  *   pool(items, fn)              the items through `fn`, as many at once as the machine has cores
  */
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import { availableParallelism, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
@@ -43,17 +43,20 @@ function keptOf(texts) {
     const kept = named ?? join(process.env.TMPDIR ?? tmpdir(), 'rt-decision-probes');
     const path = join(kept, `${digestOf(texts)}.json`);
     let answers = {};
+    // The half hour counts from the first answer: a run that adds a key does not prolong the old ones.
+    let born = Date.now();
     try {
-        if (Date.now() - statSync(path).mtimeMs < PROBES_TTL_MS) answers = JSON.parse(readFileSync(path, 'utf8'));
+        const file = JSON.parse(readFileSync(path, 'utf8'));
+        if (Date.now() - file.born < PROBES_TTL_MS) ({ answers, born } = file);
     } catch {
         // no answers kept for these texts, or a broken file: the probes run
     }
-    probes = { path, answers, grown: false };
+    probes = { path, answers, born, grown: false };
     process.on('exit', () => {
         if (!probes.grown) return;
         try {
             mkdirSync(dirname(path), { recursive: true });
-            writeFileSync(`${path}.${process.pid}`, JSON.stringify(probes.answers));
+            writeFileSync(`${path}.${process.pid}`, JSON.stringify({ born: probes.born, answers: probes.answers }));
             renameSync(`${path}.${process.pid}`, path);
         } catch {
             // the answers are not kept: the next run probes again
@@ -67,7 +70,9 @@ export function keptAnswer(texts, parts, run) {
     const kept = keptOf(texts);
     const key = createHash('sha256').update(JSON.stringify(parts)).digest('hex');
     if (Object.hasOwn(kept.answers, key)) return Promise.resolve(kept.answers[key]);
-    return run().then((answer) => {
+    // An answer marked `keep: false` — a probe cut short — is given once and probed again next time.
+    return run().then(({ keep = true, ...answer }) => {
+        if (!keep) return answer;
         kept.answers[key] = answer;
         kept.grown = true;
         return answer;

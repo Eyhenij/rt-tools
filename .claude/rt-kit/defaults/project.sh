@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.51.0 · defaults/project.sh · 943ec82be1c2 · правится надстройкой, не здесь
+# rt-kit v0.51.0 · defaults/project.sh · 980c66b58d08 · правится надстройкой, не здесь
 # Tree profile: what checks an edit here and what counts as reinvention.
 #
 # The package default. Everything the trees of this workshop have in common lives here: the Nx
@@ -40,10 +40,14 @@ RT_STANDS_RAISED_BY="${RT_STANDS_RAISED_BY:-}"
 RT_CHECKS_DIR="${RT_CHECKS_DIR:-tools}"
 RT_HOOKS_TESTS="${RT_HOOKS_TESTS:-.claude/hooks/tests/run.sh}"
 
+# The folder of this file without starting `dirname`; a file sourced by a bare name lies in `.`.
+rt_defaults_dir="${BASH_SOURCE[0]%/*}"
+[ "$rt_defaults_dir" = "${BASH_SOURCE[0]}" ] && rt_defaults_dir=.
+
 # The push set — what runs before a push, which of it is heavy, whether the branch touched only
 # texts — lives in a neighbouring file: together with it the profile outgrew the length limit.
 # shellcheck disable=SC1090
-[ -f "${BASH_SOURCE[0]%/*}/push.sh" ] && . "${BASH_SOURCE[0]%/*}/push.sh"
+[ -f "$rt_defaults_dir/push.sh" ] && . "$rt_defaults_dir/push.sh"
 
 # Which document must travel by the same commit as this file. Prints a path pattern or stays silent.
 rt_docs_pair_for_default() {
@@ -140,7 +144,7 @@ RT_PLANS_DIR="${RT_PLANS_DIR:-docs/plans}"
 # Whether the key is named in the JSON file at all: `rt_config_names <file> <key>`. A key named nowhere
 # needs no `jq`; the one named is read by it, so a word inside a value costs a parse and changes nothing.
 rt_config_names() {
-    [ -f "$1" ] || return 1
+    [ -f "$1" ] && [ -r "$1" ] || return 1
     case "$(<"$1")" in *"\"$2\""*) return 0 ;; esac
     return 1
 }
@@ -243,12 +247,12 @@ rt_copy_relative() {
 # file: together with it the profile outgrew the length limit, and these two functions are read
 # apart.
 # shellcheck disable=SC1090
-[ -f "${BASH_SOURCE[0]%/*}/shell.sh" ] && . "${BASH_SOURCE[0]%/*}/shell.sh"
+[ -f "$rt_defaults_dir/shell.sh" ] && . "$rt_defaults_dir/shell.sh"
 
 # The form of a task branch — whether a name is fit and the task number in it — lives in a
 # neighbouring file: together with it the profile outgrew the length limit.
 # shellcheck disable=SC1090
-[ -f "${BASH_SOURCE[0]%/*}/branch.sh" ] && . "${BASH_SOURCE[0]%/*}/branch.sh"
+[ -f "$rt_defaults_dir/branch.sh" ] && . "$rt_defaults_dir/branch.sh"
 
 # The address of the production storage: the pattern by which it is recognised on the command line —
 # the tunnel port, the host, the domain. Any write by it is refused outright, and the opt-out does
@@ -414,7 +418,7 @@ rt_conflicting_pulls_default() {
 # and the metrics are judged by — lives in a neighbouring file: together with it the profile outgrew
 # the length limit.
 # shellcheck disable=SC1090
-[ -f "${BASH_SOURCE[0]%/*}/merges.sh" ] && . "${BASH_SOURCE[0]%/*}/merges.sh"
+[ -f "$rt_defaults_dir/merges.sh" ] && . "$rt_defaults_dir/merges.sh"
 
 # What counts as reinvention in this tree. One line per "pattern<tab>replacement". The patterns are
 # narrow on purpose: the guard checks only NEW text, and a wide pattern would refuse an edit that

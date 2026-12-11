@@ -53,7 +53,7 @@ done
 
 # The native binary is built once here and handed to every suite. The harness is sourced in a
 # subshell: it drops every RT_ variable, and the inputs of the run are among them.
-KIT_SUITES_BIN="$(. ./lib.sh >/dev/null && printf '%s' "$RT_KIT_BIN")"
+KIT_SUITES_BIN="$(unset KIT_SUITES_BIN; . ./lib.sh >/dev/null && printf '%s' "$RT_KIT_BIN")"
 # What one run leaves for the next: the answers of the probes and the seconds of every suite.
 kept="${TMPDIR:-/tmp}/rt-kit-suites"
 mkdir -p "$kept"
@@ -98,7 +98,16 @@ touch "$kept/seconds"
 ordered="$(printf '%s\n' $suites | awk -v f="$kept/seconds" '
     BEGIN { while ((getline line < f) > 0) { split(line, p, " "); took[p[2]] = p[1] } }
     { print ($1 in took ? took[$1] : 99999), $1 }' | sort -k1,1nr -s | cut -d' ' -f2)"
-printf '%s\n' $ordered | PATH="$outdir/bin:$outdir/real:$PATH" xargs -P "$jobs" -I{} bash -c 'b=$SECONDS; d="$(mktemp -d "$2/tmp.XXXXXX")"; TMPDIR="$d" bash "$1" > "$2/$1.out" 2>&1; echo $? > "$2/$1.code"; echo "$((SECONDS - b)) $1" > "$2/$1.seconds"; chmod -R u+w "$d" 2>/dev/null; rm -rf "${d:?}"' _ {} "$outdir"
+suites_in() {
+    PATH="$outdir/bin:$outdir/real:$PATH" xargs -P "$1" -I{} bash -c 'b=$SECONDS; d="$(mktemp -d "$2/tmp.XXXXXX")"; TMPDIR="$d" bash "$1" > "$2/$1.out" 2>&1; echo $? > "$2/$1.code"; echo "$((SECONDS - b)) $1" > "$2/$1.seconds"; chmod -R u+w "$d" 2>/dev/null; rm -rf "${d:?}"' _ {} "$outdir"
+}
+# A suite marked `# rt-suite-waits: <reason>` mostly sleeps through the time limits it checks: on
+# 11.12.2026 three such held 290 seconds of the places and took 30 of the processor. They run beside
+# the places, all at once.
+waits="$(grep -l '^# rt-suite-waits: ' $ordered 2>/dev/null)"
+[ -n "$waits" ] && { printf '%s\n' $waits | suites_in 64 & }
+printf '%s\n' $ordered | grep -vxF "$(printf '%s\n' $waits)" | suites_in "$jobs"
+wait
 cat "$outdir"/*.seconds > "$outdir/took" 2>/dev/null
 awk '!seen[$2]++' "$outdir/took" "$kept/seconds" > "$kept/seconds.$$" && mv -f "$kept/seconds.$$" "$kept/seconds"
 

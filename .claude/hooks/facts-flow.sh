@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.51.0 · hooks/facts-flow.sh · 8c320384c763 · правится надстройкой, не здесь
+# rt-kit v0.51.0 · hooks/facts-flow.sh · 05ddba320ec1 · правится надстройкой, не здесь
 # The facts of the course of work for one edit. NOT a guard: it has no `rt-hook:` declaration and is
 # not attached to any agent event. The work-conduct guards source it after `rt_task_flow_context`,
 # and so does a guard whose refusal names an edit of another file: it asks these facts of that edit
@@ -21,8 +21,8 @@
 # Requires: checks/work-steps-lib.mjs
 
 # shellcheck disable=SC1091
-[ -f "$(cd "${BASH_SOURCE[0]%/*}" && pwd)/profile-check.sh" ] \
-    && . "$(cd "${BASH_SOURCE[0]%/*}" && pwd)/profile-check.sh"
+[ -f "$(case ${BASH_SOURCE[0]} in (*/*) cd "${BASH_SOURCE[0]%/*}" ;; esac && pwd)/profile-check.sh" ] \
+    && . "$(case ${BASH_SOURCE[0]} in (*/*) cd "${BASH_SOURCE[0]%/*}" ;; esac && pwd)/profile-check.sh"
 command -v rt_needs >/dev/null 2>&1 || rt_needs() { command -v "$1" >/dev/null 2>&1; }
 
 # Resolving a merge conflict is the merge itself, not an edit of the product. Main is merged into
@@ -60,7 +60,7 @@ rt_frozen_steps() {
     command -v node >/dev/null 2>&1 || return 0
     rtkit="$(git -C "$1" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/rt-kit"
     [ -f "$rtkit/approval/$2/plan.md" ] || return 0
-    here="$(cd "${BASH_SOURCE[0]%/*}" && pwd)"
+    here="$(case ${BASH_SOURCE[0]} in (*/*) cd "${BASH_SOURCE[0]%/*}" ;; esac && pwd)"
     for lib in "$here/../checks/work-steps-lib.mjs" "$1/tools/work-steps-lib.mjs"; do [ -f "$lib" ] && break; done
     [ -f "$lib" ] || return 0
     node --input-type=module -e '
@@ -218,7 +218,7 @@ rt_fact_flow_of() {
         unset RT_HOOK_CMD RT_HOOK_CWD RT_HOOK_FILE RT_HOOK_PARSED RT_HOOK_TOOL
         RT_HOOK_INPUT="$(jq -cn --arg t "$1" --argjson i "$2" --argjson h "$3" '{tool_name:$t, tool_input:$i, cwd:($h.cwd // null), session_id:($h.session_id // null)}' 2>/dev/null)"
         export RT_HOOK_INPUT
-        _rt_here="$(cd "${BASH_SOURCE[0]%/*}" && pwd)"
+        _rt_here="$(case ${BASH_SOURCE[0]} in (*/*) cd "${BASH_SOURCE[0]%/*}" ;; esac && pwd)"
         # shellcheck disable=SC1091
         . "$_rt_here/task-flow-context.sh" 2>/dev/null || exit 0
         rt_task_flow_context </dev/null || exit 0

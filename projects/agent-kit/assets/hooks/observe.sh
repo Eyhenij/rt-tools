@@ -20,7 +20,7 @@
 
 # A value fit for recording. A path is not carried out under any circumstances, the rest is cleaned
 # down to a name and trimmed: a long value in an observation means nothing but a leak.
-. "$(cd "${BASH_SOURCE[0]%/*}" && pwd)/utf8.sh" 2>/dev/null || true
+. "$(case ${BASH_SOURCE[0]} in (*/*) cd "${BASH_SOURCE[0]%/*}" ;; esac && pwd)/utf8.sh" 2>/dev/null || true
 
 rt_observe_clean() {
     case "$1" in

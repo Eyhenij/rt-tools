@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.51.0 · hooks/observe.sh · 438f2bf0ddfa · правится надстройкой, не здесь
+# rt-kit v0.51.0 · hooks/observe.sh · 9b8d2a3bed45 · правится надстройкой, не здесь
 # Recording observations about the rules layer. NOT a guard: it has no `rt-hook:` declaration and it
 # hooks into no agent event. The guards source it — the same way the gate sources the map.
 #
@@ -21,7 +21,7 @@
 
 # A value fit for recording. A path is not carried out under any circumstances, the rest is cleaned
 # down to a name and trimmed: a long value in an observation means nothing but a leak.
-. "$(cd "${BASH_SOURCE[0]%/*}" && pwd)/utf8.sh" 2>/dev/null || true
+. "$(case ${BASH_SOURCE[0]} in (*/*) cd "${BASH_SOURCE[0]%/*}" ;; esac && pwd)/utf8.sh" 2>/dev/null || true
 
 rt_observe_clean() {
     case "$1" in

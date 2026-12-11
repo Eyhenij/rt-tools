@@ -55,6 +55,9 @@ fresh bash "$KIT/tests/run.sh" >/dev/null 2>&1
 report "SC-AK-2713 — прогон трёх наборов собирает бинарник один раз" "$(lines ran)|$(lines cargo)" '3|1'
 report "SC-AK-2714 — git прогона заводит репозиторий с каталогом хуков" "$(lines template)" 3
 report "SC-AK-2713 — каждый набор получил бинарник своего пакета" "$(sort -u "$FIXTURE_LOG/bin")" "$KIT/assets/../rust/target/debug/rt-kit-suites"
+# Бинарник, названный окружением до прогона, мог быть собран до правки: прогон собирает свой.
+fresh KIT_SUITES_BIN="$KIT/assets/../rust/target/debug/rt-kit-suites" bash "$KIT/tests/run.sh" >/dev/null 2>&1
+report "SC-AK-2713 — прогон не верит бинарнику из окружения" "$(lines cargo)" 1
 fresh bash "$KIT/tests/a.test.sh" >/dev/null 2>&1
 report "SC-AK-2713 — набор без прогона собирает бинарник сам" "$(lines cargo)" 1
 package "$TMP/two"
@@ -82,6 +85,14 @@ fresh RT_SUITES_JOBS=1 bash "$KIT/tests/run.sh" >/dev/null 2>&1
 report "SC-AK-2714 — первым идёт набор без записи, за ним самый долгий" "$(logged ran)" 'c b a'
 report "SC-AK-2714 — вывод стоит в прежнем порядке" "$(grep '^набор' "$TMP/out" | paste -s -d ' ' -)" 'набор a набор b набор c'
 report "SC-AK-2714 — секунды записаны по разу на набор" "$(awk '{ print $2 }' "$SECONDS_FILE" | sort | paste -s -d ' ' -)" 'a.test.sh b.test.sh c.test.sh'
+# Ждущий набор идёт рядом с местами: в одном месте c ждёт w, а w по порядку стоит за ним.
+package "$TMP/w"
+WK="$TMP/w/projects/agent-kit/tests"
+printf '#!/usr/bin/env bash\n# rt-suite-waits: образец\ntouch "$FIXTURE_LOG/w-up"\n' >"$WK/w.test.sh"
+printf '#!/usr/bin/env bash\nfor i in 1 2 3 4 5 6 7 8; do [ -e "$FIXTURE_LOG/w-up" ] && break; sleep 0.5; done\n[ -e "$FIXTURE_LOG/w-up" ] && echo saw >>"$FIXTURE_LOG/seen"\n' >"$WK/c.test.sh"
+mkdir -p "$TMP/wtmp"
+fresh RT_SUITES_JOBS=1 TMPDIR="$TMP/wtmp" bash "$WK/run.sh" >"$TMP/wout" 2>&1
+report "SC-AK-2714 — ждущий набор не ждёт места" "$(logged seen)|$(tail -1 "$TMP/wout")" 'saw|ВСЕ НАБОРЫ ЗЕЛЁНЫЕ'
 
 mkdir -p "$TMP/wrapped" "$TMP/real"
 printf '#!/bin/sh\necho "%s/real/git"\n' "$TMP" >"$TMP/wrapped/xcrun"
@@ -108,7 +119,7 @@ sweep() {
 report "SC-AK-2715 — первая сверка запускает пробу" "$(sweep s1 KIT_PROBES_DIR="$TMP/probes" RT_KIT_BIN="$TMP/bin-one")" 'rows 1, mismatch 0'
 kept="$(ls "$TMP/probes/"*.json 2>/dev/null | head -1)"
 report "SC-AK-2715 — ответ лёг в названный каталог" "$([ -s "$kept" ] && echo yes)|$(ls "$TMP/s1" | grep -c rt-decision-probes)" 'yes|0'
-jq 'map_values(.decision = "deny")' "$kept" >"$kept.x" && mv "$kept.x" "$kept"
+jq '.answers |= map_values(.decision = "deny")' "$kept" >"$kept.x" && mv "$kept.x" "$kept"
 report "SC-AK-2715 — набор с другим временным каталогом читает тот же ответ" \
     "$(sweep s2 KIT_PROBES_DIR="$TMP/probes" RT_KIT_BIN="$TMP/bin-one" | grep -c ', mismatch 0$')" 0
 report "SC-AK-2715 — другой бинарник даёт новый отпечаток, проба идёт заново" \
@@ -118,6 +129,19 @@ report "SC-AK-2715 — бинарника нет на диске, сверка �
 cp -R "$ASSETS/hooks" "$TMP/hooks"
 sweep s5 KIT_PROBES_DIR="$TMP/probes-own" RT_DECISION_HOOKS="$TMP/hooks" >/dev/null
 report "SC-AK-2715 — сверка чужих хуков в общий каталог не пишет" "$([ -e "$TMP/probes-own" ] && echo yes || echo no)" no
+# Срок ответов считается от первого ответа: запись нового ключа его не продлевает.
+jq '.born = 0' "$kept" >"$kept.x" && mv "$kept.x" "$kept"
+report "SC-AK-2715 — ответ старше получаса не читается" \
+    "$(sweep s6 KIT_PROBES_DIR="$TMP/probes" RT_KIT_BIN="$TMP/bin-one")" 'rows 1, mismatch 0'
+report "SC-AK-2715 — сверка без названного бинарника ответов не хранит" \
+    "$(sweep s7 KIT_PROBES_DIR="$TMP/probes-nobin" RT_KIT_BIN=)|$([ -e "$TMP/probes-nobin" ] && echo yes || echo no)" 'rows 1, mismatch 0|no'
+# Хук, оборванный кодом не 0 и не 2, даёт «allow» случайно: такой ответ не хранится.
+answers() { jq '.answers | length' "$TMP/$1/rt-decision-probes/"*.json; }
+sweep s9 RT_DECISION_HOOKS="$TMP/hooks" RT_KIT_BIN="$TMP/bin-one" >/dev/null
+hook="$(jq -r '.rows[0].hook' "$TMP/one.json")"
+printf '#!/bin/sh\nexit 1\n' >"$TMP/hooks/$hook"
+sweep s8 RT_DECISION_HOOKS="$TMP/hooks" RT_KIT_BIN="$TMP/bin-one" >/dev/null
+report "SC-AK-2715 — ответ оборванной пробы не хранится" "$(($(answers s9) - $(answers s8)))" 1
 
 # --- SC-AK-2717 — вложенный набор не идёт второй раз --------------------------------------------------
 part() { printf '#!/usr/bin/env bash\n# rt-suite-part-of: a.test.sh\necho part >>"$FIXTURE_LOG/ran"\n'; }
@@ -175,6 +199,15 @@ printf '{"layout":{}}' >"$TMP/tree/.claude/rt-kit.json"
 report "SC-AK-2716 — ключа нет: умолчание без jq" "$(starts "$PROFILE; rt_flow_field base main; rt_tree_host")" 'maingithub|'
 printf '{"flow":{"base":"trunk"},"variants":{"host":"azure"}}' >"$TMP/tree/.claude/rt-kit.json"
 report "SC-AK-2716 — ключ есть: значение читает jq" "$(starts "$PROFILE; rt_flow_field base main; rt_tree_host")" 'trunkazure|jq jq'
+chmod 000 "$TMP/tree/.claude/rt-kit.json"
+report "SC-AK-2716 — нечитаемая настройка: умолчание без шума" \
+    "$(cd "$TMP/tree" && CLAUDE_PROJECT_DIR="$TMP/tree" bash -c "$PROFILE; rt_flow_field base main" 2>&1)" 'main'
+chmod 644 "$TMP/tree/.claude/rt-kit.json"
+# Файл, подключённый голым именем из своего каталога, находит соседей, как прежде с dirname.
+report "SC-AK-2716 — профиль голым именем подключает соседей" \
+    "$(cd "$ASSETS/defaults" && bash -c '. project.sh; type -t rt_push_checks')" 'function'
+report "SC-AK-2716 — наблюдения голым именем подключают соседей" \
+    "$(cd "$ASSETS/hooks" && bash -c '. observe.sh; type -t rt_use_utf8_locale')" 'function'
 
 suite_result "время прогона наборов"
 [ "$FAILED" -eq 0 ]

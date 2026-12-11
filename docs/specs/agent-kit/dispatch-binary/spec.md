@@ -198,6 +198,8 @@ lines of `pnpm run check:kit-speed`.
 - **The suite that went longest last time starts first.** The seconds of every suite are kept under
   `rt-kit-suites` of the temporary directory, and the output keeps the former order. Where `git` is the
   wrapper of macOS, the suites get the program it would start.
+- **A suite that mostly sleeps through the time limits it checks takes no place of the run.** It is
+  marked by the line `# rt-suite-waits: <reason>` and starts at once, beside the places.
 - **A suite that runs inside another is not run again beside it.** It names its elder by the line
   `# rt-suite-part-of: <suite>`; where the elder is not picked, the part runs by itself.
 - **The shared files of the hooks start no program for what the shell does itself.** The value of an

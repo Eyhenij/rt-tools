@@ -33,7 +33,8 @@ Covered: `projects/agent-kit/tests/decision-table.test.sh`.
 
 Given an answer kept in the directory `KIT_PROBES_DIR` names
 When a suite with a temporary directory of its own runs the same sweep
-Then it reads that answer; with another binary the probe runs anew
+Then it reads that answer; another binary, no binary named, an answer past half an hour or a hook cut
+short by a code other than 0 and 2 make the probe run anew
 
 Covered: `projects/agent-kit/tests/suites-run-time.test.sh`.
 

@@ -46,6 +46,7 @@ statement: a removed statement is removed together with its line.
 - **The suites of the package run against a real binary.** — `projects/agent-kit/tests/lib.sh:RT_KIT_BIN` — built by cargo once per run; the pipeline gets Rust in `.github/workflows/ci.yml:98`, the step «Rust for the binary of the kit»
 - **A full run of the suites hands them the binary built once.** — `projects/agent-kit/tests/run.sh:KIT_SUITES_BIN` — taken by `projects/agent-kit/tests/lib.sh`; scenario SC-AK-2713
 - **The suite that went longest last time starts first.** — `projects/agent-kit/tests/run.sh:ordered` — scenario SC-AK-2714
+- **A suite that mostly sleeps through the time limits it checks takes no place of the run.** — `projects/agent-kit/tests/run.sh:waits` — scenario SC-AK-2714
 - **A suite that runs inside another is not run again beside it.** — `projects/agent-kit/tests/run.sh:elder` — scenario SC-AK-2717
 - **The shared files of the hooks start no program for what the shell does itself.** — `projects/agent-kit/assets/defaults/project.sh:rt_config_names`, `projects/agent-kit/assets/hooks/observe.sh:rt_observe_clean` — scenario SC-AK-2716
 - **The shell body of the dispatcher and `answers.sh` leave the package.** — `projects/agent-kit/src/lib/retired.ts:RETIRED` — `answers.sh` named as retired; scenario SC-AK-2445

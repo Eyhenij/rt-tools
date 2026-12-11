@@ -34,7 +34,7 @@ rt_guard_note() {
     rt_gn_name="${RT_GUARD_NAME:-}"
     [ -n "$rt_gn_name" ] || return 0
 
-    rt_gn_dir="$(cd "${BASH_SOURCE[0]%/*}" && pwd)"
+    rt_gn_dir="$(case ${BASH_SOURCE[0]} in (*/*) cd "${BASH_SOURCE[0]%/*}" ;; esac && pwd)"
     # shellcheck disable=SC1090
     [ -f "$rt_gn_dir/observe.sh" ] && . "$rt_gn_dir/observe.sh" 2>/dev/null
     command -v rt_note >/dev/null 2>&1 || return 0

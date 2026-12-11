@@ -318,7 +318,8 @@ Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 Given a package with three suites and a cargo that counts its calls
 When the run starts the three
 Then cargo was called once, and every suite names the binary of its own package; a suite called by
-itself, a copy of the package in another directory and a path with no file call cargo themselves
+itself, a copy of the package in another directory and a path with no file call cargo themselves; a
+run started with a binary named by its environment builds its own
 
 Covered: `projects/agent-kit/tests/suites-run-time.test.sh`.
 
@@ -327,7 +328,8 @@ Covered: `projects/agent-kit/tests/suites-run-time.test.sh`.
 Given the kept seconds of two suites of three, and a `git` that is the wrapper of the system
 When the run goes one suite at a time
 Then the suite with no seconds goes first, the longest next, the output stands in the former order,
-and the suites see the program the wrapper would start
+and the suites see the program the wrapper would start; a suite marked as waiting starts at once,
+while the one place is taken
 
 Covered: `projects/agent-kit/tests/suites-run-time.test.sh`.
 
@@ -336,7 +338,9 @@ Covered: `projects/agent-kit/tests/suites-run-time.test.sh`.
 Given stand-in programs that write their names
 When an observation value is cleaned and a field of the tree config is asked where the config does
 not name it
-Then the answers are the former ones, and no stand-in was started
+Then the answers are the former ones, and no stand-in was started; a shared file sourced by a bare
+name from its own folder still loads its neighbours, and an unreadable config gives the default
+without a word on stderr
 
 Covered: `projects/agent-kit/tests/suites-run-time.test.sh`.
 
