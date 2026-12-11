@@ -23,8 +23,8 @@ Rewritten by every session, not appended to.
 - [x] 1.1 Draw at the width 375 a page strip and a table scrolled down and sideways with its header stuck under the strip, its column lines standing and the pinned column's edge shadow running through the header in the Figma file of the second kit, measure it and record the owner's approval with the frame link in the approvals of the task
 - [x] 2.1 Give the epic's scenarios SC-UKV-2249…SC-UKV-2254 free numbers in the five spec files of the kit that still carry the doubled ones
 - [x] 2.2 Run the scenario check over the whole tree
-- [>] 2.3 Reword point G, the retold list of remarks (a retelling by the session, not the owner's quote), the plan's opening and the task row of RT-4102 in the epic plan from the money list to the table header with a pinned column
-- [ ] 3.1 Write the specs SC-UKV-2265 and SC-UKV-2266 of the range and the shift: no shift before the table reaches the edge, a shift equal to the scroll inside the range, a stop at the last row, a table shorter than the window, the 1 px tuck
+- [x] 2.3 Reword point G, the retold list of remarks (a retelling by the session, not the owner's quote), the plan's opening and the task row of RT-4102 in the epic plan from the money list to the table header with a pinned column
+- [>] 3.1 Write the specs SC-UKV-2265 and SC-UKV-2266 of the range and the shift: no shift before the table reaches the edge, a shift equal to the scroll inside the range, a stop at the last row, a table shorter than the window, the 1 px tuck
 - [ ] 3.2 Write `stickyHeaderRange`, `stickyHeaderShift` and `stuckBottom` in the logic file of the table
 - [ ] 4.1 Write the spec SC-UKV-2267 of the directive: the host class and the range properties with the attribute, the idle range in the cards view, a recompute on a resize of the document
 - [ ] 4.2 Write `RtTableStickyHeaderDirective` and export it from the barrel of the table
