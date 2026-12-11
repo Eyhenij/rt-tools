@@ -31,6 +31,26 @@
 - **Файл добавлен:** `tools/kit-weight-threshold.json` — обновлён порог веса кита (+51 байт правила `rt-icon-button[hidden]`)
 - **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/component/test-operator-desk.component.spec.ts` — дымовой тест обёртки историй для `check:ngdoctor`
 - **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/workspace-details/stories/component/test-workspace-details-person.component.spec.ts` — дымовой тест обёртки историй для `check:ngdoctor`
+- **Отступление от «Что считается готовым»:** прежние истории чата изменились в 10 эталонах (`chat-fill`, `chat-scheduled`, `chat-widget` на 375 и 480): скрепку вложений при выключенных вложениях убирает SC-UKV-2257, это задуманный итог правки кнопки-значка, а не регресс
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-chat-chat-widget--phone-confirm-email.png` — эталон переснят: скрепка вложений скрыта по SC-UKV-2257
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-chat-chat-widget--phone-conversation.png` — эталон переснят: скрепка вложений скрыта по SC-UKV-2257
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-chat-chat-widget--phone-signed-in.png` — эталон переснят: скрепка вложений скрыта по SC-UKV-2257
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-chat-fill--long-375.png` — эталон переснят: скрепка вложений скрыта по SC-UKV-2257
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-chat-fill--long-480.png` — эталон переснят: скрепка вложений скрыта по SC-UKV-2257
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-chat-fill--short-375.png` — эталон переснят: скрепка вложений скрыта по SC-UKV-2257
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-chat-scheduled--bar-375.png` — эталон переснят: скрепка вложений скрыта по SC-UKV-2257
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-chat-scheduled--feed-375.png` — эталон переснят: скрепка вложений скрыта по SC-UKV-2257
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-chat-scheduled--long-label-375.png` — эталон переснят: скрепка вложений скрыта по SC-UKV-2257
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-chat-scheduled--unbroken-label-375.png` — эталон переснят: скрепка вложений скрыта по SC-UKV-2257
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-chat-operator-desk--desktop.png` — эталон новой истории рабочего стола (шаг 2.1)
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-chat-operator-desk--phone-details.png` — эталон новой истории рабочего стола (шаг 2.1)
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-chat-operator-desk--phone-talk.png` — эталон новой истории рабочего стола (шаг 2.1)
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-chat-operator-desk--tablet-details.png` — эталон новой истории рабочего стола (шаг 2.1)
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-chat-operator-desk--tablet-talk.png` — эталон новой истории рабочего стола (шаг 2.1)
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-workspace-person--email-confirmed.png` — эталон новой истории карточки человека (шаг 2.2)
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-workspace-person--email-not-confirmed.png` — эталон новой истории карточки человека (шаг 2.2)
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-workspace-person--same-person.png` — эталон новой истории карточки человека (шаг 2.2)
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-workspace-person--visitor.png` — эталон новой истории карточки человека (шаг 2.2)
 
 ## Sessions
 
@@ -42,3 +62,4 @@
 - Список тредов в Operator Desk переключён на новый вид мессенджера (`messenger`, вкладки, значки каналов); владелец одобрил витрину («Одобряю витрину RT-4140»), записано в `approvals.md`.
 - 1-й круг ревью (полный путь: `qa-engineer`, `goal-critic`, `product-strategist`): серьёзных находок 0; единственное замечание `qa-engineer` (medium — файлы обёртки `test-workspace-details-person.component.{ts,html}` вне таблицы «След задачи») списано, т.к. оба файла оформлены строками `Файл добавлен` и `Превышение следа` в этом файле, `node tools/plan-drift.mjs` — код 0. Второй круг не требуется (`review-path --round-two --serious 0`).
 - Повторное чтение диффа `qa-engineer` после коммитов с дымовыми тестами и снятием архива: `PLAN-DIFF … match`, две находки low. Порог `singleColumnBreakpoint` выше 1080 даёт вид середины шире 1080 — списано: `workspace/CONTEXT.md` уже запрещает порог выше 1080. При `narrowView` вызов `openAside()` ничего не показывает — исправлено в `workspace/CONTEXT.md` и `workspace/Overview.mdx`: кнопка сведений в этом виде меняет `narrowView`. Чтение исправления дало ещё одну находку low: список «Края» в `workspace/CONTEXT.md` не знал вида `narrowView` — исправлено там же.
+- Набор перед пушем: красный шаг `test:affected` (снимки витрины). Десять эталонов на 375 и 480 (`chat-fill`, `chat-scheduled`, `chat-widget`) держали скрепку вложений при выключенных вложениях — это неисправность `hidden`, которую чинит SC-UKV-2257; пересняты. У пяти историй Operator Desk эталонов не было — сняты. Истории карточки человека не давали кадра без корня показа — добавлен `snapshot.fullPage`, как у `workspace-details-states`, четыре эталона сняты. Кадры просмотрены; второй подъём витрины в режиме сверки — 58 из 58.

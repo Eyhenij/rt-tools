@@ -10,7 +10,7 @@ import { TestWorkspaceDetailsPersonComponent } from './component/test-workspace-
 export default {
     title: 'Organisms/Workspace/Person',
     component: TestWorkspaceDetailsPersonComponent,
-    parameters: { controls: { disable: true } },
+    parameters: { controls: { disable: true }, snapshot: { fullPage: true } },
 } as Meta<TestWorkspaceDetailsPersonComponent>;
 
 type TStory = StoryObj<TestWorkspaceDetailsPersonComponent>;
