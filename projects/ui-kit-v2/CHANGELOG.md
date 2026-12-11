@@ -1,3 +1,14 @@
+# [0.61.0](https://github.com/Eyhenij/rt-tools/compare/rt-ui-kit-v2%400.60.0...rt-ui-kit-v2%400.61.0) (2026-12-11)
+
+- **RT-2880** флажок, переключатель, счётчик и радиокнопка показывают ошибку поля по входу choiceState ([#3833](https://github.com/Eyhenij/rt-tools/pull/3833))
+- **RT-2882** Тесты полей выбора и бокового меню ищут элементы по qa-dataid и роли ([#3841](https://github.com/Eyhenij/rt-tools/pull/3841))
+- **RT-2883** Общие типы кита не лежат в компонентах ([#3838](https://github.com/Eyhenij/rt-tools/pull/3838))
+- **RT-3084** У каждого места значка кита один вход от glyph ([#4033](https://github.com/Eyhenij/rt-tools/pull/4033))
+- **RT-3872** Значки в данных и в настройках кита задаются строкой ([#4060](https://github.com/Eyhenij/rt-tools/pull/4060))
+- **RT-3933** Виджет чата, чат, список разговоров, рабочий стол и шапка телефона по макету ([#4146](https://github.com/Eyhenij/rt-tools/pull/4146))
+- **RT-4034** Главная влита в эпик RT-2863 ([#4048](https://github.com/Eyhenij/rt-tools/pull/4048))
+- **RT-4138** Виджет чата для вошедшего: вход из окна, плашка почты, своя кнопка и значок ([#4157](https://github.com/Eyhenij/rt-tools/pull/4157))
+
 ## [Unreleased]
 
 ### Features
