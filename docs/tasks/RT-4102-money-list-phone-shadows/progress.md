@@ -4,7 +4,7 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `эпик-заведён`
+- **State:** `задача-взята`
 - **Stage:** 0 of 5 — the plan is written and committed, fingerprint `f5fe3a6f7400`, not approved yet
 - **Done:** the source of the remark found (remark 20 of the reviewer's thread, the table «По каналам»);
   the cause measured in Safari on the iPhone simulator: the application takes the kit's
@@ -101,7 +101,7 @@ Put together by a hook before the compaction of the context (auto).
 
 ### Where we stand at the minute of the compaction
 
-- **State:** `эпик-заведён`
+- **State:** `задача-взята`
 - **Stage:** 0 of 0 — the plan is not written yet
 - **Next step:** write the plan (full path): a sticky header input of `rt-table` with the top edge
 - **PR:** not open yet
