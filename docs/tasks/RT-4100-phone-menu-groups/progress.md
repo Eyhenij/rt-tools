@@ -21,8 +21,8 @@ Rewritten by every session, not appended to.
 - [x] 2.3 Write the specs SC-UKV-2257: a group title of the panel of the rail draws the group icon and the label, a group without an icon draws the label alone
 - [x] 2.4 Let the panel of the rail draw the group icon in the title with the look of the frame
 - [x] 3.1 Write SC-UKV-2255…SC-UKV-2257 and the rules into the spec of the vertical header, bind them in its implementation table and say in `CONTEXT.md` of the header that the phone menu opens on the current section with focus on «Назад» and the group titles of the vertical menu carry the icon
-- [>] 3.2 Give «Брони» of the story data a second group with new exact routes, every group of «Брони» and «Финансы» an icon, let `PhoneMenu` and `PhoneMenuDisabled` reach the sections through «Назад» and `PhoneMenuNested` show the section the current page opens, with no play pressing the row «Брони»
-- [ ] 3.3 Measure `PhoneMenuNested` at the width 375 and `PanelOpen` against the frames, retake the ten snapshots of the phone menu and the panel, show the stories to the owner and record the match and the showcase approval
+- [x] 3.2 Give «Брони» of the story data a second group with new exact routes, every group of «Брони» and «Финансы» an icon, let `PhoneMenu` and `PhoneMenuDisabled` reach the sections through «Назад» and `PhoneMenuNested` show the section the current page opens, with no play pressing the row «Брони»
+- [>] 3.3 Measure `PhoneMenuNested` at the width 375 and `PanelOpen` against the frames, retake the ten snapshots of the phone menu and the panel, show the stories to the owner and record the match and the showcase approval
 - [ ] 3.4 Record the burger of `PhoneMenuNested` in Safari on the iPhone simulator and write a line «кадры меню: …» naming the opened section «Брони», the file of the recording and its times into the progress
 
 ## Decisions along the way
