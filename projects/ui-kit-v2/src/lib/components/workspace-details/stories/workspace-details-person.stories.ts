@@ -1,7 +1,7 @@
 import { Meta, StoryObj } from '@storybook/angular';
 
 import { IRtWorkspaceDetails } from '../rt-workspace-details.model';
-import { TestRtWorkspaceDetailsPersonComponent } from './component/test-workspace-details-person.component';
+import { TestWorkspaceDetailsPersonComponent } from './component/test-workspace-details-person.component';
 
 /**
  * Карточка человека в сведениях рабочего стола по макету: знак, имя и контакт, под ними строки.
@@ -9,11 +9,11 @@ import { TestRtWorkspaceDetailsPersonComponent } from './component/test-workspac
  */
 export default {
     title: 'Organisms/Workspace/Person',
-    component: TestRtWorkspaceDetailsPersonComponent,
+    component: TestWorkspaceDetailsPersonComponent,
     parameters: { controls: { disable: true } },
-} as Meta<TestRtWorkspaceDetailsPersonComponent>;
+} as Meta<TestWorkspaceDetailsPersonComponent>;
 
-type TStory = StoryObj<TestRtWorkspaceDetailsPersonComponent>;
+type TStory = StoryObj<TestWorkspaceDetailsPersonComponent>;
 
 const CONFIRMED: IRtWorkspaceDetails.Row = { label: 'Почта', value: 'Подтверждена', tag: 'success' };
 const NOT_CONFIRMED: IRtWorkspaceDetails.Row = { label: 'Почта', value: 'Не подтверждена', tag: 'warning' };

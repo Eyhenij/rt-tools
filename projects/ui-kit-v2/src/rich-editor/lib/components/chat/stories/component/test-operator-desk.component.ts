@@ -79,7 +79,7 @@ function today(hours: number, minutes: number): string {
         RtWorkspaceListDirective,
     ],
 })
-export class TestRtOperatorDeskComponent {
+export class TestOperatorDeskComponent {
     protected readonly frame: Signal<string> = computed((): string => `box-sizing: border-box; ${FRAMES[this.device()]}`);
 
     protected readonly phone: Signal<boolean> = computed((): boolean => this.device() === ETestOperatorDeskDevice.Phone);

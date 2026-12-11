@@ -1,6 +1,6 @@
 import { Meta, StoryObj } from '@storybook/angular';
 
-import { ETestOperatorDeskDevice, TestRtOperatorDeskComponent } from './component/test-operator-desk.component';
+import { ETestOperatorDeskDevice, TestOperatorDeskComponent } from './component/test-operator-desk.component';
 
 /**
  * Рабочий стол оператора по набору «Workspace» макета: список разговоров, разговор и карточка
@@ -11,11 +11,11 @@ import { ETestOperatorDeskDevice, TestRtOperatorDeskComponent } from './componen
  */
 export default {
     title: 'Organisms/Chat/Operator Desk',
-    component: TestRtOperatorDeskComponent,
+    component: TestOperatorDeskComponent,
     parameters: { controls: { disable: true }, layout: 'fullscreen' },
-} as Meta<TestRtOperatorDeskComponent>;
+} as Meta<TestOperatorDeskComponent>;
 
-type TStory = StoryObj<TestRtOperatorDeskComponent>;
+type TStory = StoryObj<TestOperatorDeskComponent>;
 
 /** Планшет и телефон: окно витрины и окно снимка одной ширины. */
 const TABLET: TStory = {

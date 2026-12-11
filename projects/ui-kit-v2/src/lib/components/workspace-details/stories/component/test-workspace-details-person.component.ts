@@ -16,7 +16,7 @@ import { IRtWorkspaceDetails } from '../../rt-workspace-details.model';
         RtWorkspaceDetailsComponent,
     ],
 })
-export class TestRtWorkspaceDetailsPersonComponent {
+export class TestWorkspaceDetailsPersonComponent {
     protected readonly profile: Signal<IRtWorkspaceDetails.Profile> = computed((): IRtWorkspaceDetails.Profile => ({
         sign: { glyph: 'globe', label: 'Сайт' },
         name: this.name(),

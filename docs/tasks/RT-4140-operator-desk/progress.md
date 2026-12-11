@@ -28,6 +28,9 @@
 - **Превышение следа `projects/ui-kit-v2/src/lib/components/workspace-details/stories/component/test-workspace-details-person.component.ts`:** обёртка историй карточки человека добавлена по правилу `rt-tools-storybook`, в пакет не уходит
 - **Превышение бюджета `new code files`:** 5 вместо 1 — четыре файла витрины (две истории и две обёртки) учтены счётчиком кода наравне с `rt-workspace-threshold.logic.ts`, в пакет уходит один новый файл кода
 - **Отказ от повторной правки `docs/specs/ui-kit-v2/workspace-breakpoint/spec.md`, `docs/specs/ui-kit-v2/chat-undelivered/spec.md`, `docs/specs/ui-kit-v2/icon-button-host/spec.md`:** все три файла спеки уже обновлены в коммите плана `c655e15e3`, повторная правка не требуется
+- **Файл добавлен:** `tools/kit-weight-threshold.json` — обновлён порог веса кита (+51 байт правила `rt-icon-button[hidden]`)
+- **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/component/test-operator-desk.component.spec.ts` — дымовой тест обёртки историй для `check:ngdoctor`
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/workspace-details/stories/component/test-workspace-details-person.component.spec.ts` — дымовой тест обёртки историй для `check:ngdoctor`
 
 ## Sessions
 
