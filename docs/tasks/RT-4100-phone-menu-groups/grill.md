@@ -41,6 +41,25 @@ keeps the opened section only in a field that starts empty —
 
 ## Questions and answers
 
+**Как выделить заголовки групп телефонного меню?** Recommended: as in the mobile menu of the
+horizontal header — the group icon on the left, the label in the group colour, the row as high as an
+item.
+«Как в мобильном меню (Рекомендуется)»
+
+**Как должно открываться меню, когда человек стоит в разделе с подменю?** First asked as «само на
+текущем разделе / только по входу»; the owner answered «Поясни». Asked again with the example
+«Склад → Остатки».
+«Подменю «Склад» (Рекомендуется)» — the menu opens on the items of the current section, the current
+item marked, «Назад» on top; the kit does it itself, the application sets nothing.
+
 ## Decisions
 
+- **The group title takes the look of the mobile menu of the horizontal header** — one look of the kit
+  for one thing; the owner chose it. Rejected: a line between groups — no other place of the kit has it.
+- **The menu opens on the section whose panel holds the active item, with no new input** — the owner's
+  choice; `activeIds` already names the section. Rejected: an input switched off by default — the
+  application would have to know to switch it on.
+
 ## What is left unclear
+
+- Nothing blocks the work: the look goes to a Figma frame for the owner's approval before the code.
