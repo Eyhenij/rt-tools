@@ -47,6 +47,12 @@ Rewritten by every session, not appended to.
 
 ## Decisions along the way
 
+- **Цена:** два круга ревью и два запуска набора перед отправкой; после одобрения витрины ещё три
+  варианта вида «Сохранить и закрыть» и «Остаться» (заливка в кадре, серая «Остаться» в кадре, коде и
+  эталоне) — все сняты владельцем, вид вернулся к одобренному.
+- **Отменено:** залитая кнопка «Сохранить и закрыть» — «нет так не оч верни как было»; серая
+  «Остаться» — «юзер может подумать что задизеблена кнопка». Одобренные макет и витрина остались в силе.
+
 - **The minor findings of the plan reading are kept in the work, not in the plan** — the styles test
   counts every `font-weight` of the compiled confirm stylesheet and expects two, the title and the row
   (qa); the end-to-end test also asserts `toHaveCSS('font-weight', '400')` (qa); the end-to-end suite
