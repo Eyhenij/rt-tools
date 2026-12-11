@@ -59,6 +59,8 @@ The person sees no label: only the header staying in place and its lines.
 
 - **Where the browser has scroll-driven animation, the header moves in the scroll frame.** The
   directive sets the range of the page scroll and the shift at its ends; the browser moves the header.
+  Blink moves it by `transform` off the main thread. In WebKit the directive marks the table with
+  `rt-table--sticky-header-top`, and the rows move by `top`, computed with the page.
 - **Elsewhere the shift comes from a scroll handler.**
 - **The range is set again when the window is resized and when the table, the top element, the page
   body or the document changes height.** Rows come from the server, and content above the table can

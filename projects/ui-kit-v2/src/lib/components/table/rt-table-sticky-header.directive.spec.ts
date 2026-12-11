@@ -116,16 +116,30 @@ describe('RtTableStickyHeaderDirective', (): void => {
         expect(setup(true).table.classList.contains('rt-table--sticky-header-top')).toBe(false);
     });
 
-    it('SC-UKV-2267 — уже сдвинутая шапка меряется без своего сдвига: участок тот же', (): void => {
+    it.each([
+        ['в WebKit сдвиг в `top`', { top: '150px', transform: 'none' }],
+        ['в другом движке сдвиг в `transform`', { top: '0px', transform: 'matrix(1, 0, 0, 1, 0, 150)' }],
+    ])('SC-UKV-2267 — уже сдвинутая шапка меряется без своего сдвига: %s', (_: string, moved: object): void => {
+        // jsdom матриц не разбирает: заглушка берёт сдвиг по вертикали из записи `matrix(...)`
+        Object.defineProperty(window, 'DOMMatrixReadOnly', {
+            configurable: true,
+            value: class {
+                public readonly m42: number;
+                constructor(text: string) {
+                    this.m42 = Number(text.slice(text.lastIndexOf(',') + 1, -1));
+                }
+            },
+        });
         const layout: ILayout = setup(true);
         const style: CSSStyleDeclaration = window.getComputedStyle(layout.header);
         jest.spyOn(window, 'getComputedStyle').mockImplementation((node: Element): CSSStyleDeclaration =>
-            node === layout.header ? { ...style, top: '150px', transform: 'none' } : style
+            node === layout.header ? { ...style, ...moved } : style
         );
         jest.spyOn(layout.header, 'getBoundingClientRect').mockReturnValue(rect(750, 800));
         place(layout);
 
         expect(layout.table.style.getPropertyValue('--rt-table-head-from')).toBe('500px');
+        Reflect.deleteProperty(window, 'DOMMatrixReadOnly');
     });
 
     it('SC-UKV-2267 — без края шапка встаёт под верх окна', (): void => {
