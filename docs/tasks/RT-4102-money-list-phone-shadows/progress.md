@@ -5,15 +5,19 @@
 Rewritten by every session, not appended to.
 
 - **State:** `эпик-заведён`
-- **Stage:** 0 of 0 — the plan is not written yet
+- **Stage:** 0 of 5 — the plan is written and committed, fingerprint `f5fe3a6f7400`, not approved yet
 - **Done:** the source of the remark found (remark 20 of the reviewer's thread, the table «По каналам»);
   the cause measured in Safari on the iPhone simulator: the application takes the kit's
   `.cdk-header-cell:after` for its sticky header line, and the kit's pinned shadow in the header is
   gone; the owner chose the best fix — the kit gets a sticky header of its own; the card is retitled.
-- **Next step:** write the plan (full path): a sticky header input of `rt-table` with the top edge
-  it stays under, the header bottom line drawn without `::after`, the pinned shadow kept in the
-  header; the port of the application's scroll-driven shift; the scenario renumbering repair of the
-  merge (SC-UKV-2249…2254 → 2259…2264 in five spec files of the kit, the docs already edited).
+  The plan, the grill and the agreement passed four readings of the three roles; the last verdicts are
+  all ok on plan `f5fe3a6f…` and grill `6c23177a…`.
+- **Next step:** the roles read the plan once more, in a new session: in this session the roles
+  `af70b4da6f55b1228`, `ac2e2caec61b45e4f` and `a32b8157384502df7` lost the hand-back tool, so
+  plan-red does not count their answers, and `role-once-guard` refuses fresh ones on this branch. The
+  owner allowed a fresh launch on 11 December («запускай заново»). In the new session: launch the three
+  roles by the prompts plan-red prints, then plan-red, the plan file to the owner, plan-window, plan-red.
+  The renumbering of the docs of stage 2.1 is committed; the five spec files of the kit wait for stage 2.
 - **PR:** not open yet
 
 ## Decisions along the way
@@ -85,3 +89,51 @@ Rewritten by every session, not appended to.
 - The card's «money list» was a wrong retelling; the reviewer's screenshot shows the table header.
 - Safari snapshot of the story: the header shadow pixels equal the first row's; with the
   application's rule added the header loses the shadow and the line, as on the reviewer's screen.
+
+## Handover of the session
+
+Put together by a hook before the compaction of the context (auto).
+
+**Working tree:** /Users/sviatoslavkhutornoy/WebstormProjects/rt-tools
+**Branch:** RT-4102-money-list-phone-shadows
+
+### Where we stand at the minute of the compaction
+
+- **State:** `эпик-заведён`
+- **Stage:** 0 of 0 — the plan is not written yet
+- **Next step:** write the plan (full path): a sticky header input of `rt-table` with the top edge
+- **PR:** not open yet
+
+The progress in full — `docs/tasks/RT-4102-money-list-phone-shadows/progress.md`; the plan lies next to it.
+
+### Uncommitted
+
+```
+ M docs/plans/review-findings-to-checks.md
+ M docs/specs/ui-kit-v2/date-panel/implementation.md
+ M docs/specs/ui-kit-v2/date-panel/scenarios.md
+ M docs/specs/ui-kit-v2/popover-sheet-lazy/scenarios.md
+ M docs/specs/ui-kit-v2/popover-sheet/scenarios.md
+ M docs/specs/ui-kit-v2/snapshots/scenarios.md
+ M tools/tests/affected-stories.test.sh
+ M tools/tests/suite-env.test.sh
+```
+
+### Commits over the main branch
+
+```
+9b1661e6d docs(rt:ui-kit-v2): план и договорённость RT-4102 после чтения ролями (RT-4102)
+b1a2a2c90 docs(rt:ui-kit-v2): ход RT-4102 — файлы ветки эпика вне плана (RT-4102)
+732c92662 docs(rt:ui-kit-v2): план RT-4102 — липкая шапка таблицы кита (RT-4102)
+31f8be1e6 docs(rt:ui-kit-v2): договорённость о липкой шапке таблицы кита (RT-4102)
+2ae6294ca docs(rt:ui-kit-v2): файлы, пришедшие слиянием главной в ветку эпика, вне плана (RT-4102)
+864d5e349 docs(rt:ui-kit-v2): разбор RT-4102 — причина в шапке таблицы, решение: липкая шапка в ките (RT-4102)
+b686e9937 Merge remote-tracking branch 'origin/main' into RT-4089-phone-review-fixes
+da35e6634 [RT-4099] Выбор даты на телефоне: касание поля открывает шторку, календарь во всю ширину, «Сегодня» outlined (#4166)
+d925346fb docs(rt:ui-kit-v2): папка RT-4099 разобрана в запись архива (RT-4099)
+028809d64 docs(rt:ui-kit-v2): проверки шагов и история спецификаций по новым номерам сценариев (RT-4099)
+… and 103 more
+```
+
+Written by a hook before the compaction of the context. Everything standing here is checked
+against the tree: a handover retells what was written and describes the minute it was put together.
