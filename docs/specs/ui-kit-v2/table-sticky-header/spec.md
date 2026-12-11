@@ -120,8 +120,10 @@ Several tables on one page each watch the page scroll and move their own header.
 
 ### Performance
 
-With scroll-driven animation no handler runs per frame. Without it one handler reads three bounds per
-scroll event and writes one property only when its value changes by a tenth of a pixel.
+With scroll-driven animation the browser moves the header, and one check per scroll frame per table
+reads the header and table bounds and the top element's size, writing a range property only when its
+value changes. Without it one handler reads three bounds per scroll event and writes one property only
+when its value changes by a tenth of a pixel.
 
 ## Decisions
 

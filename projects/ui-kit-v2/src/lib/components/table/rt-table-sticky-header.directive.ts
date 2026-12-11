@@ -69,6 +69,9 @@ export class RtTableStickyHeaderDirective {
     /** Значения свойств, поставленные последними */
     readonly #applied: Map<string, number> = new Map<string, number>();
 
+    /** Первая отрисовка в браузере прошла: раскладку можно читать, на сервере её нет */
+    #rendered: boolean = false;
+
     /** Элемент, под которым стоит шапка; без него — верх окна */
     public readonly rtTableStickyHeaderUnder: InputSignal<HTMLElement | null> = input<HTMLElement | null>(null);
 
@@ -99,13 +102,20 @@ export class RtTableStickyHeaderDirective {
                 this.#window.cancelAnimationFrame(frame);
                 observer?.disconnect();
             });
+            this.#rendered = true;
             place();
         });
         effect((onCleanup: (cleanup: () => void) => void): void => {
             const under: HTMLElement | null = this.rtTableStickyHeaderUnder();
-            if (under === null || !('ResizeObserver' in this.#window)) {
-                // Верхний край сняли: шапка встаёт под верх окна
-                this.place();
+            if (under === null) {
+                // Верхний край сняли: шапка встаёт под верх окна. До первой отрисовки в браузере
+                // и на сервере раскладки нет — участок поставит afterNextRender
+                if (this.#rendered) {
+                    this.place();
+                }
+                return;
+            }
+            if (!('ResizeObserver' in this.#window)) {
                 return;
             }
             // Верхний край меняет высоту на сжатии, и не всякая такая смена приходит отрисовкой
