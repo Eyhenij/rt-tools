@@ -30,6 +30,17 @@ Rewritten by every session, not appended to.
   the second run 18 of 18.
 - кадры шторки: «Остаться» той же обычной жирности, что и «Сохранить и закрыть» — Safari на симуляторе iPhone 18 Pro, история `UnsavedQuestion`, запись `/private/tmp/claude-501/s/057979797499/scratchpad/phone-sheet-4101.mov`, 5,5 с: на 0–3 с грузится страница, с 4 по 5,5 с шторка открыта.
 
+## Review rounds
+
+- **Round one** (qa, strategist, critic): blockers 0, serious 0. Fixed: SC-UKV-2258 checks the
+  title's semibold and the row's size, and the two absence checks of the corner rules are paired
+  with a positive one (qa 1, strategist 4). Written off: the end-to-end assertion is unrun until the
+  push set — it runs there; the fixed «400» in it catches the semibold «Отмена» of the base, and the
+  regular weight is the rule; the exact count of two weights is the qa finding of the plan reading, it
+  catches a weight on any other selector; the RT-4100 findings in the epic findings file came by
+  commit 27f7e56f4 by the rule «findings land next to the epic plan», named in the PR; the recording
+  lives outside the tree, named in the PR; the «Changed by task» note follows the spec's own form.
+
 ## Decisions along the way
 
 - **The minor findings of the plan reading are kept in the work, not in the plan** — the styles test

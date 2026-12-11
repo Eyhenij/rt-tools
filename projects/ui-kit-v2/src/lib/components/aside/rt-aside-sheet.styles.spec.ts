@@ -142,10 +142,19 @@ describe('стили панели-шторки', (): void => {
     });
 
     it('SC-UKV-2258 — строки ответа шторки подтверждения одной жирности: обычной, без своей у «Остаться»', (): void => {
-        expect(ruleBody(confirm, '.rt-bottom-sheet__confirm-row')).toContain('font-weight: var(--rt-font-weight-regular)');
+        const row: string = ruleBody(confirm, '.rt-bottom-sheet__confirm-row');
+        const last: string = ruleBody(confirm, '.rt-bottom-sheet__confirm-row:last-child');
+        const only: string = ruleBody(confirm, '.rt-bottom-sheet__confirm-row:only-child');
+
+        expect(row).toContain('font-weight: var(--rt-font-weight-regular)');
+        expect(row).toContain('font-size: var(--rt-text-md)');
+        expect(ruleBody(confirm, '.rt-bottom-sheet__confirm-title')).toContain('font-weight: var(--rt-font-weight-semibold)');
         expect(confirm).not.toContain('.rt-bottom-sheet__confirm-row--stay');
-        expect(ruleBody(confirm, '.rt-bottom-sheet__confirm-row:last-child')).not.toContain('font-weight');
-        expect(ruleBody(confirm, '.rt-bottom-sheet__confirm-row:only-child')).not.toContain('font-weight');
+        // Правила углов найдены — значит, проверка жирности в них смотрит на настоящее правило.
+        expect(last).toContain('border-radius');
+        expect(last).not.toContain('font-weight');
+        expect(only).toContain('border-radius');
+        expect(only).not.toContain('font-weight');
         // Жирность задают два правила: заголовок вопроса и строка ответа.
         expect(confirm.match(/font-weight:/g)?.length).toBe(2);
     });
