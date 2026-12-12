@@ -7,9 +7,9 @@
 
 ## Точки
 
-- **A:** на узле входа стоит тема 0.5.0: страницы входа без окна чата поддержки в виде RT-4140 и с обходом в нём не обновлялись. `deploy-auth.yml` держит `THEME_VERSION: '0.5.0'`.
-- **Эта задача доводит до:** выкатка «Deploy Auth» ставит на узел тему 0.6.1. После слияния владелец жмёт выкатку, и люди на страницах входа видят окно чата без лишней кнопки.
-- **Признак:** запуск «Deploy Auth» с ветки скачал выпуск 0.6.1 и сошёлся по сумме; после выкатки с главной ветки шаг «Theme check» зелёный, а `ssh auth 'sha256sum /opt/auth/providers/rt-auth-keycloak-theme.jar'` отвечает суммой из `deploy-auth.yml`.
+- **A:** на узле входа стоит тема 0.5.0, чата поддержки в ней нет совсем. `deploy-auth.yml` держит `THEME_VERSION: '0.5.0'`; узел отдаёт точку входа темы `main-VQIVTM4V.js`.
+- **Эта задача доводит до:** выкатка «Deploy Auth» ставит на узел тему 0.6.1. После слияния владелец жмёт выкатку, и страницы входа рисует тема 0.6.1. Чат у области появится, когда владелец задаст три вещи из `projects/auth-keycloak-theme/README.md`: обе настройки `SUPPORT_API_BY_REALM` и `SUPPORT_CAPTCHA_BY_REALM` в `.env.prod` узла, `https://challenges.cloudflare.com` в `frame-src` области на узле, адрес входа среди разрешённых у сервиса поддержки. Это секреты и чужой сервис — шаги владельца.
+- **Признак:** запуск «Deploy Auth» с ветки на коммите правки скачал выпуск 0.6.1 и сошёлся по сумме. После выкатки с главной ветки шаг «Theme check» зелёный, и узел отдаёт точку входа темы 0.6.1: `K=$(curl -s https://auth.message-bus.dev/realms/rt/account | grep -oE '/resources/[a-z0-9]+/' | head -1); curl -s "https://auth.message-bus.dev${K}login/rt/dist/index.html" | grep -oE 'main-[A-Z0-9]+\.js'` → `main-VDQBUET3.js`.
 - **Milestone G of the epic:** эпика нет: работа вне эпика по слову владельца.
 - **Metric:** нет: на узле стояла тема двух выпусков назад.
 
@@ -41,12 +41,13 @@ No decision: правятся две строки переменных выка�
     2. Сумма в выкатке совпадает с файлом выпуска 0.6.1
        Check: `set -o pipefail; curl -fsSL 'https://github.com/Eyhenij/rt-tools/releases/download/rt-auth-keycloak-theme%400.6.1/rt-auth-keycloak-theme.jar' | shasum -a 256 | cut -d' ' -f1 | grep -cxF "$(sed -n 's/^    THEME_SHA256: //p' .github/workflows/deploy-auth.yml)"` → = 1
     3. Запуск выкатки с ветки скачал тему и сошёлся по сумме
-       Check: `gh run list --workflow deploy-auth.yml --branch RT-4180-theme-on-login-node --limit 1 --json conclusion --jq '.[0].conclusion'` → `success`
+       Check: `S=$(gh run list --workflow deploy-auth.yml --branch RT-4180-theme-on-login-node --limit 1 --json headSha --jq '.[0].headSha'); test -n "$S" && git diff --quiet "$S" HEAD -- .github/workflows/deploy-auth.yml && gh run list --workflow deploy-auth.yml --branch RT-4180-theme-on-login-node --limit 1 --json conclusion --jq '.[0].conclusion'` → `success`
 - **Readiness sign:** выкатка с ветки зелёная на теме 0.6.1.
 - **Verified by:** `gh run list --workflow deploy-auth.yml --branch RT-4180-theme-on-login-node --limit 1` — строка с `completed success`.
 
 ## Чего эта работа не делает
 
-- Не выкатывает на узел: выкатку «Deploy Auth» с главной ветки после слияния жмёт владелец. Перед ней — копия базы и прежнего файла темы по `docs/PROD.md`.
-- Не сообщает новую сумму продуктам, чьи выкатки её сверяют: PR называет сумму, кому её передать, знает владелец.
-- Не меняет тему.
+- Не выкатывает на узел: выкатку «Deploy Auth» с главной ветки после слияния жмёт владелец. До нажатия, по `docs/PROD.md`: новая сумма сообщена продуктам, чьи выкатки её сверяют, и их выкатки закончены.
+- Не включает чат: три условия из `projects/auth-keycloak-theme/README.md` задаёт владелец — секреты узла и чужой сервис.
+- Откат темы — PR, возвращающий две строки на 0.5.0, и повторная выкатка: выкатка скачивает файл по версии.
+- Не меняет тему. Строки `Docs`, `Spec` и `Laws` следа читаются, не правятся: в них нет номера версии.
