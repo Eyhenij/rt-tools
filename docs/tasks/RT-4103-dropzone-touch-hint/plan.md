@@ -100,7 +100,7 @@ Stage 1 waits for the owner; stage 2 starts after the mockup approval.
 
 - **Steps:**
     1. Add the story `DragHint` of the empty state, framed with an icon, a title and a choose button, write the input into the overview, take its snapshot, and shoot the touched story files against their references: the old stories of the empty state stay unchanged
-       Check: `set -o pipefail; node tools/visual/visual-gate.mjs ui-kit-v2 --affected origin/RT-4089-phone-review-fixes 2>&1 | grep -cE "^снято [1-9][0-9]* файлов историй"` → 1
+       Check: `set -o pipefail; node tools/visual/visual-gate.mjs ui-kit-v2 --affected origin/RT-4089-phone-review-fixes 2>&1 | grep -cE "^снято [1-9][0-9]* файлов историй"` → = 1
     2. Measure `DragHint` against the frame, show the story to the owner and record the match and the showcase approval
        Check: `grep -cE "^- \*\*(Совпадение|Витрина):\*\*" docs/tasks/RT-4103-dropzone-touch-hint/approvals.md` → = 2
     3. Open `DragHint` in Safari on the iPhone simulator and in the pinned Chrome and write a line «Касания:» with the title height on each into the progress, in the form «Safari 0 px, Chrome N px»
