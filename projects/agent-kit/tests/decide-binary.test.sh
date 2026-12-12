@@ -202,8 +202,12 @@ RT_KIT_TEST='' RT_DECISION_FLIP="$FLIP" dec "$NEW" git-guard-main.sh commit "$MA
 report "SC-AK-2463 the flip of a row acts only under the harness" "$flipped|$code" "0|1"
 
 printf 'console.log(JSON.stringify({refuse:true,list:"L.md",end:"утро"}));\n' >"$TMP/night-engine.mjs"
-RT_FLOW_ENGINE="$TMP/night-engine.mjs" both epic-stop-guard.sh task_new '{"epic_over":"yes"}' '{}' PreToolUse
-report "SC-AK-2464 a question before a call is a refusal while the night runs" "$same|$(printf '%s' "$out" | grep -c '"permissionDecision":"deny"')" "same|1"
+# Ночной текст эпик RT-3862 дописал ходом решателя (RT-3864), так что с деревом START он сверяется не байтами,
+# а сутью: отказ, список утра и тот же код.
+RT_FLOW_ENGINE="$TMP/night-engine.mjs" dec "$OLD" epic-stop-guard.sh task_new '{"epic_over":"yes"}' '{}' PreToolUse
+old_night="$code|$(printf '%s' "$out" | grep -c '"permissionDecision":"deny"')|$(printf '%s' "$out" | grep -c 'L.md')"
+RT_FLOW_ENGINE="$TMP/night-engine.mjs" dec "$NEW" epic-stop-guard.sh task_new '{"epic_over":"yes"}' '{}' PreToolUse
+report "SC-AK-2464 a question before a call is a refusal while the night runs" "$old_night|$code|$(printf '%s' "$out" | grep -c '"permissionDecision":"deny"')|$(printf '%s' "$out" | grep -c 'L.md')" "1|1|1|1|1|1"
 
 EXIT_F="$(row 'r.hook==="turn-exit-guard.sh"&&r.decision==="deny"&&r.tail' when)"
 RT_DECIDE_NIGHT='{"list":"L.md","end":"утро"}' both turn-exit-guard.sh end_turn "$EXIT_F" '{"reason":"x"}' Stop
