@@ -11,6 +11,9 @@ export default {
         title: { control: { type: 'text' } },
         description: { control: { type: 'text' } },
         danger: { control: { type: 'boolean' } },
+        framed: { control: { type: 'boolean' } },
+        dragHint: { control: { type: 'boolean' } },
+        action: { control: { type: 'text' } },
     },
 } as Meta<TestRtEmptyStateComponent>;
 
@@ -33,5 +36,21 @@ export const Danger: TStory = {
         title: 'Список не загрузился',
         description: 'Проверьте подключение к интернету и попробуйте ещё раз.',
         danger: true,
+    },
+};
+
+/**
+ * Зона загрузки с подсказкой перетаскивания. С мышью заголовок виден; на касании (`pointer: coarse`)
+ * он скрыт и остаются значок и кнопка — это проверяется в Safari на симуляторе: снимок грубый
+ * указатель не воспроизводит.
+ */
+export const DragHint: TStory = {
+    args: {
+        icon: 'cloud-upload',
+        title: 'Перетащите изображение сюда или',
+        description: null,
+        framed: true,
+        dragHint: true,
+        action: 'Выбрать файл',
     },
 };

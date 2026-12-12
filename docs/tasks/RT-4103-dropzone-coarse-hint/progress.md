@@ -33,6 +33,8 @@ Rewritten by every session, not appended to.
 - **Проверка шага 2.3 заменена:** `set -o pipefail; pnpm exec nx test @rt-tools/ui-kit-v2 --testFile=src/lib/components/empty-state/rt-empty-state.styles.spec.ts --testNamePattern=SC-UKV-2274 --maxWorkers=2 --skip-nx-cache --output-style=static 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | grep -cE '^Tests:.* [1-9][0-9]* passed'` → >= 1
 - **Проверка шага 2.4 заменена:** `set -o pipefail; pnpm exec nx test @rt-tools/ui-kit-v2 --testFile=src/lib/components/image-upload/rt-image-upload.component.spec.ts --testNamePattern=SC-UKV-2275 --maxWorkers=2 --skip-nx-cache --output-style=static 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | grep -cE '^Tests:.* [1-9][0-9]* passed'` → >= 1
 
+- **Превышение:** `projects/ui-kit-v2/src/lib/components/empty-state/stories/component/test-empty-state.component.ts` outgoing 2 → 3 — история DragHint показывает зону с кнопкой «Выбрать файл», как в макете, и обёртке нужна директива кнопки кита.
+
 - **Почему заменены проверки шагов 2.2–2.4** — jest этого дерева и с `--verbose` не печатает имена тестов, строка «✓ SC-UKV-…» не появляется никогда; отбор по имени сценария и строка «Tests: … N passed» проверяют то же. Affected stage of the plan: 2.
 
 ## Sessions
