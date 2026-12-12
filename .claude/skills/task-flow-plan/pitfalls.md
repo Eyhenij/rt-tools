@@ -1,4 +1,4 @@
-<!-- rt-kit v0.52.0 · pitfalls/task-flow-plan.md · f6c2739c5235 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.52.0 · pitfalls/task-flow-plan.md · 861c34bd4913 · правится надстройкой, не здесь -->
 # Work conduct — the folder, the plan and the progress — cold part
 
 This part of the rule `task-flow` keeps its statements hot and its explanation in the cold part
@@ -67,6 +67,11 @@ The traps of the course of work, this part included, stand in the cold part of `
 - **The edit that moves the state goes alone, before the edits that need it.** Calls of one message are
   judged apart, each against the tree of that minute. Twenty refusals in a row came on edits sent in
   one message with the edit of the state line that lets them through.
+- **The shapes of an answer are listed before the plan goes to its readers, not found by them.** A fix
+  that made one optional field mean "nothing there" went to the plan readers three times: the first
+  edition did not tell an object without the field from a proxy page, the second missed the second
+  reader of the same answer, an array in the field and an explicit `null`. Each round cost three roles
+  a full read. The list is short: absent, `null`, another type, not JSON, and every caller.
 
 ## What it is called here
 

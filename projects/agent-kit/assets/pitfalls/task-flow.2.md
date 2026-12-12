@@ -183,6 +183,8 @@ flowchart TD
   the stage that writes its code and the check that proves it, and is compared with the agreement
   rule by rule before the first stage: a rule with no stage is found at the merge review, when the
   code is written.
+- **A plan that changes how an answer is read names every shape the contract allows and every
+  reader.** A shape a reader of the plan finds costs a round of all its roles.
 - **Every step of the plan carries a check whose expected output is taken from a run while the plan
   is written.** Written by a guess, it fails at the step itself. The engine runs the check and writes
   the mark of the step; a step marked done without its mark is refused. A number is written bare,

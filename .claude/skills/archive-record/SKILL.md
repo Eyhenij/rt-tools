@@ -70,6 +70,10 @@ writes «по плану». The folder
 goes with no files but its own; a script the commit of the plan holds leaves with it. A refusal writes
 and removes nothing.
 
+The commit that takes the folder apart carries the scope of the task's own edit; the pruning commit carries
+`rt:agent-kit`, whose tools hold the retention. There is no scope for the archive: the list is `scope-enum`
+in `commitlint.config.cjs`, and an invented scope is refused by the commit check.
+
 A grill in the layer's language is put into the owner's language in the record, after the command and
 before its commit: the grill itself is frozen by the plan. After that commit the record does not change:
 a red at the push and the remarks of the owner live in the body of the PR. A fix that needs the folder takes it back by `git revert` of the commit that took
