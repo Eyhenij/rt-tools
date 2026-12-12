@@ -128,7 +128,6 @@ out('menu: SC-AK-1701 — вызов после отказа — не прост
 out('menu: SC-AK-1701 — первая остановка — не простой', idles([called('Edit')]), 'false');
 const idleMenu = holdReason(model, stage, null, { ...HOLD_MENU, cause: menuCause((name) => name === 'measure.session.idle') });
 out('menu: SC-AK-1701 — простой называет меню владельцу', String(idleMenu.includes('no call followed it') && idleMenu.includes("owner's menu")), 'true');
-
 // --- ожидание своей фоновой задачи -----------------------------------------------------------------
 const NOW = Date.parse('2026-11-19T12:00:00Z');
 const minutesAgo = (m) => NOW - m * 60_000;
@@ -495,5 +494,6 @@ expect_stop "end: SC-AK-1434 — сессия роли отпускает ход
 . "$TESTS/turn-exit-guard-foreign.test.sh"
 . "$TESTS/turn-exit-guard-wait.test.sh"
 . "$TESTS/turn-exit-guard-night.test.sh"
+. "$TESTS/turn-exit-guard-after-plan.test.sh" # SC-AK-2746 — после одобрения плана вердикт называет решатель
 
 suite_result "проверка выхода из хода"

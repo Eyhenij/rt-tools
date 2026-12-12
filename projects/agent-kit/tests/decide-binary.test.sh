@@ -213,6 +213,20 @@ EXIT_F="$(row 'r.hook==="turn-exit-guard.sh"&&r.decision==="deny"&&r.tail' when)
 RT_DECIDE_NIGHT='{"list":"L.md","end":"утро"}' both turn-exit-guard.sh end_turn "$EXIT_F" '{"reason":"x"}' Stop
 report "SC-AK-2465 a given night asks no engine" "$same|$starts|$(printf '%s' "$out" | grep -c 'L.md')" "same|0|1"
 
+# SC-AK-2749 — выход из хода с текстом решателя после одобрения плана не зовёт владельца: на пути бинарника
+# и node. Стенд — ветка RT-1-x с меткой одобрения и заглушка движка, которая отвечает «план одобрен днём».
+EXIT_NO="$(row 'r.hook==="turn-exit-guard.sh"&&r.when.menu_due==="no"' when)"
+AP="$TMP/approved-work"
+git init -q -b RT-1-x "$AP"
+mkdir -p "$AP/.git/rt-kit/approval" && printf '{"answer":"Одобряю план RT-1"}' >"$AP/.git/rt-kit/approval/RT-1-x.json"
+printf 'process.stdout.write(JSON.stringify({refuse:true}))' >"$TMP/approved.mjs"
+SAID="The check \`x\` refused the same step twice for the same reason. After the approved plan no owner's menu is offered: the one move is the fork decider — \`node tools/fork.mjs --question 'Как закончить шаг 2.1: x?'\`"
+for bin in "$RT_KIT_BIN" "$TMP/missing"; do
+    out="$(cd "$AP" && CLAUDE_PROJECT_DIR="$AP" RT_FLOW_ENGINE="$TMP/approved.mjs" RT_KIT_BIN="$bin" bash -c '. "$0/utf8.sh" 2>/dev/null; . "$0/decide.sh"; rt_decide "$@"' "$NEW" turn-exit-guard.sh end_turn "$EXIT_NO" "$(jq -cn --arg r "$SAID" '{reason:$r}')" Stop 2>/dev/null)"
+    owner="$(printf '%s' "$out" | grep -cE "owner's menu:|bring the owner the price of a bypass|wait for their word")"
+    report "SC-AK-2749 — $(basename "$bin"): выход из хода называет решатель и не зовёт владельца" "$(printf '%s' "$out" | grep -c 'fork.mjs')|$owner" "1|0"
+done
+
 # SC-AK-2474 — запись разговора за порогом: числа окна те же, что называл decide.sh коммита начала.
 jq -cn '{type:"assistant",message:{usage:{input_tokens:150000,cache_read_input_tokens:20000,cache_creation_input_tokens:0,output_tokens:10}}}' >"$TMP/full.jsonl"
 FULL_IN="$(jq -cn --arg p "$TMP/full.jsonl" '{session_id:"s",tool_name:"Bash",tool_input:{command:"ls"},transcript_path:$p}')"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.52.0 · hooks/deny-tail.sh · b5667c3cf1a8 · правится надстройкой, не здесь
+# rt-kit v0.52.0 · hooks/deny-tail.sh · b98116c0179f · правится надстройкой, не здесь
 # The shared deny tail. NOT a guard: it has no `rt-hook:` declaration and hooks into no agent event.
 # The guards source it themselves — the same way they source the observation record and the word
 # about a missing profile function.
@@ -108,12 +108,12 @@ rt_judged_part() {
 }
 
 # The text of a refusal by day after the plan of the branch is approved: every phrase of the list that
-# calls the owner gives way to the move of the fork decider, which picks a way and neither postpones
-# nor marks a step of the plan. The list is the article of the spec of the decider; a phrase off it —
+# calls the owner gives way to the move of the fork decider, which picks a way and marks no step by
+# hand; a step is put off only after two red commits of its check. The list is the article of the spec of the decider; a phrase off it —
 # a ground `--by owner`, the owner's word as a fact — stays.
 #   text="$(rt_after_plan_text "$text")"
 rt_after_plan_text() {
-    local t="$1" m='close the choice by the fork decider: node tools/fork.mjs --question <the choice> --option <a> --option <b> (--reversible | --kind irreversible|outward|payment) --undo <a>=<minutes> --undo <b>=<minutes>, with a ground also --by owner|law|mission|direction <quotation> --pick <a>, picks a way by the written rules and writes the line into the progress; the options are ways to do what the check names, a bypass of the check is never one of them; it neither postpones nor marks a step of the plan, and after the plan the owner is not asked'
+    local t="$1" m='close the choice by the fork decider: node tools/fork.mjs --question <the choice> --option <a> --option <b> (--reversible | --kind irreversible|outward|payment) --undo <a>=<minutes> --undo <b>=<minutes>, with a ground also --by owner|law|mission|direction <quotation> --pick <a>, picks a way by the written rules and writes the line into the progress; the options are ways to do what the check names, a bypass of the check is never one of them; it marks no step by hand, and a step is put off only by the option «отложить шаг N.M» after the engine measured its check red at two commits; after the plan the owner is not asked'
     _rt_said() {
         # A quoted replacement keeps its quotes in bash 3.2: the replacement goes bare, the pattern quoted.
         local r="$2"
