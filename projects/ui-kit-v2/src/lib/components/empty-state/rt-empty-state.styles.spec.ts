@@ -47,6 +47,6 @@ describe('подсказка перетаскивания у заглушки', 
         const css: string = compile();
         const unmarked: string = css.replace(/\.rt-empty-state--drag-hint\s*>\s*\.rt-empty-state__title/g, '');
 
-        expect(unmarked).not.toMatch(/\.rt-empty-state__title[^{,]*\{[^}]*display:\s*none/);
+        expect(unmarked).not.toMatch(/\.rt-empty-state__title[^{]*\{[^}]*display:\s*none/);
     });
 });

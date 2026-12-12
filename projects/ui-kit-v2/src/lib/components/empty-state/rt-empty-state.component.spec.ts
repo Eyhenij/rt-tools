@@ -46,6 +46,8 @@ describe('RtEmptyStateComponent', (): void => {
         expect(hostClasses(setup({ title: 'Перетащите файл сюда' }))).not.toContain('rt-empty-state--drag-hint');
         expect(hostClasses(marked)).toContain('rt-empty-state--drag-hint');
         expect(textOf(qa(marked, 'empty-state-title'))).toBe('Перетащите файл сюда');
+        // Правило скрытия берёт заголовок дочерним селектором: заголовок должен остаться прямым потомком хоста.
+        expect((marked.nativeElement as HTMLElement).querySelector(':scope > .rt-empty-state__title')).not.toBeNull();
     });
 
     describe('заголовок и описание', (): void => {
