@@ -4,11 +4,11 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `<name from the state list of rule task-flow>`
-- **Stage:** <number> of <total> — <name>
-- **Done:** <briefly>
-- **Next step:** <what is done first in the new session>
-- **PR:** <number and state, or "not open yet">
+- **State:** `задача-взята`
+- **Stage:** 0 of 1 — план
+- **Done:** задача RT-4179, ветка от RT-4172, разбор, план прочитан ролями и поправлен
+- **Next step:** роли перечитывают план, plan-red, окно одобрения владельцу
+- **PR:** not open yet
 
 ## Steps
 
@@ -19,9 +19,7 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 Exactly one step carries `[>]`. The numbers and the names are copied from the plan and not
 reworded: a check matches the two lists, and the turn exit guard counts what is not done yet.
 
-- [x] 1.1 <name of the first step of the first stage>
-- [>] 1.2 <name of the second step of the first stage>
-- [ ] 2.1 <name of the first step of the second stage>
+- [>] 1.1 Номер темы поднят до 0.6.1
 
 ## Decisions along the way
 
