@@ -51,6 +51,9 @@ jobs:
                   cp deploy/auth/prod/restore.sh deploy/auth/prod/admin-scope.py deploy/auth/prod/realm-check.py out/
                   cp deploy/auth/prod/people.sh out/
                   cp deploy/auth/prod/providers.sh out/
+                  # Значения узла из Secret Manager: разбор тем Python, что у раннера, до выкатки.
+                  python3 -m py_compile deploy/auth/prod/env-sync.py
+                  cp deploy/auth/prod/env-sync.py out/
 
             # Ключ хоста — секрет, снятый с самой машины через `gcloud compute ssh`: опрос сети с
             # раннера принял бы любой хост на пути.
@@ -124,6 +127,8 @@ jobs:
                   ssh -i ~/.ssh/deploy_key -o ServerAliveInterval=30 "${AUTH_DEPLOY_USER}@${AUTH_DEPLOY_HOST}" 'bash -s' <<'SH'
                   set -euo pipefail
                   cd /opt/auth
+                  # Секреты `auth-node-*` вписываются в `.env.prod` до подъёма состава; отказ роняет шаг здесь.
+                  python3 env-sync.py .env.prod
                   dc() { docker compose -f docker-compose.prod.yml --env-file .env.prod "$@"; }
                   dc --profile config pull
                   dc up -d --wait cloud-sql-proxy
