@@ -83,9 +83,11 @@ Not applicable: the stand has no screens of its own. The entry screens belong to
   a line without a secret stays as it was. A closed Secret Manager leaves the file with a warning; a
   value the file cannot hold stops the rollout before the restart and names the secret, not the value.
 - **The cloud part of the node is set up by one command from Cloud Shell, repeated without harm.** It
-  moves the values of the file into secrets, lets the machine read only those, keeps its address,
+  moves the values of the file into secrets and lets the machine read only those, under its own
+  account when the one it has reaches the whole project. It keeps the address of the machine,
   collects the logs, takes nightly snapshots and checks the login with a letter. The machine is
-  stopped for its scope only after the owner's «да», and it is started again whatever fails.
+  stopped for its scope only after the owner's «да», and it is started again whatever fails; a run
+  that left something undone ends with code 1 and names it.
 - **A person has a day to follow the letter of a reset and half an hour for a step of the sign-in.**
   The link of an address check lives six months. The pages of a message, an error and a logout lead
   back to the admin. The whole sign-in and the letter of an administrator keep their own limits. The

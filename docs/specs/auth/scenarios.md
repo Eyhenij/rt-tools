@@ -171,24 +171,28 @@ that is no variable, or no readable version
 When the rollout takes the values
 Then the call ends with code 1 before Keycloak is restarted, names the secret and the reason and not
 the value, and writes nothing, the good values neither; a value with spaces, `$`, `&`, `#` and a
-backslash is read the same by compose, by `bash .` and by the admin scope command
+backslash, written in single quotes, is read the same by `bash .` and by the admin scope command,
+and compose takes single quotes literally too
 
 ### SC-AUTH-167 — the cloud part of the node is set up by one command from Cloud Shell
 
 Given the environment file of the node and a project without the setup
 When the owner runs the setup command with an address for the letters
 Then the values both readers agree on become secrets with the prefix without their quotes, the last
-of a repeated variable wins, any other line is named and not moved, no value is printed; the machine
-may list secrets without a condition and read only those of the prefix by the number of the project;
-an ephemeral address is kept before the machine is stopped for the scope `cloud-platform`; the
-snapshot schedule, the check of the login with a letter and the collection of logs are made, and the
-command ends with the line `узел входа настроен`; without the address it changes nothing
+of a repeated variable wins, any other line is named by its variable and not moved, no value is
+printed; a default Compute account or one with Editor or Owner is replaced by an own account of the
+node, which may reach Cloud SQL, write logs and metrics, list secrets without a condition and read
+only those of the prefix by the number of the project; an ephemeral address is kept before the
+machine is stopped for the scope `cloud-platform`; the snapshot schedule, the check of the login and
+an alert to the letter channel on that check are made, and the command ends with the line
+`узел входа настроен`; without the address it changes nothing
 
 ### SC-AUTH-168 — the setup command repeated creates nothing and keeps the machine running
 
 Given a project the setup command has already set up
 When the command runs again, after a variable was added to the file, after a run broken between the
 stop and the start, or with the answer «нет» to the change of the scope
-Then only the secret of the added variable is created, a stopped machine is started, a failed change
-of the scope still starts the machine, and with «нет» the machine is not stopped and the command says
-what the rollout will print
+Then only the secret of the added variable is created, a stopped machine is started before anything
+reaches it, a failed change of the scope still starts the machine; a login silent after the start, a
+check that was not made and the answer «нет» end with code 1 and name what is not done, and with
+«нет» the machine is not stopped and the command says what the rollout will print

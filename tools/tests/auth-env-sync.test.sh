@@ -126,7 +126,7 @@ done
 state '{"pages": [["auth-node-MID"]], "values": {"auth-node-MID": "a\"b c & d #e \\\\f $g"}}'
 env_file $'OK=old\n'
 sync > /dev/null
-report "SC-AUTH-166: compose, bash and admin-scope read one value from the written line" \
+report "SC-AUTH-166: bash and admin-scope read one value from the written line" \
     "$( (set -a; . "$WORK/.env.prod"; printf '%s' "$MID") )|$(python3 -c "import importlib.util as u,sys; s=u.spec_from_file_location('a','$TOOLS/../deploy/auth/prod/admin-scope.py'); m=u.module_from_spec(s); s.loader.exec_module(m); print(m.environment(sys.argv[1])['MID'], end='')" "$WORK/.env.prod")" \
     'a"b c & d #e \\f $g|a"b c & d #e \\f $g'
 report "SC-AUTH-166: the refusal does not print the value" "$(grep -c "it's" "$WORK/out")" '0'
