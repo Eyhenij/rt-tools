@@ -89,6 +89,8 @@ subdomains are the ones the rule groups had already drawn.
 | [Observations and cargo outward](observations/spec.md)                   | an observation and a digest, proposals and blocks, the send, the snapshot of overrides            |
 | [The product metrics](metrics/spec.md)                                   | first-pass acceptance, what a tree counts and sends by itself, the loop from a report to an edit  |
 | [The metrics of the work result](work-result/spec.md)                    | merges and releases, epic windows, refusals per hundred calls, re-asks, the milestone by day      |
+| [The refusal line](refusal-line/spec.md)                                  | one definition of a refusal, the form of its line and the count of refusals by branch             |
+| [The report of the series](series-report/spec.md)                        | the four numbers of the milestone with their thresholds, a line per branch and the base           |
 | [The usefulness of the push set checks](push-set-usefulness/spec.md)     | false refusals, idle runs and the price of a defect per check of the set                          |
 | [The boundary of the package](package-boundary/spec.md)                  | what is carried to a consumer and what stays with the package's own tree, the sign and check      |
 | [The cost of context](context-cost/spec.md)                              | what the weight of the input, of a rule and of the layer is counted by; why on the spot           |

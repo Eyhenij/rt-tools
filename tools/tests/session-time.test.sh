@@ -447,6 +447,7 @@ report 'cost: <synthetic> costs nothing' "$(printf '%s' "$OUT" | field 'cost.unp
 report 'cost: a model without a price is named and left out' "$(printf '%s' "$OUT" | field 'cost.unpriced["claude-unknown-9"]')" 1
 report 'cost: a message, one that opens a journal and answers to a menu and a plan are the owner' "$(printf '%s' "$OUT" | field 'cost.steps.plan.owner + " " + j.cost.steps.code.owner')" '2 2'
 report 'cost: a branch off the course with its price' "$(printf '%s' "$OUT" | field 'cost.offCourse.map((b) => b.branch + " " + b.total + " " + b.lacks).join(", ")')" 'RT-3-loose 20 rounds'
+report 'cost: the money of a branch stands by its name' "$(printf '%s' "$OUT" | field 'cost.perBranch["RT-3-loose"].total + " " + j.cost.perBranch["RT-2-step"].total')" '20 52.2'
 report 'cost: a branch with no task stands apart' "$(printf '%s' "$OUT" | field 'cost.outsideTasks')" 4
 report 'cost: the mean of a branch of the whole course, its money and the owner' "$(printf '%s' "$OUT" | field 'cost.branchMean.total + " " + j.cost.branchMean.owner + " " + j.cost.pricesChecked')" '52.2 4 2026-11-03'
 report 'cost: the parts add up to the whole' "$(printf '%s' "$OUT" | field 'cost && Math.round((Object.values(j.cost.steps).reduce((a, s) => a + s.total, 0) + j.cost.offCourse.reduce((a, b) => a + b.total, 0) + j.cost.withoutTime.total + j.cost.outsideTasks) * 100) / 100')" 76.2
@@ -495,5 +496,4 @@ OUT="$(cd "$TREE" && HOME="$WORK/home" node "$TOOLS/session-time.mjs" --copies -
 case "$OUT" in *секрет*) leak=yes ;; *) leak=no ;; esac
 report 'cost: the text prints the money and no message' "$leak:$(printf '%s' "$OUT" | grep -c '^Деньги \$24.00')" no:1
 refused 'cost: --copies with --file is refused' 'two ways' --copies --file "$WORK/money.jsonl"
-
 suite_result 'session-time'

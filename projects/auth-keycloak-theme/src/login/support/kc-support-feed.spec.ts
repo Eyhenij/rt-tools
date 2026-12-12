@@ -130,6 +130,16 @@ describe('KcSupportFeed', () => {
         expect(readings()).toBe(1);
     });
 
+    it('SC-AUTH-164 — a reload after a break answered without a conversation ends the feed', async () => {
+        await pass();
+        service.take('GetSupportConversation', {});
+        service.break();
+        await pass(60_000);
+
+        expect(listener.lose).toHaveBeenCalledTimes(1);
+        expect(readings()).toBe(1);
+    });
+
     it('SC-AUTH-155 — a stopped feed tells nothing and asks nothing', async () => {
         await pass();
         feed.stop();

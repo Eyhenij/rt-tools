@@ -33,6 +33,13 @@ A rule under the "Law on verifiability", the section about showing a visible sta
   belongs in one frame — a projected hint against a string one — and pulled apart it shows
   neither side against the other. Which story shows it is written down, so that the day the
   neighbour's story is rewritten the count says so.
+- **A story step checks its references; a showcase stage, the frames it reaches.** A step that
+  counts `export const` in a stories file is green for a story with no reference and with no frame
+  root. Nine new stories reached the push set that way, four of them without a frame at all, and an
+  icon-button fix moved ten former frames while the plan said the former stories stayed unchanged. The
+  step counts its reference files instead, the readiness line about former stories is written after
+  `affected-stories.mjs --base` named what the change reaches, and `visual-gate.mjs ui-kit-v2 --affected`
+  at the end of the stage finds all three before the push set, not inside it.
 - **A styling preset wraps the whole matrix as a pair of halves; it never becomes an axis inside
   it.** A preset is a second layer of assignments over the same markup and the same sizes. Crossed
   with an axis it doubles every cell, and two halves of one row then read as two values of that
