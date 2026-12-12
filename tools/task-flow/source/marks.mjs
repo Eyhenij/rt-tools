@@ -1,4 +1,4 @@
-// rt-kit v0.52.0 · task-flow/source/marks.mjs · eadb1d90a680 · правится надстройкой, не здесь
+// rt-kit v0.52.0 · task-flow/source/marks.mjs · 1e989db6a8c0 · правится надстройкой, не здесь
 /**
  * The source «source.marks» of the task flow description: the marks the engine writes into the
  * common directory of git, `rt-kit/` under `git rev-parse --git-common-dir`. Every working copy of
@@ -12,6 +12,8 @@
  *   gone(branch), writeGone(branch, mark)  the moment a folder of the working copy was taken apart
  *   writeStep(branch, number, mark)  writes the mark of a step
  *   dropStep(branch, number)      removes the mark of a step, if one lies
+ *   red(branch, number), writeRed, dropRed  the red runs of a step: { plan, heads }, one head per commit
+ *   deferral(branch, number), writeDeferral  the deferral of a step the fork decider wrote: { plan, line }
  *
  * A mark that does not parse as JSON reads as absent: a broken mark never reads as a met exit. Only
  * the engine writes the marks.
@@ -62,5 +64,11 @@ export function open() {
             const file = stepFile(branch, number);
             if (file) rmSync(file, { force: true });
         },
+        // The red runs of a step under one plan, one per commit: `{ plan, heads }`; and the deferral the fork decider wrote: `{ plan, line }`.
+        red: (branch, number) => readMark(dir && join(dir, 'red', branch, `${number}.json`)),
+        writeRed: (branch, number, record) => writeMark(dir && join(dir, 'red', branch, `${number}.json`), record),
+        dropRed: (branch, number) => dir && rmSync(join(dir, 'red', branch, `${number}.json`), { force: true }),
+        deferral: (branch, number) => readMark(dir && join(dir, 'deferred', branch, `${number}.json`)),
+        writeDeferral: (branch, number, record) => writeMark(dir && join(dir, 'deferred', branch, `${number}.json`), record),
     };
 }

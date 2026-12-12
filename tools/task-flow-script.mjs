@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.52.0 · checks/task-flow-script.mjs · aba53233b1de · правится надстройкой, не здесь
+// rt-kit v0.52.0 · checks/task-flow-script.mjs · 6155ec9cde18 · правится надстройкой, не здесь
 /**
  * The engine of the task flow: reads the description `flow.js` through the model and answers about
  * the scenario. The description lies next to the engine as `task-flow/flow.js` where the engine is
@@ -279,7 +279,10 @@ async function runVerdict(model, base) {
     // `VM-4171-x` or `fix/VM-4171` gives `VM-4171`.
     const task = branch ? history.open().taskKeyOf(branch) : null;
     const cause = menuCause(measured);
-    return withNight({ block: holdReason(model, result, step, { cause, task, night: night() }) });
+    // After the approved plan the decider takes the place of the menu; the red commits of the step say whether it may put the step off.
+    const afterPlan = measured('measure.plan.approved') === true;
+    const red = afterPlan && cause?.by && step && branch ? ((await openSources(model, base))('marks').red?.(branch, step.number)?.heads?.length ?? 0) : 0;
+    return withNight({ block: holdReason(model, result, step, { cause, task, night: night(), afterPlan, red }) });
 }
 
 /**

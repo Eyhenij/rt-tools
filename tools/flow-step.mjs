@@ -1,4 +1,4 @@
-// rt-kit v0.52.0 · checks/flow-step.mjs · 689fb7117f83 · правится надстройкой, не здесь
+// rt-kit v0.52.0 · checks/flow-step.mjs · 8c9221c1a5cf · правится надстройкой, не здесь
 /**
  * A step of the plan measured by its check — the engine command `step`.
  *
@@ -188,8 +188,18 @@ export function markedProgress(text, number) {
  */
 function settleStep({ git, marks }, model, { plan, step }, run, limitMs, { keepMark = false, restored = false } = {}) {
     const verdict = run.timedOut ? { form: null, matched: false } : compareExpected(model.expect, step.expected, run.code, run.output);
-    if (verdict.matched) {
-        marks.writeStep(plan.branch, step.number, { branch: plan.branch, step: step.number, plan: plan.fingerprint, head: git.head(), line: lastLine(run.output), replaced: step.replaced, check: step.command, expected: step.expected, matched: true });
+    const head = git.head();
+    // A red run counts once per commit under one plan; a green one clears the count. A record of
+    // deferral the fork decider wrote under this plan ends a red step: the mark carries its line.
+    const red = verdict.matched ? null : marks.red?.(plan.branch, step.number);
+    const heads = red?.plan === plan.fingerprint ? red.heads : [];
+    if (verdict.matched) marks.dropRed?.(plan.branch, step.number);
+    else if (!heads.includes(head)) marks.writeRed?.(plan.branch, step.number, { plan: plan.fingerprint, heads: [...heads, head] });
+    const deferral = verdict.matched ? null : marks.deferral?.(plan.branch, step.number);
+    const deferred = deferral?.plan === plan.fingerprint ? deferral.line : null;
+    const matched = verdict.matched || Boolean(deferred);
+    if (matched) {
+        marks.writeStep(plan.branch, step.number, { branch: plan.branch, step: step.number, plan: plan.fingerprint, head, line: lastLine(run.output), replaced: step.replaced, check: step.command, expected: step.expected, matched: true, ...(deferred ? { deferred } : {}) });
         // Only the engine marks a step done: the guard refuses a hand mark.
         const progress = `${plan.folder}/${PROGRESS}`;
         const text = restored ? null : readFile(progress);
@@ -198,8 +208,8 @@ function settleStep({ git, marks }, model, { plan, step }, run, limitMs, { keepM
             if (marked !== text) writeFileSync(progress, marked);
         }
     } else if (!keepMark) marks.dropStep(plan.branch, step.number);
-    const got = gotOf(run, verdict.form, limitMs, verdict.matched);
-    return { number: step.number, expected: step.expected, got, matched: verdict.matched, timedOut: run.timedOut, command: step.command, output: run.output, errors: run.errors ?? '', tap: run.tap ?? '' };
+    const got = gotOf(run, verdict.form, limitMs, verdict.matched) + (deferred ? ', отложен решателем' : '');
+    return { number: step.number, expected: step.expected, got, matched, timedOut: run.timedOut, command: step.command, output: run.output, errors: run.errors ?? '', tap: run.tap ?? '' };
 }
 
 /**
