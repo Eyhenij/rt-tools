@@ -83,6 +83,13 @@
             line-height: round(1em * var(--rt-leading-tight), 1px);
         }
 
+        /* Подсказка «перетащите файл»: на касании перетащить нельзя — заголовок уходит, остаются значок и действие. */
+        @media (pointer: coarse) {
+            &--drag-hint &__title {
+                display: none;
+            }
+        }
+
         &__description {
             max-width: 320px;
             margin: 0;

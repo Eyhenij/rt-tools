@@ -102,6 +102,13 @@ function pickerClicks(fixture: ComponentFixture<RtImageUploadComponent>): jest.S
 }
 
 describe('RtImageUploadComponent', (): void => {
+    it('SC-UKV-2275 — заголовок зоны загрузки помечен подсказкой перетаскивания', (): void => {
+        const { fixture } = setup();
+        const empty: HTMLElement | null = (qa(fixture, 'image-upload-drop')?.nativeElement as HTMLElement).querySelector('.rt-empty-state');
+
+        expect(empty?.classList).toContain('rt-empty-state--drag-hint');
+    });
+
     it('SC-UKV-508 — без картинки и исходника место — зона загрузки с кнопкой', (): void => {
         const { fixture } = setup();
 
