@@ -72,7 +72,7 @@ done
 said="$(refusal approved "$TMP/no-binary")"
 report "SC-AK-2742 — ход решателя не откладывает шаг плана" "$(printf '%s' "$said" | grep -cF 'it neither postpones nor marks a step of the plan')" 1
 report "SC-AK-2742 — обход проверки не вариант решателя" "$(printf '%s' "$said" | grep -cF 'a bypass of the check is never one of them')" 1
-report "SC-AK-2742 — форма вызова решателя полная" "$(printf '%s' "$said" | grep -cF "[--by owner|law|mission|direction <quotation> --pick <a>]")" 1
+report "SC-AK-2742 — форма вызова решателя полная" "$(printf '%s' "$said" | grep -cF "with a ground also --by owner|law|mission|direction <quotation> --pick <a>,")" 1
 # До метки одобрения и при данной ночи движок не запускается: отказ не платит за node.
 : >"$TMP/runs"
 rm -rf "$TMP/.git/rt-kit"

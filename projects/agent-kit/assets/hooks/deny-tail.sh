@@ -112,7 +112,7 @@ rt_judged_part() {
 # a ground `--by owner`, the owner's word as a fact — stays.
 #   text="$(rt_after_plan_text "$text")"
 rt_after_plan_text() {
-    local t="$1" m='close the choice by the fork decider: node tools/fork.mjs --question <the choice> --option <a> --option <b> (--reversible | --kind irreversible|outward|payment) --undo <a>=<minutes> --undo <b>=<minutes> [--by owner|law|mission|direction <quotation> --pick <a>] picks a way by the written rules and writes the line into the progress; the options are ways to do what the check names, a bypass of the check is never one of them; it neither postpones nor marks a step of the plan, and after the plan the owner is not asked'
+    local t="$1" m='close the choice by the fork decider: node tools/fork.mjs --question <the choice> --option <a> --option <b> (--reversible | --kind irreversible|outward|payment) --undo <a>=<minutes> --undo <b>=<minutes>, with a ground also --by owner|law|mission|direction <quotation> --pick <a>, picks a way by the written rules and writes the line into the progress; the options are ways to do what the check names, a bypass of the check is never one of them; it neither postpones nor marks a step of the plan, and after the plan the owner is not asked'
     _rt_said() {
         # A quoted replacement keeps its quotes in bash 3.2: the replacement goes bare, the pattern quoted.
         local r="$2"
