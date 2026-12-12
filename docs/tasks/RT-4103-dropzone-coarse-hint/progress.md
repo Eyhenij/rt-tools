@@ -5,9 +5,9 @@
 Rewritten by every session, not appended to.
 
 - **State:** `этап-идёт`
-- **Stage:** 2 of 3 — the mark and its styles
-- **Done:** план одобрен (отметка поставлена скриптом владельца), макет одобрен «Одобряю» — кадр 9259-84272
-- **Next step:** тесты SC-UKV-2273 и SC-UKV-2275, затем вход `dragHint`
+- **Stage:** 3 of 3 — showcase, live check and texts
+- **Done:** план и макет одобрены, вход `dragHint` и история `DragHint` в ките, снимки совпали, совпадение 19 из 19, касания измерены
+- **Next step:** одобрение витрины владельцем (3.2), затем текст для приложения (3.4) и слияние договорённости (3.5)
 - **PR:** not open yet
 
 ## Steps
@@ -19,8 +19,8 @@ Rewritten by every session, not appended to.
 - [x] 2.2 Add the input `dragHint` and its host class to `RtEmptyStateComponent`, and mark the drop zone of the image upload
 - [x] 2.3 Write the styles spec SC-UKV-2274 and the rule that hides the title of a marked empty state under `pointer: coarse`
 - [x] 2.4 Run the image upload suite with the mark
-- [>] 3.1 Add the story `DragHint` of the empty state, framed with an icon, a title and a choose button, write the input into the overview, take its snapshot, and shoot the touched story files against their references: the old stories of the empty state stay unchanged
-- [ ] 3.2 Measure `DragHint` against the frame, show the story to the owner and record the match and the showcase approval
+- [x] 3.1 Add the story `DragHint` of the empty state, framed with an icon, a title and a choose button, write the input into the overview, take its snapshot, and shoot the touched story files against their references: the old stories of the empty state stay unchanged
+- [>] 3.2 Measure `DragHint` against the frame, show the story to the owner and record the match and the showcase approval
 - [ ] 3.3 Open `DragHint` in Safari on the iPhone simulator and in the pinned Chrome and write a line «Касания:» with the title height on each into the progress, in the form «Safari 0 px, Chrome N px»
 - [ ] 3.4 Write the text of the application's edit into the progress under «Текст для приложения»: a line «Место:» for each drop zone of the application (the payout file, the photos), with `dragHint` where it is a `rt-empty-state` with an action and its own touch rule where it is not; that the edit works after the kit release and the package update; that iPad hides the hint too
 - [ ] 3.5 Bind the rules of the agreement to the code, mark the covered scenarios and merge the agreement into the domain spec `docs/specs/ui-kit-v2/empty-state-drag-hint/`, removing its directory under `proposed/`
@@ -40,6 +40,7 @@ Rewritten by every session, not appended to.
 - **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/component/test-operator-desk.component.ts` — на телефоне время ленты в закреплённом дне 11.12.2026: снимок PhoneTalk краснел каждые сутки и ронял проверку шага 3.1 и набор push; владелец: «Починить здесь».
 - **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/component/test-operator-desk.component.html` — реплики стали вычисляемым значением, шаблон читает `messages()`.
 
+- **Касания:** история `DragHint` — Safari на симуляторе iPhone 17 рисует значок и «Выбрать файл» без заголовка, Safari 0 px, Chrome 19 px
 - **Почему заменены проверки шагов 2.2–2.4** — jest этого дерева и с `--verbose` не печатает имена тестов, строка «✓ SC-UKV-…» не появляется никогда; отбор по имени сценария и строка «Tests: … N passed» проверяют то же. Affected stage of the plan: 2.
 
 ## Sessions
@@ -50,3 +51,4 @@ Rewritten by every session, not appended to.
 - Копия шаблона папки несла штамп пакета и не правилась; папка собрана заново без шаблона.
 - Найдено место в ките: `rt-empty-state` печатает заголовок, `rt-file-drop` его не видит.
 - План прошёл четыре круга ролей: проверки шагов 2.2–2.4, 3.1, 3.3–3.5 ужесточены, бюджет шаблона «plus 1», текст для приложения со списком мест.
+- Витрина одобрена: «если матчится с макетами то одобряю», совпадение 19 из 19; касания измерены в Safari на симуляторе iPhone 17.
