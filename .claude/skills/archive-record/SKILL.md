@@ -115,7 +115,7 @@ node tools/check-archive-age.mjs        # turns red if what has overstayed is st
 ```
 
 A red address check after the pruning is fixed in the pruning's own commit: the link gives way to the
-decision in words.
+decision in words. That commit carries the scope `rt:agent-kit`, as the section on building the record says.
 
 The dry run is the default not out of caution in general, but because the command removes the
 grill of the request: the owner's words are nowhere else.
