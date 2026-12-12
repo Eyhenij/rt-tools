@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.52.0 · checks/task-flow-script.mjs · c3a4cee7696e · правится надстройкой, не здесь
+// rt-kit v0.52.0 · checks/task-flow-script.mjs · aba53233b1de · правится надстройкой, не здесь
 /**
  * The engine of the task flow: reads the description `flow.js` through the model and answers about
  * the scenario. The description lies next to the engine as `task-flow/flow.js` where the engine is
@@ -203,7 +203,7 @@ export function measureJson(model, result, night = null) {
     return { ...result, action: nightAction(state, night) || null, pattern: state?.pattern ?? null };
 }
 
-const USAGE = 'usage: node task-flow-script.mjs states | measure [--json] | rules | step <N.M>|<N>|--done [--pr] | plan-check <plan.md> | plan-claims <plan.md> [--at <sha>] | plan-red | restore | guard | verdict | stop | stop-call | monitor-call | night-call | plan-drift-call [--branch <name>] [--push] | plan-diff-read [--part N] | forecast --days N [--until <date>] [--per-mille] [--guard]  [--flow <flow.js>]';
+const USAGE = 'usage: node task-flow-script.mjs states | measure [--json] | rules | step <N.M>|<N>|--done [--pr] | plan-check <plan.md> | plan-claims <plan.md> [--at <sha>] | plan-red | restore | guard | verdict | stop | stop-call | monitor-call | night-call | ask-call | plan-drift-call [--branch <name>] [--push] | plan-diff-read [--part N] | forecast --days N [--until <date>] [--per-mille] [--guard]  [--flow <flow.js>]';
 
 /**
  * What the guard guards: where the task folders and the epic plans lie, the tree override, and the
@@ -332,6 +332,14 @@ async function runNightCall(model, base) {
     return { refuse: night !== null && night.heard !== false, ...night };
 }
 
+/** Whether the plan of the branch is approved and no night runs, on the hook input from stdin: `{ refuse }`, exit 0 when it is. */
+async function runAskCall(model, base) {
+    const input = JSON.parse(readFileSync(0, 'utf8') || '{}');
+    if (input.transcript_path) process.env.RT_FLOW_TRANSCRIPT = input.transcript_path;
+    const readers = await openReaders(model, base);
+    return { refuse: readers('measure.night.current') === null && readers('measure.plan.approved') === true };
+}
+
 /**
  * Cleans the folder a broken step run put back, at a start of the engine, by `cleanBroken` of the
  * history source: `{ verdict, folder }` or null. A folder kept because it was edited after the run is
@@ -362,9 +370,9 @@ export function runRestore({ git, steps, marks }, model) {
     return null;
 }
 
-const COMMANDS = ['states', 'measure', 'rules', 'step', 'plan-check', 'plan-red', 'guard', 'verdict', 'forecast', 'stop', 'stop-call', 'monitor-call', 'night-call', 'plan-read', 'plan-run', 'plan-window', 'plan-ask-call', 'plan-claims', 'plan-drift-call', 'plan-diff-read', 'restore'];
+const COMMANDS = ['states', 'measure', 'rules', 'step', 'plan-check', 'plan-red', 'guard', 'verdict', 'forecast', 'stop', 'stop-call', 'monitor-call', 'night-call', 'ask-call', 'plan-read', 'plan-run', 'plan-window', 'plan-ask-call', 'plan-claims', 'plan-drift-call', 'plan-diff-read', 'restore'];
 /** The commands the hooks call: they judge by the package description when the override breaks. */
-const HOOK_COMMANDS = ['guard', 'rules', 'verdict', 'stop', 'stop-call', 'monitor-call', 'night-call', 'plan-ask-call', 'plan-drift-call'];
+const HOOK_COMMANDS = ['guard', 'rules', 'verdict', 'stop', 'stop-call', 'monitor-call', 'night-call', 'ask-call', 'plan-ask-call', 'plan-drift-call'];
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
     const args = process.argv.slice(2);
@@ -442,6 +450,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
             process.exit(verdict.refuse ? 0 : 1);
         } else if (command === 'night-call') {
             const call = await runNightCall(model, dirname(path));
+            console.log(JSON.stringify(call));
+            process.exit(call.refuse ? 0 : 1);
+        } else if (command === 'ask-call') {
+            const call = await runAskCall(model, dirname(path));
             console.log(JSON.stringify(call));
             process.exit(call.refuse ? 0 : 1);
         } else if (command === 'guard') {

@@ -4,7 +4,7 @@ kind: pattern
 rule: task-flow
 description: Pattern of rule task-flow. Load at the start of work from the owner — exploration before the first question, the six mandatory questions, the product agreement, creating the task, the branch and the folder. Returning to work — pattern task-flow-resume.
 ---
-<!-- rt-kit v0.52.0 · patterns/task-flow-start.md · c2541347e728 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.52.0 · patterns/task-flow-start.md · 0616a7876440 · правится надстройкой, не здесь -->
 
 # Starting the work
 
@@ -43,6 +43,10 @@ The body comes as a file and is never empty: an empty task tells nothing to the 
 
 ### State `задача-взята`: the plan header
 
+Where the tree keeps the knowledge base of the owner's words, the direction of the product in
+`docs/product/direction.md` is rebuilt before the plan from the words written since the last rebuild:
+a line per direction, each carrying a verbatim quotation «…» of the owner, which the fork decider
+checks among the owner's words. A line nobody's quotation backs is removed.
 The header names the cause and its source in the line `**Cause:**` of the template: what is broken at the root, and the record, the card or the owner's word that shows it. A plan without the line is not written.
 
 ### State `замысел-записан`: the first stage begins in the same turn

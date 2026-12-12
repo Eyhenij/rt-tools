@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.52.0 · hooks/deny-tail.sh · 3906358e7d54 · правится надстройкой, не здесь
+# rt-kit v0.52.0 · hooks/deny-tail.sh · 7aa1e28775ad · правится надстройкой, не здесь
 # The shared deny tail. NOT a guard: it has no `rt-hook:` declaration and hooks into no agent event.
 # The guards source it themselves — the same way they source the observation record and the word
 # about a missing profile function.
@@ -105,6 +105,29 @@ rt_judged_part() {
     [ "${#_jp_said}" -gt 240 ] && _jp_said="$(printf '%s' "$_jp_said" | LC_ALL=C cut -c1-240 | LC_ALL=C sed 's/[^ ]*$//')…"
     [ -n "$_jp_said" ] && printf 'The part of the command judged here: `%s`. ' "$_jp_said"
     printf 'The call is refused whole: none of the %d parts of the command ran, send the others as calls of their own.' "$_jp_count"
+}
+
+# The text of a refusal by day after the plan of the branch is approved: every phrase of the list that
+# calls the owner gives way to the move of the fork decider, which picks a way and neither postpones
+# nor marks a step of the plan. The list is the article of the spec of the decider; a phrase off it —
+# a ground `--by owner`, the owner's word as a fact — stays.
+#   text="$(rt_after_plan_text "$text")"
+rt_after_plan_text() {
+    local t="$1" m='close the choice by the fork decider: node tools/fork.mjs --question <the choice> --option <a> --option <b> (--reversible | --kind irreversible|outward|payment) --undo <a>=<minutes> --undo <b>=<minutes> --by <ground> picks a way by the written rules and writes the line into the progress; it neither postpones nor marks a step of the plan, and after the plan the owner is not asked'
+    _rt_said() {
+        # A quoted replacement keeps its quotes in bash 3.2: the replacement goes bare, the pattern quoted.
+        local r="$2"
+        t=${t//"$1"/$r}
+    }
+    _rt_said "bring the owner the price of a bypass and wait for their word" "$m"
+    _rt_said "show the analysis to the owner and correct the check" "write the analysis into the progress and correct the check"
+    _rt_said "ask the owner, do not bypass it yourself" "$m; do not bypass it yourself"
+    _rt_said "tell the owner instead of launching a second one" "write it into the progress and $m, instead of launching a second one"
+    _rt_said "name the repeat to the owner in words" "write the repeat into the progress in words"
+    _rt_said "then say so to the owner:" "then write it off with its reason in the progress:"
+    _rt_said "where the work stands on the owner's word, wait for the word" "where the work stands on a choice, $m"
+    _rt_said "the way out is to name the change to the owner:" "the way out is to $m:"
+    printf '%s' "$t"
 }
 
 rt_deny_tail() {

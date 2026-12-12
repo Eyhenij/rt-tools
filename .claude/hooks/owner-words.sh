@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/owner-words.sh · c5da0a538bdf · правится надстройкой, не здесь
+# rt-kit v0.52.0 · hooks/owner-words.sh · c5da0a538bdf · правится надстройкой, не здесь
 # rt-hook: UserPromptSubmit
 # rt-hook: PostToolUse AskUserQuestion
 # Requires: hooks/hook-input.sh
