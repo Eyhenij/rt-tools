@@ -94,7 +94,8 @@ and leaves an empty value out of an answer.
 - `StartSupportConversation` takes `name`, `email`, `message`, `locale` and `captchaToken`, and
   answers with `conversation`: `email`, `emailConfirmed`, `visitorReadAt` and `messages`, each with
   `id`, `fromSupport`, `text` and `createdAt`.
-- `GetSupportConversation` takes nothing and answers with the same `conversation`.
+- `GetSupportConversation` takes nothing and answers with the same `conversation`, or
+  without `conversation` when the browser has none. An answer that is not a JSON object is a failure.
 - `SendSupportMessage` takes `text` and `locale` and answers with `message`.
 - `MarkSupportRead` takes and answers nothing.
 - `StreamSupportConversation` is the feed: its content type is the `connect+json` one, and a frame is a
@@ -106,6 +107,7 @@ and leaves an empty value out of an answer.
 Not applicable: the theme throws none. Of the codes of the service `unauthenticated` and `not_found`
 mean that the browser has no conversation, `permission_denied` — that the robot check failed, and
 `already_exists` — that a conversation is there already; any other code is a failure with a repeat.
+An answer of `GetSupportConversation` without `conversation` means the same as `not_found`.
 
 ## Data
 

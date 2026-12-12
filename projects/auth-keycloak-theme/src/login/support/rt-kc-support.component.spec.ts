@@ -143,6 +143,21 @@ describe('RtKcSupportComponent', () => {
         }
     );
 
+    it.each<[string, (fake: KcSupportServiceFake) => void]>([
+        ['answered without a conversation', (fake: KcSupportServiceFake): void => fake.take('GetSupportConversation', {})],
+        ['refused as not found', (fake: KcSupportServiceFake): void => fake.refuse('GetSupportConversation', 'not_found')],
+        ['refused as not signed in', (fake: KcSupportServiceFake): void => fake.refuse('GetSupportConversation', 'unauthenticated')],
+    ])(
+        'SC-AUTH-164 — the window %s shows the form of the first letter',
+        async (_: string, answer: (fake: KcSupportServiceFake) => void) => {
+            answer(service);
+            const fixture: ComponentFixture<RtKcSupportComponent> = await openChat();
+
+            expect(root(fixture).querySelector('[qa-dataid="chat-widget-name"]')).not.toBeNull();
+            expect(TestBed.inject(KcSupportStore).conversation()).toBeNull();
+        }
+    );
+
     it('SC-AUTH-162 — nothing of the check loads before the window is opened, and the letter waits for it', async () => {
         const context: ReturnType<typeof kcContextOf<'login.ftl'>> = kcContextOf('login.ftl', {
             realm: { name: 'rt' },
