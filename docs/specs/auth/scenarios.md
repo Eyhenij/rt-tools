@@ -180,9 +180,10 @@ Given the environment file of the node and a project without the setup
 When the owner runs the setup command with an address for the letters
 Then the values both readers agree on become secrets with the prefix without their quotes, the last
 of a repeated variable wins, any other line is named by its variable and not moved, no value is
-printed; a default Compute account or one with Editor or Owner is replaced by an own account of the
-node, which may reach Cloud SQL, write logs and metrics, list secrets without a condition and read
-only those of the prefix by the number of the project; an ephemeral address is kept before the
+printed; the machine gets an own account of the node, given again a role the fresh account is not
+yet seen for; that account may reach Cloud SQL, write logs and metrics, list secrets without a
+condition and read only those of the prefix by the number of the project, and the former account
+gets nothing; an ephemeral address is kept before the
 machine is stopped for the scope `cloud-platform`; the snapshot schedule, the check of the login and
 an alert to the letter channel on that check are made, and the command ends with the line
 `узел входа настроен`; without the address it changes nothing

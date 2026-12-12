@@ -7,9 +7,9 @@
 # Прерванный запуск запускают ещё раз; выключенную машину он сначала запускает.
 #
 # 1. API: Secret Manager, Monitoring, Logging, IAM.
-# 2. Учётная запись машины. Учётная запись Compute по умолчанию или с ролью Editor/Owner с областью
-#    `cloud-platform` дала бы каждому контейнеру права всего проекта: тогда машине заводится своя
-#    `auth-node`. Ей даются Cloud SQL Client, запись журналов и метрик.
+# 2. Своя учётная запись машины `auth-node`: Cloud SQL Client, запись журналов и метрик, ничего
+#    больше. Прежняя учётная запись с областью `cloud-platform` могла бы дать каждому контейнеру права
+#    всего проекта, а роли, полученные через группу или папку, отсюда не видны.
 # 3. Значения `/opt/auth/.env.prod` — в секреты `auth-node-<ПЕРЕМЕННАЯ>`. Секрет, который уже есть,
 #    не трогается: после переноса правда живёт в Secret Manager, и выкатка вписывает её в файл.
 # 4. Права на секреты: список имён без условия, чтение — только секретов `auth-node-`. Условие на
@@ -70,20 +70,21 @@ step '1. API'
 gcloud services enable secretmanager.googleapis.com monitoring.googleapis.com logging.googleapis.com iam.googleapis.com
 
 step '2. Учётная запись машины'
-roles="$(gcloud projects get-iam-policy "${PROJECT}" --flatten='bindings[].members' \
-    --filter="bindings.members:serviceAccount:${ACCOUNT}" --format='value(bindings.role)')"
-TARGET="${ACCOUNT}"
-if [[ "${ACCOUNT}" == *-compute@developer.gserviceaccount.com ]] || grep -qE '^roles/(editor|owner)$' <<< "${roles}"; then
-    TARGET="auth-node@${PROJECT}.iam.gserviceaccount.com"
-    echo "${ACCOUNT} даёт права всего проекта — машине нужна своя ${TARGET}"
-    gcloud iam service-accounts describe "${TARGET}" > /dev/null 2>&1 \
-        || gcloud iam service-accounts create auth-node --display-name='узел входа' --quiet
-fi
+TARGET="auth-node@${PROJECT}.iam.gserviceaccount.com"
+gcloud iam service-accounts describe "${TARGET}" > /dev/null 2>&1 \
+    || gcloud iam service-accounts create auth-node --display-name='узел входа' --quiet
+# Только что созданную учётную запись IAM видит не сразу: выдача роли повторяется.
+bind() {
+    for try in 1 2 3 4 5 6; do
+        gcloud projects add-iam-policy-binding "${PROJECT}" --member "serviceAccount:${TARGET}" "$@" --quiet > /dev/null && return 0
+        [ "${try}" = 6 ] || sleep 10
+    done
+    return 1
+}
 for role in roles/cloudsql.client roles/logging.logWriter roles/monitoring.metricWriter; do
-    gcloud projects add-iam-policy-binding "${PROJECT}" --member "serviceAccount:${TARGET}" \
-        --role "${role}" --condition=None --quiet > /dev/null
+    bind --role "${role}" --condition=None
 done
-echo "учётная запись узла ${TARGET}"
+echo "учётная запись узла ${TARGET}, прежняя ${ACCOUNT}"
 
 step '3. Значения узла в Secret Manager'
 existing="$(gcloud secrets list --filter="name:${PREFIX}" --format='value(name.basename())')"
@@ -123,11 +124,9 @@ for ((i = 0; i < ${#keys[@]}; i++)); do
 done
 
 step '4. Права на секреты'
-gcloud projects add-iam-policy-binding "${PROJECT}" --member "serviceAccount:${TARGET}" \
-    --role roles/secretmanager.viewer --condition=None --quiet > /dev/null
-gcloud projects add-iam-policy-binding "${PROJECT}" --member "serviceAccount:${TARGET}" \
-    --role roles/secretmanager.secretAccessor --quiet \
-    --condition="expression=resource.name.startsWith(\"projects/${NUMBER}/secrets/${PREFIX}\"),title=auth-node-secrets" > /dev/null
+bind --role roles/secretmanager.viewer --condition=None
+bind --role roles/secretmanager.secretAccessor \
+    --condition="expression=resource.name.startsWith(\"projects/${NUMBER}/secrets/${PREFIX}\"),title=auth-node-secrets"
 echo "список секретов — без условия, чтение — секретов ${PREFIX}"
 
 step '5. Учётная запись и область доступа машины'

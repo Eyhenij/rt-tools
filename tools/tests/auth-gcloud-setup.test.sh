@@ -11,7 +11,7 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/bin" "$WORK/values"
 export CALLS="$WORK/calls" SECRETS_LIST="$WORK/existing" VALUES="$WORK/values" ENV_PROD="$WORK/env.prod"
-export MACHINE="$WORK/status" POLICY_FILE="$WORK/policy.json"
+export MACHINE="$WORK/status" POLICY_FILE="$WORK/policy.json" BIND_FAILS="$WORK/bind-fails"
 
 cat > "$WORK/bin/gcloud" <<'SH'
 #!/usr/bin/env bash
@@ -19,7 +19,8 @@ echo "$*" >> "$CALLS"
 case "$*" in
     'config get-value project') echo proj ;;
     'projects describe proj'*) echo 123 ;;
-    'projects get-iam-policy'*) echo "${ROLES:-roles/cloudsql.client}" ;;
+    'projects add-iam-policy-binding'*) n="$(cat "$BIND_FAILS" 2>/dev/null || echo 0)"
+        [ "$n" -gt 0 ] && { echo $((n - 1)) > "$BIND_FAILS"; exit 1; } ;;
     'compute instances list'*) echo europe-west1-b ;;
     *'instances describe'*'serviceAccounts[0].email'*) echo "${ACCOUNT_EMAIL:-sa@proj.iam.gserviceaccount.com}" ;;
     *'instances describe'*'disks[0]'*) echo vm-auth-disk ;;
@@ -83,14 +84,14 @@ report "SC-AUTH-167: a line with no variable, an export too, is not moved and no
     "$(grep -c 'строка без имени переменной не перенесена' "$WORK/out"):$(grep -c 'garbage\|RT_EXPORTED' "$WORK/out")" '2:0'
 report "SC-AUTH-167: an empty value makes no secret" "$(test -e "$VALUES/auth-node-EMPTY" && echo made || echo none)" 'none'
 report "SC-AUTH-167: the values are not printed" "$(grep -c 'pass\$word\|a.example.com\|second' "$WORK/out")" '0'
-report "SC-AUTH-167: a narrow account of the machine stays its account" \
-    "$(called 'service-accounts create'):$(grep 'set-service-account' "$CALLS" | grep -c 'service-account sa@proj')" '0:1'
-report "SC-AUTH-167: the account of the node may reach Cloud SQL and write logs and metrics" \
-    "$(grep 'serviceAccount:sa@proj' "$CALLS" | grep -cE 'roles/(cloudsql.client|logging.logWriter|monitoring.metricWriter)')" '3'
+report "SC-AUTH-167: the machine gets its own account of the node" \
+    "$(called 'service-accounts create auth-node'):$(grep 'set-service-account' "$CALLS" | grep -c 'service-account auth-node@proj.iam.gserviceaccount.com')" '1:1'
+report "SC-AUTH-167: the account of the node may reach Cloud SQL and write logs and metrics, nothing is given to the former one" \
+    "$(grep 'serviceAccount:auth-node@proj' "$CALLS" | grep -cE 'roles/(cloudsql.client|logging.logWriter|monitoring.metricWriter)'):$(grep -c 'add-iam-policy-binding.*serviceAccount:sa@proj' "$CALLS")" '3:0'
 report "SC-AUTH-167: the list of secrets is given without a condition" \
     "$(grep 'secretmanager.viewer' "$CALLS" | grep -c -- '--condition=None')" '1'
 report "SC-AUTH-167: reading is given only to the secrets of the prefix by the number of the project" \
-    "$(grep 'secretAccessor' "$CALLS" | grep -c 'startsWith(\"projects/123/secrets/auth-node-\")')" '1'
+    "$(grep 'secretAccessor' "$CALLS" | grep 'serviceAccount:auth-node@proj' | grep -c 'startsWith(\"projects/123/secrets/auth-node-\")')" '1'
 report "SC-AUTH-167: an ephemeral address is kept before the stop, the scope is changed between a stop and a start" \
     "$(grep -oE 'addresses create auth-node-ip --addresses 203.0.113.7|instances (stop|set-service-account|start)' "$CALLS" | tr '\n' '|')" \
     'addresses create auth-node-ip --addresses 203.0.113.7|instances stop|instances set-service-account|instances start|'
@@ -103,15 +104,10 @@ report "SC-AUTH-167: the alert of the login goes to the letter channel and watch
 report "SC-AUTH-167: the check asks the discovery of the realm rt" \
     "$(grep 'uptime create' "$CALLS" | grep -c 'path=/realms/rt/.well-known/openid-configuration')" '1'
 
-for case in 'default:123-compute@developer.gserviceaccount.com:roles/cloudsql.client' 'editor:sa@proj.iam.gserviceaccount.com:roles/editor'; do
-    IFS=: read -r why email role <<< "$case"
-    fresh
-    report "SC-AUTH-167: a $why account of the machine gets its own account of the node" \
-        "$(echo да | ACCOUNT_EMAIL="$email" ROLES="$role" setup --email owner@example.com):$(called 'service-accounts create auth-node'):$(grep 'set-service-account' "$CALLS" | grep -c 'service-account auth-node@proj.iam.gserviceaccount.com')" \
-        'exit=0:1:1'
-    report "SC-AUTH-167: a $why account: the secrets are read by the account of the node only" \
-        "$(grep 'secretAccessor' "$CALLS" | grep -c 'serviceAccount:auth-node@proj'):$(grep 'secretmanager' "$CALLS" | grep -c "serviceAccount:$email")" '1:0'
-done
+fresh
+echo 2 > "$BIND_FAILS"
+report "SC-AUTH-167: a role the fresh account is not yet seen for is given again until it holds" \
+    "$(echo да | setup --email owner@example.com):$(grep -c 'roles/cloudsql.client' "$CALLS")" 'exit=0:3'
 
 # --- SC-AUTH-168: a second run creates nothing, a «no» keeps the machine running ----------------------
 
@@ -119,6 +115,7 @@ fresh
 echo да | setup --email owner@example.com > /dev/null
 export SCOPES='https://www.googleapis.com/auth/cloud-platform' POLICY_CODE=0 DISK_POLICIES='.../resourcePolicies/auth-daily'
 export CHANNEL=projects/proj/notificationChannels/7 CHECK=auth-login-abc POLICY=projects/proj/alertPolicies/1 NODE_SA_CODE=0
+export ACCOUNT_EMAIL=auth-node@proj.iam.gserviceaccount.com
 report "SC-AUTH-168: a second run ends green" "$(setup --email owner@example.com)" 'exit=0'
 report "SC-AUTH-168: a second run creates nothing" "$(called ' create')" '0'
 report "SC-AUTH-168: a second run does not stop the machine" "$(called 'instances stop')" '0'
