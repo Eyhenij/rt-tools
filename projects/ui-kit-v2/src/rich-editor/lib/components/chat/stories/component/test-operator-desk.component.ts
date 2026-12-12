@@ -54,6 +54,30 @@ function today(hours: number, minutes: number): string {
 }
 
 /**
+ * Время в закреплённый день 11.12.2026: лента на телефоне печатает полную дату, и день от часов
+ * браузера менял бы кадр каждые сутки.
+ */
+function fixedDay(hours: number, minutes: number): string {
+    return new Date(2026, 11, 11, hours, minutes, 0, 0).toISOString();
+}
+
+/** Реплики разговора со временем, которое даёт `at`. */
+function talk(at: (hours: number, minutes: number) => string): readonly IRtChat.Message[] {
+    return [
+        { id: 1, author: GUEST_NAME, own: false, text: 'Добрый день! Можно заехать на час раньше?', createdAt: at(12, 40) },
+        {
+            id: 2,
+            author: 'Вы',
+            own: true,
+            text: 'Здравствуйте! Да, дом будет готов к 13:00.',
+            createdAt: at(12, 40),
+            status: ERtChatMessageStatus.Read,
+        },
+        { id: 3, author: GUEST_NAME, own: false, text: 'Спасибо, отлично!', createdAt: at(12, 40) },
+    ];
+}
+
+/**
  * Рабочий стол оператора: список разговоров, разговор и карточка человека. Данные взяты из кадров
  * набора «Workspace» макета, чтобы историю можно было наложить на кадр.
  *
@@ -86,6 +110,11 @@ export class TestOperatorDeskComponent {
 
     protected readonly desktop: Signal<boolean> = computed((): boolean => this.device() === ETestOperatorDeskDevice.Desktop);
 
+    /** На телефоне день закреплён: там лента печатает дату; шире — «Сегодня», как в макете. */
+    protected readonly messages: Signal<readonly IRtChat.Message[]> = computed((): readonly IRtChat.Message[] =>
+        talk(this.phone() ? fixedDay : today)
+    );
+
     public readonly device: InputSignal<ETestOperatorDeskDevice> = input<ETestOperatorDeskDevice>(ETestOperatorDeskDevice.Desktop);
 
     /** Что стоит в середине на планшете и телефоне: переключает приложение. */
@@ -104,19 +133,6 @@ export class TestOperatorDeskComponent {
         { id: 2, hasUnread: false, sign: this.sign, title: GUEST_NAME, preview: 'Можно заехать на час раньше?', waiting: true },
         { id: 3, hasUnread: false, sign: this.sign, title: 'Мария Козлова', preview: 'Спасибо за отдых!' },
         { id: 4, hasUnread: false, sign: this.sign, title: 'Олег Иванов', preview: 'Бронь подтверждена' },
-    ];
-
-    public readonly messages: readonly IRtChat.Message[] = [
-        { id: 1, author: GUEST_NAME, own: false, text: 'Добрый день! Можно заехать на час раньше?', createdAt: today(12, 40) },
-        {
-            id: 2,
-            author: 'Вы',
-            own: true,
-            text: 'Здравствуйте! Да, дом будет готов к 13:00.',
-            createdAt: today(12, 40),
-            status: ERtChatMessageStatus.Read,
-        },
-        { id: 3, author: GUEST_NAME, own: false, text: 'Спасибо, отлично!', createdAt: today(12, 40) },
     ];
 
     public readonly booking: readonly IRtWorkspaceDetails.Row[] = [
