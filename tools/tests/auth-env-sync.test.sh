@@ -69,33 +69,33 @@ state() { printf '%s' "$1" > "$WORK/state.json"; }
 env_file() { printf '%s' "$1" > "$WORK/.env.prod"; chmod 644 "$WORK/.env.prod"; }
 sync() { python3 "$SYNC" "$WORK/.env.prod" > "$WORK/out" 2>&1; echo "exit=$?"; }
 
-# --- SC-AUTH-164: the values of the secrets go into the file, the rest stays -------------------------
+# --- SC-AUTH-169: the values of the secrets go into the file, the rest stays -------------------------
 
 state '{"pages": [["auth-node-POSTGRES_PASSWORD"], ["auth-node-SUPPORT_API_BY_REALM", "other-secret"]],
         "values": {"auth-node-POSTGRES_PASSWORD": "new-pass\n", "auth-node-SUPPORT_API_BY_REALM": "rt=https://api.example.com/$x",
                    "other-secret": "never"}}'
 env_file $'# узел входа\nPOSTGRES_USER=kc\nPOSTGRES_PASSWORD=old-pass\nAUTH_HOSTS=auth.example.com\n'
-report "SC-AUTH-164: the call ends green" "$(sync)" 'exit=0'
-report "SC-AUTH-164: a value with a secret is replaced in place" \
+report "SC-AUTH-169: the call ends green" "$(sync)" 'exit=0'
+report "SC-AUTH-169: a value with a secret is replaced in place" \
     "$(sed -n 3p "$WORK/.env.prod")" "POSTGRES_PASSWORD='new-pass'"
-report "SC-AUTH-164: a value with a secret and no line is added, the dollar stays literal" \
+report "SC-AUTH-169: a value with a secret and no line is added, the dollar stays literal" \
     "$(tail -1 "$WORK/.env.prod")" "SUPPORT_API_BY_REALM='rt=https://api.example.com/\$x'"
-report "SC-AUTH-164: lines without a secret stay, the comment too" \
+report "SC-AUTH-169: lines without a secret stay, the comment too" \
     "$(sed -n '1p;2p;4p' "$WORK/.env.prod" | tr '\n' '|')" '# узел входа|POSTGRES_USER=kc|AUTH_HOSTS=auth.example.com|'
-report "SC-AUTH-164: a secret without the prefix is not read" "$(grep -c never "$WORK/.env.prod")" '0'
-report "SC-AUTH-164: the file is readable by its owner only" "$(stat -f %Lp "$WORK/.env.prod" 2>/dev/null || stat -c %a "$WORK/.env.prod")" '600'
-report "SC-AUTH-164: the log names the secrets, not the values" \
+report "SC-AUTH-169: a secret without the prefix is not read" "$(grep -c never "$WORK/.env.prod")" '0'
+report "SC-AUTH-169: the file is readable by its owner only" "$(stat -f %Lp "$WORK/.env.prod" 2>/dev/null || stat -c %a "$WORK/.env.prod")" '600'
+report "SC-AUTH-169: the log names the secrets, not the values" \
     "$(grep -c 'вписаны: POSTGRES_PASSWORD, SUPPORT_API_BY_REALM' "$WORK/out"):$(grep -c 'new-pass\|api.example' "$WORK/out")" '1:0'
 
 before="$(ls -i "$WORK/.env.prod")"
-report "SC-AUTH-164: a second call with the same secrets is green" "$(sync)" 'exit=0'
-report "SC-AUTH-164: a second call leaves the file as it was" "$(ls -i "$WORK/.env.prod")" "$before"
-report "SC-AUTH-164: a second call says nothing changed" "$(grep -c 'без изменений: секретов 2' "$WORK/out")" '1'
+report "SC-AUTH-169: a second call with the same secrets is green" "$(sync)" 'exit=0'
+report "SC-AUTH-169: a second call leaves the file as it was" "$(ls -i "$WORK/.env.prod")" "$before"
+report "SC-AUTH-169: a second call says nothing changed" "$(grep -c 'без изменений: секретов 2' "$WORK/out")" '1'
 
 state '{"pages": [["auth-node-A"]], "values": {"auth-node-A": "1"}}'
 env_file $'A=0\nB=2\nA=3\n'
 sync > /dev/null
-report "SC-AUTH-164: a variable named twice keeps one line" "$(tr '\n' '|' < "$WORK/.env.prod")" "A='1'|B=2|"
+report "SC-AUTH-169: a variable named twice keeps one line" "$(tr '\n' '|' < "$WORK/.env.prod")" "A='1'|B=2|"
 
 # --- SC-AUTH-165: a closed Secret Manager leaves the file and the rollout goes on --------------------
 

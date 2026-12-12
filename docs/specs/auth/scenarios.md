@@ -148,7 +148,7 @@ Given the stand is raised with its people
 When the realm loader runs again, as the rollout runs it after the restart of Keycloak
 Then the realm holds the same people
 
-### SC-AUTH-164 — the rollout writes the secrets of the node into its environment file
+### SC-AUTH-169 — the rollout writes the secrets of the node into its environment file
 
 Given secrets of Secret Manager named `auth-node-<VARIABLE>`, over several pages of the list, and an
 environment file of the node with other lines
