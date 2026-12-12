@@ -106,7 +106,8 @@ Covered: `projects/agent-kit/tests/refusal-line.test.sh`.
 
 ### SC-AK-2745 — a refused input
 
-Given a wrong date, `--since` later than `--until`, an empty list of branches, a repeated branch, and
+Given a wrong date, a day past the end of its month, `--since` later than `--until`, an empty list of
+branches, a key in the place of the list, a repeated branch, a key of the window named twice, and
 `--sources` together with `--lines`
 When the command runs
 Then it ends with the code 1 and prints no count; a branch name with spaces around it is taken
@@ -115,8 +116,9 @@ Covered: `projects/agent-kit/tests/refusal-line.test.sh`.
 
 ### SC-AK-2746 — a refusal without a name gets one
 
-Given the texts of a hook past its limit in both forms, for `flow-step-guard` and `plan-ask-guard`, and the
-text of the start requirement, all taken from the hooks themselves
+Given the texts of a hook past its limit in both forms, for `flow-step-guard` and `plan-ask-guard`, the
+text of the engine of the night past its limit for `night-ask-guard`, and the text of the start
+requirement, all taken from the hooks themselves
 When a journal with each of them is counted
 Then the check is the name of the hook, or `skill-gate` for the start requirement, and the line carries
 the version 2

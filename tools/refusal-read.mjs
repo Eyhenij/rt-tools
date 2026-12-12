@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.52.0 · checks/refusal-read.mjs · 527a865f4165 · правится надстройкой, не здесь
+// rt-kit v0.52.0 · checks/refusal-read.mjs · 5253c826b6af · правится надстройкой, не здесь
 /**
  * The refusals of every branch by source, read from the journals of sessions.
  *
@@ -76,10 +76,10 @@ function tableOf(lines) {
     return totals.map(({ branch, counts, total }) => `${branch}: ${total} — ${SOURCES.map((name) => `${name} ${counts[name]}`).join(', ')}`);
 }
 
-/** The start or the end of a local day the argument names; any other form ends the command. */
+/** The start or end of the local day named; another form, or a day past its month's end, ends the command. */
 function dayOf(text, flag, end) {
     const at = /^\d{4}-\d{2}-\d{2}$/.test(text ?? '') ? Date.parse(`${text}T${end ? '23:59:59.999' : '00:00:00'}`) : NaN;
-    if (Number.isNaN(at)) throw new Error(`${flag} takes a day as YYYY-MM-DD, not «${text ?? ''}»`);
+    if (Number.isNaN(at) || new Date(at).toLocaleDateString('sv') !== text) throw new Error(`${flag} takes a day as YYYY-MM-DD, not «${text ?? ''}»`);
     return at;
 }
 
@@ -112,13 +112,17 @@ function sourcesTableOf(lines, named) {
 
 async function main(argv) {
     const args = { lines: false, sources: false, written: [], paths: [], branches: null, from: -Infinity, to: Infinity };
+    const once = new Set();
     for (let i = 0; i < argv.length; i += 1) {
+        // A key in the place of a value is left a key, and a key of the window named twice is refused.
+        const value = () => (argv[i + 1]?.startsWith('--') ? undefined : argv[(i += 1)]);
+        if (/^--(branches|since|until)$/.test(argv[i]) && once.size === once.add(argv[i]).size) throw new Error(`${argv[i]} is named twice`);
         if (argv[i] === '--lines') args.lines = true;
         else if (argv[i] === '--sources') args.sources = true;
-        else if (argv[i] === '--written') args.written.push(argv[(i += 1)] ?? '');
-        else if (argv[i] === '--branches') args.branches = branchesOf(argv[(i += 1)]);
-        else if (argv[i] === '--since') args.from = dayOf(argv[(i += 1)], '--since', false);
-        else if (argv[i] === '--until') args.to = dayOf(argv[(i += 1)], '--until', true);
+        else if (argv[i] === '--written') args.written.push(value() ?? '');
+        else if (argv[i] === '--branches') args.branches = branchesOf(value());
+        else if (argv[i] === '--since') args.from = dayOf(value(), '--since', false);
+        else if (argv[i] === '--until') args.to = dayOf(value(), '--until', true);
         else args.paths.push(argv[i]);
     }
     if (args.lines && args.sources) throw new Error('--lines and --sources print different things: name one');

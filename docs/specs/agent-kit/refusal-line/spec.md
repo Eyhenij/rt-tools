@@ -50,7 +50,8 @@ Not applicable: the command prints to the terminal of the executor.
   branches with a line in the window, «нет ветки» included; with none it gives 0.00.
 - **An input the command cannot read is refused with the code 1 before any count.** A wrong date,
   `--since` later than `--until`, an empty or repeated branch and `--sources` together with `--lines`
-  are refused. Spaces around a branch name are dropped.
+  are refused, and so are a day past the end of its month, a key in the place of a value and a key of
+  the window named twice. Spaces around a branch name are dropped.
 - **A refusal of a role counts as a refusal of the session that called it.** About a tenth of the refusals
   happen to roles.
 - **A record repeated in the journals counts once.** A resumed session copies its records. A notice of a
@@ -91,7 +92,8 @@ Not applicable: the command prints to the terminal of the executor.
 
 ## Contract
 
-- `node tools/refusal-read.mjs [--lines] [--written <file.jsonl>] <journal.jsonl or directory>...` — prints a
+- `node tools/refusal-read.mjs [--lines | --sources] [--branches <names>] [--since <day>] [--until <day>]
+  [--written <file.jsonl>] <journal.jsonl or directory>...` — prints a
   line per branch: the name, the total and the number by source. A directory gives all the journals in it. The
   journals of the roles of a session are read with it.
 - `--lines` prints the refusal lines instead, one JSON object per line.

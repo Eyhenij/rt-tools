@@ -202,10 +202,14 @@ denied() {
     read_at "$@" "$WORK/all.jsonl" > "$WORK/out"
     printf '%s:%s:%s' "$?" "$(wc -c < "$WORK/out" | tr -d ' ')" "$(grep -c '^refusal-read: ' "$WORK/err")"
 }
-report "SC-AK-2745 — неверная дата отказана" "$(denied --sources --since 12.10)" "1:0:1"
+report "SC-AK-2745 — неверная и несуществующая дата отказаны" \
+    "$(denied --sources --since 12.10) $(denied --sources --until 2026-02-30) $(denied --sources --since 2026-04-31)" "1:0:1 1:0:1 1:0:1"
 report "SC-AK-2745 — начало позже конца отказано" "$(denied --sources --since 2026-12-11 --until 2026-12-10)" "1:0:1"
-report "SC-AK-2745 — пустой список веток отказан" "$(denied --sources --branches '')" "1:0:1"
-report "SC-AK-2745 — повтор ветки отказан" "$(denied --sources --branches RT-1-a,RT-1-a)" "1:0:1"
+report "SC-AK-2745 — пустой список веток и ключ на месте списка отказаны" \
+    "$(denied --sources --branches '') $(denied --branches --sources)" "1:0:1 1:0:1"
+report "SC-AK-2745 — повтор ветки и повтор ключа окна отказаны" \
+    "$(denied --sources --branches RT-1-a,RT-1-a) $(denied --sources --branches RT-1-a --branches RT-7-q) $(denied --sources --since 2026-12-10 --since 2026-12-11)" \
+    "1:0:1 1:0:1 1:0:1"
 report "SC-AK-2745 — три источника и строки вместе отказаны" "$(denied --sources --lines)" "1:0:1"
 report "SC-AK-2745 — пробелы вокруг имени снимаются" "$(read_at --sources --branches ' RT-1-a , RT-7-q ' "$WORK/all.jsonl" | tail -1)" \
     "three sources: 2 on 2 branches, 1.00 per branch"
@@ -213,9 +217,12 @@ report "SC-AK-2745 — пробелы вокруг имени снимаются
 # Слова превышения срока и требования начала берутся у самих хуков: сменят они их — набор покраснеет,
 # а не отказы в журналах снова станут безымянными.
 limit_text() { (. "$HOOKS/time-limit.sh"; rt_refusal_answer() { printf '%s' "$2"; }; rt_limit_refused "$@"); }
+night_text() { (. "$HOOKS/night-call.sh"; rt_refusal_answer() { printf '%s' "$2"; }; rt_night_refused PreToolUse "$1"); }
 START_TEXT="$(sed -n 's/.*reason="\(Refused by the start requirement:[^"]*\)".*/\1/p' "$HOOKS/skill-gate-start.sh")"
 named() { call n1 'ls' "PreToolUse:Edit hook error: $1" true > "$WORK/one.jsonl"; read_at --lines "$WORK/one.jsonl" | jq -r "$2"; }
-report "SC-AK-2746 — превышение срока названо хуком" "$(named "$(limit_text PreToolUse flow-step-guard.sh 60 RT_X)" .check)" "flow-step-guard"
+report "SC-AK-2746 — превышение срока хука и движка ночи названо хуком" \
+    "$(named "$(limit_text PreToolUse flow-step-guard.sh 60 RT_X)" .check) $(named "$(night_text night-ask-guard.sh)" .check)" \
+    "flow-step-guard night-ask-guard"
 report "SC-AK-2746 — исчерпанный срок записи назван хуком" "$(named "$(limit_text PreToolUse flow-step-guard.sh 12 RT_X '' 75)" .check)" "flow-step-guard"
 report "SC-AK-2746 — превышение срока окна названо его хуком" "$(named "$(limit_text PreToolUse plan-ask-guard.sh 75 RT_X)" .check)" "plan-ask-guard"
 report "SC-AK-2746 — требование начала — шлюз правил" "$(named "$START_TEXT" .check)" "skill-gate"
