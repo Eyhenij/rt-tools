@@ -24,7 +24,9 @@
   `archive-record` ссылается на область коммита чистки. `goal-critic` и `product-strategist`: цель и
   точки достигнуты в этом дереве, находки низкие — запас `pitfalls-2.md` (не эта задача), выпуск пакета
   (шаг владельца, назван в плане). Affected stage of the plan: 1.
-
+- **Второй круг ревью** — `review-path.mjs --round-two --serious 0` → «нужен» по `archive-record`.
+  `qa-engineer` — `PLAN-DIFF … match`, находок нет; `goal-critic` и `product-strategist` — новых находок
+  нет. Affected stage of the plan: 1.
 - **Цена:** план читался тремя ролями дважды: первая редакция не назвала полную копию статьи в холодной
   части `task-flow` и разложенные копии. Полная копия уложилась в 64 символа запаса.
 - **Отменено:** нет
