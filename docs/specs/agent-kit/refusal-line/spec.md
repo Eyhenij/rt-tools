@@ -1,6 +1,6 @@
 # The refusal line
 
-**Status:** in force · **Revision:** 2026-12-10 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 2026-12-12 · **Scenario prefix:** `SC-AK`
 **Depends on:** `work-result` — the session record and its three classes of a refusal
 **Laws:** `observability`, `verifiability`
 **Procedures:** none
@@ -19,6 +19,11 @@ that says «no» would be counted in its own way, and a removed hook would look 
 - **The source of a refusal** — the place that said «no»: `hook`, `permission`, `stop`, `result` or
   `orchestrator`.
 - **A result refusal** — a step of the plan or a push set that ran and was turned down by its check.
+- **The three sources of the series** — the plan drift (`plan-drift`), the entry from a handover
+  (`handover-entry`) and the stop calls (`stop-calls`): the groups of checks the series of epics is
+  judged by. They are not the source of a refusal: a line has one of each.
+- **The window** — the local days of the machine from `--since` to `--until` inclusive, the same
+  days the report of the series counts.
 
 ### What it is called in the interface
 
@@ -28,7 +33,24 @@ Not applicable: the command prints to the terminal of the executor.
 
 - **One definition of a refusal counts every branch, and it carries a version.** Two reports that count
   differently cannot be compared. The version is the field `v` of the line; a change of the definition
-  raises it.
+  raises it. Version 2 names a hook past its time limit and the start requirement of the rules gate,
+  which version 1 wrote as `unnamed`.
+- **A hook past its time limit is refused on its own name, and the start requirement on `skill-gate`.**
+  The hook judged nothing, and the agent paid the refusal on it; both forms of the limit text give the
+  name of the file. The engine of the night past its limit is named by the hook that called it.
+- **The three sources of the series are a table of rows, and a check stands in one row.** The plan
+  drift takes `flow-step-guard`, `task-flow`, `plan-drift-stop`, `plan-ask-guard` and `grill-gate` of
+  any source; the entry from a handover takes `skill-gate` of the source `hook`; the stop calls take
+  the other lines of the source `stop`. A line outside them is printed on the line `other:`.
+- **The window is cut by the local days of the machine, and every print keeps the same lines.** A line
+  stands in the window by its moment read in local time, in the print by branch, in `--lines` and in
+  `--sources` alike.
+- **A number per branch is divided by the named branches.** A named branch without refusals stays in
+  the divisor and is printed on the line `without refusals:`. Without `--branches` the divisor is the
+  branches with a line in the window, «нет ветки» included; with none it gives 0.00.
+- **An input the command cannot read is refused with the code 1 before any count.** A wrong date,
+  `--since` later than `--until`, an empty or repeated branch and `--sources` together with `--lines`
+  are refused. Spaces around a branch name are dropped.
 - **A refusal of a role counts as a refusal of the session that called it.** About a tenth of the refusals
   happen to roles.
 - **A record repeated in the journals counts once.** A resumed session copies its records. A notice of a
@@ -56,8 +78,9 @@ Not applicable: the command prints to the terminal of the executor.
   ends the command: the reader and the schema cannot part. The version of a line is taken from the schema.
 - **A refusal of a record that names no branch is counted on a line of its own, «нет ветки».** One such
   record would otherwise end the count of every branch.
-- **The day metrics do not change.** Their keys are a closed list the receiver judges, so the count of
-  `work-result` stays with the main session and its three classes.
+- **The keys and the sums of the day metrics do not change.** Their keys are a closed list the receiver
+  judges, so the count of `work-result` stays with the main session and its three classes. In new
+  records only the name of the check changes, for a hook past its limit and the start requirement.
 - **The command prints no text of a message or of a command.** The journals hold the owner's words.
 
 ## What is out of scope
@@ -72,6 +95,11 @@ Not applicable: the command prints to the terminal of the executor.
   line per branch: the name, the total and the number by source. A directory gives all the journals in it. The
   journals of the roles of a session are read with it.
 - `--lines` prints the refusal lines instead, one JSON object per line.
+- `--sources` prints the three sources of the series instead: a line `<source>: <total> — <check> <n>, ...`
+  for each, then `without refusals: <branches>` when there are such, `other: <n> on <m> branches, <x> per
+  branch` and `three sources: <n> on <m> branches, <x> per branch`.
+- `--branches <name>,<name>` keeps the lines of the named branches; `--since <YYYY-MM-DD>` and `--until
+  <YYYY-MM-DD>` keep the lines of the window. All three work with every print.
 - `--written` adds the lines another place wrote by the schema. It may be given several times. A line has no
   number of its own, so lines made from the same journals are counted twice.
 - A journal row that is not JSON is not counted; the number of such rows goes into the error stream.
@@ -80,7 +108,7 @@ Not applicable: the command prints to the terminal of the executor.
 ### Refusal codes
 
 Not applicable: there are no procedures. The command ends with the code 1 when no journal is named, a
-journal cannot be read, or a refusal line is not by the schema.
+journal cannot be read, a refusal line is not by the schema, or a key of the window is refused.
 
 ## Data
 
@@ -115,6 +143,8 @@ its call.
   Rejected: widening `eventsOf`.
 - **A step is told by the text of its answer, a set by the code of its end** — the first hides its code in a
   compound command, the second prints into a log. Rejected: one sign for both.
+- **The three sources are rows of a table next to the command** — a new source adds a row. Rejected: a
+  chain of conditions in the print.
 
 ## Open questions
 
@@ -123,3 +153,5 @@ None.
 ## History of changes
 
 - 2026-12-10 — written by RT-4153.
+- 2026-12-12 — RT-4181: the three sources of the series, the window by local days, version 2 with the
+  names of a hook past its limit and of the start requirement.

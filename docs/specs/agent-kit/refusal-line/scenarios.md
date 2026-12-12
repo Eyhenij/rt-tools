@@ -75,3 +75,50 @@ When the day metrics count it
 Then they answer three refusals: the hook, the permission and the end of a turn of the main session
 
 Covered: `projects/agent-kit/tests/refusal-line.test.sh`.
+
+### SC-AK-2742 — the three sources of the series
+
+Given a journal with refusals of `flow-step-guard`, `task-flow`, `plan-drift-stop` of the source `stop`,
+`skill-gate`, `turn-exit-guard`, `dispatch-broken`, `prose-style-guard` and a red step
+When `--sources` prints it
+Then the plan drift, the entry from a handover and the stop calls stand with their checks, and the lines
+`other:` and `three sources:` follow them
+
+Covered: `projects/agent-kit/tests/refusal-line.test.sh`.
+
+### SC-AK-2743 — the window by local days
+
+Given the zone of Novosibirsk, UTC+7, and lines at 18:00 UTC on 09.12, at 16:00 UTC on 11.12 and at 18:00 UTC
+on 11.12
+When the window from 10.12 to 11.12 is read by `--lines`, by branch and by `--sources`
+Then the first two lines stand in it and the third does not, in every print
+
+Covered: `projects/agent-kit/tests/refusal-line.test.sh`.
+
+### SC-AK-2744 — the divisor per branch
+
+Given a named branch without refusals, a count without `--branches` and an empty window
+When `--sources` prints them
+Then the named branch stays in the divisor and stands on the line `without refusals:`, the count without
+names divides by the branches with lines, and the empty window gives 0.00
+
+Covered: `projects/agent-kit/tests/refusal-line.test.sh`.
+
+### SC-AK-2745 — a refused input
+
+Given a wrong date, `--since` later than `--until`, an empty list of branches, a repeated branch, and
+`--sources` together with `--lines`
+When the command runs
+Then it ends with the code 1 and prints no count; a branch name with spaces around it is taken
+
+Covered: `projects/agent-kit/tests/refusal-line.test.sh`.
+
+### SC-AK-2746 — a refusal without a name gets one
+
+Given the texts of a hook past its limit in both forms, for `flow-step-guard` and `plan-ask-guard`, and the
+text of the start requirement, all taken from the hooks themselves
+When a journal with each of them is counted
+Then the check is the name of the hook, or `skill-gate` for the start requirement, and the line carries
+the version 2
+
+Covered: `projects/agent-kit/tests/refusal-line.test.sh`.
