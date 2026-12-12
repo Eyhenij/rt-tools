@@ -1,5 +1,6 @@
 import { Meta, StoryObj } from '@storybook/angular';
 
+import { storySnapshotSkip } from '../../../../../showcase';
 import { ETestOperatorDeskDevice, TestOperatorDeskComponent } from './component/test-operator-desk.component';
 
 /**
@@ -40,7 +41,13 @@ export const TabletTalk: TStory = { ...TABLET, args: { device: ETestOperatorDesk
 export const TabletDetails: TStory = { ...TABLET, args: { device: ETestOperatorDeskDevice.Tablet, view: 'aside' } };
 
 /** Телефон: один разговор. */
-export const PhoneTalk: TStory = { ...PHONE, args: { device: ETestOperatorDeskDevice.Phone, view: 'center' } };
+export const PhoneTalk: TStory = {
+    ...PHONE,
+    parameters: storySnapshotSkip(
+        'на узком экране чат пишет полную дату, а фикстура ставит время от сегодняшнего дня: кадр менялся с каждым днём. Вернуть со своими часами — RT-4194'
+    ),
+    args: { device: ETestOperatorDeskDevice.Phone, view: 'center' },
+};
 
 /** Телефон: карточка человека на месте разговора. */
 export const PhoneDetails: TStory = { ...PHONE, args: { device: ETestOperatorDeskDevice.Phone, view: 'aside' } };
