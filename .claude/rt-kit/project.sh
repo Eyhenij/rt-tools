@@ -182,6 +182,7 @@ RT_ARCHIVE_PRUNE_CMD='node tools/archive-prune.mjs --apply'
 rt_push_checks() {
     cat <<'EOF'
 pnpm run agent-kit:check
+node tools/check-entry.mjs
 node tools/check-specs.mjs
 node tools/check-dupes.mjs
 node tools/check-hooks.mjs
