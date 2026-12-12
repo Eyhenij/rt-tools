@@ -76,6 +76,13 @@ pnpm run session:time
 # they were checked, `tools/session-cost-prices.mjs`
 pnpm run session:time -- --copies --cost --since 2026-11-10 --until 2026-12-06
 
+# The report of the series of epics: whether the milestone passed — refusals per session and per branch,
+# money and messages of the owner per branch — with a line per branch of the whole course and the base of
+# `docs/plans/series-base.jsonl` beside. Such a branch is told by the three review roles, the push set and
+# the PR, so the mean of `session:time` per branch does not judge the milestone. `--json`, `--base <file>`,
+# `--write-base <file>`. Under a minute; it prints counts and no text of a message
+pnpm run series:report -- --since 2026-11-10 --until 2026-12-09
+
 # The output of the roles per call — tokens of output and characters of the reply — by role and the
 # model of the journal, over the subagent journals of this tree's copies, a worktree too: the measure of
 # the findings frame before and after. A moment is a UTC day or `YYYY-MM-DDTHH:MMZ`, --until not
@@ -97,6 +104,13 @@ node tools/push-set-runs.mjs --since 2026-11-10 --until 2026-12-09
 # The cost of the context: the entry of a session by its parts, one rule and the whole layer, in
 # characters and bytes; `--json` for the machine. The entry is what a new session gets from the tree
 node dist/agent-kit/bin/agent-kit.js cost --json
+
+# The entry against its limit, 8000 characters: the limit and the accepted weight of every part lie in
+# `tools/entry-threshold.json`, and a step of the push set is red over the limit or where the entry is not
+# counted. The weights add up to the limit, so that a red one names the part that grew; the start has the
+# reserve, as its text changes with the work. A part accepted as grown is written by hand, and another
+# one gives as much
+node tools/check-entry.mjs
 
 # Raise the applications on one's own machine. The database is needed only by the receiver;
 # the admin panel proxies /api to port 3000, and without the receiver it shows empty lists and a
