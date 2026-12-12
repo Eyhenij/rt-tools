@@ -4,10 +4,10 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `задача-взята`
-- **Stage:** 0 of 1 — план
-- **Done:** задача RT-4179, ветка от RT-4172, разбор, план прочитан ролями и поправлен
-- **Next step:** роли перечитывают план, plan-red, окно одобрения владельцу
+- **State:** `этап-идёт`
+- **Stage:** 1 of 1 — номер темы
+- **Done:** разбор и план, план одобрен владельцем («Одобряю план RT-4179»)
+- **Next step:** 1.1 — номер темы 0.6.1
 - **PR:** not open yet
 
 ## Steps
@@ -19,7 +19,7 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 Exactly one step carries `[>]`. The numbers and the names are copied from the plan and not
 reworded: a check matches the two lists, and the turn exit guard counts what is not done yet.
 
-- [>] 1.1 Номер темы поднят до 0.6.1
+- [x] 1.1 Номер темы поднят до 0.6.1
 
 ## Decisions along the way
 
