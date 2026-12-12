@@ -151,7 +151,9 @@ The table in `implementation.md` next to it.
    the round — the record of step 12 refuses without them, each with a word or a digit: a dash is refused; on the full path `--round-two` and, where it says «нужен», the diff
    of the round — both before the base is merged in, after it the diff carries another branch's content;
    then the base, the agreement into the domain spec, the texts up to date — pattern `task-flow-close` —
-   and the expired archive records by `node tools/archive-prune.mjs --apply` in their own commit. No round
+   and the expired archive records by `node tools/archive-prune.mjs --apply` in their own commit, then
+   `node tools/check-doc-paths.mjs`: a live text that linked a removed record names it in words
+   in the pruning's own commit. No round
    two — step 10, after its answer step 11. Where it is due the executor runs the signs of the plan's points
    that the frame of a round beside the set forbids — a build, `nx`, snapshots, the browser — and gives
    their output to `product-strategist`; the rest of the signs the role runs itself. A sign that is the set

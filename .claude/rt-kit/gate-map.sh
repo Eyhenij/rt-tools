@@ -82,7 +82,11 @@ skill_for() {
                     case "$target" in
                         */docs/tasks/*/plan.md)
                             case "$written" in *ui-kit-v2/src/*) printf '%s\n' 'kit-approval' ;; *)
-                                grep -qF 'ui-kit-v2/src/' "$target" 2>/dev/null && printf '%s\n' 'kit-approval' ;; esac ;;
+                                grep -qF 'ui-kit-v2/src/' "$target" 2>/dev/null && printf '%s\n' 'kit-approval' ;; esac
+                            # A plan naming a story file brings the showcase rule before the plan is
+                            # approved: its steps check references, not a count of stories.
+                            case "$written" in *.stories.ts*) printf '%s\n' 'rt-tools-storybook' ;; *)
+                                grep -qF '.stories.ts' "$target" 2>/dev/null && printf '%s\n' 'rt-tools-storybook' ;; esac ;;
                     esac
                     return 0
                     ;;

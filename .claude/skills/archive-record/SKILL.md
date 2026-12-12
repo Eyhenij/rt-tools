@@ -106,8 +106,12 @@ history. It is taken out of there by the same file name it is found by while ali
 ```bash
 node tools/archive-prune.mjs            # a dry run: it names what has overstayed and touches none
 node tools/archive-prune.mjs --apply    # it removes them
+node tools/check-doc-paths.mjs          # after --apply: a live text that linked a removed record turns red
 node tools/check-archive-age.mjs        # turns red if what has overstayed is still there
 ```
+
+A red address check after the pruning is fixed in the pruning's own commit: the link gives way to the
+decision in words.
 
 The dry run is the default not out of caution in general, but because the command removes the
 grill of the request: the owner's words are nowhere else.
