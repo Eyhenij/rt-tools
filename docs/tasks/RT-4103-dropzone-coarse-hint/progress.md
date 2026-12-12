@@ -35,6 +35,11 @@ Rewritten by every session, not appended to.
 
 - **Превышение:** `projects/ui-kit-v2/src/lib/components/empty-state/stories/component/test-empty-state.component.ts` outgoing 2 → 3 — история DragHint показывает зону с кнопкой «Выбрать файл», как в макете, и обёртке нужна директива кнопки кита.
 
+- **Чужое красное: снимок `organisms-chat-operator-desk--phone-talk`** — обёртка `projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/component/test-operator-desk.component.ts` (функция `today`) строит время ленты от сегодняшнего дня, на телефоне лента показывает дату; эталон снят 11.12.2026, прогон 12.12.2026 даёт 0,53 % расхождения — только даты. Пришло с RT-4140, моя правка его не трогает: остальные 530 кадров 93 файлов историй совпали. Affected stage of the plan: 3.
+
+- **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/component/test-operator-desk.component.ts` — на телефоне время ленты в закреплённом дне 11.12.2026: снимок PhoneTalk краснел каждые сутки и ронял проверку шага 3.1 и набор push; владелец: «Починить здесь».
+- **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/component/test-operator-desk.component.html` — реплики стали вычисляемым значением, шаблон читает `messages()`.
+
 - **Почему заменены проверки шагов 2.2–2.4** — jest этого дерева и с `--verbose` не печатает имена тестов, строка «✓ SC-UKV-…» не появляется никогда; отбор по имени сценария и строка «Tests: … N passed» проверяют то же. Affected stage of the plan: 2.
 
 ## Sessions
