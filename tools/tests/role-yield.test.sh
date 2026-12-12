@@ -116,7 +116,8 @@ git init -q "$REPO"
 commit_at() { (cd "$REPO" && mkdir -p "$(dirname "$2")" && seq 1 30 > "$2" && git add -A && GIT_AUTHOR_DATE="$1" GIT_COMMITTER_DATE="$1" git -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -qm "$3"); }
 commit_at 2026-12-05T10:00:00Z tools/a.mjs 'feat: x (RT-1)'
 (cd "$REPO" && sed -i.bak '10s/.*/ten/' tools/a.mjs && rm tools/a.mjs.bak && git add -A && GIT_AUTHOR_DATE=2026-12-05T12:00:00Z GIT_COMMITTER_DATE=2026-12-05T12:00:00Z git -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -qm 'fix: y после первого круга ревью (RT-1)')
-NAME="$(basename "$(cd "$TOOLS/.." && pwd)" | sed 's/-[0-9]*$//')"
+# The name of the tree as the command reads it: a working copy under .claude/worktrees is cut off first.
+NAME="$(basename "$(cd "$TOOLS/.." && pwd | sed 's#/\.claude/worktrees/.*##')" | sed 's/-[0-9]*$//')"
 DIR="$WORK/projects/-home-tree/s1/subagents"
 mkdir -p "$DIR"
 journal() {
