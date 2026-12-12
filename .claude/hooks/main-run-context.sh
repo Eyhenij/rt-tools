@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/main-run-context.sh · ae3bf408ca22 · правится надстройкой, не здесь
+# rt-kit v0.52.0 · hooks/main-run-context.sh · c4df8f27c8ea · правится надстройкой, не здесь
 # rt-hook: SessionStart startup|resume|compact|clear
+# rt-start: 50 400
 # SessionStart: the last run of the main branch goes into the context in one line, at every start.
 #
 # A merge reads as the end of the work, and a red main branch after it lives until the owner

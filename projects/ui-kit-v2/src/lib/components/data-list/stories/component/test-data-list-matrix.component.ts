@@ -5,7 +5,7 @@ import { EFilterOperatorType, IFilterModel, IPageModel } from '@rt-tools/utils';
 import { StoryPresetsComponent } from '../../../../../showcase/story-presets.component';
 import { StoryRowComponent } from '../../../../../showcase/story-row.component';
 import { StoryThemesComponent } from '../../../../../showcase/story-themes.component';
-import { IRtDataTable } from '../../../data-table/rt-data-table.model';
+import { IRtDataTable } from '../../../data-table-model';
 import {
     ITestDataTableRow,
     TEST_DATA_TABLE_COLUMNS,

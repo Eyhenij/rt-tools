@@ -8,7 +8,7 @@ echo "the forwarder of the shot container"
 drive() {
     node --input-type=module -e "
         import { EventEmitter } from 'node:events';
-        import { forwardPort } from '$TOOLS/shot-forward.mjs';
+        import { forwardPort } from '$TOOLS/shot/shot-forward.mjs';
 
         const sockets = [];
         class Socket extends EventEmitter {

@@ -14,16 +14,22 @@
         }
         @if (filtersTemplate()) {
             <rt-icon-button
+                #filterTrigger
                 rtElem="filter-trigger"
                 qa-dataid="thread-list-filter"
                 icon="filter"
                 variant="secondary"
                 rtPopoverAlign="end"
                 [ariaLabel]="t().uiFilters"
-                [indicator]="filtersActive()"
+                [indicator]="filtersIndicator() && filtersActive()"
                 [rtPopover]="filtersPanel"
                 [rtPopoverSheet]="sheet()"
-                [rtPopoverSheetTitle]="t().uiFilters" />
+                [rtPopoverSheetTitle]="t().uiFilters"
+                [rtPopoverSheetPrimary]="applyTpl"
+                [rtPopoverSheetAction]="resetTpl"
+                [rtPopoverSheetUnsaved]="filtersSheet.marked()"
+                (rtPopoverSheetApply)="onApply()"
+                (rtPopoverClosed)="onFiltersClosed()" />
         }
     </header>
 
@@ -63,9 +69,33 @@
     </ng-template>
 
     <ng-template #filtersPanel>
-        <div rtElem="filters-panel" qa-dataid="thread-list-filters-panel">
+        <div #filtersPanelBox rtElem="filters-panel" qa-dataid="thread-list-filters-panel" (input)="onPanelEdit()" (change)="onPanelEdit()">
             <ng-container [ngTemplateOutlet]="filtersTemplate()?.templateRef ?? null" />
         </div>
+    </ng-template>
+
+    <!-- Главное действие шторки отборов: пишет отметки один раз и закрывает шторку. -->
+    <ng-template #applyTpl>
+        <button
+            #applyButton
+            rtButton
+            type="button"
+            qa-dataid="thread-list-filters-apply"
+            [label]="t().uiApply"
+            [attr.aria-label]="t().uiApply"
+            (click)="onApply()"></button>
+    </ng-template>
+
+    <!-- «Сбросить» значком в шапке шторки, как «×»: снимает отметки, ничего не пишет. -->
+    <ng-template #resetTpl>
+        <rt-icon-button
+            variant="secondary"
+            radius="full"
+            icon="ico-reset"
+            qa-dataid="thread-list-filters-reset"
+            [ariaLabel]="t().uiReset"
+            [disabled]="!canReset()"
+            (clicked)="onReset()" />
     </ng-template>
 
     <ng-template #errorView>
@@ -75,16 +105,18 @@
             <rt-empty-state
                 rtElem="error"
                 qa-dataid="thread-list-error"
-                icon="ico-alert"
+                icon="exclamation-circle"
+                danger
                 [title]="errorTitle()"
                 [description]="errorHint()">
                 <button
                     rtButton
                     appearance="outlined"
                     type="button"
+                    icon="refresh"
                     qa-dataid="thread-list-retry"
-                    [label]="t().uiRetry"
-                    [attr.aria-label]="t().uiRetry"
+                    [label]="t().uiRetryLoad"
+                    [attr.aria-label]="t().uiRetryLoad"
                     (click)="onRetry()"></button>
             </rt-empty-state>
         }
@@ -119,7 +151,7 @@
                     @for (row of emptyPreviewRows(); track row.id) {
                         <div rtElem="empty-card" [rtMod]="{ offset: row.offset }">
                             <span rtElem="empty-avatar">
-                                <rt-icon size="sm" [name]="row.icon" />
+                                <rt-icon size="sm" [name]="row.icon" [glyph]="row.glyph ?? null" />
                             </span>
                             <span rtElem="empty-lines">
                                 <span rtElem="empty-line" [rtMod]="{ short: true }"></span>

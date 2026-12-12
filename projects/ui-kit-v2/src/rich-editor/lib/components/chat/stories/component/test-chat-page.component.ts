@@ -198,7 +198,7 @@ export class TestRtChatPageComponent {
         {
             id: 9,
             hasUnread: false,
-            sign: { icon: 'globe', label: 'Сайт' },
+            sign: { glyph: 'globe', label: 'Сайт' },
             title: '№9 Ольга Петрова',
             preview: 'Трансфер из аэропорта — 800 THB',
             time: 'Вчера',
@@ -244,7 +244,7 @@ export class TestRtChatPageComponent {
             text: SCHEDULED_TEXT,
             createdAt: today(13, 6),
             dateLabel: 'Уйдёт 8 ноября в 10:00',
-            dateIcon: 'clock',
+            dateGlyph: 'clock',
         },
     ];
 

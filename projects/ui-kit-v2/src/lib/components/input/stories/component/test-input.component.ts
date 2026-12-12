@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 import { RtInputComponent } from '../../rt-input.component';
-import { IRtInput } from '../../rt-input.model';
-import { IRtIcon } from '../../../icon/rt-icon.model';
+import { IRtIcon, IRtInput } from '../../../../models';
 
 /**
  * Демонстрационная обёртка для витрины: держит изменяемое состояние, на которое
@@ -15,8 +14,8 @@ import { IRtIcon } from '../../../icon/rt-icon.model';
         <rt-input
             [type]="type"
             [placeholder]="placeholder"
-            [iconLeft]="iconLeft"
-            [iconRight]="iconRight"
+            [startGlyph]="iconLeft"
+            [endGlyph]="iconRight"
             [passwordToggle]="passwordToggle"
             [autocomplete]="autocomplete"
             [maxlength]="maxlength"

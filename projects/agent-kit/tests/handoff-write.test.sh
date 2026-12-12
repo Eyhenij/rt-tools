@@ -167,4 +167,81 @@ else
 fi
 rm -rf "$BARE"
 
+# SC-AK-2391…SC-AK-2393 — ответ хука — указания итогу сжатия: приказ первой строкой, путь передачи,
+# состояние и следующий шаг; ручное сжатие получает тот же текст; длинный ход режется в потолке.
+said_of() { printf '%s\n' "$PROGRESS_TEXT" > "$PROGRESS"; rm -f "$HANDOFF"; printf '%s' "$(compact_in "$1")" | "$HOOKS/handoff-write.sh" 2>/dev/null; }
+for rule in task-flow task-delivery-loop; do mkdir -p "$REPO/.claude/skills/$rule" && printf '# x\n' > "$REPO/.claude/skills/$rule/SKILL.md"; done
+AUTO="$(RT_START_RULES=task-delivery-loop said_of auto)"
+report 'SC-AK-2391 — указания называют путь передачи, состояние и следующий шаг' \
+    "$(printf '%s' "$AUTO" | grep -c 'handover `docs/tasks/RT-1-probe/progress.md`.*state «`этап-идёт`».*next step «сценарии хука»')" 1
+report 'SC-AK-2392 — первая строка указаний — слово о том, что оба правила начала придут сами' \
+    "$(printf '%s' "$AUTO" | head -n 1)" 'First, before any other call: nothing is loaded by hand, the rules `task-flow` and `task-delivery-loop` come by themselves with it.'
+report 'SC-AK-2392 — на главной ветке первая строка велит загрузить правила' \
+    "$(RT_MAIN_BRANCH=RT-1-probe RT_START_RULES=task-delivery-loop said_of auto | head -n 1)" \
+    'First, before any other call of the work: the rules `task-flow` and `task-delivery-loop` are loaded by the tool Skill.'
+report 'SC-AK-2393 — ручное сжатие получает те же указания' "$(RT_START_RULES=task-delivery-loop said_of manual)" "$AUTO"
+LONG="$(i=0; while [ "$i" -lt 400 ]; do printf 'шаг '; i=$((i + 1)); done)"
+printf '# Ход работы\n\n## Где стоим\n\n- **Состояние:** `этап-идёт`\n- **Следующий шаг:** %s\n' "$LONG" > "$PROGRESS"
+said="$(rm -f "$HANDOFF"; printf '%s' "$(compact_in)" | RT_START_RULES=task-delivery-loop "$HOOKS/handoff-write.sh" 2>/dev/null)"
+report 'SC-AK-2392 — длинный следующий шаг режется: указания в потолке 1000 символов' \
+    "$([ "$(printf '%s' "$said" | LC_ALL=en_US.UTF-8 wc -m | tr -d ' ')" -le 1000 ] && echo да || echo нет)" да
+printf '%s\n' "$PROGRESS_TEXT" > "$PROGRESS"
+rm -rf "$REPO/.claude/skills/task-delivery-loop"
+
+# SC-AK-2095, SC-AK-2096 — набор перед отправкой этой копии жив: передача уходит в запасной файл.
+MARK="$(git -C "$REPO" rev-parse --absolute-git-dir)/rt-push-ahead.pid"
+FAKE="$(mktemp -d)"
+printf 'sleep 30\n' > "$FAKE/git-guard-push-ahead.sh"
+bash "$FAKE/git-guard-push-ahead.sh" &
+SET_PID=$!
+sleep 30 &
+OTHER_PID=$!
+section_and_file() {
+    printf '%s' "$(grep -c '^## Handover of the session' "$PROGRESS" 2>/dev/null)"
+    [ -f "$HANDOFF" ] && printf ':file' || printf ':none'
+}
+printf '%s\n' "$SET_PID" > "$MARK"
+said="$(rm -f "$HANDOFF"; printf '%s\n' "$PROGRESS_TEXT" > "$PROGRESS"; printf '%s' "$(compact_in)" | "$HOOKS/handoff-write.sh" 2>/dev/null)"
+report 'SC-AK-2394 — под живым набором указания называют файл вне дерева, не ход работы' \
+    "$(printf '%s' "$said" | grep -c 'handover `.claude/handoff/RT-1-probe.md`')" 1
+run_hook "$(compact_in)"
+report 'SC-AK-2095 — под живым набором ход задачи не трогается, передача в запасном файле' "$(section_and_file)" '0:file'
+report 'SC-AK-2095 — запасной файл под набором несёт метку набора' "$(head -1 "$HANDOFF" 2>/dev/null)" '<!-- rt-handoff: written while a push set ran -->'
+printf 'слова владельца при закрытии сеанса\n' > "$HANDOFF"
+printf '%s' "$(compact_in)" | "$HOOKS/handoff-write.sh" >/dev/null 2>&1
+report 'SC-AK-2095 — файл закрытия сеанса под набором не теряется: его текст ниже новой передачи' \
+    "$(head -1 "$HANDOFF" | cut -c1-15):$(grep -c 'слова владельца' "$HANDOFF")" '<!-- rt-handoff:1'
+printf '%s' "$(compact_in)" | "$HOOKS/handoff-write.sh" >/dev/null 2>&1
+report 'SC-AK-2095 — второе сжатие под тем же набором текст закрытия сеанса сохраняет' "$(grep -c 'слова владельца' "$HANDOFF")" 1
+printf '%s\n' "$OTHER_PID" > "$MARK"
+run_hook "$(compact_in)"
+report 'SC-AK-2096 — номер чужого процесса не уводит передачу из хода' "$(section_and_file)" '1:none'
+kill "$SET_PID" 2>/dev/null; wait "$SET_PID" 2>/dev/null
+printf '%s\n' "$SET_PID" > "$MARK"
+run_hook "$(compact_in)"
+report 'SC-AK-2096 — номер мёртвого набора не уводит передачу из хода' "$(section_and_file)" '1:none'
+rm -f "$MARK"
+printf '%s\n' "$PROGRESS_TEXT" > "$PROGRESS"
+mkdir -p "$(dirname "$HANDOFF")"
+printf '<!-- rt-handoff: written while a push set ran -->\n\nпередача под набором\n' > "$HANDOFF"
+printf '%s' "$(compact_in)" | "$HOOKS/handoff-write.sh" >/dev/null 2>&1
+report 'SC-AK-2096 — запись раздела в ход удаляет запасной файл набора' "$(section_and_file)" '1:none'
+printf '%s\n' "$PROGRESS_TEXT" > "$PROGRESS"
+printf 'передача, записанная закрытием сеанса\n' > "$HANDOFF"
+printf '%s' "$(compact_in)" | "$HOOKS/handoff-write.sh" >/dev/null 2>&1
+report 'SC-AK-2096 — файл без метки набора запись раздела не удаляет' "$(section_and_file)" '1:file'
+rm -f "$HANDOFF"
+kill "$OTHER_PID" 2>/dev/null; wait "$OTHER_PID" 2>/dev/null
+rm -rf "$FAKE"
+
+# Посреди этапа незакоммиченных файлов много: передача держит список в десяти строках и называет остаток.
+mkdir -p "$REPO/many" && i=0 && while [ "$i" -lt 20 ]; do : > "$REPO/many/f$i"; i=$((i + 1)); done
+git -C "$REPO" config status.showUntrackedFiles all
+run_hook "$(compact_in)"
+report 'SC-AK-2343 — двадцать незакоммиченных файлов: десять строк и строка остатка' \
+    "$(grep -c '^… and [0-9]* more$' "$PROGRESS")" 1
+report 'SC-AK-2343 — из двадцати файлов в передаче названо не больше десяти' \
+    "$([ "$(grep -c 'many/f' "$PROGRESS")" -le 10 ] && echo да || echo нет)" да
+rm -rf "$REPO/many"
+
 suite_result "хук передачи"

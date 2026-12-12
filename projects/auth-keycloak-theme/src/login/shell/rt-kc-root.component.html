@@ -11,6 +11,7 @@
                     rtElem="locales"
                     qa-dataid="kc-locales"
                     size="sm"
+                    sheetTapApplies
                     [clearable]="false"
                     [ariaLabel]="languagesLabel"
                     [options]="localeOptions"
@@ -19,6 +20,12 @@
             }
 
             <rt-theme-toggle qa-dataid="kc-theme" />
+
+            @if (chat) {
+                @defer (on immediate) {
+                    <rt-kc-support-button />
+                }
+            }
         </div>
 
         <section rtElem="card" qa-dataid="kc-card">
@@ -31,4 +38,10 @@
             <ng-container *ngComponentOutlet="page" />
         </section>
     </div>
+
+    @if (chat) {
+        @defer (on immediate) {
+            <rt-kc-support />
+        }
+    }
 </ng-container>

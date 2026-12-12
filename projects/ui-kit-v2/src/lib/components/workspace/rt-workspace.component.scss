@@ -29,6 +29,26 @@
             min-block-size: 0;
             min-inline-size: 0;
             padding-inline: var(--rt-space-4);
+
+            // Разговор и сведения на узком месте делят одну ячейку сетки: спрятанный разговор
+            // сохраняет раскладку и прокрутку ленты, не пропадая из дерева
+            &--stacked {
+                display: grid;
+                grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+            }
+        }
+
+        &__view {
+            display: flex;
+            flex-direction: column;
+            grid-area: 1 / 1;
+            min-block-size: 0;
+            min-inline-size: 0;
+
+            &--hidden {
+                pointer-events: none;
+                visibility: hidden;
+            }
         }
 
         &__mobile-toolbar {
@@ -233,6 +253,24 @@
                     gap: 0;
                 }
             }
+
+            // Уже 768 карточки плоские: белый фон, у колонок нет рамки и скругления, блоки во всю
+            // ширину. На самих 768 карточки остаются — порог на долю пикселя ниже `$rt-bp-md`
+            @include bp.place-max(767.98px) {
+                background: var(--rt-color-bg-surface);
+
+                .rt-workspace__list,
+                .rt-workspace__center,
+                .rt-workspace__aside {
+                    border: 0;
+                    border-radius: 0;
+                }
+            }
+        }
+
+        // Белый фон рабочего стола вместо подложки страницы
+        &--surface {
+            background: var(--rt-color-bg-surface);
         }
 
         &--resizing {

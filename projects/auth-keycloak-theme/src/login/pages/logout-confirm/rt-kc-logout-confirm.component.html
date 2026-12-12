@@ -3,7 +3,7 @@
 
     <rt-kc-message />
 
-    <p rtElem="text">{{ question }}</p>
+    <p rtElem="text" qa-dataid="kc-logout-text" [rtMod]="{ centered: true }">{{ question }}</p>
 
     <form rtElem="form" method="post" qa-dataid="kc-logout-form" [action]="context.url.logoutConfirmAction">
         <input type="hidden" name="session_code" [value]="context.logoutConfirm.code" />

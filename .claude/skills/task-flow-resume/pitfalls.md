@@ -1,4 +1,4 @@
-<!-- rt-kit v0.43.0 · pitfalls/task-flow-resume.md · fdd800dc54e7 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.52.0 · pitfalls/task-flow-resume.md · 96e8f0771c68 · правится надстройкой, не здесь -->
 # Returning to unfinished work — cold part
 
 The pattern `task-flow-resume` whole: every section with its code and its reasons. Its hot part names the sections and the opening of each.
@@ -32,7 +32,8 @@ history, not by questioning the owner.
 `РАБОТА ЗАКРЫВАЕТСЯ` came — the branch itself took the folder apart before the PR, and it is not
 assembled again: the work state is read at the PR and in the session handover. A code edit after
 review remarks became needed — the folder is restored for the time of the edit, and the taking-apart
-is repeated by the same commit.
+is repeated by the same commit. A `workcopy` tree (`flow.taskFolder`) brings the folder back by the
+engine command `restore` and takes it apart again by removal from disk.
 
 ## A stage sign is checked by a run, not by a list made by reading
 
@@ -71,7 +72,7 @@ The order is short, four steps:
    --show-current` and the state line in the progress. Diverged from the handover — the tree is
    right.
 3. **The numbers from the handover are recounted** on the current commit. The estimate "twice as
-   much work" was never confirmed by a recount.
+   much work" was never confirmed by a recount. A `workcopy` tree reads the handover from disk only.
 4. **The next step is taken from the progress**, not from the handover's section about it: the
    handover retells the progress as it stood at its minute, and the two diverge within one session.
 
@@ -118,7 +119,15 @@ that step, which reads the record of the word instead of the dropped work:
 - **Check of step N.M replaced:** `grep -cF "<the owner's words>" <progress of the task>` → >= 1 · the owner's word: «<их слова>»
 ```
 
+The line ends at the expectation and its tail: the engine strips only « · the owner's word: «…»», and any
+other tail, « · <reason>» included, joins the expected output, so the step is never marked. A reason goes
+as a decision line of its own.
+
 The owner allows that edit in the window. The step is then marked by the engine like any other.
+A replacement of a step outside the Sign line needs no window: the roles read the new fingerprint,
+and plan-red keeps the approval by the place of the owner's former answer. A revision of an approved plan
+is read by the same bare call as before the window: a read through `| head`, a redirection or a chain is
+not counted.
 
 The "Where we stand" section is **rewritten**, not appended — it is the first thing the next session
 reads, and the only thing that survives trimming by size:
@@ -217,7 +226,7 @@ turn ends after it, not after words about it.
 A person merged the PR, and the epic plan still names the task as in work. The row moves to merged
 in the branch of the next task, by its first commit: the epic branch carries no edits of its own. A
 lesson the task left for the following ones goes into the section of the plan about what was learned
-along the way, in the same commit. The last task of the epic has no next branch, and the epic branch
+along the way, in the same commit — in a `workcopy` tree too: the epic plan is not a task folder. The last task of the epic has no next branch, and the epic branch
 takes no edit of its own: its row stays "handed over", and the body of the epic PR into the main
 branch names its merge.
 

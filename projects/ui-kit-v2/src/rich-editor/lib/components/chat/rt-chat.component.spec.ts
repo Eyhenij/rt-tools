@@ -65,10 +65,28 @@ describe('RtChatComponent', (): void => {
             expect(qaAll(fixture, 'chat-message-skeleton').length).toBeGreaterThan(0);
         });
 
-        it('пустая переписка рисует подсказку', (): void => {
-            const fixture: ComponentFixture<RtChatComponent> = setup();
+        it('SC-UKV-2178 —пустая переписка рисует заглушку кита: значок, заголовок, описание только при поле ответа', (): void => {
+            const fixture: ComponentFixture<RtChatComponent> = setup({ canReply: true });
+            const empty: HTMLElement = qa(fixture, 'chat-empty-thread')?.nativeElement as HTMLElement;
+            const readonly: HTMLElement = qa(setup(), 'chat-empty-thread')?.nativeElement as HTMLElement;
 
-            expect(qa(fixture, 'chat-empty-thread')).not.toBeNull();
+            expect(empty.classList).toContain('rt-empty-state');
+            expect(empty.querySelector('[qa-dataid="empty-state-icon"]')).not.toBeNull();
+            expect(empty.querySelector('[qa-dataid="empty-state-title"]')?.textContent?.trim()).toBe('No messages yet');
+            expect(empty.querySelector('[qa-dataid="empty-state-description"]')?.textContent?.trim()).toBe(
+                'Write the first message — the reply will come here.'
+            );
+            expect(readonly.querySelector('[qa-dataid="empty-state-title"]')?.textContent?.trim()).toBe('No messages yet');
+            expect(readonly.querySelector('[qa-dataid="empty-state-description"]')).toBeNull();
+        });
+
+        it('SC-UKV-2176 — ошибка разговора без своего текста: заглушка ошибки с заголовком по умолчанию', (): void => {
+            const fixture: ComponentFixture<RtChatComponent> = setup({ error: '' });
+            const error: HTMLElement = qa(fixture, 'chat-error')?.nativeElement as HTMLElement;
+
+            expect(error.classList).toContain('rt-empty-state--danger');
+            expect(error.querySelector('[qa-dataid="empty-state-title"]')?.textContent?.trim()).toBe('The conversation did not load');
+            expect(textOf(qa(fixture, 'chat-retry'))).toBe('Try again');
         });
 
         it('удалённое сообщение показывается отдельной пометкой, а не текстом', (): void => {
@@ -209,6 +227,43 @@ describe('RtChatComponent', (): void => {
 
             expect(qa(fixture, 'chat-message-date-icon')).not.toBeNull();
             expect(qa(fixture, 'chat-message-status')).toBeNull();
+        });
+
+        it('SC-UKV-2235 — строка значка даты сильнее его имени кита', (): void => {
+            const fixture: ComponentFixture<RtChatComponent> = setup({ messages: [message({ dateIcon: 'clock', dateGlyph: 'schedule' })] });
+            const icon: { name: () => unknown; glyph: () => unknown } = fixture.debugElement.query(
+                By.css('[qa-dataid="chat-message-date-icon"] rt-icon')
+            ).componentInstance;
+
+            expect(icon.glyph()).toBe('schedule');
+            expect(icon.name()).toBeNull();
+        });
+
+        it('SC-UKV-2235 — строка значка даты своего сообщения сильнее его имени кита', (): void => {
+            const fixture: ComponentFixture<RtChatComponent> = setup({
+                messenger: true,
+                messages: [message({ own: true, status: ERtChatMessageStatus.Sent, dateIcon: 'clock', dateGlyph: 'schedule' })],
+            });
+            const icon: { name: () => unknown; glyph: () => unknown } = fixture.debugElement.query(
+                By.css('[qa-dataid="chat-message-status"] rt-icon')
+            ).componentInstance;
+
+            expect(icon.glyph()).toBe('schedule');
+            expect(icon.name()).toBeNull();
+        });
+
+        it('SC-UKV-2235 — пустая строка значка даты своего сообщения снимает значок', (): void => {
+            const fixture: ComponentFixture<RtChatComponent> = setup({
+                messenger: true,
+                messages: [message({ own: true, status: ERtChatMessageStatus.Sent, dateGlyph: '' })],
+            });
+
+            expect(fixture.debugElement.query(By.css('[qa-dataid="chat-message-status"] rt-icon'))).toBeNull();
+            expect(
+                setup({ messenger: true, messages: [message({ own: true, status: ERtChatMessageStatus.Sent })] }).debugElement.query(
+                    By.css('[qa-dataid="chat-message-status"] rt-icon')
+                )
+            ).not.toBeNull();
         });
 
         it('SC-UKV-1164 — значок не закрывает ошибку отправки', (): void => {

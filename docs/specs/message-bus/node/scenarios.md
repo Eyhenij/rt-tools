@@ -81,6 +81,14 @@ Then the three last sha of the intake stay, and the database and the proxy are n
 
 Not covered: it is checked by a run of the cleaning on the node idle.
 
+### SC-MB-461 — the dump of the intake goes into its database service
+
+Given the production composition of the intake, and the composition of the entry node beside it
+When the dump command asks which service holds the database
+Then the intake answers its database service and the entry node the Cloud SQL proxy; a composition
+that does not read for a missing variable stops the command with code 1 and its name, and no service
+is answered
+
 ### SC-MB-95 — a loaded dump brings back the digest and the validity of the tokens
 
 Given a dump of the storage was taken, and after it the storage was lost

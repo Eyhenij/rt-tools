@@ -1,4 +1,4 @@
-<!-- rt-kit v0.43.0 · pitfalls/task-flow-archive.md · 60b2ee3f31a7 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.52.0 · pitfalls/task-flow-archive.md · a3f86b319d6d · правится надстройкой, не здесь -->
 # Taking the task folder apart and the rules review of the work — cold part
 
 The pattern `task-flow-archive` whole: every section with its code and its reasons. Its hot part names the sections and the opening of each.
@@ -16,7 +16,8 @@ texts up to date — and what comes after it — opening the PR and lifting the 
 ## When to use
 
 - The agreement is merged, the domain texts are up to date, and the task folder is taken apart by
-  the last commit of the branch — before the PR opens, not after approval.
+  the last commit of the branch — before the PR opens, not after approval. A `workcopy` tree
+  (`flow.taskFolder`) removes the folder from disk instead.
 - The PR is open, and the work is reviewed by the rules.
 - The review returned findings, and they need a place.
 
@@ -170,6 +171,11 @@ the previous one, in the same order in which someone else's task folder is taken
 over and there is no next task — the findings go into the question to the owner together with the
 epic's table, and a task of their own is filed by the owner's word.
 
+**Findings that come back once the PR is open wait for the next task as well.** A push into the
+branch of the open PR, or straight into the epic branch, needs the push set of that branch and
+changes what its reviewers already read. So the findings go by the branch of the next task: its
+first commit after the approval of its plan writes them into the findings file.
+
 **The cumulative findings file is split before the append, not after.** The length is looked at with
 one command before the first written line. A task's section takes tens of lines, and it crosses the
 document length limit in silence. The push gate shows the excess when the append is already
@@ -196,6 +202,15 @@ things written off into one item do not age together. Of four misses two turned 
 closed by other work, the fourth did not reproduce — and finding this out took longer than the edits
 themselves. A combined task therefore costs exactly as much as the exploration of its parts, and
 this is said to the owner before it is taken.
+
+**A finding taken into work before its branch merges is checked against the base of the new branch, and in a chain against the main one.**
+The review runs right after the PR opens, and its proposals name the code and the samples of a branch
+main does not hold yet. Inserted as they came, they describe a guard the tree does not have: of four
+texts of one task, the review of that task found one describing unmerged code as the tree's own. The
+base is the branch the work finally merges into — the main one, also for a branch chained on the
+reviewed one, whose start already holds the unmerged code and so hides it. Every symbol and sample a
+proposal names is opened there; what lies only in the reviewed branch is written as a technique, not
+as the tree's code. A text that still names such a symbol makes the PR say it merges after that branch.
 
 **Without the owner's word only the digest of observations leaves outward.** It says what was used
 and what was never used once — that is a fact, and it does not turn into an opinion. A proposal is
@@ -229,7 +244,7 @@ indistinguishable from a sent one.
   moved to the next task, and the finding falls to someone else's session. The delivery guard holds
   this: opening the PR is refused while the folder lies in the branch.
 - **The folder is taken apart by the last commit, after the push gate has passed whole.** The order
-  is one. Merge of main, merging the agreement, bringing the domain texts up to date, all linters
+  is one; a `workcopy` tree removes the folder from disk at the same place of it. Merge of main, merging the agreement, bringing the domain texts up to date, all linters
   and checks green, taking the folder apart — and only then the PR. The cheap step stands before the
   costly one: a session that spent its window on the run hit the fill threshold on four binding
   lines, and there was nothing left to write them with. The second argument is stronger: a run that

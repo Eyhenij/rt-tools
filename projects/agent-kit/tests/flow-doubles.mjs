@@ -28,6 +28,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { approvalFault as realFault } from '../assets/task-flow/source/records.mjs';
+import { of as folderOver } from '../assets/task-flow/source/folder.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const KIT = join(HERE, '..', 'assets');
@@ -72,11 +73,23 @@ export function gitDouble({ branch = '', commits = [], main = [], local = [] }) 
             return null;
         },
         addedBy: (path) => changes.find((c) => c.added.includes(path))?.sha ?? null,
+        lastChangedBy: (path) => changes.findLast((c) => c.added.includes(path) || c.modified.includes(path))?.sha ?? null,
         everExisted: (path) => snapshots.some((s) => Object.keys(s).some((k) => inside(path, k))) || main.some((k) => inside(path, k)),
         existsAtHead: (path) => Object.keys(snapshots.at(-1) ?? {}).some((k) => inside(path, k)),
         branches: (prefix) => local.filter((b) => b.name.startsWith(prefix)),
         head: () => commits.at(-1)?.sha ?? '',
         filesAt: (dir, sha) => Object.keys(at(sha) ?? {}).filter((k) => dir === '.' || inside(dir, k)),
+        // The tree profile of a tree without the block `flow`: epics into `main`, branches `RT-7-slug`.
+        profile: () => ({ base: 'main', branch: 'key-number-slug', taskFolder: 'history', epics: true, host: 'github' }),
+        taskOf: (name) => {
+            const m = String(name ?? '').match(/^[A-Z]+-(\d+)-[a-z0-9][a-z0-9-]*$/);
+            return m ? Number(m[1]) : null;
+        },
+        taskKeyOf: (name) => String(name ?? '').match(/^([A-Z]+-\d+)-/)?.[1] ?? null,
+        // The reads of the task folder from this history, for a measurer called with no folder port.
+        get taskFolder() {
+            return folderOver(this, null);
+        },
     };
 }
 
@@ -165,7 +178,7 @@ export function recordsDouble(answers = {}, approval = null) {
         holds: (path) => (typeof path === 'string' && path.endsWith('.jsonl')) || path === RECORD,
         entry: (_path, uuid) => (uuid in all ? { type: 'user', uuid, toolUseResult: { answers: { q: all[uuid] } } } : null),
     };
-    api.approvalFault = (mark, planSha, task) => realFault(mark, planSha, task, api);
+    api.approvalFault = (mark, task) => realFault(mark, task);
     return api;
 }
 

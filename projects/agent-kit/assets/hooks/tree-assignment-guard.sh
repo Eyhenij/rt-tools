@@ -56,6 +56,8 @@ fi
 root="$(git rev-parse --show-toplevel 2>/dev/null)"
 [ -n "$root" ] || exit 0
 cd "$root" 2>/dev/null || exit 0
+# A tree without epics (`flow.epics: false`) assigns no epic to a copy: there is nothing to judge.
+jq -e '.flow.epics == false' .claude/rt-kit.json >/dev/null 2>&1 && exit 0
 
 checks="$(jq -r '.layout.checks // "tools"' ".claude/rt-kit.json" 2>/dev/null)"
 [ -n "$checks" ] && [ "$checks" != null ] || checks=tools

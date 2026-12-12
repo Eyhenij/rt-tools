@@ -1,4 +1,4 @@
-<!-- rt-kit v0.43.0 · laws/verifiability.md · 20c6a9d81f55 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.52.0 · laws/verifiability.md · 21c1371b08e3 · правится надстройкой, не здесь -->
 # Law on verifiability
 
 What counts as confirmation that work is done. The law is needed because a retelling looks as
@@ -75,7 +75,8 @@ that "should work" and code that was checked look the same in the history.
   one. A property of the environment and one's own slip look the same in a failure, and only a
   measurement set up so that one of the two cannot pass tells them apart. A decision derived from an
   unconfirmed cause treats the wrong thing — and costs a rollback of the whole work, not of one
-  change.
+  change. The demand to remove the cause stands in the law on work conduct; here — how it is
+  confirmed.
 - **If a checking tool forbids a technique used here all the time, its rule is switched off in the
   tool's settings, not bypassed in every place.** The bypass has to be repeated as many times as
   there are such places, and none of them says why: from outside it looks like the author's mistake,

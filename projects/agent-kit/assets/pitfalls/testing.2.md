@@ -164,7 +164,8 @@ flowchart TD
   and in the list of runs they look the same: a hosting refusal on the preparation step is cured
   by a rerun, a defect of the branch is not cured by it at all. The assigned action is one: first
   the output of that step, then the decision. A rerun repeated before reading the output fixes
-  not the cause but its symptom, and in history looks like work.
+  not the cause but its symptom, which the law on work conduct forbids, and in history looks like
+  work.
 - **A line is not added to the known list for a red check.** The list was gathered by the day the
   check was created and has only shrunk since: an added line hides the signal, not the cause,
   and in history looks the same as a fix. A place where the check looks right by the letter and

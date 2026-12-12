@@ -94,18 +94,20 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 
 ## Входы
 
-| вход         | тип                                                                        | умолчание       |
-| ------------ | -------------------------------------------------------------------------- | --------------- |
-| `value`      | `string`                                                                   | **обязателен**  |
-| `highlight`  | `string` — слова поиска через пробел, найденное отмечено                   | `''`            |
-| `severity`   | `'info' \| 'success' \| 'warning' \| 'danger' \| 'secondary' \| 'neutral'` | `'neutral'`     |
-| `size`       | `'sm' \| 'md' \| 'lg'`                                                     | `'md'`          |
-| `appearance` | `'solid' \| 'outlined' \| 'dot'`                                           | `'solid'`       |
-| `radius`     | `TRtRadius \| null` — шаг общей шкалы                                      | `null` → `full` |
-| `icon`       | `IRtIcon.Name \| null`                                                     | `null`          |
-| `iconSpin`   | `boolean` — крутит значок `icon`: спиннер у метки ожидания                 | `false`         |
-| `iconEnd`    | `IRtIcon.Name \| null`                                                     | `null`          |
-| `closable`   | `boolean`                                                                  | `false`         |
+| вход         | тип                                                                             | умолчание       |
+| ------------ | ------------------------------------------------------------------------------- | --------------- |
+| `value`      | `string`                                                                        | **обязателен**  |
+| `highlight`  | `string` — слова поиска через пробел, найденное отмечено                        | `''`            |
+| `severity`   | `'info' \| 'success' \| 'warning' \| 'danger' \| 'secondary' \| 'neutral'`      | `'neutral'`     |
+| `size`       | `'sm' \| 'md' \| 'lg'`                                                          | `'md'`          |
+| `appearance` | `'solid' \| 'outlined' \| 'dot'`                                                | `'solid'`       |
+| `radius`     | `TRtRadius \| null` — шаг общей шкалы                                           | `null` → `full` |
+| `glyph`      | `string \| null` — `''` убирает значок                                          | `null`          |
+| `endGlyph`   | `string \| null` — `''` убирает значок                                          | `null`          |
+| `icon`       | `IRtIcon.Name \| null` — устарел: задайте `glyph`; снимается задачей RT-3836    | `null`          |
+| `iconSpin`   | `boolean` — крутит начальный значок: спиннер у метки ожидания                   | `false`         |
+| `iconEnd`    | `IRtIcon.Name \| null` — устарел: задайте `endGlyph`; снимается задачей RT-3836 | `null`          |
+| `closable`   | `boolean`                                                                       | `false`         |
 
 ## Выходы
 
@@ -132,8 +134,8 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 | `RtuiInfoBadgeComponent`                      | `RtTagComponent`                                                                                 |
 | вход `text`                                   | `value`                                                                                          |
 | вход `size`                                   | `size`, но строками `'sm' \| 'md' \| 'lg'`                                                       |
-| вход `glyph`                                  | `icon` или `iconEnd`                                                                             |
-| вход `iconSide`                               | выбор между `icon` и `iconEnd`                                                                   |
+| вход `glyph`                                  | `glyph` или `endGlyph`                                                                           |
+| вход `iconSide`                               | выбор между `glyph` и `endGlyph`                                                                 |
 | вход `isFontBold`                             | **нет**                                                                                          |
 | вход `isTitleCollapsed`                       | **нет**: тег считает нехватку места сам                                                          |
 | `EInfoBadgeSize.LARGE / MEDIUM / SMALL`       | `'lg'`, `'md'`, `'sm'`                                                                           |
@@ -158,8 +160,8 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
   подписи вычислялся по яркости фона. У тега палитра закрытая и берётся токеном: вид выбирается
   входом `severity`, а не цветом. Приложению, которому нужен свой фон, отвечает переопределение
   свойства блока — не правило по классу и не строка стиля на хосте.
-- **Значок приходит из набора кита.** `glyph` был именем шрифтового знака Material, `icon` и
-  `iconEnd` берут имя из `IRtIcon.Name`: нужен `provideRtIcons` с адресом набора, а
+- **Значок рисуется по стратегии значков.** `glyph` и `endGlyph` берут имя кита или имя Material,
+  как `glyph` у `rt-icon`. Имени кита нужен `provideRtIcons` с адресом набора, а
   `@angular/material` этой семье больше не нужен вовсе.
 - **Жирная подпись не переносится.** `isFontBold` соответствия не имеет: кегль и начертание ведёт
   ступень размера, и второго входа на то же место не заводится.

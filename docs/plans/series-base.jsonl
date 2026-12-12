@@ -1,0 +1,28 @@
+{"report":1,"window":{"since":"2026-11-10","until":"2026-12-09"},"numbers":{"perSession":164.63,"perBranch":50.65,"dollars":52.45,"owner":7.73},"gate":{"refusals":946,"sessions":41},"sessions":8,"note":"снята 10.12.2026; прежний счёт 09.12 по двум запускам qa-engineer: 17 веток, $50.03 и 6.6 сообщения на ветку; прежние 53 отказа на сессию делили отказы всех работ на все сессии, здесь — отказы веток полного хода на сессии, которые их вели"}
+{"branch":"RT-3276-conversation-checks","refusals":{"hook":50,"stop":7,"result":1,"permission":2},"sessions":2,"dollars":97.59,"owner":15,"rework":0,"package":"0.37.0"}
+{"branch":"RT-3302-checks-rework-3","refusals":{"hook":82,"stop":233,"result":6,"permission":4},"sessions":3,"dollars":80.86,"owner":17,"rework":null,"package":null}
+{"branch":"RT-3338-ai-chat-kpi-block","refusals":{"hook":77,"stop":5},"sessions":1,"dollars":96.39,"owner":14,"rework":379,"package":"0.37.0"}
+{"branch":"RT-3339-ai-chat-link-block","refusals":{"stop":10,"hook":58},"sessions":1,"dollars":91.3,"owner":16,"rework":219,"package":"0.37.0"}
+{"branch":"RT-3340-ai-chat-sources-block","refusals":{"stop":7,"hook":63,"permission":1},"sessions":1,"dollars":33.41,"owner":6,"rework":60,"package":"0.37.1"}
+{"branch":"RT-3341-ai-chat-interrupted-answer","refusals":{"stop":9,"hook":47},"sessions":1,"dollars":77.32,"owner":10,"rework":208,"package":"0.37.1"}
+{"branch":"RT-3342-ai-chat-section-grid","refusals":{"stop":9,"hook":32},"sessions":1,"dollars":87.36,"owner":5,"rework":664,"package":"0.37.0"}
+{"branch":"RT-3344-ai-chat-theme-tokens","refusals":{"stop":8,"hook":77,"permission":1},"sessions":1,"dollars":88.17,"owner":11,"rework":671,"package":"0.37.1"}
+{"branch":"RT-3404-epic-pr-after-last-task","refusals":{"stop":11,"hook":8,"result":3,"permission":1},"sessions":1,"dollars":24.87,"owner":3,"rework":82,"package":"0.37.0"}
+{"branch":"RT-3410-six-long-rules-fit","refusals":{"hook":15,"stop":14},"sessions":1,"dollars":30.9,"owner":1,"rework":44,"package":"0.37.0"}
+{"branch":"RT-3417-stop-hook-time","refusals":{"stop":37,"hook":12,"result":21},"sessions":2,"dollars":38.14,"owner":1,"rework":111,"package":"0.37.0"}
+{"branch":"RT-3418-flow-engine-stop-refusals","refusals":{"stop":7,"hook":13},"sessions":1,"dollars":57.97,"owner":2,"rework":95,"package":"0.37.0"}
+{"branch":"RT-3420-menu-without-self-option","refusals":{"hook":20,"stop":8,"permission":1,"result":4},"sessions":1,"dollars":22.82,"owner":4,"rework":null,"package":"0.37.0"}
+{"branch":"RT-3421-kit-lays-out-model-checks","refusals":{"hook":11,"stop":5,"result":1},"sessions":1,"dollars":19.87,"owner":4,"rework":96,"package":"0.37.0"}
+{"branch":"RT-3422-board-audit-422","refusals":{"hook":12,"stop":14},"sessions":1,"dollars":32.75,"owner":6,"rework":82,"package":"0.37.1"}
+{"branch":"RT-3446-remeasure-reads-replacements","refusals":{"hook":7,"result":1,"stop":2},"sessions":1,"dollars":6.15,"owner":1,"rework":29,"package":"0.37.0"}
+{"branch":"RT-3455-scenario-1598-twice","refusals":{"hook":8,"stop":6},"sessions":1,"dollars":10.08,"owner":2,"rework":0,"package":"0.37.1"}
+{"branch":"RT-3463-turn-exit-reads-ended-task","refusals":{"hook":9},"sessions":1,"dollars":26.05,"owner":3,"rework":134,"package":"0.37.1"}
+{"branch":"RT-3934-closing-engine-defects","refusals":{"hook":30,"stop":2,"permission":2},"sessions":1,"dollars":56.25,"owner":14,"rework":57,"package":"0.45.1"}
+{"branch":"RT-3960-window-last-full-path","refusals":{"hook":24,"stop":2,"result":3},"sessions":1,"dollars":77.61,"owner":4,"rework":28,"package":"0.46.0"}
+{"branch":"RT-3964-plan-claims-mechanics","refusals":{"hook":34,"result":4,"stop":1,"permission":2},"sessions":1,"dollars":57.32,"owner":7,"rework":null,"package":null}
+{"branch":"RT-3977-plan-approval-onto-main","refusals":{"hook":23,"stop":7,"result":3},"sessions":1,"dollars":78.56,"owner":12,"rework":131,"package":"0.46.0"}
+{"branch":"RT-4044-affected-tests-only","refusals":{"hook":23,"stop":13},"sessions":1,"dollars":28.06,"owner":32,"rework":null,"package":"0.47.0"}
+{"branch":"RT-4045-heavy-checks-nx-targets","refusals":{"hook":32,"stop":9,"result":6,"permission":1},"sessions":1,"dollars":62.16,"owner":7,"rework":28,"package":"0.47.0"}
+{"branch":"RT-4046-one-affected-command","refusals":{"hook":26,"result":8,"stop":6,"permission":2},"sessions":1,"dollars":67.58,"owner":2,"rework":37,"package":"0.47.0"}
+{"branch":"RT-4063-tokens-scenario-self-build","refusals":{"hook":7,"stop":6,"permission":1},"sessions":1,"dollars":14.29,"owner":2,"rework":4,"package":"0.47.0"}
+{"branch":"RT-4075-ci-no-pnpm-cache","refusals":null,"sessions":null,"dollars":19.4,"owner":10,"rework":null,"package":null,"note":"часть журналов удалена с диска между 09.12 и 10.12, деньги и сообщения — разница двух снимков, в средние она не вошла"}

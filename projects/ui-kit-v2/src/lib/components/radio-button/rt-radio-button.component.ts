@@ -5,10 +5,8 @@ import {
     Component,
     computed,
     DestroyRef,
-    ElementRef,
     forwardRef,
     inject,
-    Injector,
     input,
     InputSignal,
     InputSignalWithTransform,
@@ -20,12 +18,13 @@ import {
     WritableSignal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AbstractControl, ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
-import { distinctUntilChanged, EMPTY, Observable, Subject, switchMap } from 'rxjs';
+import { AbstractControl, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { EMPTY, Observable, switchMap } from 'rxjs';
 
 import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
 import { rtAnnounceChange, rtRegisterControlValue } from '@rt-tools/ui-kit-v2/core';
+import { RtFieldControl } from '@rt-tools/ui-kit-v2/form-control';
 import { RtRadiusDirective } from '@rt-tools/ui-kit-v2/radius';
 
 import { IRtRadioGroupHost, RT_RADIO_GROUP } from './rt-radio-group.token';
@@ -82,40 +81,20 @@ function checkedAttribute(value: BooleanInput | null | undefined): boolean | nul
         class: BEM_BLOCK,
     },
 })
-export class RtRadioButtonComponent implements ControlValueAccessor {
-    readonly #injector: Injector = inject(Injector);
+export class RtRadioButtonComponent extends RtFieldControl<unknown> {
     readonly #destroyRef: DestroyRef = inject(DestroyRef);
-    readonly #host: ElementRef<HTMLElement> = inject<ElementRef<HTMLElement>>(ElementRef);
     readonly #group: IRtRadioGroupHost | null = inject(RT_RADIO_GROUP, { optional: true });
-
-    #onChange: (value: unknown) => void = (): void => undefined;
-    #onTouched: () => void = (): void => undefined;
-
-    /**
-     * Контрол, к которому радиокнопка привязана сейчас. Директива формы меняет его, не пересоздавая
-     * себя: `[formControl]` получил другой контрол, `[formGroup]` — другую группу. Слушать надо
-     * только нынешний — прежний, оставшись под подпиской, зажёг бы точку из мёртвой формы, и
-     * нажатие по ней уже не дошло бы до живой.
-     */
-    readonly #controlSource: Subject<AbstractControl | null> = new Subject<AbstractControl | null>();
 
     /** Модель, записанная формой. */
     readonly #model: WritableSignal<unknown> = signal<unknown>(null);
 
-    /** Отключение, назначенное формой через `setDisabledState`. */
-    readonly #disabledByForm: WritableSignal<boolean> = signal<boolean>(false);
-
     protected readonly isChecked: Signal<boolean> = computed((): boolean => this.checked() ?? this.value() === this.#model());
-    protected readonly isDisabled: Signal<boolean> = computed((): boolean => this.disabled() || this.#disabledByForm());
 
     /** Шаг Tab, отданный группой; до первого слова группы радиокнопка в группе вне обхода. */
     readonly #tabStop: WritableSignal<boolean> = signal<boolean>(false);
 
     /** Место в порядке обхода: в группе — только у той, на которую указала группа. */
     protected readonly tabIndex: Signal<number> = computed((): number => (this.#group === null || this.#tabStop() ? 0 : -1));
-
-    /** Узел радиокнопки: по нему группа ставит радиокнопки в порядок страницы. */
-    public readonly element: HTMLElement = this.#host.nativeElement;
 
     /** Значение радиокнопки: выбрана та, чьё значение — модель формы. */
     public readonly value: InputSignal<unknown> = input.required<unknown>();
@@ -125,10 +104,6 @@ export class RtRadioButtonComponent implements ControlValueAccessor {
         boolean | null,
         BooleanInput | null | undefined
     >(null, { transform: checkedAttribute });
-
-    public readonly disabled: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
-        transform: booleanAttribute,
-    });
 
     /** Вид «карточка»: рамка, содержимое слева, кружок справа. */
     public readonly card: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
@@ -147,6 +122,9 @@ export class RtRadioButtonComponent implements ControlValueAccessor {
     /** Отключена ли радиокнопка — группа её пропускает. */
     public readonly off: Signal<boolean> = computed((): boolean => this.isDisabled());
 
+    /** Негодна ли радиокнопка — группа говорит это за всех. */
+    public readonly unfit: Signal<boolean> = this.invalid;
+
     /** Каждое нажатие указателем, сменило оно выбор или нет. */
     public readonly clickAction: OutputEmitterRef<MouseEvent> = output<MouseEvent>();
 
@@ -154,44 +132,25 @@ export class RtRadioButtonComponent implements ControlValueAccessor {
     public readonly checkedChange: OutputEmitterRef<boolean> = output<boolean>();
 
     constructor() {
+        super();
         // Радиокнопка встаёт в группу сама: так группа знает и радиокнопку из шаблона обёртки.
         this.#group?.register(this);
         this.#destroyRef.onDestroy((): void => this.#group?.unregister(this));
-        rtRegisterControlValue(this.#host.nativeElement, (): boolean => this.isChecked());
+        rtRegisterControlValue(this.element, (): boolean => this.isChecked());
 
         // Значение, отданное соседкой, форма этой радиокнопке не пишет — модель берётся у самого
         // контрола, иначе точка осталась бы у двух сразу. Подписка идёт за сменой контрола и
         // бросает прежний.
-        this.#controlSource
+        this.control$
             .pipe(
-                distinctUntilChanged(),
                 switchMap((control: AbstractControl | null): Observable<unknown> => control?.valueChanges ?? EMPTY),
                 takeUntilDestroyed(this.#destroyRef)
             )
             .subscribe((value: unknown): void => this.#model.set(value));
     }
 
-    public writeValue(value: unknown): void {
+    public override writeValue(value: unknown): void {
         this.#model.set(value);
-    }
-
-    /**
-     * Директива формы зовёт это при каждой привязке к контролу — и первой, и после смены контрола,
-     * — уже поставив новый контрол себе. Здесь радиокнопка и узнаёт, кого слушать. Спросить
-     * директиву в конструкторе нельзя: она берёт радиокнопку своим accessor, и это круговая
-     * зависимость.
-     */
-    public registerOnChange(fn: (value: unknown) => void): void {
-        this.#onChange = fn;
-        this.#controlSource.next(this.#injector.get(NgControl, null, { self: true, optional: true })?.control ?? null);
-    }
-
-    public registerOnTouched(fn: () => void): void {
-        this.#onTouched = fn;
-    }
-
-    public setDisabledState(disabled: boolean): void {
-        this.#disabledByForm.set(disabled);
     }
 
     /** Группа отдаёт или забирает шаг Tab. */
@@ -201,12 +160,12 @@ export class RtRadioButtonComponent implements ControlValueAccessor {
 
     /** Лежит ли узел внутри радиокнопки — группа так находит, с какой ушла стрелка. */
     public contains(target: EventTarget | null): boolean {
-        return target instanceof Node && this.#host.nativeElement.contains(target);
+        return target instanceof Node && this.element.contains(target);
     }
 
     /** Выбор стрелкой из группы: фокус и выбор переходят сюда вместе. */
     public selectFromKeyboard(): void {
-        this.#host.nativeElement.querySelector<HTMLElement>('[role="radio"]')?.focus();
+        this.element.querySelector<HTMLElement>('[role="radio"]')?.focus();
         this.#select();
     }
 
@@ -233,10 +192,10 @@ export class RtRadioButtonComponent implements ControlValueAccessor {
             // Правка — значение группы до и после: возврат к прежней радиокнопке читается возвратом.
             const previous: unknown = this.#model();
             this.#model.set(this.value());
-            this.#onChange(this.value());
-            rtAnnounceChange(this.#host.nativeElement, this.value(), previous);
+            this.emitChange(this.value());
+            rtAnnounceChange(this.element, this.value(), previous);
             this.checkedChange.emit(true);
         }
-        this.#onTouched();
+        this.markTouched();
     }
 }

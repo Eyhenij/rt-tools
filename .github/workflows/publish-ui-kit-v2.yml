@@ -8,6 +8,12 @@ on:
                 required: true
                 default: 'patch'
 
+# Журнал выпуска спрашивает у хоста заголовок PR, а токен дерева по умолчанию PR не читает.
+# Метку и коммит версии пушит учётка шага checkout, публикацию делает NPM_TOKEN.
+permissions:
+    contents: read
+    pull-requests: read
+
 concurrency:
     group: ${{ github.workflow }}-${{ github.ref }}
     cancel-in-progress: true
@@ -47,6 +53,8 @@ jobs:
                   sudo apt-get install jq
 
             - name: Update version
+              env:
+                  GH_TOKEN: ${{ github.token }}
               run: |
                   node update-version-ui-kit-v2.cjs ${{ github.event.inputs.version }}
                   pnpm run changelog:ui-kit-v2
@@ -88,6 +96,7 @@ jobs:
             # Реестр отдаёт свежую версию с задержкой в секунды, поэтому попыток несколько.
             - name: Rebuild lockfile
               run: |
+                  node tools/release-age-exclude.mjs @rt-tools/ui-kit-v2 "$VERSION"
                   for attempt in 1 2 3 4 5 6; do
                       pnpm install --lockfile-only && break
                       [ "$attempt" = 6 ] && exit 1

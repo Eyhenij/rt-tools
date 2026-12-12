@@ -58,7 +58,7 @@ function hoverReports<T>(fixture: ComponentFixture<T>): void {
 function railTooltips<T>(fixture: ComponentFixture<T>): Array<{ text: string; placement: string | null }> {
     return fixture.debugElement
         .queryAll(By.directive(RtTooltipDirective))
-        .filter((node: DebugElement): boolean => (node.nativeElement as HTMLElement).classList.contains('rt-side-menu__rail-item'))
+        .filter((node: DebugElement): boolean => (node.nativeElement as HTMLElement).getAttribute('qa-dataid') === 'side-menu-item')
         .map((node: DebugElement): { text: string; placement: string | null } => {
             const tooltip: RtTooltipDirective = node.injector.get(RtTooltipDirective);
             return { text: tooltip.text(), placement: tooltip.placement() };
@@ -77,7 +77,7 @@ describe('Вид бокового меню', (): void => {
     it('SC-UKV-817 — по умолчанию подписи под значками полосы стоят, а подсказок у пунктов нет', (): void => {
         const fixture: ComponentFixture<RtSideMenuComponent> = menu();
 
-        expect(fixture.nativeElement.querySelectorAll('.rt-side-menu__rail-title').length).toBe(2);
+        expect(qaAll(fixture, 'side-menu-rail-title').length).toBe(2);
         expect(railTooltips(fixture).map((tip: { text: string }): string => tip.text)).toEqual(['', '']);
         expect(rail(fixture).map((item: HTMLElement): string | null => item.getAttribute('aria-label'))).toEqual([null, null]);
     });
@@ -85,7 +85,7 @@ describe('Вид бокового меню', (): void => {
     it('SC-UKV-817 — без подписей имя пункта уходит в подсказку справа и в доступное имя', (): void => {
         const fixture: ComponentFixture<RtSideMenuComponent> = menu({ railTitlesShown: false });
 
-        expect(fixture.nativeElement.querySelector('.rt-side-menu__rail-title')).toBeNull();
+        expect(qa(fixture, 'side-menu-rail-title')).toBeNull();
         expect(railTooltips(fixture)).toEqual([
             { text: 'Главная', placement: 'right' },
             { text: 'Отчёты', placement: 'right' },
@@ -105,7 +105,7 @@ describe('Вид бокового меню', (): void => {
             fixture: ComponentFixture<RtSideMenuComponent>
         ): boolean[] =>
             fixture.debugElement
-                .queryAll(By.css('.rt-side-menu__rail-icon rt-icon'))
+                .queryAll(By.css('[qa-dataid="side-menu-rail-icon"] rt-icon'))
                 .map((node: DebugElement): boolean => node.injector.get(RtIconComponent).fill());
 
         expect(fills(menu())).toEqual([false, false]);
@@ -138,7 +138,7 @@ describe('Вид бокового меню', (): void => {
         hoverReports(fixture);
 
         const row: HTMLElement = (qa(fixture, 'side-menu-sub-item') as DebugElement).nativeElement as HTMLElement;
-        const folder: HTMLElement | null = (fixture.nativeElement as HTMLElement).querySelector('.rt-side-menu-sub-item__folder');
+        const folder: HTMLElement | null = (fixture.nativeElement as HTMLElement).querySelector('rt-side-menu-sub-item rt-expansion-panel');
 
         expect(row.getAttribute('data-item-id')).toBe('reports:section-root');
         expect(folder?.getAttribute('data-item-id')).toBe('finance');

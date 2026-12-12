@@ -100,6 +100,34 @@ const maskOf = (path) => {
     return new RegExp(`(?:^|/)${parts.join('')}(?:/|$)`);
 };
 
+/** The word that lifts a mismatch in a line of the decisions or of an own commit. */
+export const LIFT = /(?<!\p{L})(?:превышени[ея]|отказ от|overruns?|waived)(?!\p{L})/iu;
+
+/** A text set into a regular expression as itself. */
+export const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** The items of the texts that may lift: the word of a lift and a reason of two words beside it. */
+export function liftLines(texts) {
+    const items = (text) => text.split(/\n\s*\n|\n(?=\s*[-*]\s)/).map((item) => item.replace(/\s+/g, ' '));
+    return texts.flatMap(items).filter((item) => {
+        const reason = item.replace(/`[^`]*`/g, '').replace(new RegExp(LIFT, 'giu'), '').replace(/\d+/g, '');
+        return LIFT.test(item) && (reason.match(/\p{L}{2,}/gu) ?? []).length >= 2;
+    });
+}
+
+/** A line of links lifts a mismatch of links alone: a line with outgoing numbers lifts no other key. */
+export const LINKS = /(?:исходящ|outgoing)\D*\d+[*\s]*(?:→|->)[*\s]*\d+/iu;
+
+/** A line names the key whole or by its tail after a `/`: a full path of the plan, a short one of the progress. A
+ * directory key is named with its closing slash, so a plain word of the reason never names a folder; an empty
+ * tail names nothing. */
+export const liftsPath = (item, key) => {
+    const folder = key.endsWith('/');
+    const parts = key.replace(/\/+$/, '').split('/');
+    const tails = parts.map((_, at) => escaped(parts.slice(at).join('/'))).filter(Boolean);
+    return tails.length > 0 && new RegExp(`(?:^|[\\s\`(«])(?:${tails.join('|')})${folder ? '/' : ''}(?=[\\s\`),.;:»]|$)`, 'iu').test(item);
+};
+
 /** Two lists of steps name the same steps in the same order. */
 export function sameSteps(planned, got) {
     return planned.length === got.length && planned.every((p, i) => p.number === got[i].number && p.name === got[i].name);

@@ -2,9 +2,9 @@
 name: task-flow-archive
 kind: pattern
 rule: task-flow-handover
-description: Pattern of rule task-flow-handover. Load when the texts are up to date and the task folder is taken apart by the last commit before the PR opens. The move to the archive, the work queue audit, the rules review of the closed work and what to do with the findings.
+description: Pattern of rule task-flow-handover. Load when the texts are up to date and the task folder is taken apart by the last commit (a `workcopy` tree: off the disk) before the PR opens. The move to the archive, the work queue audit, the rules review of the closed work and what to do with the findings.
 ---
-<!-- rt-kit v0.43.0 · patterns/task-flow-archive.md · 35d82d4b24de · правится надстройкой, не здесь -->
+<!-- rt-kit v0.52.0 · patterns/task-flow-archive.md · 0f887269b329 · правится надстройкой, не здесь -->
 
 # Taking the task folder apart and the rules review of the work
 
@@ -16,7 +16,8 @@ texts up to date — and what comes after it — opening the PR and lifting the 
 ## When to use
 
 - The agreement is merged, the domain texts are up to date, and the task folder is taken apart by
-  the last commit of the branch — before the PR opens, not after approval.
+  the last commit of the branch — before the PR opens, not after approval. A `workcopy` tree
+  (`flow.taskFolder`) removes the folder from disk instead: no commit, no archive record.
 
 ## State `разбор-кончился`: the task folder is taken apart
 
@@ -42,7 +43,8 @@ The role's reply lives in the conversation and dies with it, so it lands on disk
 
 - **The folder is taken apart before the PR opens — later nobody remembers it.**
 - **The folder is taken apart by the last commit, after the push gate has passed whole.**
-- **No plan on disk after the taking-apart, and the folder is not assembled again.**
+- **No plan on disk after the taking-apart, and the folder is not assembled again.** A `workcopy`
+  tree brings a lost folder back by the engine command `restore` only.
 
 ## The record in this tree
 
@@ -50,7 +52,7 @@ The record is built by a command, not copied: the copying of the grill and the `
 shows for one's own folder are not used here, the rule `archive-record` holds its inputs and refusals.
 
 ```bash
-npm run task:archive -- <body of the PR> --title '<title of the PR>'
+npm run task:archive -- <file with the body of the PR> --title '<title of the PR>'
 ```
 
 The sorting stands before it: a standing requirement is moved into the layer, and the decisions of

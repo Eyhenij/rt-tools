@@ -39,6 +39,10 @@ There is no interface: the run answers with lines of output and an exit code.
   past the number of red checks. The last `push ahead:` line says «not judged».
 - **A red check outweighs a changed copy.** The run ends with the number of red checks and names the
   change in a line above.
+- **A step that waits for the answer of a role is neither red nor green.** It ends with 8, holds no heavy
+  step after it and gets no mark, so the push is still refused. A run where nothing is red and the copy
+  stands ends with 102, and its last `push ahead:` line says «waiting»; a red check and a changed copy
+  outweigh it. The set beside a round of review runs before the role can answer.
 - **An edit made and put back inside one step is not seen.** The copy is looked at between the steps;
   whoever reads the change beside the run writes nothing into the copy.
 - **A stopped run ends the tree of its step and keeps the marks of the steps before.** The first line of
@@ -56,6 +60,17 @@ There is no interface: the run answers with lines of output and an exit code.
 - **A step reads an empty input, and what it left in the background is waited for.** One that read the
   list of steps as its input ate the rest of the set; a process left behind edits the copy after the
   step, and the step ends with it.
+- **A running set leaves the number of its process in the git directory of the copy and removes it on
+  any exit.** A hook that writes into the copy reads it and keeps its hands off while the set runs:
+  a handover written into the progress under the set ended two runs not judged. A number left after
+  the exit would hold the hook back with no set running. The number is put before the copy is first
+  read, and a run removes only its own number.
+- **An edit of a path inside the copy is refused while the set runs.** The guard of the edit tools reads
+  the same number and asks whether it names a live process of the set; the edit then ends the run not
+  judged, so it is refused before the write and names the process and the two moves: wait for the
+  notice, or stop the run. The copy is the one that holds the path: a second working copy runs a set
+  of its own. A path the set does not count passes: outside any copy, ignored by git, or in the record
+  of observations. A dead number, a foreign process and no number pass too.
 
 ## What is out of scope
 
@@ -72,7 +87,7 @@ The surface is the exit code and the lines of the run ahead.
 ### Refusal codes
 
 Not applicable: the run refuses nothing. It exits with 0 — green, 1…100 — the number of red checks,
-3 — the run did not start or three red checks, 101 — not judged, 129, 130 and 143 — stopped by `HUP`,
+3 — the run did not start or three red checks, 101 — not judged, 102 — waiting for a role, 129, 130 and 143 — stopped by `HUP`,
 `INT` or `TERM`. The last `push ahead:` line tells them apart.
 
 ## Data
@@ -119,3 +134,8 @@ None.
 
 - 25 November 2026 — the subdomain was created: the set runs beside the second reading of a change, and
   a run over an edited copy was called green. Task RT-3630.
+- 2 December 2026 — the set leaves the number of its process for the hook of the handover. Task
+  RT-3860.
+- 9 December 2026 — an edit of the copy under a live set is refused by a guard; the test of a live set
+  is one helper for the set, the handover and the guard. Task RT-4118.
+- 10 December 2026 — a step that waits for the answer of a role does not redden the set. Task RT-4128.

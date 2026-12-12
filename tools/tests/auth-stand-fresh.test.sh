@@ -2,8 +2,8 @@
 # The scenarios of the auth stand freshness: the end-to-end suite raises the auth stand a second time
 # unless the stand is current. Keycloak reads its theme only at start, so a stand that started before
 # the theme archive was written is raised again; so is a stand of another tree, one with an edited
-# composition or realm file, and one with other counter numbers, another admin port or other Google
-# keys of the realm.
+# composition or realm file, and one with other counter numbers, other settings of the support chat,
+# another admin port or other Google keys of the realm.
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 echo "the freshness of the auth stand for the end-to-end suite"
@@ -20,8 +20,8 @@ reason_with() {
             archiveWrittenAt: 1000,
             theme: { digest: 'aa', raised: 'aa' },
             standFilesWrittenAt: 900,
-            env: { COUNTERS_BY_REALM: '', E2E_ADMIN_PORT: '4310', RT_GOOGLE_ENABLED: 'false', RT_GOOGLE_CLIENT_ID: 'not-set', RT_GOOGLE_CLIENT_SECRET: 'not-set' },
-            running: { COUNTERS_BY_REALM: '', E2E_ADMIN_PORT: '4310', RT_GOOGLE_ENABLED: 'false', RT_GOOGLE_CLIENT_ID: 'not-set', RT_GOOGLE_CLIENT_SECRET: 'not-set' },
+            env: { COUNTERS_BY_REALM: '', SUPPORT_API_BY_REALM: '', SUPPORT_CAPTCHA_BY_REALM: '', E2E_ADMIN_PORT: '4310', RT_GOOGLE_ENABLED: 'false', RT_GOOGLE_CLIENT_ID: 'not-set', RT_GOOGLE_CLIENT_SECRET: 'not-set' },
+            running: { COUNTERS_BY_REALM: '', SUPPORT_API_BY_REALM: '', SUPPORT_CAPTCHA_BY_REALM: '', E2E_ADMIN_PORT: '4310', RT_GOOGLE_ENABLED: 'false', RT_GOOGLE_CLIENT_ID: 'not-set', RT_GOOGLE_CLIENT_SECRET: 'not-set' },
             keycloak: { health: 'healthy', startedAt: 20000, themeSource: '/tree/dist/auth-keycloak-theme/rt-auth-keycloak-theme.jar' },
             config: { exitCode: 0, finishedAt: 21000 },
         };
@@ -49,6 +49,8 @@ report "a composition edited after the start is raised" "$(reason_with standFile
 report "a failed realm import is raised" "$(reason_with config.exitCode 1)" "the realm file was not applied after its last edit"
 report "a realm file edited after the import is raised" "$(reason_with config.finishedAt 800)" "the realm file was not applied after its last edit"
 report "other counter numbers are raised" "$(reason_with env.COUNTERS_BY_REALM '"rt=G-OTHER1:"')" "COUNTERS_BY_REALM differs from the running stand"
+report "another support service is raised" "$(reason_with env.SUPPORT_API_BY_REALM '"rt=https://support.example.com"')" "SUPPORT_API_BY_REALM differs from the running stand"
+report "another key of the robot check is raised" "$(reason_with env.SUPPORT_CAPTCHA_BY_REALM '"rt=key"')" "SUPPORT_CAPTCHA_BY_REALM differs from the running stand"
 report "another admin port is raised" "$(reason_with env.E2E_ADMIN_PORT '"4377"')" "E2E_ADMIN_PORT differs from the running stand"
 report "other Google keys of the realm are raised" "$(reason_with env.RT_GOOGLE_CLIENT_ID '"client-2"')" "RT_GOOGLE_CLIENT_ID differs from the running stand"
 
@@ -118,14 +120,14 @@ ROWS="$(node -e '
         row(203, 50, "/other", "node ./node_modules/.bin/../nx/dist/bin/nx.js run auth-example-e2e:e2e"),
         row(204, 203, "/other", "node apps/auth-example-e2e/stand/up.mjs"),
         row(205, 50, "/other", "node apps/auth-example-e2e/stand/drop-stale.mjs"),
-        row(206, 50, "/other", "node tools/auth-stand-check.mjs"),
+        row(206, 50, "/other", "node apps/auth-example-e2e/stand/auth-stand-check.mjs"),
         row(207, 50, "/other", "docker compose -f deploy/auth/compose.yml up -d --wait"),
         row(300, 1, "/x/actions-runner", "/x/actions-runner/bin/Runner.Worker spawnclient"),
         row(208, 300, "/x/actions-runner/_work/rt-tools/rt-tools", "sh -c pnpm run build:auth-keycloak-theme && node apps/auth-example-e2e/stand/drop-stale.mjs && docker compose -f deploy/auth/compose.yml up -d --wait"),
         row(210, 50, "/other", "nvim docs/notes.md"),
         row(211, 50, "/other", "/bin/zsh -c source /x/.claude/shell-snapshots/snapshot-zsh-1.sh; sleep 30; pnpm exec nx run auth-example-e2e:e2e"),
         row(90, 1, "/x", "bash .claude/hooks/git-guard-push-ahead.sh"),
-        row(100, 90, "/tree", "node tools/auth-stand-busy.mjs"),
+        row(100, 90, "/tree", "node apps/auth-example-e2e/stand/auth-stand-busy.mjs"),
         row(213, 50, "/tree", "node apps/auth-example-e2e/stand/up.mjs"),
         row(214, 50, "/tree/.claude/worktrees/a", "node apps/auth-example-e2e/stand/up.mjs"),
         row(215, 1, "/other", "node apps/auth-example-e2e/stand/up.mjs"),
@@ -139,7 +141,7 @@ ROWS="$(node -e '
 # Prints the pids that hold the stand, a bar, and the pids of the orphans.
 users_of() {
     node --input-type=module -e "
-        import { standUsers } from '$ROOT/tools/auth-stand-busy.mjs';
+        import { standUsers } from '$ROOT/apps/auth-example-e2e/stand/auth-stand-busy.mjs';
         const { users, orphans } = standUsers(JSON.parse(process.argv[1]), { pid: 100, copy: '/tree' });
         process.stdout.write(users.map((r) => r.pid).join(' ') + '|' + orphans.map((r) => r.pid).join(' '));
     " "$1"
@@ -185,9 +187,9 @@ CALLER="$!"
 STRANGER="$!"
 # A double is named only after its exec.
 sleep 1
-REFUSAL="$(cd "$ROOT" && node tools/auth-stand-busy.mjs 2>&1)"
+REFUSAL="$(cd "$ROOT" && node apps/auth-example-e2e/stand/auth-stand-busy.mjs 2>&1)"
 CODE="$?"
-BLIND="$(cd "$ROOT" && PATH="$WHO/bin" node tools/auth-stand-busy.mjs 2>&1)"
+BLIND="$(cd "$ROOT" && PATH="$WHO/bin" node apps/auth-example-e2e/stand/auth-stand-busy.mjs 2>&1)"
 BLIND_CODE="$?"
 kill "$CALLER" "$STRANGER" 2>/dev/null
 wait "$CALLER" "$STRANGER" 2>/dev/null

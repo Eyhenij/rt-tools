@@ -9,7 +9,7 @@ the branch, the commit and the request are the rule `git-workflow`, and its own 
 - **In the rule** — Here
 - **a rollout** — a manual start of `deploy.yml` (the receiver and web images to the node) or `deploy-auth.yml`
 - **a package release** — a manual start of the publication workflow, one workflow per package
-- **the changelog** — `projects/<package>/CHANGELOG.md`, the section `## [Unreleased]`
+- **the changelog** — `projects/<package>/CHANGELOG.md`, a section per release built by `tools/changelog-release.mjs`
 
 ## Where it lives
 
@@ -23,7 +23,7 @@ here» (the bold part of the item). An article without a line and a line without
 divergence: the rule promises what the tree does not have, or the tree holds what the rule is
 silent about.
 
-- **The pipeline judges by the makeup of the edit.** — `.github/workflows/ci.yml:docs_only` — a sign computed against the main branch by the step «Состав правки»; by it the stand, the snapshots of both showcases, `verify` and both image builds are skipped.
+- **The pipeline judges by the makeup of the edit.** — `.github/workflows/ci.yml:Affected` — the step calls `pnpm run test:affected` against the main branch, the same command as the push set. `tools/test-affected.mjs:affectedProjects` takes the projects the edit reaches, and only their targets run. A branch of texts alone runs none.
 - **What starts the rollout is named by the tree.** — `.github/workflows/deploy.yml:workflow_dispatch` — here the only trigger is manual: a merge rolls out nothing. What is actually rolled out is asked of the last successful rollout: `gh run list --workflow=deploy.yml --status=success --limit 1 --json headSha`.
 - **Variables, secrets and name records are set before the merge.** — **Not carried out.** Here the rollout goes not from a merge but from a manual start, and the boundary for variables, secrets and name records is the start itself: before it, not before a merge.
 - **A migration with no reverse merges after a production storage copy named in the PR.** — Not checked: that a copy was restored leaves no trace in the tree, and the PR body is read by a person. The migrations are `prisma/migrations`; the copy is restored by the node's dump script.

@@ -17,7 +17,7 @@ import { RtDataTableComponent } from '../../rt-data-table.component';
 import { RtDataTableConfigService } from '../../rt-data-table-config.service';
 import { RtDataTableRowActionsDirective } from '../../rt-data-table-cells.directive';
 import { RtDataTableSelectorsDirective } from '../../rt-data-table-selectors.directive';
-import { IRtDataTable } from '../../rt-data-table.model';
+import { IRtDataTable } from '../../../data-table-model';
 import { ITestDataTableRow } from './test-data-table.rows';
 
 /**
@@ -46,8 +46,8 @@ import { ITestDataTableRow } from './test-data-table.rows';
             [isSelectorsColumnDisabled]="selectorsDisabled()">
             @if (withRowActions()) {
                 <ng-template rtDataTableRowActions>
-                    <rt-menu-item label="Открыть" icon="ico-eye" />
-                    <rt-menu-item label="Удалить" icon="ico-trash" />
+                    <rt-menu-item label="Открыть" glyph="ico-eye" />
+                    <rt-menu-item label="Удалить" glyph="ico-trash" />
                 </ng-template>
             }
         </rt-data-table>

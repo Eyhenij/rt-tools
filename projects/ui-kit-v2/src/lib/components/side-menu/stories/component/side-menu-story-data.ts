@@ -14,7 +14,7 @@ const longItemName: string = 'Item 2 Lorem Ipsum is simply dummy text of the pri
 export const SIDE_MENU_STORY_ITEMS: readonly IRtSideMenu.Item[] = [
     {
         id: 1,
-        icon: 'clone',
+        glyph: 'clone',
         name: 'Content',
         submenu: [
             { id: 2, name: 'News', link: '/content/news' },
@@ -29,16 +29,16 @@ export const SIDE_MENU_STORY_ITEMS: readonly IRtSideMenu.Item[] = [
             { id: 11, name: 'Home page', link: '/content/home-page' },
         ],
     },
-    { id: 12, icon: 'cog', name: 'Settings', link: '/settings' },
-    { id: 13, icon: 'users', name: 'Users', link: '/users' },
-    { id: 14, icon: 'images', name: 'Media', link: '/media' },
-    { id: 15, icon: 'link', name: 'Links', link: '/links' },
-    { id: 16, icon: 'directions', name: 'Redirects', link: '/redirects' },
-    { id: 17, icon: 'user-plus', name: 'Add user', link: '/add-manager' },
-    { id: 18, icon: 'hashtag', name: 'Tags', link: '/tags' },
+    { id: 12, glyph: 'cog', name: 'Settings', link: '/settings' },
+    { id: 13, glyph: 'users', name: 'Users', link: '/users' },
+    { id: 14, glyph: 'images', name: 'Media', link: '/media' },
+    { id: 15, glyph: 'link', name: 'Links', link: '/links' },
+    { id: 16, glyph: 'directions', name: 'Redirects', link: '/redirects' },
+    { id: 17, glyph: 'user-plus', name: 'Add user', link: '/add-manager' },
+    { id: 18, glyph: 'hashtag', name: 'Tags', link: '/tags' },
     {
         id: 19,
-        icon: 'th-large',
+        glyph: 'th-large',
         name: 'Collections',
         submenu: [
             { id: 20, name: 'Products', link: '/collections/products' },
@@ -49,32 +49,32 @@ export const SIDE_MENU_STORY_ITEMS: readonly IRtSideMenu.Item[] = [
     },
     {
         id: 24,
-        icon: 'question-circle',
+        glyph: 'question-circle',
         name: 'Test long name',
         submenu: [
-            { id: 25, icon: 'info-circle', name: 'Link1', link: '/test/1' },
+            { id: 25, glyph: 'info-circle', name: 'Link1', link: '/test/1' },
             {
                 id: 26,
-                icon: 'folder',
+                glyph: 'folder',
                 name: 'Level 1 Lorem Ipsum is simply dummy text of the printing and typesetting industry',
                 submenu: [
-                    { id: 27, name: 'Item 1', link: '/test/level1/1', iconButton: { icon: 'ico-plus', data: 'data' } },
+                    { id: 27, name: 'Item 1', link: '/test/level1/1', iconButton: { glyph: 'ico-plus', data: 'data' } },
                     {
                         id: 28,
                         name: longItemName,
                         link: '/test/level1/2',
-                        iconButton: { icon: 'pencil', data: 'data' },
+                        iconButton: { glyph: 'pencil', data: 'data' },
                     },
                     {
                         id: 29,
-                        icon: 'folder',
+                        glyph: 'folder',
                         name: 'Level 2',
                         submenu: [
                             {
                                 id: 30,
                                 name: 'Item 1 Lorem Ipsum is simply dummy text of the printing and typesetting industry',
                                 link: '/test/level1/level2/1',
-                                iconButton: { icon: 'ico-plus', data: 'data' },
+                                iconButton: { glyph: 'ico-plus', data: 'data' },
                             },
                             {
                                 id: 31,
@@ -83,21 +83,21 @@ export const SIDE_MENU_STORY_ITEMS: readonly IRtSideMenu.Item[] = [
                             },
                             {
                                 id: 32,
-                                icon: 'info-circle',
+                                glyph: 'info-circle',
                                 name: 'Lorem Ipsum is simply dummy text of the printing and typesetting industry',
                                 link: '/test/level1/level2/3',
-                                iconButton: { icon: 'ico-plus', data: 'data' },
+                                iconButton: { glyph: 'ico-plus', data: 'data' },
                             },
                             {
                                 id: 33,
-                                icon: 'folder',
+                                glyph: 'folder',
                                 name: 'Level 3 Lorem Ipsum is simply dummy text of the printing and typesetting industry',
                                 submenu: [
                                     {
                                         id: 34,
                                         name: 'Item 1',
                                         link: '/test/level1/level2/level3/1',
-                                        iconButton: { icon: 'ico-plus', data: 'data' },
+                                        iconButton: { glyph: 'ico-plus', data: 'data' },
                                     },
                                     {
                                         id: 35,
@@ -127,19 +127,19 @@ export const SIDE_MENU_STORY_DEEP_ACTIVE: ReadonlyArray<string | number> = [24, 
 export const SIDE_MENU_ICONS_STORY_ITEMS: readonly IRtSideMenu.Item[] = [
     {
         id: 501,
-        icon: 'home',
+        glyph: 'home',
         name: 'Главная',
         submenu: [
-            { id: 511, icon: 'chart-bar', name: 'Отчёты', link: '/reports', iconButton: { icon: 'arrow-right' } },
-            { id: 512, icon: 'th-large', name: 'Дашборды', link: '/dashboards', iconButton: { icon: 'ico-plus' } },
-            { id: 513, icon: 'chart-line', name: 'Мониторинг', link: '/monitoring' },
-            { id: 516, icon: 'rocket_launch', name: 'Запуски', link: '/launches', iconButton: { icon: 'rocket_launch' } },
-            { id: 514, icon: 'folder', name: 'Папка', submenu: [{ id: 515, name: 'Вложенный отчёт', link: '/reports/nested' }] },
+            { id: 511, glyph: 'chart-bar', name: 'Отчёты', link: '/reports', iconButton: { glyph: 'arrow-right' } },
+            { id: 512, glyph: 'th-large', name: 'Дашборды', link: '/dashboards', iconButton: { glyph: 'ico-plus' } },
+            { id: 513, glyph: 'chart-line', name: 'Мониторинг', link: '/monitoring' },
+            { id: 516, glyph: 'rocket_launch', name: 'Запуски', link: '/launches', iconButton: { glyph: 'rocket_launch' } },
+            { id: 514, glyph: 'folder', name: 'Папка', submenu: [{ id: 515, name: 'Вложенный отчёт', link: '/reports/nested' }] },
         ],
     },
-    { id: 502, icon: 'cog', name: 'Настройки', link: '/settings' },
-    { id: 503, icon: 'th-large', name: 'Дашборды', link: '/dashboards' },
-    { id: 504, icon: 'rocket_launch', name: 'Запуски', link: '/launches' },
+    { id: 502, glyph: 'cog', name: 'Настройки', link: '/settings' },
+    { id: 503, glyph: 'th-large', name: 'Дашборды', link: '/dashboards' },
+    { id: 504, glyph: 'rocket_launch', name: 'Запуски', link: '/launches' },
 ];
 
 export const SIDE_MENU_ICONS_STORY_ACTIVE: ReadonlyArray<string | number> = [501, 511];

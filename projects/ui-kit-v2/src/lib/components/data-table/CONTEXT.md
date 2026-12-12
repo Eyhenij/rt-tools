@@ -18,7 +18,7 @@
     (filterChange)="onFilter($event)"
     (rowClick)="onRow($event.row)">
     <ng-template rtDataTableRowActions let-row>
-        <rt-menu-item label="Открыть" icon="ico-eye" (selected)="open(row)" />
+        <rt-menu-item label="Открыть" glyph="ico-eye" (selected)="open(row)" />
     </ng-template>
 </rt-data-table>
 ```

@@ -23,8 +23,8 @@ import { IRtSplitButton } from '../../rt-split-button.model';
 export class TestRtSplitButtonSheetComponent {
     public readonly menuItems: readonly IRtSplitButton.MenuItem[] = [
         { value: 'later', label: 'Отправить позже' },
-        { value: 'copy', label: 'Отправить копию себе', icon: 'ico-copy' },
-        { value: 'draft', label: 'Сохранить черновик', icon: 'ico-edit' },
+        { value: 'copy', label: 'Отправить копию себе', glyph: 'ico-copy' },
+        { value: 'draft', label: 'Сохранить черновик', glyph: 'ico-edit' },
         { value: 'schedule', label: 'Отправить по расписанию', disabled: true },
     ];
 

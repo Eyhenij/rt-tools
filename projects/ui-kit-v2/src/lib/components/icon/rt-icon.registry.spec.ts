@@ -13,7 +13,7 @@ import {
     RT_ICON_SPRITE_ID,
     RT_ICON_SYMBOL_ID_PREFIX,
 } from './rt-icon.const';
-import { IRtIcon } from './rt-icon.model';
+import { IRtIcon } from '../../models';
 import { provideRtIcons, IRtIconsOptions } from './rt-icon.providers';
 import { RtIconRegistry } from './rt-icon.registry';
 

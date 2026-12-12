@@ -1,0 +1,8 @@
+<ng-container rtBlock="rt-chat-quote">
+    @if (quote(); as value) {
+        <blockquote rtElem="body" qa-dataid="chat-message-quote" [rtMod]="{ muted: value.muted }">
+            <p rtElem="author">{{ value.author }}</p>
+            <p rtElem="text">{{ value.text }}</p>
+        </blockquote>
+    }
+</ng-container>

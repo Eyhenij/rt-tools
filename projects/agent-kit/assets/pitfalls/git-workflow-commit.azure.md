@@ -115,8 +115,8 @@ Branch created — the item is no longer `New` but `Active`. PR opened — it aw
 moves are done by one command, as a second call right after the one that caused it:
 
 ```bash
-npm run task:move -- 86 in-progress   # right after git checkout -b 86-…
-npm run task:move -- 86 in-review     # right after az repos pr create
+node tools/board.mjs move 86 in-progress   # right after git checkout -b 86-…
+node tools/board.mjs move 86 in-review     # right after az repos pr create
 ```
 
 Under it — an edit of the state field:
@@ -186,5 +186,7 @@ as in `git commit -F -` with the text after it.
 - Two commits chained in one call: a commit refused by the message check leaves its files in the
   index, and the next `git commit` takes them under its own subject. One commit is one call, and
   its outcome is read before the next; a swallowed one is split by `git reset --soft HEAD~1` and two
-  commits anew.
+  commits anew. A push chained after a commit is refused whole when a heavy step of the push runs
+  ahead (`RT_PUSH_HEAVY_AHEAD=1`): the guard reads the copy dirty at the launch of the line, trusts no
+  mark, and the commit never runs.
 - The owner's edit takes neither the token nor the variables — they are only for machine work.

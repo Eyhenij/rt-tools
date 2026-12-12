@@ -54,10 +54,10 @@ export const PERIOD_DISABLED_CHOSEN: ReadonlyArray<IRtToggleButtonGroup.Option> 
 
 /** Форматы выгрузки: значок формата в сегменте нарисован своей разметкой. */
 export const FORMATS: ReadonlyArray<IRtToggleButtonGroup.Option> = [
-    { value: 'pdf', label: 'PDF', icon: 'attach-pdf' },
-    { value: 'xlsx', label: 'Excel', icon: 'attach-xlsx-xls' },
-    { value: 'docx', label: 'Word', icon: 'attach-docx-doc' },
-    { value: 'zip', label: 'Архив', icon: 'attach-zip-rar' },
+    { value: 'pdf', label: 'PDF', glyph: 'attach-pdf' },
+    { value: 'xlsx', label: 'Excel', glyph: 'attach-xlsx-xls' },
+    { value: 'docx', label: 'Word', glyph: 'attach-docx-doc' },
+    { value: 'zip', label: 'Архив', glyph: 'attach-zip-rar' },
 ];
 
 export const DAYS: ReadonlyArray<IRtToggleButtonGroup.Option> = [
@@ -71,6 +71,6 @@ export const DAYS: ReadonlyArray<IRtToggleButtonGroup.Option> = [
 ];
 
 export const VIEW: ReadonlyArray<IRtToggleButtonGroup.Option> = [
-    { value: 'list', label: 'Списком', icon: 'ico-listing', title: 'Показать списком' },
-    { value: 'grid', label: 'Плиткой', icon: 'bars', title: 'Показать плиткой' },
+    { value: 'list', label: 'Списком', glyph: 'ico-listing', title: 'Показать списком' },
+    { value: 'grid', label: 'Плиткой', glyph: 'bars', title: 'Показать плиткой' },
 ];

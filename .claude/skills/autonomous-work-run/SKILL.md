@@ -4,7 +4,7 @@ kind: pattern
 rule: autonomous-work
 description: Pattern of rule autonomous-work. Load when the owner has left and the work runs through the night — the cycle of one piece of work, chained branching, a written default instead of a question, the list by morning, handling a guard refusal. Not for ordinary work — patterns task-flow-start and -resume.
 ---
-<!-- rt-kit v0.43.0 · patterns/autonomous-work-run.md · cd678132172c · правится надстройкой, не здесь -->
+<!-- rt-kit v0.52.0 · patterns/autonomous-work-run.md · e64c3d5625b9 · правится надстройкой, не здесь -->
 
 # A night without the owner
 
@@ -59,6 +59,7 @@ mkdir -p "$dir" && cp "${RT_TASKS_DIR:-docs/tasks}"/_template/*.md "$dir"/
 git add "$dir" && git commit                              # the folder goes into history at once
 # work by stages: each ends with a commit and a run of the readiness sign
 # the folder is taken apart into the archive by the last commit
+# a `workcopy` tree (flow.taskFolder): no `git add` of the folder; it leaves the disk before the PR
 ```
 
 A push, a PR, a merge, a publication or a cargo send is not done at night unless the owner named it
@@ -88,18 +89,8 @@ is removed, that message goes into the quote, and the queue is asked again:
 
 ## A default instead of a question
 
-Taken by the fork decider, which picks by the written rules and writes the line into the decisions of
-the progress; an irreversible, outward or payment fork without the owner's word it postpones:
-
-```bash
-node <checks>/fork.mjs --question '<вопрос>' --option '<а>' --option '<б> (Recommended)' \
-    --reversible --undo '<а>=<минуты>' --undo '<б> (Recommended)=<минуты>'
-```
-
-A fork the decider refuses for want of a cost or a ground gets them and is asked again. An
-irreversible, outward or payment fork is never decided by hand: without the owner's word it is
-postponed. Only a reversible fork the decider cannot express is written by hand into the grill, into
-the decisions section — where the owner's answer would have been written:
+Written into the grill, into the decisions section — where the owner's answer would have been
+written:
 
 ```markdown
 - **<что принято>** — <довод>. Спросить было некого: заход автономный. Цена ошибки:

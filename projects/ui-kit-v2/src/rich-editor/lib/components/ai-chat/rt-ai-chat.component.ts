@@ -31,7 +31,6 @@ import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 import {
     IRtAiPromptInput,
     IRtIcon,
-    IRtSideMenu,
     IRtThreadList,
     RT_KIT_LABELS,
     RtAiPromptInputComponent,
@@ -48,31 +47,19 @@ import {
     RtThreadListRowActionsDirective,
     RtThreadListRowDirective,
     TRtKitLabelMap,
-    rtMatchParts,
 } from '@rt-tools/ui-kit-v2';
 
-import { nextAtBottom, RT_CHAT_PIN_RETRY_DELAYS_MS } from '../chat/rt-chat-thread.logic';
+import { nextAtBottom, pinToBottomDeferred } from '../chat/rt-chat-thread.logic';
 import { RtAiChatAnswerComponent } from './answer/rt-ai-chat-answer.component';
 import { RtAiChatCopyComponent } from './copy/rt-ai-chat-copy.component';
+import { RtAiChatFailureComponent } from './failure/rt-ai-chat-failure.component';
 import { readonlyFocusTarget } from './rt-ai-chat-focus.util';
+import { IRtAiChatThreadRow, rtAiChatThreadRows } from './rt-ai-chat-thread-rows.util';
 import { RtAiChatMessageExtraDirective } from './rt-ai-chat.directives';
-import { IRtAiChat } from './rt-ai-chat.model';
+import { IRtAiChat, RT_AI_CHAT_PREVIEW_ICONS } from './rt-ai-chat.model';
 import { RtAiChatThreadActionsComponent } from './thread-actions/rt-ai-chat-thread-actions.component';
 
 const BEM_BLOCK: string = 'rt-ai-chat';
-
-/** Значки строк-превью пустого списка бесед по умолчанию: беседы идут с ассистентом. */
-const PREVIEW_ICONS: readonly IRtIcon.Name[] = ['sparkle', 'bot', 'sparkle'];
-
-/** Строка беседы для списка бесед: `rt-thread-list` ждёт `id` и `hasUnread`. */
-interface IThreadRow extends IRtThreadList.Row {
-    readonly id: string;
-    readonly hasUnread: boolean;
-    readonly title: string;
-    readonly titleParts: readonly IRtSideMenu.TitlePart[];
-    readonly time: string;
-    readonly unreadCount: number;
-}
 
 /**
  * Панель ИИ-ассистента одним компонентом: шапка с действиями, лента вопросов и ответов с ходом
@@ -101,6 +88,7 @@ interface IThreadRow extends IRtThreadList.Row {
         ModDirective,
         RtAiChatAnswerComponent,
         RtAiChatCopyComponent,
+        RtAiChatFailureComponent,
         RtAiChatThreadActionsComponent,
         RtButtonDirective,
         RtCopyValueComponent,
@@ -140,6 +128,12 @@ export class RtAiChatComponent {
     /** Ответы, у которых человек раскрыл шаги. */
     protected readonly openRuns: WritableSignal<ReadonlySet<string>> = signal<ReadonlySet<string>>(new Set<string>());
 
+    /** Нет доступа: приложение назвало причину, и писать в панель нельзя. */
+    protected readonly unavailable: Signal<boolean> = computed((): boolean => this.unavailableNotice().trim() !== '');
+    /** Писать нельзя — режим чтения или нет доступа: нет поля, «New conversation», фокус как в режиме чтения. */
+    protected readonly locked: Signal<boolean> = computed((): boolean => this.readonly() || this.unavailable());
+    /** Метка и сообщение режима чтения: при отсутствии доступа их место занимает плашка причины. */
+    protected readonly readonlySign: Signal<boolean> = computed((): boolean => this.readonly() && !this.unavailable());
     protected readonly titleText: Signal<string> = computed((): string => this.title() || this.t().aiTitle);
     /** Пустой экран без своих текстов приложения: в режиме чтения он не зовёт задать вопрос. */
     protected readonly emptyTitleText: Signal<string> = computed(
@@ -154,7 +148,10 @@ export class RtAiChatComponent {
     );
     /** Есть что нарисовать над строкой беседы: удаление или меню. Пустой шаблон оставил бы подложку. */
     protected readonly hasRowActions: Signal<boolean> = computed((): boolean => !this.readonly() || this.threadMenu());
-    protected readonly disclaimerText: Signal<string> = computed((): string => this.disclaimer() ?? this.t().aiDisclaimer);
+    /** Подпись под полем; без доступа поля нет, и кадр подписи не рисует. */
+    protected readonly disclaimerText: Signal<string> = computed((): string =>
+        this.unavailable() ? '' : (this.disclaimer() ?? this.t().aiDisclaimer)
+    );
 
     protected readonly disclaimerAbove: Signal<boolean> = computed((): boolean => this.disclaimerPosition() === 'above');
 
@@ -180,18 +177,9 @@ export class RtAiChatComponent {
     /** Строка поиска по беседам: подсвечивает совпадения и меняет подпись пустого списка. */
     protected readonly threadQuery: WritableSignal<string> = signal<string>('');
 
-    protected readonly threadRows: Signal<readonly IThreadRow[]> = computed((): readonly IThreadRow[] => {
-        const query: string = this.threadQuery();
-
-        return (this.threads() ?? []).map((thread: IRtAiChat.Thread): IThreadRow => ({
-            id: thread.id,
-            hasUnread: (thread.unreadCount ?? 0) > 0,
-            title: thread.title,
-            titleParts: rtMatchParts(thread.title, query),
-            time: thread.time ?? '',
-            unreadCount: thread.unreadCount ?? 0,
-        }));
-    });
+    protected readonly threadRows: Signal<readonly IRtAiChatThreadRow[]> = computed((): readonly IRtAiChatThreadRow[] =>
+        rtAiChatThreadRows(this.threads() ?? [], this.threadQuery())
+    );
 
     /** Пустой список: без поиска — «бесед нет», с поиском — подпись списка «ничего не найдено». */
     protected readonly threadsEmptyText: Signal<string> = computed((): string => (this.threadQuery() ? '' : this.t().aiNoThreads));
@@ -235,6 +223,12 @@ export class RtAiChatComponent {
     /** Подсказка кольца расхода: доля и дата сброса словами приложения. */
     public readonly usageHint: InputSignal<string> = input<string>('');
 
+    /** Вопросы очереди: полоса над полем сообщения. Пустой список — полосы нет. */
+    public readonly queue: InputSignal<readonly IRtAiPromptInput.QueueItem[]> = input<readonly IRtAiPromptInput.QueueItem[]>([]);
+
+    /** Подпись шапки очереди со счётом. Пусто — подпись кита «Queued · N». */
+    public readonly queueLabel: InputSignal<string> = input<string>('');
+
     /** Ответ пишется: поле сообщения в режиме остановки, подсказки и новая беседа выключены. */
     public readonly sending: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
         transform: booleanAttribute,
@@ -264,8 +258,10 @@ export class RtAiChatComponent {
         transform: booleanAttribute,
     });
 
-    /** Значки декоративных строк-превью пустого списка бесед, по строке на значок. */
-    public readonly emptyPreviewIcons: InputSignal<readonly IRtIcon.Name[]> = input<readonly IRtIcon.Name[]>(PREVIEW_ICONS);
+    /** @deprecated Задайте `emptyPreviewGlyphs`; вход `emptyPreviewIcons` снимается задачей RT-3836. */
+    public readonly emptyPreviewIcons: InputSignal<readonly IRtIcon.Name[]> = input<readonly IRtIcon.Name[]>(RT_AI_CHAT_PREVIEW_ICONS);
+    /** Глифы строк-превью пустого списка бесед; побеждают `emptyPreviewIcons`. */
+    public readonly emptyPreviewGlyphs: InputSignal<readonly string[] | null> = input<readonly string[] | null>(null);
 
     /** Кнопка «Full screen» в шапке. */
     public readonly fullScreenable: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
@@ -285,6 +281,9 @@ export class RtAiChatComponent {
     public readonly readonly: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
         transform: booleanAttribute,
     });
+
+    /** Почему писать нельзя, словами приложения; непустой текст встаёт плашкой `warning` на место поля (см. `locked`). */
+    public readonly unavailableNotice: InputSignal<string> = input<string>('');
 
     /**
      * Действия строки беседы меню «More actions» вместо кнопки удаления: «Copy ID» кладёт id беседы
@@ -332,6 +331,9 @@ export class RtAiChatComponent {
     /** Нажато «спросить снова» прерванного ответа — id этого ответа. Кит сам ничего не отправляет. */
     public readonly askAgain: OutputEmitterRef<string> = output<string>();
 
+    /** Нажато «спросить ещё раз» в строке сбоя под вопросом — id этого вопроса. Кит сам ничего не отправляет. */
+    public readonly questionRetry: OutputEmitterRef<string> = output<string>();
+
     public readonly newThread: OutputEmitterRef<void> = output<void>();
 
     public readonly closed: OutputEmitterRef<void> = output<void>();
@@ -361,6 +363,12 @@ export class RtAiChatComponent {
     /** Нажата кнопка модели, усилия или режима в ряду поля: что она открывает, решает приложение. */
     public readonly controlPicked: OutputEmitterRef<IRtAiPromptInput.Control> = output<IRtAiPromptInput.Control>();
 
+    /** Нажата корзина вопроса очереди: идентификатор вопроса. Очередь меняет приложение. */
+    public readonly queueRemove: OutputEmitterRef<string> = output<string>();
+
+    /** Сохранена правка вопроса очереди: идентификатор и новый текст. */
+    public readonly queueEdit: OutputEmitterRef<IRtAiPromptInput.QueueEdit> = output<IRtAiPromptInput.QueueEdit>();
+
     constructor() {
         afterRenderEffect((): void => {
             this.messages();
@@ -374,7 +382,10 @@ export class RtAiChatComponent {
             if (this.#forceScroll || this.#atBottom) {
                 el.scrollTop = el.scrollHeight;
                 this.#atBottom = true;
-                this.#pinToBottomDeferred();
+                pinToBottomDeferred(
+                    (): HTMLElement | undefined => this.feed()?.nativeElement,
+                    (): boolean => this.#atBottom
+                );
             }
             this.#forceScroll = false;
         });
@@ -402,7 +413,8 @@ export class RtAiChatComponent {
         if (!text) {
             return;
         }
-        this.#forceScroll = true;
+        // Вопрос во время ответа уходит в очередь, а не в ленту: ленту, которую читают выше, не дёргать.
+        this.#forceScroll = !this.sending();
         this.send.emit(text);
     }
 
@@ -480,19 +492,8 @@ export class RtAiChatComponent {
         // Режим читается после отрисовки: приложение меняет его вместе с действием.
         afterNextRender(
             (): void =>
-                (this.readonly() ? readonlyFocusTarget(this.#host.nativeElement, this.threadRows(), chosen) : this.composer())?.focus(),
+                (this.locked() ? readonlyFocusTarget(this.#host.nativeElement, this.threadRows(), chosen) : this.composer())?.focus(),
             { injector: this.#injector }
         );
-    }
-
-    #pinToBottomDeferred(): void {
-        for (const delay of RT_CHAT_PIN_RETRY_DELAYS_MS) {
-            setTimeout((): void => {
-                const el: HTMLElement | undefined = this.feed()?.nativeElement;
-                if (el !== undefined && this.#atBottom) {
-                    el.scrollTop = el.scrollHeight;
-                }
-            }, delay);
-        }
     }
 }

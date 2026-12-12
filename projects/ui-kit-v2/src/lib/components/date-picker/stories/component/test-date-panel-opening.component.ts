@@ -46,6 +46,9 @@ export type TDatePanelOpeningPlace = 'popover' | 'icon' | 'sheet';
 export class TestRtDatePanelOpeningComponent {
     protected readonly popover: Signal<RtPopoverDirective | undefined> = viewChild(RtPopoverDirective);
 
+    /** Панель в шторке: её справку, готовность и `apply()` берут подвал и просьба шторки, как у поля даты. */
+    protected readonly sheetPanel: Signal<RtDatePanelComponent | undefined> = viewChild<RtDatePanelComponent>('sheetPanel');
+
     public place: TDatePanelOpeningPlace = 'popover';
     public type: IRtDatePicker.Type = 'datetime-local';
     public value: string = '2026-03-15T09:30';
@@ -67,9 +70,9 @@ export class TestRtDatePanelOpeningComponent {
         'border: 1px solid var(--rt-color-border-subtle); border-radius: var(--rt-overlay-select-radius); ' +
         'background-color: var(--rt-color-bg-surface); box-shadow: var(--rt-overlay-select-shadow)';
 
-    /** Экран телефона: шторка считает своё место от него, а не от окна. */
+    /** Экран телефона шириной 375, как кадр макета: шторка считает своё место от него, а не от окна. */
     public readonly phone: string =
-        'box-sizing: border-box; position: relative; contain: paint; inline-size: 22.5rem; block-size: 45rem; padding: 1rem';
+        'box-sizing: border-box; position: relative; contain: paint; inline-size: 23.4375rem; block-size: 45rem; padding: 1rem';
 
     public closePopover(): void {
         this.popover()?.close();

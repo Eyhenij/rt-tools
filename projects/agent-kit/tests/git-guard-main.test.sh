@@ -33,4 +33,19 @@ m "SC-AK-1252 — без настройки в профиле main по-преж
 expect_reason "SC-AK-1252 — отказ называет ветку из профиля" git-guard-main.sh \
     "$(input_cmd 'git commit -m "chore: x"' Bash "$DEVELOP")" '«develop»'
 
+# Окружение сильнее профиля: главной названа `main`, и коммит в неё в дереве `develop` отбивается.
+RT_MAIN_BRANCH=main m "SC-AK-2374 — главная ветка из окружения сильнее профиля" "$DEVELOP_ON_MAIN" deny
+# Профиль читается текстом и не исполняется: строка с командой не пишет файла.
+SHELLED="$(fixture_repo develop)"
+mkdir -p "$SHELLED/.claude/rt-kit"
+printf 'touch "%s/ran"\nRT_MAIN_BRANCH="develop"\n' "$SHELLED" > "$SHELLED/.claude/rt-kit/project.sh"
+m "SC-AK-2374 — профиль с кавычками называет главную" "$SHELLED" deny
+report "SC-AK-2374 — профиль не исполняется" "$([ -e "$SHELLED/ran" ] && echo ran || echo text)" text
+# Умолчание пакета `${RT_MAIN_BRANCH:-main}` ничего не называет: дерево на `develop` её главной не считает.
+DEFAULTED="$(fixture_repo develop)"
+mkdir -p "$DEFAULTED/.claude/rt-kit"
+printf 'RT_MAIN_BRANCH="${RT_MAIN_BRANCH:-develop}"\n' > "$DEFAULTED/.claude/rt-kit/project.sh"
+m "SC-AK-2374 — умолчание пакета в профиле главной не называет" "$DEFAULTED" PASS
+rm -rf "$SHELLED" "$DEFAULTED"
+
 suite_result "гард главной ветки"

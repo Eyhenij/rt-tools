@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The showcase gate `tools/visual-gate.mjs`: the command a re-take is launched with, the references no
+# The showcase gate `tools/visual/visual-gate.mjs`: the command a re-take is launched with, the references no
 # opened story named, and the run of the stories a branch touched.
 #
 # No showcase and no browser here. The decisions are functions of their inputs, and the script runs
@@ -14,7 +14,7 @@ cleanup() { rm -rf "$WORK"; }
 trap cleanup EXIT
 
 cat > "$WORK/drive.mjs" <<JS
-import { findOrphans, KITS as kits, shellQuote, snapshotCommand } from '$TOOLS/visual-gate.mjs';
+import { findOrphans, KITS as kits, shellQuote, snapshotCommand } from '$TOOLS/visual/visual-gate.mjs';
 
 const [what, ...args] = process.argv.slice(2);
 
@@ -58,7 +58,7 @@ report "a matching run takes the matching script" \
     "$(drive command ui-kit-v2 no)" '["pnpm","run","test:visual:v2"]'
 
 # A sample without a re-take: the match of the named files, by the same road as the whole match.
-sample() { node -e "import('$TOOLS/visual-gate.mjs').then((gate) => console.log(gate.sampleOf(JSON.parse(process.argv[1]))))" "$1"; }
+sample() { node -e "import('$TOOLS/visual/visual-gate.mjs').then((gate) => console.log(gate.sampleOf(JSON.parse(process.argv[1]))))" "$1"; }
 report "a pointed match takes the matching script with the sample" \
     "$(drive command ui-kit-v2 no 'button|toggle')" '["pnpm","run","test:visual:v2","button|toggle"]'
 report "a pointed match of a kit without a wrapper gets its sample quoted" \
@@ -83,7 +83,7 @@ report "the kit's orphans are left to its own wrapper" "$(drive references ui-ki
 
 # Importing the gate must launch nothing: otherwise the scenarios above would raise a showcase.
 report "importing the gate raises no showcase" \
-    "$(node -e "import('$TOOLS/visual-gate.mjs').then(() => console.log('imported'))" 2>&1)" 'imported'
+    "$(node -e "import('$TOOLS/visual/visual-gate.mjs').then(() => console.log('imported'))" 2>&1)" 'imported'
 
 # Covers SC-UKV-1911, SC-UKV-1912 and SC-UKV-1913 of the spec `docs/specs/ui-kit-v2/snapshots`.
 # The run of the touched stories, called whole with the script of the kit's run inside: the build, the
@@ -98,7 +98,7 @@ cat > "$WORK/bin/pnpm" <<SH
 #!/bin/sh
 echo "pnpm \$*" >> "$WORK/calls"
 case "\$1 \$2" in
-    "run test:visual:v2") shift 2; exec "$REAL_NODE" "$TOOLS/visual-snapshots-v2.mjs" "\$@" ;;
+    "run test:visual:v2") shift 2; exec "$REAL_NODE" "$TOOLS/visual/visual-snapshots-v2.mjs" "\$@" ;;
     "exec test-storybook")
         for last; do :; done
         printf '%s' "\$last" > "$WORK/sample"
@@ -110,8 +110,8 @@ SH
 cat > "$WORK/bin/node" <<SH
 #!/bin/sh
 case "\$1" in
-    tools/serve-static.mjs) shift; exec "$REAL_NODE" "$TOOLS/serve-static.mjs" "\$@" ;;
-    tools/shot-browser.mjs)
+    tools/visual/serve-static.mjs) shift; exec "$REAL_NODE" "$TOOLS/visual/serve-static.mjs" "\$@" ;;
+    tools/shot/shot-browser.mjs)
         echo "shot \$*" >> "$WORK/calls"
         shift; exec "\$@" ;;
     *) exec "$REAL_NODE" "\$@" ;;
@@ -146,7 +146,7 @@ gate() {
     : > "$WORK/calls"
     : > "$WORK/sample"
     [ "$edited" = - ] || printf '/* edit */\n' >> "$RUN/$edited"
-    (cd "$RUN" && PATH="$WORK/bin:$PATH" RT_INDEX_REREAD_MS=1 "$REAL_NODE" "$TOOLS/visual-gate.mjs" "$@" > "$WORK/out" 2>&1)
+    (cd "$RUN" && PATH="$WORK/bin:$PATH" RT_INDEX_REREAD_MS=1 "$REAL_NODE" "$TOOLS/visual/visual-gate.mjs" "$@" > "$WORK/out" 2>&1)
     CODE=$?
     (cd "$RUN" && git reset -q --hard && git clean -qfd)
 }
@@ -175,7 +175,7 @@ printf '/* edit */\n' >> "$RUN/$KIT/src/one.scss"
 gate $KIT/src/two.scss 'atoms-one--base\natoms-one--base--w480\natoms-two--base\nskip atoms-two--plain\n' 0 ui-kit-v2 --affected main
 report "the affected run opens every named file" "$CODE:$(cat "$WORK/sample"):$(tail -1 "$WORK/out")" \
     "0:'/$KIT/src/one\\.stories\\.ts\$|/$KIT/src/two\\.stories\\.ts\$':снято 2 файлов историй из 2, кадров 3"
-judged() { "$REAL_NODE" -e "import('$TOOLS/visual-gate.mjs').then((gate) => console.log(gate.judgeTaken(JSON.parse(process.argv[1])).missed.join()))" "$1"; }
+judged() { "$REAL_NODE" -e "import('$TOOLS/visual/visual-gate.mjs').then((gate) => console.log(gate.judgeTaken(JSON.parse(process.argv[1])).missed.join()))" "$1"; }
 UNTAGGED='{"id":"a--off","type":"story","importPath":"./a","tags":["dev"]},{"id":"a--on","type":"story","importPath":"./a","tags":["test"]}'
 REST='],"references":[],"taken":["a--on"]}'
 WITHOUT='{"files":["a"],"entries":['"$UNTAGGED$REST"
@@ -213,7 +213,7 @@ gate - '' 0 ui-kit-v2 --affected main badge
 report "the affected run takes no sample after the base" "$CODE:$(calls .)" '1:0'
 
 # The list of the run of the kit, refused before the showcase is asked.
-snapshots() { (cd "$RUN" && PATH="$WORK/bin:$PATH" STORYBOOK_URL=http://127.0.0.1:1 "$REAL_NODE" "$TOOLS/visual-snapshots-v2.mjs" "$@" 2>&1 | tr -d '\n'); }
+snapshots() { (cd "$RUN" && PATH="$WORK/bin:$PATH" STORYBOOK_URL=http://127.0.0.1:1 "$REAL_NODE" "$TOOLS/visual/visual-snapshots-v2.mjs" "$@" 2>&1 | tr -d '\n'); }
 printf 'one\n' > "$WORK/one.txt"
 : > "$WORK/none.txt"
 refused() { case "$(snapshots "$@")" in *"$WANT"*) printf 'yes' ;; *) printf 'no' ;; esac; }

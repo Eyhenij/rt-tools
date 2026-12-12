@@ -31,8 +31,8 @@ const STATUS: ReadonlyArray<IRtFilterControl.Option> = [
 ];
 
 const VIEW: ReadonlyArray<IRtFilterControl.Option> = [
-    { value: 'list', label: 'Списком', icon: 'ico-listing', title: 'Показать списком' },
-    { value: 'grid', label: 'Плиткой', icon: 'bars', title: 'Показать плиткой' },
+    { value: 'list', label: 'Списком', glyph: 'ico-listing', title: 'Показать списком' },
+    { value: 'grid', label: 'Плиткой', glyph: 'bars', title: 'Показать плиткой' },
 ];
 
 /**

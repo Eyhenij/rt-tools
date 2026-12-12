@@ -59,6 +59,15 @@ describe('RtToasterComponent', (): void => {
         expect((fixture.nativeElement as HTMLElement).querySelector('.rt-toast__icon use')?.getAttribute('href')).toBe(`#rt-icon-${icon}`);
     });
 
+    it('SC-UKV-2239 — строка значка из уведомления шины доходит до тоста раньше значка severity', (): void => {
+        const fixture: ComponentFixture<RtToasterComponent> = setup();
+
+        bus().info('Готово', 'info', { glyph: 'ico-copy' });
+        fixture.detectChanges();
+
+        expect((fixture.nativeElement as HTMLElement).querySelector('.rt-toast__icon use')?.getAttribute('href')).toBe('#rt-icon-ico-copy');
+    });
+
     describe('содержимое тоста', (): void => {
         it('описание и надпись сверху рисуются, когда переданы', (): void => {
             const fixture: ComponentFixture<RtToasterComponent> = setup();

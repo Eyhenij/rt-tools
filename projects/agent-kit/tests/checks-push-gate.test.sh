@@ -45,6 +45,13 @@ report "SC-AK-118 — сказано, почему пропущено" "$(gate_s
 gate_config '{"pushGate":{"pipelineFile":".github/workflows/ci.yml","steps":{"Lint":"npm run lint"}}}'
 report "SC-AK-114 — необъявленный шаг отбит" "$(gate_code)" 1
 report "SC-AK-114 — отказ называет шаг" "$(gate_says 'the pipeline step «Build» is not declared')" 1
+# Один шаг без объявления и одно устаревшее объявление — один переименованный шаг, одна строка.
+gate_config '{"pushGate":{"pipelineFile":".github/workflows/ci.yml","steps":{"Lint":"npm run lint","Compile":"npm run lint"}}}'
+report "SC-AK-114 — renamed: отбит" "$(gate_code)" 1
+report "SC-AK-114 — renamed: одна строка с ходом" "$(gate_says '^  the pipeline step «Compile» is renamed to «Build»: move its declaration in pushGate.steps to the new name, or, if the two are unrelated, declare the new step and drop the stale line$')" 1
+report "SC-AK-114 — renamed: прежних строк нет" "$(gate_says 'is not declared|is stale')" 0
+gate_config '{"pushGate":{"pipelineFile":".github/workflows/ci.yml","steps":{"Lint":"npm run lint","Compile":"npm run lint","Pack":"npm run lint"}}}'
+report "SC-AK-114 — renamed не пишется при двух устаревших: прежние строки" "$(gate_says 'is not declared|is stale')" 3
 
 # SC-AK-115 — объявленное исключение пуш не отбивает
 gate_config '{"pushGate":{"pipelineFile":".github/workflows/ci.yml","steps":{"Lint":"npm run lint","Build":{"skip":"дольше секунд, гоняется конвейером"}}}}'
@@ -108,7 +115,7 @@ mkdir -p "$BOARD_TREE/tools" "$BOARD_TREE/.claude/rt-kit" "$BOARD_TREE/bin"
 cp "$CHECKS/rt-kit-checks.config.mjs" "$CHECKS/board.github.mjs" "$CHECKS/board-gh.github.mjs" "$BOARD_TREE/tools/"
 cp "$CHECKS/board-epic-link.github.mjs" "$BOARD_TREE/tools/board-epic-link.mjs"
 cp "$CHECKS/board-epic-plan.github.mjs" "$BOARD_TREE/tools/board-epic-plan.mjs"
-cp "$CHECKS/board-task-dirs.github.mjs" "$BOARD_TREE/tools/board-task-dirs.mjs"
+cp "$CHECKS/board-task-dirs.mjs" "$BOARD_TREE/tools/board-task-dirs.mjs"
 cp "$CHECKS/board-runs.github.mjs" "$BOARD_TREE/tools/board-runs.mjs"
 mv "$BOARD_TREE/tools/board.github.mjs" "$BOARD_TREE/tools/board.mjs"
 mv "$BOARD_TREE/tools/board-gh.github.mjs" "$BOARD_TREE/tools/board-gh.mjs"

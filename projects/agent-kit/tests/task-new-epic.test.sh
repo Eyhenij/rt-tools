@@ -16,7 +16,7 @@ cp "$CHECKS/board-runs.github.mjs" "$TN_TREE/tools/board-runs.mjs"
 cp "$CHECKS/board-gh.github.mjs" "$TN_TREE/tools/board-gh.mjs"
 cp "$CHECKS/board-epic-link.github.mjs" "$TN_TREE/tools/board-epic-link.mjs"
 cp "$CHECKS/board-epic-plan.github.mjs" "$TN_TREE/tools/board-epic-plan.mjs"
-cp "$CHECKS/board-task-dirs.github.mjs" "$TN_TREE/tools/board-task-dirs.mjs"
+cp "$CHECKS/board-task-dirs.mjs" "$TN_TREE/tools/board-task-dirs.mjs"
 cp "$CHECKS/task-new.github.mjs" "$TN_TREE/tools/task-new.mjs"
 cp "$CHECKS/task-new-queue.github.mjs" "$TN_TREE/tools/task-new-queue.mjs"
 cp "$CHECKS/task-new-epic.github.mjs" "$TN_TREE/tools/task-new-epic.mjs"
@@ -101,6 +101,7 @@ if grep -q 'RT-4242 · \*\*Ветка эпика:\*\* `RT-4242-work-by-epics`' "
     got="есть"
 else got="нет"; fi
 report "SC-AK-936 — в плане проставлены номер и ветка эпика" "$got" "есть"
+report "SC-AK-2267 — заготовка плана эпика несёт строку причины" "$(grep -c '^\*\*Причина:\*\* <' "$TN_TREE/docs/plans/work-by-epics.md" 2>/dev/null)" 1
 
 if printf '%s' "$TN_OUT" | grep -q 'git checkout -b RT-4242-work-by-epics origin/main'; then got="есть"; else got="нет"; fi
 report "SC-AK-936 — напечатана строка ветки эпика от главной" "$got" "есть"

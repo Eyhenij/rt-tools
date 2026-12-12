@@ -50,6 +50,18 @@ const out = spec.flatMap((line, i) => {
     if (kind.startsWith('amsg:')) return JSON.stringify({ ...base, type: 'user', origin: { kind: 'peer' }, message: { content: '<agent-message from="' + kind.slice(5) + '">' } });
     if (kind === 'back') return JSON.stringify({ ...base, type: 'user', origin: { kind: 'peer' }, message: { content: 'Subagent hand-back' } });
     if (kind.startsWith('end:')) return JSON.stringify({ ...base, type: 'user', origin: { kind: 'task-notification' }, message: { content: '<tool-use-id>' + kind.slice(4) + '</tool-use-id>' } });
+    if (kind.startsWith('use:')) {
+        const [, id, model, ...counts] = kind.split(':');
+        const n = (v) => (v === 'M' ? 1000000 : Number(v));
+        const [input, write5m, write1h, read, output] = counts;
+        const usage = { input_tokens: n(input), cache_creation_input_tokens: n(write5m) + (write1h === '-' ? 0 : n(write1h)), cache_read_input_tokens: n(read), output_tokens: n(output) };
+        if (write1h !== '-') usage.cache_creation = { ephemeral_5m_input_tokens: n(write5m), ephemeral_1h_input_tokens: n(write1h) };
+        return JSON.stringify({ ...base, type: 'assistant', message: { id, model, usage, content: [{ type: 'text', text: 'ответ' }] } });
+    }
+    if (kind.startsWith('error:')) {
+        const said = [{ type: 'text', text }];
+        return JSON.stringify({ ...base, type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: kind.slice(6), is_error: true, content: said }] } });
+    }
     throw new Error('kind ' + kind);
 });
 writeFileSync(process.argv[2], out.join('\n') + '\n');
@@ -398,4 +410,90 @@ mkdir -p "$WORK/.claude/projects/$(cd "$WORK" && node -p 'process.cwd().replace(
 cp "$WORK/period.jsonl" "$WORK/.claude/projects/"*/
 report 'the journals of the working copy are found' "$(cd "$WORK" && HOME="$WORK" run | field 'activeHours')" 1
 
+# 9. The money: a call priced by its model and kinds of tokens, once by its id, laid by the steps of the
+# course; a branch off the course with its price; the copies of the tree and the roles of the subagents.
+# `use:<id>:<model>:<input>:<write 5m>:<write 1h>:<read>:<output>` is an answer of the model; a write
+# of 1h given as `-` leaves the split out, as an older journal does. Millions of tokens are written as M.
+MONEY="$COURSE
+00:02:00|use:m1:claude-opus-5-5:M:M:M:M:M
+00:02:30|use:m1:claude-opus-5-5:M:M:M:M:M
+00:03:00|ask
+00:15:00|call:AskUserQuestion:u1:
+00:16:00|res:u1
+00:16:30|call:AskUserQuestion:u2:
+00:16:31|error:u2|PreToolUse:AskUserQuestion hook error: BLOCKED
+00:17:00|call:ExitPlanMode:x1:
+00:18:00|res:x1
+00:20:00|use:m2:claude-sonnet-5-5:0:0:0:0:M
+00:20:00|use:m3:<synthetic>:M:0:0:0:M
+00:20:00|use:m4:claude-unknown-9:M:0:0:0:0
+00:56:00|use:m5:claude-opus-5-5:0:M:-:0:0
+branch|RT-3-loose
+02:00:00|ask
+02:10:00|use:m6:claude-opus-5-5:0:0:0:0:M
+02:20:00|say
+branch|main
+03:00:00|ask
+03:10:00|use:m7:claude-opus-5-5:M:0:0:0:0
+03:20:00|say"
+BRANCH=RT-2-step ROLES='s1=goal-critic q1=qa-engineer q2=qa-engineer' SPEC="$MONEY" journal money
+OUT="$(run --cost --file "$WORK/money.jsonl")"
+report 'cost: the total of the priced answers' "$(printf '%s' "$OUT" | field 'cost.total')" 76.2
+report 'cost: an answer with the same id is counted once' "$(printf '%s' "$OUT" | field 'cost.calls')" 6
+report 'cost: a step holds the four kinds of tokens' "$(printf '%s' "$OUT" | field 'cost.steps.plan.input + " " + j.cost.steps.plan.write + " " + j.cost.steps.plan.read + " " + j.cost.steps.plan.output')" '4 13 0.2 20'
+report 'cost: an answer goes to the step of its moment' "$(printf '%s' "$OUT" | field 'cost.steps.plan.total + " " + j.cost.steps.code.total + " " + j.cost.steps.delivery.total')" '37.2 10 5'
+report 'cost: a write without its split is priced as five minutes' "$(printf '%s' "$OUT" | field 'cost.steps.delivery.write')" 5
+report 'cost: <synthetic> costs nothing' "$(printf '%s' "$OUT" | field 'cost.unpriced["<synthetic>"] ?? "нет"')" нет
+report 'cost: a model without a price is named and left out' "$(printf '%s' "$OUT" | field 'cost.unpriced["claude-unknown-9"]')" 1
+report 'cost: a message, one that opens a journal and answers to a menu and a plan are the owner' "$(printf '%s' "$OUT" | field 'cost.steps.plan.owner + " " + j.cost.steps.code.owner')" '2 2'
+report 'cost: a branch off the course with its price' "$(printf '%s' "$OUT" | field 'cost.offCourse.map((b) => b.branch + " " + b.total + " " + b.lacks).join(", ")')" 'RT-3-loose 20 rounds'
+report 'cost: the money of a branch stands by its name' "$(printf '%s' "$OUT" | field 'cost.perBranch["RT-3-loose"].total + " " + j.cost.perBranch["RT-2-step"].total')" '20 52.2'
+report 'cost: a branch with no task stands apart' "$(printf '%s' "$OUT" | field 'cost.outsideTasks')" 4
+report 'cost: the mean of a branch of the whole course, its money and the owner' "$(printf '%s' "$OUT" | field 'cost.branchMean.total + " " + j.cost.branchMean.owner + " " + j.cost.pricesChecked')" '52.2 4 2026-11-03'
+report 'cost: the parts add up to the whole' "$(printf '%s' "$OUT" | field 'cost && Math.round((Object.values(j.cost.steps).reduce((a, s) => a + s.total, 0) + j.cost.offCourse.reduce((a, b) => a + b.total, 0) + j.cost.withoutTime.total + j.cost.outsideTasks) * 100) / 100')" 76.2
+report 'cost: the money and the owner of a named task' "$(run --cost --branches RT-2 --file "$WORK/money.jsonl" | field 'cost.tasks["RT-2"].total + " " + j.cost.tasks["RT-2"].owner')" '52.2 4'
+report 'cost: a named task leaves the layout of every branch as it is' "$(run --cost --branches RT-2 --file "$WORK/money.jsonl" | field 'cost.steps.plan.total + " " + j.cost.offCourse.map((b) => b.branch + " " + b.total).join(", ") + " " + j.cost.outsideTasks')" '37.2 RT-3-loose 20 4'
+# The owner's own rejection of a menu is his word, and so is a hook after the call: it ran when the owner
+# had already answered. Only the hook before the call keeps the menu from the owner.
+REJECTED="The user doesn't want to proceed with this tool use."
+MONEY4="${MONEY/00:17:00|call:ExitPlanMode:x1:/00:16:40|call:AskUserQuestion:u3:
+00:16:41|error:u3|$REJECTED
+00:16:50|call:AskUserQuestion:u4:
+00:16:51|error:u4|PostToolUse:AskUserQuestion hook error: noted
+00:17:00|call:ExitPlanMode:x1:}"
+BRANCH=RT-2-step ROLES='s1=goal-critic q1=qa-engineer q2=qa-engineer' MARK=r SPEC="$MONEY4" journal money4
+report 'cost: a menu the owner rejected and one a later hook marked are the owner' "$(run --cost --file "$WORK/money4.jsonl" | field 'cost.steps.code.owner')" 4
+MARK=v SPEC=$'00:02:00|use:m2:claude-sonnet-5-5:0:0:0:0:M\n00:21:00|ask\n00:22:00|say' journal money2
+report 'cost: a repeat in another journal is counted once' "$(run --cost --file "$WORK/money.jsonl" --file "$WORK/money2.jsonl" | field 'cost.total')" 76.2
+MARK=w SPEC=$'22T00:00:00|ask\n22T00:10:00|use:m9:claude-opus-5-5:0:0:0:0:M\n22T00:20:00|say' journal money3
+report 'cost: an answer after the period is left out' "$(run --cost --until 2026-11-21 --file "$WORK/money.jsonl" --file "$WORK/money3.jsonl" | field 'cost.total')" 76.2
+report 'cost: a menu a hook refused is no message of the owner' "$(run --cost --file "$WORK/money.jsonl" | field 'cost.steps.code.owner')" 2
+report 'cost: without --cost the report is as before' "$(run --file "$WORK/money.jsonl" | field 'cost === undefined')" true
+
+# The copies of the tree: this one, a clone beside it, a working tree; another tree and a probe are not
+# copies. A subagent with its meta is of its role, one without it of an unknown one.
+TREE="$WORK/home/WebstormProjects/tree"
+mkdir -p "$TREE"
+ENC="$(cd "$TREE" && node -p 'process.cwd().replace(/[^a-zA-Z0-9]/g, "-")')"
+P="$WORK/home/.claude/projects"
+copy_journal() {
+    mkdir -p "$P/$1"
+    MARK="$2" SPEC="00:00:00|ask"$'\n'"00:10:00|use:$2:claude-opus-5-5:M:0:0:0:0"$'\n'"00:20:00|say" journal "copy-$2"
+    cp "$WORK/copy-$2.jsonl" "$P/$1/$3.jsonl"
+}
+for copy in "$ENC c1 s1" "$ENC-2 c2 s2" "$ENC--claude-worktrees-x c3 s3" "$ENC-2--claude-worktrees-y c7 s7" "$ENC-chat c4 s4" "-private-tmp-probe$ENC c5 s5"; do copy_journal $copy; done
+BRANCH=RT-9-gone copy_journal "-private-tmp-probe2$ENC" c6 s6
+mkdir -p "$P/$ENC/s1/subagents"
+cp "$WORK/copy-c4.jsonl" "$P/$ENC/s1/subagents/agent-a.jsonl"
+printf '{"agentType":"qa-engineer"}' > "$P/$ENC/s1/subagents/agent-a.meta.json"
+cp "$WORK/copy-c6.jsonl" "$P/$ENC/s1/subagents/agent-b.jsonl"
+OUT="$(cd "$TREE" && HOME="$WORK/home" run --copies --cost)"
+report 'cost: the journals of every copy and its subagents' "$(printf '%s' "$OUT" | field 'cost.copies + " " + j.cost.journals + " " + j.cost.total')" '4 6 24'
+report 'cost: a branch with answers of subagents alone has no time' "$(printf '%s' "$OUT" | field 'cost.withoutTime.branches + " " + j.cost.withoutTime.list.map((b) => b.branch + " " + b.total).join(", ")')" '1 RT-9-gone 4'
+report 'cost: the shares of the main session, review and other roles' "$(printf '%s' "$OUT" | field 'cost.roles.main.share + " " + j.cost.roles.review.share + " " + j.cost.roles.other.share')" '0.667 0.167 0.167'
+report 'cost: without --copies the own copy and its subagents are read' "$(cd "$TREE" && HOME="$WORK/home" run --cost | field 'cost.copies + " " + j.cost.journals + " " + j.cost.total')" '1 3 12'
+OUT="$(cd "$TREE" && HOME="$WORK/home" node "$TOOLS/session-time.mjs" --copies --cost 2>&1)"
+case "$OUT" in *секрет*) leak=yes ;; *) leak=no ;; esac
+report 'cost: the text prints the money and no message' "$leak:$(printf '%s' "$OUT" | grep -c '^Деньги \$24.00')" no:1
+refused 'cost: --copies with --file is refused' 'two ways' --copies --file "$WORK/money.jsonl"
 suite_result 'session-time'

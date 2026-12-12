@@ -9,11 +9,12 @@ const IN_WORK: string = 'В работе';
  * Отбор по состоянию на телефоне.
  *
  * На узком экране список выбора кита открывается нижней шторкой, а не панелью у поля: панель у
- * поля на телефоне закрывает половину экрана и уезжает за его край. Проверяется по засеянному
- * стенду тем же путём, каким идёт человек: нажать отбор, увидеть шторку, выбрать состояние.
+ * поля на телефоне закрывает половину экрана и уезжает за его край. Касание состояния его только
+ * отмечает, пишет «Применить» на всю ширину подвала. Проверяется по засеянному стенду тем же путём,
+ * каким идёт человек: нажать отбор, увидеть шторку, отметить состояние, применить.
  */
 test.describe('отбор по состоянию в шторке', () => {
-    test('SC-UKV-1608, SC-UKV-1673 — на телефоне список отбора открывается шторкой, и выбор закрывает её', async ({
+    test('SC-UKV-1608, SC-UKV-1673 — на телефоне список отбора открывается шторкой, касание отмечает, «Применить» пишет и закрывает', async ({
         page,
     }: {
         page: Page;
@@ -41,7 +42,37 @@ test.describe('отбор по состоянию в шторке', () => {
 
         await sheet.getByRole('option', { name: IN_WORK, exact: true }).click();
 
+        await expect(sheet).toBeVisible();
+        await expect(qa(page, 'list-state-filter')).not.toContainText(IN_WORK);
+
+        await sheet.locator('[qa-dataid="select-sheet-apply"]').click();
+
         await expect(sheet).toBeHidden();
         await expect(qa(page, 'list-state-filter')).toContainText(IN_WORK);
+    });
+
+    test('SC-UKV-1961 — шторка отбора говорит по-русски: «Применить» в подвале, вопрос перед закрытием', async ({
+        page,
+    }: {
+        page: Page;
+    }) => {
+        await openSection(page, 'postmortems');
+        await qa(page, 'list-state-filter').click();
+
+        const sheet: Locator = page.locator('[qa-dataid="popover-sheet"] [qa-dataid="bottom-sheet-panel"]');
+
+        await sheet.getByRole('option', { name: IN_WORK, exact: true }).click();
+
+        await expect(sheet.locator('[qa-dataid="bottom-sheet-primary"]')).toHaveText('Применить');
+
+        await sheet.locator('[qa-dataid="bottom-sheet-close"] button').click();
+
+        const confirm: Locator = page.locator('[qa-dataid="bottom-sheet-confirm"]');
+
+        await expect(confirm.locator('[qa-dataid="bottom-sheet-confirm-title"]')).toHaveText('Применить изменения?');
+        await expect(confirm.locator('[qa-dataid="bottom-sheet-confirm-message"]')).toHaveText('Вы изменили выбор и не применили его.');
+        await expect(confirm.locator('[qa-dataid="bottom-sheet-confirm-apply"]')).toHaveText('Применить');
+        await expect(confirm.locator('[qa-dataid="bottom-sheet-confirm-discard"]')).toHaveText('Не применять');
+        await expect(confirm.locator('[qa-dataid="bottom-sheet-confirm-cancel"]')).toHaveText('Отмена');
     });
 });

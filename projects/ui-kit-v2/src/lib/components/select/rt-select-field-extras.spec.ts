@@ -23,7 +23,7 @@ function rows(): HTMLElement[] {
     template: `
         <rt-select [formControl]="control" [options]="opts">
             <ng-template rtSelectOption let-option let-selected="selected">
-                <span class="own-option" [attr.data-value]="option.value" [attr.data-selected]="selected">{{ option.label }}</span>
+                <span qa-dataid="own-option" [attr.data-value]="option.value" [attr.data-selected]="selected">{{ option.label }}</span>
             </ng-template>
         </rt-select>
     `,
@@ -71,7 +71,9 @@ function choose(fixture: ComponentFixture<RtSelectComponent<string>>, value: str
 }
 
 function cross<T>(fixture: ComponentFixture<T>): HTMLButtonElement {
-    return (fixture.nativeElement as HTMLElement).querySelector('.rt-select__clear button') as HTMLButtonElement;
+    return (fixture.nativeElement as HTMLElement).querySelector(
+        '[qa-dataid="select-clear"] button, [qa-dataid="select-clear-inline"] button'
+    ) as HTMLButtonElement;
 }
 
 describe('RtSelectComponent — строка списка, подпись на рамке, крестик', (): void => {
@@ -80,33 +82,34 @@ describe('RtSelectComponent — строка списка, подпись на �
             const fixture: ComponentFixture<SelectOptionHostComponent> = createRtFixture(SelectOptionHostComponent);
             open(fixture);
 
-            const own: HTMLElement[] = rows().map((row: HTMLElement): HTMLElement => row.querySelector('.own-option') as HTMLElement);
+            const own: HTMLElement[] = rows().map(
+                (row: HTMLElement): HTMLElement => row.querySelector('[qa-dataid="own-option"]') as HTMLElement
+            );
             expect(own.map((node: HTMLElement): string | null => node.getAttribute('data-value'))).toEqual(['red', 'blue']);
             expect(own.map((node: HTMLElement): string | null => node.getAttribute('data-selected'))).toEqual(['false', 'true']);
-            expect(rows()[0].querySelector('.rt-select__option-label')).toBeNull();
-            expect(rows()[1].querySelector('.rt-select__check')).not.toBeNull();
-            expect(rows()[0].querySelector('.rt-select__check')).toBeNull();
+            expect(rows()[0].querySelector('[qa-dataid="select-option-label"]')).toBeNull();
+            expect(rows()[1].querySelector('rt-icon[name="check"]')).not.toBeNull();
+            expect(rows()[0].querySelector('rt-icon')).toBeNull();
         });
 
         it('SC-UKV-946 — шаблон строки рисует и выбранное значение в поле', (): void => {
             const fixture: ComponentFixture<SelectOptionHostComponent> = createRtFixture(SelectOptionHostComponent);
-            const own: HTMLElement | null = trigger(fixture).querySelector('.own-option');
+            const own: HTMLElement | null = trigger(fixture).querySelector('[qa-dataid="own-option"]');
 
             expect(own?.getAttribute('data-value')).toBe('blue');
             expect(own?.getAttribute('data-selected')).toBe('true');
 
             fixture.componentInstance.control.setValue(null);
             fixture.detectChanges();
-            expect(trigger(fixture).querySelector('.own-option')).toBeNull();
+            expect(trigger(fixture).querySelector('[qa-dataid="own-option"]')).toBeNull();
         });
 
         it('SC-UKV-973 — без шаблона строка рисует подпись опции', (): void => {
             open(setup());
 
-            expect(rows().map((row: HTMLElement): string => textOf(row.querySelector('.rt-select__option-label') as HTMLElement))).toEqual([
-                'Красный',
-                'Синий',
-            ]);
+            expect(
+                rows().map((row: HTMLElement): string => textOf(row.querySelector('[qa-dataid="select-option-label"]') as HTMLElement))
+            ).toEqual(['Красный', 'Синий']);
             expect(document.querySelector('[qa-dataid="select-option-content"]')).toBeNull();
         });
     });
@@ -145,7 +148,7 @@ describe('RtSelectComponent — строка списка, подпись на �
 
             expect(labelId).not.toBe('');
             choose(fixture, 'red');
-            const valueId: string = (trigger(fixture).querySelector('.rt-select__label') as HTMLElement).id;
+            const valueId: string = (qa(fixture, 'select-label')?.nativeElement as HTMLElement).id;
 
             expect(valueId).not.toBe('');
             expect(trigger(fixture).getAttribute('aria-labelledby')).toBe(`${labelId} ${valueId}`);
@@ -173,7 +176,7 @@ describe('RtSelectComponent — строка списка, подпись на �
 
             expect(trigger(fixture).contains(cross(fixture))).toBe(false);
             expect(trigger(fixture).querySelector('button, [tabindex="0"]')).toBeNull();
-            expect(trigger(fixture).querySelector('.rt-select__clear-slot')).not.toBeNull();
+            expect(trigger(fixture).querySelector('[qa-dataid="select-clear-slot"]')).not.toBeNull();
         });
 
         it('SC-UKV-1011 — нажатие на крестик в порядке Tab очищает поле', (): void => {

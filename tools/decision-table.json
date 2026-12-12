@@ -1,7 +1,7 @@
-# rt-kit v0.43.0 · checks/decision-table.json · e133e922e34d · правится надстройкой, не здесь
+# rt-kit v0.52.0 · checks/decision-table.json · c5f6fcb4305c · правится надстройкой, не здесь
 {
     "night": {
-        "ask": "BLOCKED: the night runs by the morning list {list}, and nobody answers a question window before morning, so this question is a refusal. The requests of the window below do not apply at night: nobody can allow or confirm the call, and no line of bypass lifts this refusal. The lawful move: close the choice by the fork decider `fork.mjs`, which picks by the written rules and writes the line into the progress, or take a way that needs no word of the owner; with none, postpone the task — its line in {list} names this call and what it waits for — and take the next work. The window said:",
+        "ask": "BLOCKED: the night runs by the morning list {list}, and nobody answers a question window before morning, so this question is a refusal. The requests of the window below do not apply at night: nobody can allow or confirm the call, and no line of bypass lifts this refusal. The lawful move: take a way that needs no word of the owner; with none, postpone the task — its line in {list} names this call and what it waits for — and take the next work. The window said:",
         "tail": "Two moves from here: fix what is named and repeat the call, or, where the way needs a word of the owner, leave that work — its line in the morning list {list} names what it waits for — and take the next work. This is the night: nothing is asked of the owner before morning. There is no lawful form of bypass for this refusal. An edit is not laid past the guard in silence: it refuses one call, and a bypassed one lifts the requirement from the whole tree and says nothing about it."
     },
     "areas": {
@@ -147,6 +147,14 @@
                     "yes",
                     "no"
                 ],
+                "task_folder_on_disk": [
+                    "yes",
+                    "no"
+                ],
+                "task_folder_added": [
+                    "yes",
+                    "no"
+                ],
                 "draft_spec_merged": [
                     "yes",
                     "no"
@@ -192,6 +200,10 @@
                     "yes",
                     "no"
                 ],
+                "push_ahead_running": [
+                    "yes",
+                    "no"
+                ],
                 "push_node_pinned": [
                     "yes",
                     "no"
@@ -199,6 +211,10 @@
                 "merge_author_declared": [
                     "yes",
                     "no"
+                ],
+                "merge_bypass": [
+                    "no",
+                    "yes"
                 ],
                 "merge_into_main": [
                     "yes",
@@ -217,6 +233,7 @@
                 "commit",
                 "commit_bad_message",
                 "commit_skip_hooks",
+                "commit_packed_identity",
                 "amend_signature",
                 "push",
                 "push_skip_hooks",
@@ -257,8 +274,10 @@
                 "edit_doc",
                 "ask_owner",
                 "pr_create_side_base",
+                "pr_create_wrong_host",
                 "load_rule",
                 "push_ahead_run",
+                "edit_under_set",
                 "install_node"
             ],
             "ask": "ask_owner"
@@ -375,12 +394,15 @@
                 "end_conversation",
                 "owner_stop_call",
                 "monitor_stream",
+                "plan_unread",
+                "plan_drift",
                 "night_ask",
                 "night_plan_mode",
-                "ask_after_plan",
                 "night_permission",
                 "rerun_run",
-                "read_run_log"
+                "read_run_log",
+                "role_relaunch",
+                "message_role"
             ],
             "ask": "ask_owner"
         },
@@ -613,9 +635,19 @@
             "reason": "the facts of the course of work for one edit; the work-conduct guards and the guards that name an edit of another file source it; it decides nothing"
         },
         {
+            "file": "facts-start.sh",
+            "kind": "helper",
+            "reason": "the facts of the start of work — the start rules, the main branch, the take-down tools; the gate, the start hooks and the guards source it; it decides nothing"
+        },
+        {
             "file": "flow-step-guard.sh",
             "kind": "guard",
             "asks": "own"
+        },
+        {
+            "file": "gate-record.sh",
+            "kind": "helper",
+            "reason": "the record of loaded rules read in one place; the gate, the start hooks and the guards source it; it decides nothing"
         },
         {
             "file": "git-guard-delivery-body.sh",
@@ -675,12 +707,12 @@
         {
             "file": "time-limit.sh",
             "kind": "helper",
-            "reason": "hooks into no agent event; the dispatcher and the guards that limit a call source it"
+            "reason": "hooks into no agent event; the entry of events and the guards that limit a call source it"
         },
         {
-            "file": "answers.sh",
+            "file": "binary.sh",
             "kind": "helper",
-            "reason": "hooks into no agent event; the dispatcher sources it and gives the answers of the branches as one"
+            "reason": "hooks into no agent event; the entry of events sources it and refuses an event without the binary of the kit, and decide.sh, conscience-guard.sh and flow-step-guard.sh source it to ask the binary for decide, stop and guard"
         },
         {
             "file": "code-writes.sh",
@@ -782,6 +814,16 @@
             "reason": "hooks into no agent event; guards source it"
         },
         {
+            "file": "git-guard-delivery-open.sh",
+            "kind": "helper",
+            "reason": "hooks into no agent event; the delivery guard sources it for the opening of a PR"
+        },
+        {
+            "file": "pr-call.sh",
+            "kind": "helper",
+            "reason": "hooks into no agent event; the delivery guards source it to read a PR call"
+        },
+        {
             "file": "lint-after-edit.sh",
             "kind": "helper",
             "reason": "hooks into PostToolUse and adds context or a record; it refuses nothing",
@@ -823,6 +865,18 @@
             "kind": "guard"
         },
         {
+            "file": "plan-ask-guard.sh",
+            "kind": "guard"
+        },
+        {
+            "file": "plan-drift-stop.sh",
+            "kind": "guard"
+        },
+        {
+            "file": "role-once-guard.sh",
+            "kind": "guard"
+        },
+        {
             "file": "night-call.sh",
             "kind": "helper",
             "reason": "asks the engine whether the night runs; hooks and the decider source it"
@@ -832,18 +886,8 @@
             "kind": "guard"
         },
         {
-            "file": "after-plan-ask-guard.sh",
-            "kind": "guard"
-        },
-        {
             "file": "night-ask-guard.sh",
             "kind": "guard"
-        },
-        {
-            "file": "owner-words.sh",
-            "kind": "helper",
-            "reason": "hooks into UserPromptSubmit and PostToolUse and writes the owner's word into the knowledge base; it refuses nothing",
-            "event": "UserPromptSubmit"
         },
         {
             "file": "owner-corrections.sh",
@@ -936,6 +980,11 @@
             "event": "SessionStart"
         },
         {
+            "file": "skill-gate-start.sh",
+            "kind": "helper",
+            "reason": "the start requirement the rules gate sources as the first line of its judgement; the refusal is decided under the row of skill-gate.sh"
+        },
+        {
             "file": "skill-gate.sh",
             "kind": "guard"
         },
@@ -968,6 +1017,23 @@
         {
             "file": "sql-guard.sh",
             "kind": "guard"
+        },
+        {
+            "file": "start-fit.sh",
+            "kind": "helper",
+            "reason": "hooks into no agent event; the start hooks source it to keep a part within its ceiling"
+        },
+        {
+            "file": "start-order.sh",
+            "kind": "helper",
+            "reason": "hooks into SessionStart and adds context or a record; it refuses nothing",
+            "event": "SessionStart"
+        },
+        {
+            "file": "step-rules.sh",
+            "kind": "helper",
+            "reason": "hooks into PostToolUse and adds context or a record; it refuses nothing",
+            "event": "PostToolUse"
         },
         {
             "file": "task-context-load.sh",
@@ -1037,6 +1103,15 @@
         {
             "file": "push-ahead-call-guard.sh",
             "kind": "guard"
+        },
+        {
+            "file": "push-ahead-edit-guard.sh",
+            "kind": "guard"
+        },
+        {
+            "file": "push-ahead-run.sh",
+            "kind": "helper",
+            "reason": "hooks into no agent event; the set, the handover and the edit guard source it for the number of a live set"
         }
     ],
     "rows": [
@@ -1315,6 +1390,23 @@
         },
         {
             "area": "delivery",
+            "hook": "git-guard-discard.sh",
+            "when": {
+                "task_folder_on_disk": "yes"
+            },
+            "action": "discard",
+            "decision": "deny",
+            "move": "run_command",
+            "says": "Keep them out of the call: add `-e",
+            "probe": {
+                "setup": "T=\"$(fixture_repo_branched main RT-7-probe)\"\ncd \"$T\"\nprintf \".p/\\n.tmp/\\n.claude/\\ntools/\\n\" > .gitignore\ngit add .gitignore && git -c user.name=probe -c user.email=probe@example.com -c commit.gpgsign=false commit -q -m \"chore: ignore\"\ngit update-ref refs/remotes/origin/main main\nmkdir -p .claude/rt-kit/defaults .p .tmp/claude-skill-gate\ncp \"$DEFAULTS/gate-map.sh\" .claude/rt-kit/defaults/\nfor r in git-workflow task-flow epic-flow turn-conduct; do mkdir -p .claude/skills/$r; printf -- \"---\\nname: %s\\nkind: rule\\n---\\n\" $r > .claude/skills/$r/SKILL.md; done\nprintf '%s' '{\"exists\":true,\"open\":true,\"onBoard\":true,\"assigned\":true,\"numbered\":true,\"status\":\"In progress\"}' > .p/state\ncat > .claude/rt-kit/project.sh <<'PROFILE'\nrt_task_state() { if [ -f \"$CLAUDE_PROJECT_DIR/.p/state-$1\" ]; then cat \"$CLAUDE_PROJECT_DIR/.p/state-$1\"; else cat \"$CLAUDE_PROJECT_DIR/.p/state\"; fi; }\nrt_pull_state() { cat \"$CLAUDE_PROJECT_DIR/.p/pull\" 2>/dev/null || return 1; }\nrt_conflicting_pulls() { cat \"$CLAUDE_PROJECT_DIR/.p/conflicts\" 2>/dev/null; return 0; }\nrt_pull_merged() { cat \"$CLAUDE_PROJECT_DIR/.p/merged\" 2>/dev/null; }\nrt_report_body() { :; }\nrt_push_checks() { printf \"%s\\n\" true; }\n[ -f \"$CLAUDE_PROJECT_DIR/.p/extra.sh\" ] && . \"$CLAUDE_PROJECT_DIR/.p/extra.sh\"\nPROFILE\nexport CLAUDE_PROJECT_DIR=\"$T\" TMPDIR=\"$T/.tmp/\"\nprintf '%s\\n' git-workflow task-flow epic-flow turn-conduct > .tmp/claude-skill-gate/tests.loaded\nturn() { : > .tmp/turn.jsonl; jq -cn '{type:\"assistant\",message:{content:[{type:\"tool_use\",name:\"Skill\",input:{skill:\"git-workflow\"}}]}}' >> .tmp/turn.jsonl; [ -n \"$1\" ] && jq -cn --arg t \"EXAM: passed $1 of 5\" '{type:\"user\",message:{content:[{type:\"tool_result\",content:$t}]}}' >> .tmp/turn.jsonl; return 0; }\nturn 5\nprintf '%s' '{\"flow\":{\"taskFolder\":\"workcopy\"}}' > .claude/rt-kit.json\nmkdir -p docs/tasks/RT-7-probe && printf 'plan\\n' > docs/tasks/RT-7-probe/plan.md",
+                "input": "input_cmd 'git clean -fd' Bash \"$T\" | jq --arg r \"$T/.tmp/turn.jsonl\" '. + {transcript_path: $r}'"
+            },
+            "text": "BLOCKED by git-guard-discard: «git {what}» reaches the task folders «{folder}». In this tree they live in the working copy only, outside the history, and the call would erase the plan and the progress of the work with nothing to restore them from. Keep them out of the call: add `-e {folder}` to the call and repeat. Under `-X` an exclusion does not keep them — name the paths to clean in the call instead, as `git clean -fdX <path>`.{others}",
+            "tail": true
+        },
+        {
+            "area": "delivery",
             "hook": "git-guard-main.sh",
             "when": {
                 "rule_loaded": "yes",
@@ -1543,6 +1635,23 @@
                 "input": "input_cmd 'bash .claude/hooks/git-guard-push-ahead.sh | tail -5' Bash \"$T\" | jq -c '.tool_input.run_in_background = true'"
             },
             "text": "BLOCKED by push-ahead-call-guard: this call runs the push set ahead, and the call does not end with its exit code — {tail}. A background notice carries the code of the last command of the call, not of the set: a red set followed by `echo \"exit=$?\"` or `| tail` comes back as «exit code 0», and a code printed into the output is no substitute for it. Run it in the ready form: `{ahead_cmd} > {log} 2>&1` as the Bash call with run_in_background, nothing after it. The log lies outside the working copy: a file in the tree makes the copy dirty, and the set does not start. The verdict is the code of the notice; the log says it in its last `push ahead:` line, and on red the lines after that line name the red checks.",
+            "tail": true
+        },
+        {
+            "area": "delivery",
+            "hook": "push-ahead-edit-guard.sh",
+            "when": {
+                "push_ahead_running": "yes"
+            },
+            "action": "edit_under_set",
+            "decision": "deny",
+            "move": "wait_run",
+            "says": "Wait for the notice of the set",
+            "probe": {
+                "setup": "T=\"$(fixture_tree)\"\ngit -C \"$T\" init -q\nexport CLAUDE_PROJECT_DIR=\"$T\"\nmkdir -p \"$T/.run\"\nprintf 'sleep 5\\n' > \"$T/.run/git-guard-push-ahead.sh\"\nbash \"$T/.run/git-guard-push-ahead.sh\" </dev/null >/dev/null 2>&1 &\nprintf '%s\\n' \"$!\" > \"$T/.git/rt-push-ahead.pid\"\nsleep 0.2",
+                "input": "jq -n --arg d \"$T\" --arg f \"$T/docs/progress.md\" '{session_id:\"p\",hook_event_name:\"PreToolUse\",tool_name:\"Edit\",cwd:$d,tool_input:{file_path:$f,old_string:\"a\",new_string:\"b\"}}'"
+            },
+            "text": "BLOCKED by push-ahead-edit-guard: the push set runs ahead over this copy (process {pid}), and this edit writes `{path}` inside it. The set reads the copy between its steps: an edit made under it ends the run «not judged» with the code 101, and the whole set runs again. The copy stays as the run ahead read it until the run ends, the task folder included. Wait for the notice of the set and edit after it; a draft meanwhile goes to the scratchpad, outside the copy. A fix that cannot wait stops the run first: `ps -p {pid} -o command= | grep -q 'git-guard-push-ahead' && kill -TERM {pid}`, then the edit, then the set anew.",
             "tail": true
         },
         {
@@ -3570,6 +3679,8 @@
                 "origin_main_fresh": "yes",
                 "task_folder_in_branch": "no",
                 "archive_gained": "yes",
+                "task_folder_on_disk": "no",
+                "task_folder_added": "no",
                 "draft_spec_merged": "yes",
                 "epic_folders_left": "no",
                 "branch_has_epic_tip": "yes",
@@ -4181,6 +4292,8 @@
                 "origin_main_fresh": "yes",
                 "task_folder_in_branch": "no",
                 "archive_gained": "yes",
+                "task_folder_on_disk": "no",
+                "task_folder_added": "no",
                 "draft_spec_merged": "yes",
                 "epic_folders_left": "no",
                 "branch_has_epic_tip": "yes",
@@ -4792,6 +4905,8 @@
                 "origin_main_fresh": "yes",
                 "task_folder_in_branch": "no",
                 "archive_gained": "yes",
+                "task_folder_on_disk": "no",
+                "task_folder_added": "no",
                 "epic_folders_left": "no",
                 "branch_has_epic_tip": "yes",
                 "branch_has_main_tip": "yes"
@@ -5353,6 +5468,8 @@
                 "origin_main_fresh": "yes",
                 "task_folder_in_branch": "no",
                 "archive_gained": "yes",
+                "task_folder_on_disk": "no",
+                "task_folder_added": "no",
                 "draft_spec_merged": "yes",
                 "epic_folders_left": "no",
                 "task_in_epic": "yes",
@@ -5989,6 +6106,8 @@
                 "origin_main_fresh": "yes",
                 "task_folder_in_branch": "no",
                 "archive_gained": "yes",
+                "task_folder_on_disk": "no",
+                "task_folder_added": "no",
                 "draft_spec_merged": "yes",
                 "epic_folders_left": "no",
                 "branch_has_epic_tip": "yes",
@@ -6600,6 +6719,8 @@
                 "origin_main_fresh": "yes",
                 "task_folder_in_branch": "no",
                 "archive_gained": "yes",
+                "task_folder_on_disk": "no",
+                "task_folder_added": "no",
                 "draft_spec_merged": "yes",
                 "epic_folders_left": "no",
                 "branch_has_epic_tip": "yes",
@@ -7313,6 +7434,41 @@
             "hook": "git-guard-delivery.sh",
             "when": {
                 "rule_loaded": "yes",
+                "merge_bypass": "yes"
+            },
+            "action": "pr_merge",
+            "decision": "deny",
+            "move": "fix_checks",
+            "says": "bypasses the merge conditions of the hosting",
+            "probe": {
+                "setup": "T=\"$(fixture_repo_branched main RT-7-probe)\"\ncd \"$T\"\nprintf \".p/\\n.tmp/\\n.claude/\\ntools/\\n\" > .gitignore\ngit add .gitignore && git -c user.name=probe -c user.email=probe@example.com -c commit.gpgsign=false commit -q -m \"chore: ignore\"\ngit update-ref refs/remotes/origin/main main\nmkdir -p .claude/rt-kit/defaults .p .tmp/claude-skill-gate\ncp \"$DEFAULTS/gate-map.sh\" .claude/rt-kit/defaults/\nfor r in git-workflow task-flow epic-flow turn-conduct; do mkdir -p .claude/skills/$r; printf -- \"---\\nname: %s\\nkind: rule\\n---\\n\" $r > .claude/skills/$r/SKILL.md; done\nprintf '%s' '{\"exists\":true,\"open\":true,\"onBoard\":true,\"assigned\":true,\"numbered\":true,\"status\":\"In progress\"}' > .p/state\ncat > .claude/rt-kit/project.sh <<'PROFILE'\nrt_task_state() { if [ -f \"$CLAUDE_PROJECT_DIR/.p/state-$1\" ]; then cat \"$CLAUDE_PROJECT_DIR/.p/state-$1\"; else cat \"$CLAUDE_PROJECT_DIR/.p/state\"; fi; }\nrt_pull_state() { cat \"$CLAUDE_PROJECT_DIR/.p/pull\" 2>/dev/null || return 1; }\nrt_conflicting_pulls() { cat \"$CLAUDE_PROJECT_DIR/.p/conflicts\" 2>/dev/null; return 0; }\nrt_pull_merged() { cat \"$CLAUDE_PROJECT_DIR/.p/merged\" 2>/dev/null; }\nrt_report_body() { :; }\nrt_push_checks() { printf \"%s\\n\" true; }\n[ -f \"$CLAUDE_PROJECT_DIR/.p/extra.sh\" ] && . \"$CLAUDE_PROJECT_DIR/.p/extra.sh\"\nPROFILE\nexport CLAUDE_PROJECT_DIR=\"$T\" TMPDIR=\"$T/.tmp/\"\nprintf '%s\\n' git-workflow task-flow epic-flow turn-conduct > .tmp/claude-skill-gate/tests.loaded\nturn() { : > .tmp/turn.jsonl; jq -cn '{type:\"assistant\",message:{content:[{type:\"tool_use\",name:\"Skill\",input:{skill:\"git-workflow\"}}]}}' >> .tmp/turn.jsonl; [ -n \"$1\" ] && jq -cn --arg t \"EXAM: passed $1 of 5\" '{type:\"user\",message:{content:[{type:\"tool_result\",content:$t}]}}' >> .tmp/turn.jsonl; return 0; }\nturn 5\nprintf '%s' '{\"exists\":true,\"number\":5,\"branch\":\"RT-7-probe\",\"reviewed\":true,\"conflicting\":false,\"run\":\"success\"}' > .p/pull\nprintf %s '{\"variants\":{\"host\":\"azure\"}}' > .claude/rt-kit.json",
+                "input": "input_cmd 'az repos pr update --id 5 --status completed --bypass-policy true' Bash \"$T\" | jq --arg r \"$T/.tmp/turn.jsonl\" '. + {transcript_path: $r}'"
+            },
+            "text": "BLOCKED: the work is not ready for delivery. Everything unmet is named whole — so that it is fixed in one session, not one miss per round:\n\n{faults}",
+            "tail": true
+        },
+        {
+            "area": "delivery",
+            "hook": "git-guard-delivery.sh",
+            "when": {
+                "rule_loaded": "yes"
+            },
+            "action": "pr_create_wrong_host",
+            "decision": "deny",
+            "move": "run_command",
+            "says": "this tree's hosting is Azure DevOps",
+            "probe": {
+                "setup": "T=\"$(fixture_repo_branched main RT-7-probe)\"\ncd \"$T\"\nprintf \".p/\\n.tmp/\\n.claude/\\ntools/\\n\" > .gitignore\ngit add .gitignore && git -c user.name=probe -c user.email=probe@example.com -c commit.gpgsign=false commit -q -m \"chore: ignore\"\ngit update-ref refs/remotes/origin/main main\nmkdir -p .claude/rt-kit/defaults .p .tmp/claude-skill-gate\ncp \"$DEFAULTS/gate-map.sh\" .claude/rt-kit/defaults/\nfor r in git-workflow task-flow epic-flow turn-conduct; do mkdir -p .claude/skills/$r; printf -- \"---\\nname: %s\\nkind: rule\\n---\\n\" $r > .claude/skills/$r/SKILL.md; done\nprintf '%s' '{\"exists\":true,\"open\":true,\"onBoard\":true,\"assigned\":true,\"numbered\":true,\"status\":\"In progress\"}' > .p/state\ncat > .claude/rt-kit/project.sh <<'PROFILE'\nrt_task_state() { if [ -f \"$CLAUDE_PROJECT_DIR/.p/state-$1\" ]; then cat \"$CLAUDE_PROJECT_DIR/.p/state-$1\"; else cat \"$CLAUDE_PROJECT_DIR/.p/state\"; fi; }\nrt_pull_state() { cat \"$CLAUDE_PROJECT_DIR/.p/pull\" 2>/dev/null || return 1; }\nrt_conflicting_pulls() { cat \"$CLAUDE_PROJECT_DIR/.p/conflicts\" 2>/dev/null; return 0; }\nrt_pull_merged() { cat \"$CLAUDE_PROJECT_DIR/.p/merged\" 2>/dev/null; }\nrt_report_body() { :; }\nrt_push_checks() { printf \"%s\\n\" true; }\n[ -f \"$CLAUDE_PROJECT_DIR/.p/extra.sh\" ] && . \"$CLAUDE_PROJECT_DIR/.p/extra.sh\"\nPROFILE\nexport CLAUDE_PROJECT_DIR=\"$T\" TMPDIR=\"$T/.tmp/\"\nprintf '%s\\n' git-workflow task-flow epic-flow turn-conduct > .tmp/claude-skill-gate/tests.loaded\nturn() { : > .tmp/turn.jsonl; jq -cn '{type:\"assistant\",message:{content:[{type:\"tool_use\",name:\"Skill\",input:{skill:\"git-workflow\"}}]}}' >> .tmp/turn.jsonl; [ -n \"$1\" ] && jq -cn --arg t \"EXAM: passed $1 of 5\" '{type:\"user\",message:{content:[{type:\"tool_result\",content:$t}]}}' >> .tmp/turn.jsonl; return 0; }\nturn 5\nprintf '%s' '{\"exists\":true,\"number\":5,\"branch\":\"RT-7-probe\",\"reviewed\":true,\"conflicting\":false,\"run\":\"success\"}' > .p/pull\nprintf %s '{\"variants\":{\"host\":\"azure\"}}' > .claude/rt-kit.json",
+                "input": "input_cmd 'gh pr create --base main --title x' Bash \"$T\" | jq --arg r \"$T/.tmp/turn.jsonl\" '. + {transcript_path: $r}'"
+            },
+            "text": "BLOCKED: the work is not ready for delivery. Everything unmet is named whole — so that it is fixed in one session, not one miss per round:\n\n{faults}",
+            "tail": true
+        },
+        {
+            "area": "delivery",
+            "hook": "git-guard-delivery.sh",
+            "when": {
+                "rule_loaded": "yes",
                 "pr_tip_run": "running"
             },
             "action": "pr_merge",
@@ -7342,6 +7498,23 @@
                 "input": "input_cmd 'gh pr merge 5 --merge' Bash \"$T\" | jq --arg r \"$T/.tmp/turn.jsonl\" '. + {transcript_path: $r}'"
             },
             "text": "BLOCKED: the work is not ready for delivery. Everything unmet is named whole — so that it is fixed in one session, not one miss per round:\n\n{faults}",
+            "tail": true
+        },
+        {
+            "area": "delivery",
+            "hook": "git-guard-delivery.sh",
+            "when": {
+                "rule_loaded": "yes"
+            },
+            "action": "commit_packed_identity",
+            "decision": "deny",
+            "move": "run_command",
+            "says": "GIT_AUTHOR_NAME=",
+            "probe": {
+                "setup": "T=\"$(fixture_repo_branched main RT-7-probe)\"\ncd \"$T\"\nprintf \".p/\\n.tmp/\\n.claude/\\ntools/\\n\" > .gitignore\ngit add .gitignore && git -c user.name=probe -c user.email=probe@example.com -c commit.gpgsign=false commit -q -m \"chore: ignore\"\ngit update-ref refs/remotes/origin/main main\nmkdir -p .claude/rt-kit/defaults .p .tmp/claude-skill-gate\ncp \"$DEFAULTS/gate-map.sh\" .claude/rt-kit/defaults/\nfor r in git-workflow task-flow epic-flow turn-conduct; do mkdir -p .claude/skills/$r; printf -- \"---\\nname: %s\\nkind: rule\\n---\\n\" $r > .claude/skills/$r/SKILL.md; done\nprintf '%s' '{\"exists\":true,\"open\":true,\"onBoard\":true,\"assigned\":true,\"numbered\":true,\"status\":\"In progress\"}' > .p/state\ncat > .claude/rt-kit/project.sh <<'PROFILE'\nrt_task_state() { if [ -f \"$CLAUDE_PROJECT_DIR/.p/state-$1\" ]; then cat \"$CLAUDE_PROJECT_DIR/.p/state-$1\"; else cat \"$CLAUDE_PROJECT_DIR/.p/state\"; fi; }\nrt_pull_state() { cat \"$CLAUDE_PROJECT_DIR/.p/pull\" 2>/dev/null || return 1; }\nrt_conflicting_pulls() { cat \"$CLAUDE_PROJECT_DIR/.p/conflicts\" 2>/dev/null; return 0; }\nrt_pull_merged() { cat \"$CLAUDE_PROJECT_DIR/.p/merged\" 2>/dev/null; }\nrt_report_body() { :; }\nrt_push_checks() { printf \"%s\\n\" true; }\n[ -f \"$CLAUDE_PROJECT_DIR/.p/extra.sh\" ] && . \"$CLAUDE_PROJECT_DIR/.p/extra.sh\"\nPROFILE\nexport CLAUDE_PROJECT_DIR=\"$T\" TMPDIR=\"$T/.tmp/\"\nprintf '%s\\n' git-workflow task-flow epic-flow turn-conduct > .tmp/claude-skill-gate/tests.loaded\nturn() { : > .tmp/turn.jsonl; jq -cn '{type:\"assistant\",message:{content:[{type:\"tool_use\",name:\"Skill\",input:{skill:\"git-workflow\"}}]}}' >> .tmp/turn.jsonl; [ -n \"$1\" ] && jq -cn --arg t \"EXAM: passed $1 of 5\" '{type:\"user\",message:{content:[{type:\"tool_result\",content:$t}]}}' >> .tmp/turn.jsonl; return 0; }\nturn 5\nprintf '%s\\n' \"RT_COMMIT_EMAIL='bot@example.test'\" > .p/extra.sh",
+                "input": "input_cmd 'env $C git commit -m x' Bash \"$T\" | jq --arg r \"$T/.tmp/turn.jsonl\" '. + {transcript_path: $r}'"
+            },
+            "text": "BLOCKED by git-guard-delivery: the commit hands its signature to git in one word — «{what}». zsh does not split a variable, so the signature variables do not reach git as written and the commit leaves under the signature of the copy; the host ascribes it to someone else, and only a rewrite of the branch history takes it back. Write the four variables out in the command itself: {last}",
             "tail": true
         },
         {
@@ -8517,6 +8690,85 @@
             "tail": true
         },
         {
+            "area": "delivery",
+            "hook": "git-guard-delivery.sh",
+            "when": {
+                "rule_loaded": "yes",
+                "own_pr_conflicting": "no",
+                "branch_is_main": "no",
+                "branch_is_task_branch": "yes",
+                "task_folder_on_disk": "yes"
+            },
+            "action": "pr_create",
+            "decision": "deny",
+            "move": "run_command",
+            "says": "Remove it — rm -rf",
+            "probe": {
+                "setup": "T=\"$(fixture_repo_branched main RT-7-probe)\"\ncd \"$T\"\nprintf \".p/\\n.tmp/\\n.claude/\\ntools/\\n\" > .gitignore\ngit add .gitignore && git -c user.name=probe -c user.email=probe@example.com -c commit.gpgsign=false commit -q -m \"chore: ignore\"\ngit update-ref refs/remotes/origin/main main\nmkdir -p .claude/rt-kit/defaults .p .tmp/claude-skill-gate\ncp \"$DEFAULTS/gate-map.sh\" .claude/rt-kit/defaults/\nfor r in git-workflow task-flow epic-flow turn-conduct; do mkdir -p .claude/skills/$r; printf -- \"---\\nname: %s\\nkind: rule\\n---\\n\" $r > .claude/skills/$r/SKILL.md; done\nprintf '%s' '{\"exists\":true,\"open\":true,\"onBoard\":true,\"assigned\":true,\"numbered\":true,\"status\":\"In progress\"}' > .p/state\ncat > .claude/rt-kit/project.sh <<'PROFILE'\nrt_task_state() { if [ -f \"$CLAUDE_PROJECT_DIR/.p/state-$1\" ]; then cat \"$CLAUDE_PROJECT_DIR/.p/state-$1\"; else cat \"$CLAUDE_PROJECT_DIR/.p/state\"; fi; }\nrt_pull_state() { cat \"$CLAUDE_PROJECT_DIR/.p/pull\" 2>/dev/null || return 1; }\nrt_conflicting_pulls() { cat \"$CLAUDE_PROJECT_DIR/.p/conflicts\" 2>/dev/null; return 0; }\nrt_pull_merged() { cat \"$CLAUDE_PROJECT_DIR/.p/merged\" 2>/dev/null; }\nrt_report_body() { :; }\nrt_push_checks() { printf \"%s\\n\" true; }\n[ -f \"$CLAUDE_PROJECT_DIR/.p/extra.sh\" ] && . \"$CLAUDE_PROJECT_DIR/.p/extra.sh\"\nPROFILE\nexport CLAUDE_PROJECT_DIR=\"$T\" TMPDIR=\"$T/.tmp/\"\nprintf '%s\\n' git-workflow task-flow epic-flow turn-conduct > .tmp/claude-skill-gate/tests.loaded\nturn() { : > .tmp/turn.jsonl; jq -cn '{type:\"assistant\",message:{content:[{type:\"tool_use\",name:\"Skill\",input:{skill:\"git-workflow\"}}]}}' >> .tmp/turn.jsonl; [ -n \"$1\" ] && jq -cn --arg t \"EXAM: passed $1 of 5\" '{type:\"user\",message:{content:[{type:\"tool_result\",content:$t}]}}' >> .tmp/turn.jsonl; return 0; }\nturn 5\nprintf '%s' '{\"flow\":{\"taskFolder\":\"workcopy\"}}' > .claude/rt-kit.json\nmkdir -p docs/tasks/RT-7-probe && printf 'plan\\n' > docs/tasks/RT-7-probe/plan.md",
+                "input": "input_cmd 'gh pr create --title \"[RT-7] Done\" --body x' Bash \"$T\" | jq --arg r \"$T/.tmp/turn.jsonl\" '. + {transcript_path: $r}'"
+            },
+            "text": "BLOCKED: the work is not ready for delivery. Everything unmet is named whole — so that it is fixed in one session, not one miss per round:\n\n{faults}",
+            "tail": true
+        },
+        {
+            "area": "delivery",
+            "hook": "git-guard-delivery.sh",
+            "when": {
+                "rule_loaded": "yes",
+                "own_pr_conflicting": "no",
+                "branch_is_main": "no",
+                "branch_is_task_branch": "yes",
+                "task_folder_added": "yes"
+            },
+            "action": "pr_create",
+            "decision": "deny",
+            "move": "run_command",
+            "says": "Drop that commit from the branch — git rebase --onto",
+            "probe": {
+                "setup": "T=\"$(fixture_repo_branched main RT-7-probe)\"\ncd \"$T\"\nprintf \".p/\\n.tmp/\\n.claude/\\ntools/\\n\" > .gitignore\ngit add .gitignore && git -c user.name=probe -c user.email=probe@example.com -c commit.gpgsign=false commit -q -m \"chore: ignore\"\ngit update-ref refs/remotes/origin/main main\nmkdir -p .claude/rt-kit/defaults .p .tmp/claude-skill-gate\ncp \"$DEFAULTS/gate-map.sh\" .claude/rt-kit/defaults/\nfor r in git-workflow task-flow epic-flow turn-conduct; do mkdir -p .claude/skills/$r; printf -- \"---\\nname: %s\\nkind: rule\\n---\\n\" $r > .claude/skills/$r/SKILL.md; done\nprintf '%s' '{\"exists\":true,\"open\":true,\"onBoard\":true,\"assigned\":true,\"numbered\":true,\"status\":\"In progress\"}' > .p/state\ncat > .claude/rt-kit/project.sh <<'PROFILE'\nrt_task_state() { if [ -f \"$CLAUDE_PROJECT_DIR/.p/state-$1\" ]; then cat \"$CLAUDE_PROJECT_DIR/.p/state-$1\"; else cat \"$CLAUDE_PROJECT_DIR/.p/state\"; fi; }\nrt_pull_state() { cat \"$CLAUDE_PROJECT_DIR/.p/pull\" 2>/dev/null || return 1; }\nrt_conflicting_pulls() { cat \"$CLAUDE_PROJECT_DIR/.p/conflicts\" 2>/dev/null; return 0; }\nrt_pull_merged() { cat \"$CLAUDE_PROJECT_DIR/.p/merged\" 2>/dev/null; }\nrt_report_body() { :; }\nrt_push_checks() { printf \"%s\\n\" true; }\n[ -f \"$CLAUDE_PROJECT_DIR/.p/extra.sh\" ] && . \"$CLAUDE_PROJECT_DIR/.p/extra.sh\"\nPROFILE\nexport CLAUDE_PROJECT_DIR=\"$T\" TMPDIR=\"$T/.tmp/\"\nprintf '%s\\n' git-workflow task-flow epic-flow turn-conduct > .tmp/claude-skill-gate/tests.loaded\nturn() { : > .tmp/turn.jsonl; jq -cn '{type:\"assistant\",message:{content:[{type:\"tool_use\",name:\"Skill\",input:{skill:\"git-workflow\"}}]}}' >> .tmp/turn.jsonl; [ -n \"$1\" ] && jq -cn --arg t \"EXAM: passed $1 of 5\" '{type:\"user\",message:{content:[{type:\"tool_result\",content:$t}]}}' >> .tmp/turn.jsonl; return 0; }\nturn 5\nprintf '%s' '{\"flow\":{\"taskFolder\":\"workcopy\"}}' > .claude/rt-kit.json\nfixture_commit \"$T\" docs/tasks/RT-7-probe/plan.md plan \"docs: plan\"\ngit rm -rq docs/tasks/RT-7-probe && git -c user.name=probe -c user.email=probe@example.com -c commit.gpgsign=false commit -q -m \"docs: drop\"",
+                "input": "input_cmd 'gh pr create --title \"[RT-7] Done\" --body x' Bash \"$T\" | jq --arg r \"$T/.tmp/turn.jsonl\" '. + {transcript_path: $r}'"
+            },
+            "text": "BLOCKED: the work is not ready for delivery. Everything unmet is named whole — so that it is fixed in one session, not one miss per round:\n\n{faults}",
+            "tail": true
+        },
+        {
+            "area": "delivery",
+            "hook": "git-guard-delivery.sh",
+            "when": {
+                "rule_loaded": "yes",
+                "task_folder_on_disk": "yes"
+            },
+            "action": "pr_ready",
+            "decision": "deny",
+            "move": "run_command",
+            "says": "Remove it — rm -rf",
+            "probe": {
+                "setup": "T=\"$(fixture_repo_branched main RT-7-probe)\"\ncd \"$T\"\nprintf \".p/\\n.tmp/\\n.claude/\\ntools/\\n\" > .gitignore\ngit add .gitignore && git -c user.name=probe -c user.email=probe@example.com -c commit.gpgsign=false commit -q -m \"chore: ignore\"\ngit update-ref refs/remotes/origin/main main\nmkdir -p .claude/rt-kit/defaults .p .tmp/claude-skill-gate\ncp \"$DEFAULTS/gate-map.sh\" .claude/rt-kit/defaults/\nfor r in git-workflow task-flow epic-flow turn-conduct; do mkdir -p .claude/skills/$r; printf -- \"---\\nname: %s\\nkind: rule\\n---\\n\" $r > .claude/skills/$r/SKILL.md; done\nprintf '%s' '{\"exists\":true,\"open\":true,\"onBoard\":true,\"assigned\":true,\"numbered\":true,\"status\":\"In progress\"}' > .p/state\ncat > .claude/rt-kit/project.sh <<'PROFILE'\nrt_task_state() { if [ -f \"$CLAUDE_PROJECT_DIR/.p/state-$1\" ]; then cat \"$CLAUDE_PROJECT_DIR/.p/state-$1\"; else cat \"$CLAUDE_PROJECT_DIR/.p/state\"; fi; }\nrt_pull_state() { cat \"$CLAUDE_PROJECT_DIR/.p/pull\" 2>/dev/null || return 1; }\nrt_conflicting_pulls() { cat \"$CLAUDE_PROJECT_DIR/.p/conflicts\" 2>/dev/null; return 0; }\nrt_pull_merged() { cat \"$CLAUDE_PROJECT_DIR/.p/merged\" 2>/dev/null; }\nrt_report_body() { :; }\nrt_push_checks() { printf \"%s\\n\" true; }\n[ -f \"$CLAUDE_PROJECT_DIR/.p/extra.sh\" ] && . \"$CLAUDE_PROJECT_DIR/.p/extra.sh\"\nPROFILE\nexport CLAUDE_PROJECT_DIR=\"$T\" TMPDIR=\"$T/.tmp/\"\nprintf '%s\\n' git-workflow task-flow epic-flow turn-conduct > .tmp/claude-skill-gate/tests.loaded\nturn() { : > .tmp/turn.jsonl; jq -cn '{type:\"assistant\",message:{content:[{type:\"tool_use\",name:\"Skill\",input:{skill:\"git-workflow\"}}]}}' >> .tmp/turn.jsonl; [ -n \"$1\" ] && jq -cn --arg t \"EXAM: passed $1 of 5\" '{type:\"user\",message:{content:[{type:\"tool_result\",content:$t}]}}' >> .tmp/turn.jsonl; return 0; }\nturn 5\nprintf '%s' '{\"exists\":true,\"number\":5,\"branch\":\"RT-7-probe\",\"reviewed\":true,\"conflicting\":false}' > .p/pull\nprintf '%s' '{\"flow\":{\"taskFolder\":\"workcopy\"}}' > .claude/rt-kit.json\nmkdir -p docs/tasks/RT-7-probe && printf 'plan\\n' > docs/tasks/RT-7-probe/plan.md",
+                "input": "input_cmd 'gh pr ready 5' Bash \"$T\" | jq --arg r \"$T/.tmp/turn.jsonl\" '. + {transcript_path: $r}'"
+            },
+            "text": "BLOCKED: the work is not ready for delivery. Everything unmet is named whole — so that it is fixed in one session, not one miss per round:\n\n{faults}",
+            "tail": true
+        },
+        {
+            "area": "delivery",
+            "hook": "git-guard-delivery.sh",
+            "when": {
+                "rule_loaded": "yes",
+                "pr_tip_run": "green",
+                "task_folder_on_disk": "yes"
+            },
+            "action": "pr_merge",
+            "decision": "deny",
+            "move": "run_command",
+            "says": "Remove it — rm -rf",
+            "probe": {
+                "setup": "T=\"$(fixture_repo_branched main RT-7-probe)\"\ncd \"$T\"\nprintf \".p/\\n.tmp/\\n.claude/\\ntools/\\n\" > .gitignore\ngit add .gitignore && git -c user.name=probe -c user.email=probe@example.com -c commit.gpgsign=false commit -q -m \"chore: ignore\"\ngit update-ref refs/remotes/origin/main main\nmkdir -p .claude/rt-kit/defaults .p .tmp/claude-skill-gate\ncp \"$DEFAULTS/gate-map.sh\" .claude/rt-kit/defaults/\nfor r in git-workflow task-flow epic-flow turn-conduct; do mkdir -p .claude/skills/$r; printf -- \"---\\nname: %s\\nkind: rule\\n---\\n\" $r > .claude/skills/$r/SKILL.md; done\nprintf '%s' '{\"exists\":true,\"open\":true,\"onBoard\":true,\"assigned\":true,\"numbered\":true,\"status\":\"In progress\"}' > .p/state\ncat > .claude/rt-kit/project.sh <<'PROFILE'\nrt_task_state() { if [ -f \"$CLAUDE_PROJECT_DIR/.p/state-$1\" ]; then cat \"$CLAUDE_PROJECT_DIR/.p/state-$1\"; else cat \"$CLAUDE_PROJECT_DIR/.p/state\"; fi; }\nrt_pull_state() { cat \"$CLAUDE_PROJECT_DIR/.p/pull\" 2>/dev/null || return 1; }\nrt_conflicting_pulls() { cat \"$CLAUDE_PROJECT_DIR/.p/conflicts\" 2>/dev/null; return 0; }\nrt_pull_merged() { cat \"$CLAUDE_PROJECT_DIR/.p/merged\" 2>/dev/null; }\nrt_report_body() { :; }\nrt_push_checks() { printf \"%s\\n\" true; }\n[ -f \"$CLAUDE_PROJECT_DIR/.p/extra.sh\" ] && . \"$CLAUDE_PROJECT_DIR/.p/extra.sh\"\nPROFILE\nexport CLAUDE_PROJECT_DIR=\"$T\" TMPDIR=\"$T/.tmp/\"\nprintf '%s\\n' git-workflow task-flow epic-flow turn-conduct > .tmp/claude-skill-gate/tests.loaded\nturn() { : > .tmp/turn.jsonl; jq -cn '{type:\"assistant\",message:{content:[{type:\"tool_use\",name:\"Skill\",input:{skill:\"git-workflow\"}}]}}' >> .tmp/turn.jsonl; [ -n \"$1\" ] && jq -cn --arg t \"EXAM: passed $1 of 5\" '{type:\"user\",message:{content:[{type:\"tool_result\",content:$t}]}}' >> .tmp/turn.jsonl; return 0; }\nturn 5\nprintf '%s' '{\"exists\":true,\"number\":5,\"branch\":\"RT-7-probe\",\"reviewed\":true,\"conflicting\":false}' > .p/pull\nprintf '%s' '{\"flow\":{\"taskFolder\":\"workcopy\"}}' > .claude/rt-kit.json\nmkdir -p docs/tasks/RT-7-probe && printf 'plan\\n' > docs/tasks/RT-7-probe/plan.md",
+                "input": "input_cmd 'gh pr merge 5 --merge' Bash \"$T\" | jq --arg r \"$T/.tmp/turn.jsonl\" '. + {transcript_path: $r}'"
+            },
+            "text": "BLOCKED: the task folder «{folder}» lies on disk of this copy. In this tree the folder lives in the working copy only and leaves the disk before the merge: its frozen copy keeps the plan for the measures. Remove it — rm -rf {folder} — and repeat.",
+            "tail": true
+        },
+        {
             "area": "stand",
             "hook": "dev-server-guard.sh",
             "when": {
@@ -9185,20 +9437,6 @@
         },
         {
             "area": "turn",
-            "hook": "after-plan-ask-guard.sh",
-            "when": {},
-            "action": "ask_after_plan",
-            "decision": "deny",
-            "move": "say_in_words",
-            "says": "close each question by the fork decider",
-            "probe": {
-                "setup": "T=$(fixture_tree); export T CLAUDE_PROJECT_DIR=\"$T\"; printf 'console.log(JSON.stringify({refuse:true}))' > \"$T/engine.mjs\"; export RT_FLOW_ENGINE=\"$T/engine.mjs\"",
-                "input": "jq -n '{session_id:\"p\",hook_event_name:\"PreToolUse\",tool_name:\"AskUserQuestion\",tool_input:{questions:[{question:\"Which?\",options:[{label:\"A\"},{label:\"B\"}]}]},cwd:env.T}'"
-            },
-            "text": "BLOCKED by after-plan-ask-guard: the plan of this branch is approved, and after the plan the owner is not asked — every question was due at planning. The lawful move: close each question by the fork decider, which picks by the written rules and writes the line into the progress: {forks}. Give the sign of the fork and the cost to redo of every option yourself; a ground — the owner's word, a law or the mission — goes with `--by` and `--pick`. A fork the decider postpones or refuses is written as a line of the decisions along the way, and the work goes on without it. Do not ask the question as text in the chat either. The owner's menu the end of a turn demands after a step refused twice or a stop with no call is closed the same way, with the deferral as the one option: the task is marked «отложено» in the plan of the epic, and the next unblocked task is taken. A question of the grill of another task is not asked from this branch: switch to the branch of its epic, or to the main branch, and ask there. There is no lawful form of bypass for this refusal."
-        },
-        {
-            "area": "turn",
             "hook": "night-permission-guard.sh",
             "when": {},
             "action": "night_permission",
@@ -9224,6 +9462,51 @@
                 "input": "jq -n '{session_id:\"p\",hook_event_name:\"PreToolUse\",tool_name:\"Monitor\",tool_input:{command:\"tail -f /tmp/set.log | grep --line-buffered red\"},transcript_path:env.P,cwd:env.T}'"
             },
             "text": "BLOCKED by monitor-stream-guard: this Monitor prints a line on every step of the own background task {task}, over {file}. When {task} ends, its end comes as a notice by itself, and every line of the monitor wakes the turn — after the owner's stop too. The lawful move: no Monitor; the end of {task} comes as a notice; read {file} after it. A task that never ends by itself, such as a server, is waited for by one line: until grep -q '<mark>' {file}; do sleep 5; done. There is no lawful form of bypass for this refusal.",
+            "tail": true
+        },
+        {
+            "area": "turn",
+            "hook": "plan-ask-guard.sh",
+            "when": {},
+            "action": "plan_unread",
+            "decision": "deny",
+            "move": "say_in_words",
+            "says": "the roles of the path read the current plan",
+            "probe": {
+                "setup": "T=$(fixture_tree); export T CLAUDE_PROJECT_DIR=\"$T\"; printf 'throw new Error(\"broken\");\\n' > \"$T/broken.mjs\"; export RT_FLOW_ENGINE=\"$T/broken.mjs\"",
+                "input": "jq -n '{session_id:\"p\",hook_event_name:\"PreToolUse\",tool_name:\"ExitPlanMode\",tool_input:{plan:\"# План\\n\\nшаги\"},cwd:env.T}'"
+            },
+            "text": "BLOCKED by plan-ask-guard: {why} The lawful move: the roles of the path read the current plan by node tools/task-flow-script.mjs plan-read, qa-engineer runs it by plan-run, each answer ends with its verdict line; then the window comes from node tools/task-flow-script.mjs plan-window. A plan edited after the roles is committed first and read again. There is no lawful form of bypass for this refusal.",
+            "tail": true
+        },
+        {
+            "area": "turn",
+            "hook": "plan-drift-stop.sh",
+            "when": {},
+            "action": "plan_drift",
+            "decision": "deny",
+            "move": "say_in_words",
+            "says": "its edit is reverted by a commit of the branch",
+            "probe": {
+                "setup": "T=$(fixture_tree); export T CLAUDE_PROJECT_DIR=\"$T\"; printf 'throw new Error(\"broken\");\\n' > \"$T/broken.mjs\"; export RT_FLOW_ENGINE=\"$T/broken.mjs\"",
+                "input": "jq -n '{session_id:\"p\",hook_event_name:\"Stop\",cwd:env.T,stop_hook_active:false}'"
+            },
+            "text": "BLOCKED by plan-drift-stop: {why} The lawful move is the one named for each fault above: a file outside the plan takes the line of the progress in the form printed there, or its edit is reverted by a commit of the branch; the window is due only where the refusal names it. Code reaches an epic branch only by the merge of a task. There is no lawful form of bypass for this refusal.",
+            "tail": true
+        },
+        {
+            "area": "turn",
+            "hook": "role-once-guard.sh",
+            "when": {},
+            "action": "role_relaunch",
+            "decision": "deny",
+            "move": "message_role",
+            "says": "SendMessage to a1",
+            "probe": {
+                "setup": "T=$(fixture_tree); P=\"$T/turn.jsonl\"; export T P CLAUDE_PROJECT_DIR=\"$T\"; mkdir -p \"$T/.claude/agents\"; printf -- \"---\\nname: qa-engineer\\n---\\n\" > \"$T/.claude/agents/qa-engineer.md\"; : > \"$P\"; line() { printf \"%s\\n\" \"$1\" >> \"$P\"; }; line '{\"type\":\"assistant\",\"gitBranch\":\"RT-7-x\",\"message\":{\"content\":[{\"type\":\"tool_use\",\"id\":\"t1\",\"name\":\"Agent\",\"input\":{\"subagent_type\":\"qa-engineer\",\"prompt\":\"x\"}}]}}'; line '{\"type\":\"user\",\"gitBranch\":\"RT-7-x\",\"toolUseResult\":{\"agentId\":\"a1\",\"canContinueAgent\":true},\"message\":{\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"t1\",\"content\":\"x\"}]}}'",
+                "input": "jq -n '{session_id:\"p\",hook_event_name:\"PreToolUse\",tool_name:\"Agent\",tool_input:{subagent_type:\"qa-engineer\",prompt:\"x\"},transcript_path:env.P,cwd:env.T}'"
+            },
+            "text": "BLOCKED by role-once-guard: the role {role} was already launched in this session on this branch, and the host can still continue that instance, {instance}. A fresh launch reads everything anew and is paid for again whole; the owner forbade it. The lawful move: SendMessage to {instance} with only what changed since its last answer — the diff of the fixes, the new question — never the whole context again. A launch for another task is made from the branch of that task. There is no lawful form of bypass for this refusal.",
             "tail": true
         },
         {
@@ -12426,7 +12709,7 @@
             "move": "ask_owner",
             "says": "Allow it if you replace this check; forbid it to keep the check of the plan",
             "probe": {
-                "setup": "B=RT-1-probe\nT=\"$(fixture_repo_branched main \"$B\")\"\nF=\"$T/docs/tasks/$B\"\nmkdir -p \"$T/.claude/rt-kit/defaults\" \"$T/docs/constitution\" \"$T/.tmp/claude-skill-gate\" \"$T/libs/x/src/lib\" \"$T/docs/plans\" \"$T/docs/specs/x\"\ncp \"$DEFAULTS/gate-map.sh\" \"$T/.claude/rt-kit/defaults/gate-map.sh\"\nfor r in task-flow spec-driven doc-style component-structure git-workflow; do mkdir -p \"$T/.claude/skills/$r\"; printf -- '---\\nname: %s\\nkind: rule\\n---\\n' \"$r\" > \"$T/.claude/skills/$r/SKILL.md\"; done\nexport CLAUDE_PROJECT_DIR=\"$T\" TMPDIR=\"$T/.tmp\"\nprintf '/.tmp/\\n' > \"$T/.gitignore\"\nfixture_commit \"$T\" \"docs/tasks/$B/plan.md\" \"$(printf '# Plan\\n\\n**Behaviour:** unchanged — probe.\\n\\n## Stages\\n\\n### 1. Stage\\n\\n- **Steps:**\\n    1. First step\\n       Check: `true` → exit 0\\n')\" \"docs: plan\"\nfixture_commit \"$T\" \"docs/tasks/$B/progress.md\" \"$(printf '# Progress\\n\\n## Where we stand\\n\\n- **State:** `этап-идёт`\\n\\n## Steps\\n\\n- [>] 1.1 First step\\n')\" \"docs: progress\"\nTR=\"$T/.tmp/turn.jsonl\"\nLOADED=\"task-flow spec-driven doc-style component-structure git-workflow\"\nEXAM=5\nHANDOFF=\"\"\nPR=\"\"\nstate_is() { printf '# Progress\\n\\n## Where we stand\\n\\n- **State:** `%s`\\n\\n## Steps\\n\\n- [>] 1.1 First step\\n' \"$1\" > \"$F/progress.md\"; }\nfinish() {\n    : > \"$TR\"\n    [ -n \"$HANDOFF\" ] && jq -cn '{type:\"user\",message:{content:[{type:\"text\",text:\"handoff .claude/handoff/x.md\"}]}}' >> \"$TR\"\n    [ -n \"$EXAM\" ] && jq -cn --arg t \"EXAM: passed $EXAM of 5\" '{type:\"user\",message:{content:[{type:\"tool_result\",content:$t}]}}' >> \"$TR\"\n    [ -n \"$PR\" ] && jq -cn '{type:\"assistant\",message:{content:[{type:\"tool_use\",id:\"a\",name:\"Bash\",input:{command:\"gh pr create --draft --title x\"}}]}}' >> \"$TR\"\n    : > \"$TMPDIR/claude-skill-gate/p.loaded\"\n    for r in $LOADED; do\n        printf '%s\\n' \"$r\" >> \"$TMPDIR/claude-skill-gate/p.loaded\"\n        jq -cn --arg s \"$r\" '{type:\"assistant\",message:{content:[{type:\"tool_use\",name:\"Skill\",input:{skill:$s}}]}}' >> \"$TR\"\n    done\n}\ninp() { jq -n --arg t \"$1\" --arg d \"$T\" --arg r \"$TR\" --argjson i \"$2\" '{session_id:\"p\",hook_event_name:\"PreToolUse\",tool_name:$t,cwd:$d,transcript_path:$r,tool_input:$i}'; }\nedit() { inp Edit \"$(jq -n --arg f \"$1\" --arg o \"${3:-}\" --arg n \"$2\" '{file_path:$f,old_string:$o,new_string:$n}')\"; }\nwrite() { inp Write \"$(jq -n --arg f \"$1\" --arg c \"$2\" '{file_path:$f,content:$c}')\"; }\nsh() { inp Bash \"$(jq -n --arg c \"$1\" '{command:$c}')\"; }\nprintf \"<!-- rt-kit v1.0.0 · laws/work.md · abc123 -->\\n# Work\\n\" > \"$T/docs/constitution/work.md\"\nmkdir -p \"$T/projects/agent-kit/assets/task-flow\" \"$T/projects/kit/src/laws\" \"$T/.claude/rt-kit/overrides/laws\" \"$T/.claude/rt-kit/observations\" \"$T/tools/signals\"\nprintf \"({})\\n\" > \"$T/projects/agent-kit/assets/task-flow/flow.js\"\nprintf \"# Epic\\n\\n| Task | State |\\n| --- | --- |\\n| RT-5 | в работе |\\n\" > \"$T/docs/plans/epic.md\"\nprintf \"# Domain x\\n\" > \"$T/docs/specs/x/spec.md\"\nprintf '{\"reuse\":{\"bundles\":[\"kit\"]}}\\n' > \"$T/.claude/rt-kit/checks.json\"\nprintf '{\"signals\":[{\"key\":\"input\",\"ext\":\".html\",\"find\":\"<input\\\\\\\\b\",\"instead\":\"the kit field\"}]}\\n' > \"$T/tools/signals/kit.json\"\nprintf \"{}\\n\" > \"$T/.claude/rt-kit.json\"\nfinish",
+                "setup": "B=RT-1-probe\nT=\"$(fixture_repo_branched main \"$B\")\"\nF=\"$T/docs/tasks/$B\"\nmkdir -p \"$T/.claude/rt-kit/defaults\" \"$T/docs/constitution\" \"$T/.tmp/claude-skill-gate\" \"$T/libs/x/src/lib\" \"$T/docs/plans\" \"$T/docs/specs/x\"\ncp \"$DEFAULTS/gate-map.sh\" \"$T/.claude/rt-kit/defaults/gate-map.sh\"\nfor r in task-flow spec-driven doc-style component-structure git-workflow; do mkdir -p \"$T/.claude/skills/$r\"; printf -- '---\\nname: %s\\nkind: rule\\n---\\n' \"$r\" > \"$T/.claude/skills/$r/SKILL.md\"; done\nexport CLAUDE_PROJECT_DIR=\"$T\" TMPDIR=\"$T/.tmp\"\nprintf '/.tmp/\\n' > \"$T/.gitignore\"\nfixture_commit \"$T\" \"docs/tasks/$B/plan.md\" \"$(printf '# Plan\\n\\n**Behaviour:** unchanged — probe.\\n\\n- **Sign:** `true`\\n\\n## Stages\\n\\n### 1. Stage\\n\\n- **Steps:**\\n    1. First step\\n       Check: `true` → exit 0\\n')\" \"docs: plan\"\nfixture_commit \"$T\" \"docs/tasks/$B/progress.md\" \"$(printf '# Progress\\n\\n## Where we stand\\n\\n- **State:** `этап-идёт`\\n\\n## Steps\\n\\n- [>] 1.1 First step\\n')\" \"docs: progress\"\nTR=\"$T/.tmp/turn.jsonl\"\nLOADED=\"task-flow spec-driven doc-style component-structure git-workflow\"\nEXAM=5\nHANDOFF=\"\"\nPR=\"\"\nstate_is() { printf '# Progress\\n\\n## Where we stand\\n\\n- **State:** `%s`\\n\\n## Steps\\n\\n- [>] 1.1 First step\\n' \"$1\" > \"$F/progress.md\"; }\nfinish() {\n    : > \"$TR\"\n    [ -n \"$HANDOFF\" ] && jq -cn '{type:\"user\",message:{content:[{type:\"text\",text:\"handoff .claude/handoff/x.md\"}]}}' >> \"$TR\"\n    [ -n \"$EXAM\" ] && jq -cn --arg t \"EXAM: passed $EXAM of 5\" '{type:\"user\",message:{content:[{type:\"tool_result\",content:$t}]}}' >> \"$TR\"\n    [ -n \"$PR\" ] && jq -cn '{type:\"assistant\",message:{content:[{type:\"tool_use\",id:\"a\",name:\"Bash\",input:{command:\"gh pr create --draft --title x\"}}]}}' >> \"$TR\"\n    : > \"$TMPDIR/claude-skill-gate/p.loaded\"\n    for r in $LOADED; do\n        printf '%s\\n' \"$r\" >> \"$TMPDIR/claude-skill-gate/p.loaded\"\n        jq -cn --arg s \"$r\" '{type:\"assistant\",message:{content:[{type:\"tool_use\",name:\"Skill\",input:{skill:$s}}]}}' >> \"$TR\"\n    done\n}\ninp() { jq -n --arg t \"$1\" --arg d \"$T\" --arg r \"$TR\" --argjson i \"$2\" '{session_id:\"p\",hook_event_name:\"PreToolUse\",tool_name:$t,cwd:$d,transcript_path:$r,tool_input:$i}'; }\nedit() { inp Edit \"$(jq -n --arg f \"$1\" --arg o \"${3:-}\" --arg n \"$2\" '{file_path:$f,old_string:$o,new_string:$n}')\"; }\nwrite() { inp Write \"$(jq -n --arg f \"$1\" --arg c \"$2\" '{file_path:$f,content:$c}')\"; }\nsh() { inp Bash \"$(jq -n --arg c \"$1\" '{command:$c}')\"; }\nprintf \"<!-- rt-kit v1.0.0 · laws/work.md · abc123 -->\\n# Work\\n\" > \"$T/docs/constitution/work.md\"\nmkdir -p \"$T/projects/agent-kit/assets/task-flow\" \"$T/projects/kit/src/laws\" \"$T/.claude/rt-kit/overrides/laws\" \"$T/.claude/rt-kit/observations\" \"$T/tools/signals\"\nprintf \"({})\\n\" > \"$T/projects/agent-kit/assets/task-flow/flow.js\"\nprintf \"# Epic\\n\\n| Task | State |\\n| --- | --- |\\n| RT-5 | в работе |\\n\" > \"$T/docs/plans/epic.md\"\nprintf \"# Domain x\\n\" > \"$T/docs/specs/x/spec.md\"\nprintf '{\"reuse\":{\"bundles\":[\"kit\"]}}\\n' > \"$T/.claude/rt-kit/checks.json\"\nprintf '{\"signals\":[{\"key\":\"input\",\"ext\":\".html\",\"find\":\"<input\\\\\\\\b\",\"instead\":\"the kit field\"}]}\\n' > \"$T/tools/signals/kit.json\"\nprintf \"{}\\n\" > \"$T/.claude/rt-kit.json\"\nfinish",
                 "input": "edit \"$F/progress.md\" '- [>] 1.1 First step\n\n## Decisions along the way\n\n- **Check of step 1.1 replaced:** `echo ok` → `ok`' '- [>] 1.1 First step'"
             },
             "text": "The edit adds or changes a replacement of a step check: {verdict}. Allow it if you replace this check; forbid it to keep the check of the plan."

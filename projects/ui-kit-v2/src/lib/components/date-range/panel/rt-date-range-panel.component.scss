@@ -204,5 +204,18 @@
 
             min-inline-size: 0;
         }
+
+        /* Узкое окно: всплывающая панель с одним месяцем, варианты колонкой слева; сетки месяцев и
+           годов шириной одного месяца. */
+        &--single &__calendar {
+            --rt-calendar-month-count: 1;
+
+            min-inline-size: calc(var(--rt-size-10) * 7);
+        }
+
+        &--single &__grid {
+            max-inline-size: calc(var(--rt-size-10) * 7);
+            min-inline-size: calc(var(--rt-size-10) * 7);
+        }
     }
 }

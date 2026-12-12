@@ -1,0 +1,15 @@
+@layer rt-kit.components {
+    .app-date-range__row {
+        display: flex;
+        align-items: center;
+        gap: var(--rt-space-sm);
+    }
+
+    .app-date-range__period {
+        flex: 0 1 22rem;
+    }
+
+    .app-date-range__side {
+        flex: 0 0 150px;
+    }
+}

@@ -1,0 +1,38 @@
+<ng-template #panel let-phone="phone">
+    <div
+        style="
+            box-sizing: border-box;
+            border: 1px solid var(--rt-color-border-default);
+            border-radius: var(--rt-radius-lg);
+            overflow: hidden;
+        "
+        [style.inline-size.px]="phone ? 375 : 420"
+        [style.block-size.px]="phone ? 812 : 640">
+        <rt-ai-chat
+            title="Ассистент"
+            subtitle="Отвечает по данным организации"
+            placeholder="Спросите ассистента…"
+            disclaimer="Ассистент может ошибаться."
+            model="Opus 5.5"
+            [fullScreenable]="true"
+            [threads]="threads"
+            [messages]="messages"
+            [unavailableNotice]="reason" />
+    </div>
+</ng-template>
+
+@switch (part) {
+    @case ('themes') {
+        <app-story-themes caption="Нет доступа в обеих темах">
+            <ng-template>
+                <ng-container *ngTemplateOutlet="panel" />
+            </ng-template>
+        </app-story-themes>
+    }
+    @case ('phone') {
+        <ng-container *ngTemplateOutlet="panel; context: { phone: true }" />
+    }
+    @default {
+        <ng-container *ngTemplateOutlet="panel" />
+    }
+}

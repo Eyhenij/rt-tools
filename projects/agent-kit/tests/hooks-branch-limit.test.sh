@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# rt-suite-waits: спит на пределах времени, которые проверяет; процессора берёт четверть своего времени
 # Сценарии SC-AK-2065, SC-AK-2066 и SC-AK-2067: каждая ветка диспетчера идёт под пределом внутри
 # предела записи настроек, ветка за пределом на событии без запрета не обрывает соседние, а зависшие
 # perl, `jq` и `node` запрещают вызов. SC-AK-2042 — негодный файл рядом с диспетчером. Заглушки спят
@@ -20,7 +21,7 @@ HANG="sleep 12.3$$" LEFT="sleep 12.5$$"
 # Каталог хуков из диспетчера и его соседей; ветки кладёт сам случай.
 kit() {
     mkdir -p "$TMP/$1"
-    for f in dispatch hook-input utf8 time-limit facts answers deny-tail roles; do cp "$HOOKS/$f.sh" "$TMP/$1/" 2>/dev/null; done
+    for f in dispatch hook-input utf8 time-limit facts deny-tail binary roles; do cp "$HOOKS/$f.sh" "$TMP/$1/" 2>/dev/null; done
 }
 # Ветка: $1 — каталог, $2 — имя, $3 — объявление события, $4 — тело, дальше строки шапки.
 branch() {
@@ -155,21 +156,6 @@ for case in "cut0:$DENY; exit 0:с кодом 0" "cut1:$DENY:с кодом за�
     report "SC-AK-2065 — оборванный ответ ветки ${case##*:}: запрет с выходом" "$(yes_if denied) $(yes_if has 'frees the disk or fixes TMPDIR')" 'да да'
 done
 
-# --- файлы рядом с диспетчером ----------------------------------------------------------------
-kit stale
-branch stale zz-mark 'PreToolUse .*' "touch \"$TMP/stale-called\""
-sed 's/^rt_record_room()/rt_record_room_gone()/' "$HOOKS/time-limit.sh" >"$TMP/stale/time-limit.sh"
-run stale PreToolUse
-report "SC-AK-2042 — ограничитель прежней редакции: запрет называет файл" \
-    "$(yes_if denied) $(yes_if has 'the file time-limit.sh') $(yes_if test -e "$TMP/stale-called")" 'да да нет'
-kit stale
-rm -f "$TMP/stale/answers.sh"
-run stale PreToolUse
-report "SC-AK-2042 — нет файла ответов: запрет называет файл" "$(yes_if denied) $(yes_if has 'the file answers.sh')" 'да да'
-sed '/^rt_answer_merge() {/,$d' "$HOOKS/answers.sh" >"$TMP/stale/answers.sh"
-run stale PreToolUse
-report "SC-AK-2042 — файл ответов обрезан: запрет называет файл" "$(yes_if denied) $(yes_if has 'the file answers.sh')" 'да да'
-
 # --- пары «ветка, событие» пакета -------------------------------------------------------------
 # Каждая пара — каталог с одной веткой: шапка пакетной, тело — зависание.
 pair() {
@@ -238,7 +224,6 @@ fake perl-hang perl "$HANG"
 fake jq-hang jq "$HANG"
 fake both-hang perl "$HANG"
 fake both-hang jq "$HANG"
-fake parse-hang jq "case \"\$*\" in *@sh*) $HANG ;; *) exec '$REAL_JQ' \"\$@\" ;; esac"
 fake node-hang node "$HANG"
 fake node-count node "echo x >>'$TMP/node-calls'; $HANG"
 for v in 21.0.0 22.0.0; do fake "nvm-hang/versions/node/v$v/bin" node "$HANG"; done
@@ -256,7 +241,6 @@ WANT='запрет названо быстро'
 report "SC-AK-2067 — perl не отвечает" "$(probed perl-hang 'perl at')" "$WANT"
 report "SC-AK-2067 — jq не отвечает" "$(probed jq-hang 'jq at')" "$WANT"
 report "SC-AK-2067 — perl и jq не отвечают" "$(probed both-hang 'jq at')" "$WANT"
-report "SC-AK-2067 — jq завис на разборе ввода" "$(probed parse-hang 'on the input')" "$WANT"
 report "SC-AK-2067 — node не отвечает" "$(probed node-hang 'node at')" "$WANT"
 rm -f "$TMP/probed"
 run probe PreToolUse PATH="$TMP/node-slow:$PATH" RT_HOOK_LIMIT_PROBE=8
@@ -269,19 +253,6 @@ ROOT="$(root twenty "$(settings PreToolUse 20)")"
 run probe PreToolUse PATH="$TMP/node-hang:$PATH" NVM_DIR="$TMP/nvm-hang" RT_HOOK_LIMIT_PROBE=30
 report "SC-AK-2067 — проверки узлов делят остаток записи" "$(yes_if denied) $([ "$TOOK" -lt 20 ] && echo в-записи || echo "долго:$TOOK")" 'да в-записи'
 ROOT="$(root bare)"
-kit answer
-branch answer zz-deny 'PreToolUse .*' "echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"x\"}}'"
-fake answer-hang jq "case \"\$*\" in *permissionDecision*) $HANG ;; *) exec '$REAL_JQ' \"\$@\" ;; esac"
-run answer PreToolUse PATH="$TMP/answer-hang:$PATH" RT_HOOK_LIMIT_PROBE=2
-report "SC-AK-2067 — jq завис на ответе проверки: запрет называет её" \
-    "$(yes_if denied) $(yes_if has 'on the answer of zz-deny.sh') $([ "$TOOK" -lt 9 ] && echo быстро || echo "долго:$TOOK")" 'да да быстро'
-ROOT="$(root bare)"
-kit nofacts
-branch nofacts zz-mark 'PreToolUse .*' ':'
-rm -f "$TMP/nofacts/facts.sh"
-run nofacts PreToolUse PATH="$TMP/jq-hang:$PATH" RT_HOOK_LIMIT_PROBE=2
-report "SC-AK-2067 — без facts.sh разбор ввода идёт под пределом" \
-    "$(yes_if denied) $(yes_if has 'on the input') $([ "$TOOK" -lt 9 ] && echo быстро || echo "долго:$TOOK")" 'да да быстро'
 
 kit left
 branch left zz-hang 'PreToolUse .*' "$LEFT & $LEFT"
@@ -325,9 +296,6 @@ window_case w-code 'echo SAID >&2; exit 2'
 report 'SC-AK-2070 — ветка с кодом 2 запрещает окно' "$(window_refused SAID)" да
 window_case w-notmp ':' TMPDIR="$TMP/absent/dir"
 report 'SC-AK-2070 — без временного файла окно запрещено' "$(window_refused 'frees the disk or fixes TMPDIR')" да
-window_case w-answer "echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PermissionRequest\",\"decision\":{\"behavior\":\"deny\",\"permissionDecision\":\"x\"}}}'" \
-    PATH="$TMP/answer-hang:$PATH" RT_HOOK_LIMIT_PROBE=2
-report 'SC-AK-2070 — зависший jq на ответе запрещает окно' "$(window_refused 'on the answer of zz-window.sh')" да
 # Файл рядом с диспетчером: $1 — каталог, $2 — файл, $3 — выражение sed, пустое — файла нет.
 window_stale() {
     kit "$1"
@@ -337,9 +305,5 @@ window_stale() {
     window_refused "the file $2"
 }
 report 'SC-AK-2070 — без time-limit.sh окно запрещено' "$(window_stale w-nolimit time-limit.sh '')" да
-report 'SC-AK-2070 — прежний time-limit.sh запрещает окно' \
-    "$(window_stale w-oldlimit time-limit.sh '/^rt_window_deny() {$/,/^}$/d')" да
-report 'SC-AK-2070 — прежний answers.sh запрещает окно' \
-    "$(window_stale w-oldjournal answers.sh '/^rt_answer_journal() {$/,/^}$/d') $(window_stale w-oldunparsed answers.sh '/^rt_answer_unparsed() {$/,/^}$/d')" 'да да'
 
 suite_result "диспетчер: предел каждой ветки и каждого проверочного запуска"

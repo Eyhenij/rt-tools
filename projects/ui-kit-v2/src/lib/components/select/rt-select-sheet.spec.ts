@@ -1,3 +1,4 @@
+import { OverlayContainer } from '@angular/cdk/overlay';
 import { ApplicationRef, ChangeDetectionStrategy, Component, Provider, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
@@ -52,16 +53,24 @@ function providersFor(narrow: boolean): Provider[] {
 }
 
 /** Шторка, панель у поля и пункты живут в оверлеях CDK — ищем их в документе. */
+function all(anchor: string): HTMLElement[] {
+    return Array.from(document.querySelectorAll<HTMLElement>(`[qa-dataid="${anchor}"]`));
+}
+
 function sheet(): HTMLElement | null {
-    return document.querySelector('.rt-popover-sheet');
+    return document.querySelector('rt-popover-sheet');
 }
 
 function sheetOpen(): boolean {
-    return document.querySelector('.rt-popover-sheet .rt-bottom-sheet--open') !== null;
+    return document.querySelector('[qa-dataid="popover-sheet"]')?.classList.contains('rt-bottom-sheet--open') ?? false;
 }
 
 function panelBySide(): HTMLElement | null {
-    return document.querySelector('.rt-popover-panel');
+    return all('select-panel').find((panel: HTMLElement): boolean => panel.closest('rt-popover-sheet') === null) ?? null;
+}
+
+function clearOverlays(): void {
+    TestBed.inject(OverlayContainer).getContainerElement().remove();
 }
 
 function settle<T>(fixture: ComponentFixture<T>): void {
@@ -100,7 +109,7 @@ describe('Панель выбора в нижней шторке', (): void => {
     });
 
     afterEach((): void => {
-        document.querySelectorAll('.cdk-overlay-container').forEach((node: Element): void => node.remove());
+        clearOverlays();
     });
 
     it('SC-UKV-1608 — на телефоне список открывается в шторке, а у поля панели нет', (): void => {
@@ -110,7 +119,7 @@ describe('Панель выбора в нижней шторке', (): void => {
 
         expect(sheet()).not.toBeNull();
         expect(sheetOpen()).toBe(true);
-        expect(document.querySelectorAll('.rt-popover-sheet [qa-dataid="select-option"]').length).toBe(3);
+        expect(document.querySelectorAll('rt-popover-sheet [qa-dataid="select-option"]').length).toBe(3);
         expect(panelBySide()).toBeNull();
     });
 
@@ -160,7 +169,7 @@ describe('Панель выбора в нижней шторке', (): void => {
         });
         press(floating, 'select-trigger');
         expect(document.querySelector('[qa-dataid="popover-sheet-title"]')?.textContent?.trim()).toBe('Город');
-        document.querySelectorAll('.cdk-overlay-container').forEach((node: Element): void => node.remove());
+        clearOverlays();
 
         const named: ComponentFixture<RtSelectComponent<string>> = setupSelect(true, { ariaLabel: 'Выбор города' });
         press(named, 'select-trigger');
@@ -171,15 +180,17 @@ describe('Панель выбора в нижней шторке', (): void => {
         const fixture: ComponentFixture<RtSelectComponent<string>> = setupSelect(true, { filter: true });
         press(fixture, 'select-trigger');
 
-        const search: HTMLInputElement | null = document.querySelector<HTMLInputElement>('.rt-popover-sheet .rt-select__filter input');
+        const search: HTMLInputElement | null = document.querySelector<HTMLInputElement>(
+            'rt-popover-sheet [qa-dataid="select-filter"] input'
+        );
         expect(search).not.toBeNull();
-        expect(document.querySelectorAll('.rt-popover-sheet [qa-dataid="select-option"]').length).toBe(3);
+        expect(document.querySelectorAll('rt-popover-sheet [qa-dataid="select-option"]').length).toBe(3);
 
         (search as HTMLInputElement).value = 'Мин';
         (search as HTMLInputElement).dispatchEvent(new Event('input'));
         settle(fixture);
 
-        const left: NodeListOf<Element> = document.querySelectorAll('.rt-popover-sheet [qa-dataid="select-option"]');
+        const left: NodeListOf<Element> = document.querySelectorAll('rt-popover-sheet [qa-dataid="select-option"]');
         expect(left.length).toBe(1);
         expect(left[0].textContent?.trim()).toBe('Минск');
     });
@@ -194,12 +205,14 @@ describe('Панель выбора в нижней шторке', (): void => {
 
         pick('select-option', 1);
         settle(fixture);
+        pick('select-sheet-apply', 0);
+        settle(fixture);
 
         expect(chosen).toBe('msq');
         expect(sheet()).toBeNull();
     });
 
-    it('SC-UKV-1674 — выбор в мультиселекте оставляет шторку открытой', (): void => {
+    it('SC-UKV-1674 — выбор в мультиселекте отмечает и оставляет шторку открытой, «Готово» пишет', (): void => {
         const fixture: ComponentFixture<RtMultiselectComponent<string>> = createRtFixture(
             RtMultiselectComponent<string>,
             { options: OPTIONS },
@@ -216,8 +229,13 @@ describe('Панель выбора в нижней шторке', (): void => {
         pick('multiselect-option', 2);
         settle(fixture);
 
-        expect(chosen).toEqual(['msk', 'kzn']);
+        expect(chosen).toEqual([]);
         expect(sheetOpen()).toBe(true);
+
+        pick('multiselect-sheet-done', 0);
+        settle(fixture);
+
+        expect(chosen).toEqual(['msk', 'kzn']);
     });
 
     it('SC-UKV-1633 — поиск мультиселекта в шторке отбирает пункты, выбранное до поиска остаётся', (): void => {
@@ -234,16 +252,20 @@ describe('Панель выбора в нижней шторке', (): void => {
         pick('multiselect-option', 0);
         settle(fixture);
 
-        const search: HTMLInputElement | null = document.querySelector<HTMLInputElement>('.rt-popover-sheet .rt-multiselect__filter input');
+        const search: HTMLInputElement | null = document.querySelector<HTMLInputElement>(
+            'rt-popover-sheet [qa-dataid="multiselect-filter"] input'
+        );
         expect(search).not.toBeNull();
         (search as HTMLInputElement).value = 'Каз';
         (search as HTMLInputElement).dispatchEvent(new Event('input'));
         settle(fixture);
 
-        const left: NodeListOf<Element> = document.querySelectorAll('.rt-popover-sheet [qa-dataid="multiselect-option"]');
+        const left: NodeListOf<Element> = document.querySelectorAll('rt-popover-sheet [qa-dataid="multiselect-option"]');
         expect(left.length).toBe(1);
         expect(left[0].textContent?.trim()).toBe('Казань');
         pick('multiselect-option', 0);
+        settle(fixture);
+        pick('multiselect-sheet-done', 0);
         settle(fixture);
 
         expect(chosen).toEqual(['msk', 'kzn']);
@@ -257,7 +279,7 @@ describe('Панель выбора в нижней шторке', (): void => {
         );
         press(fixture, 'multiselect-trigger');
         const search: HTMLInputElement | null = document.querySelector<HTMLInputElement>(
-            '.rt-multiselect__panel .rt-multiselect__filter input'
+            '[qa-dataid="multiselect-panel"] [qa-dataid="multiselect-filter"] input'
         );
         expect(sheet()).toBeNull();
         expect(search).not.toBeNull();
@@ -275,25 +297,27 @@ describe('Панель выбора в нижней шторке', (): void => {
         const fixture: ComponentFixture<RtSelectComponent<string>> = setupSelect(true);
         press(fixture, 'select-trigger');
 
-        (document.querySelector('.rt-popover-sheet [qa-dataid="bottom-sheet-backdrop"]') as HTMLElement).click();
+        (document.querySelector('rt-popover-sheet [qa-dataid="bottom-sheet-backdrop"]') as HTMLElement).click();
         settle(fixture);
 
         expect(sheet()).toBeNull();
         expect(hostClasses(fixture)).not.toContain('rt-select--open');
     });
 
-    it('SC-UKV-1677 — подвал шторки мультиселекта считает выбранное, готовность стоит в шапке', (): void => {
+    it('SC-UKV-1677 — подвал шторки мультиселекта считает выбранное над «Готово», сброс стоит в шапке', (): void => {
         const fixture: ComponentFixture<RtMultiselectComponent<string>> = setupMultiselect(['msk', 'kzn']);
 
         press(fixture, 'multiselect-trigger');
 
-        expect(document.querySelector('[qa-dataid="multiselect-sheet-count"]')?.textContent?.trim()).toBe('Selected: 2');
-        expect(document.querySelector('[qa-dataid="multiselect-sheet-reset"]')).not.toBeNull();
-        expect(document.querySelector('[qa-dataid="bottom-sheet-footer"] [qa-dataid="multiselect-sheet-done"]')).toBeNull();
-        expect(document.querySelector('[qa-dataid="bottom-sheet-action"] [qa-dataid="multiselect-sheet-done"]')).not.toBeNull();
+        expect(document.querySelector('[qa-dataid="bottom-sheet-info"] [qa-dataid="popover-sheet-info"]')?.textContent?.trim()).toBe(
+            'Selected: 2'
+        );
+        expect(document.querySelector('[qa-dataid="bottom-sheet-action"] [qa-dataid="multiselect-sheet-reset"]')).not.toBeNull();
+        expect(document.querySelector('[qa-dataid="bottom-sheet-primary"] [qa-dataid="multiselect-sheet-done"]')).not.toBeNull();
+        expect(document.querySelector('[qa-dataid="bottom-sheet-action"] [qa-dataid="multiselect-sheet-done"]')).toBeNull();
     });
 
-    it('SC-UKV-1678 — сброс в подвале снимает весь выбор и оставляет шторку открытой', (): void => {
+    it('SC-UKV-1678 — сброс в шапке снимает отметки и оставляет шторку открытой, «Готово» пишет пустой выбор', (): void => {
         const fixture: ComponentFixture<RtMultiselectComponent<string>> = setupMultiselect(['msk', 'kzn']);
         let chosen: ReadonlyArray<string> | null = null;
         fixture.componentInstance.registerOnChange((value: ReadonlyArray<string>): void => {
@@ -301,14 +325,19 @@ describe('Панель выбора в нижней шторке', (): void => {
         });
         press(fixture, 'multiselect-trigger');
 
-        pick('multiselect-sheet-reset', 0);
+        (document.querySelector('[qa-dataid="bottom-sheet-action"] [qa-dataid="multiselect-sheet-reset"] button') as HTMLElement).click();
+        settle(fixture);
+
+        expect(chosen).toBeNull();
+        expect(sheetOpen()).toBe(true);
+
+        pick('multiselect-sheet-done', 0);
         settle(fixture);
 
         expect(chosen).toEqual([]);
-        expect(sheetOpen()).toBe(true);
     });
 
-    it('SC-UKV-1679 — кнопка готовности в шапке закрывает шторку', (): void => {
+    it('SC-UKV-1679 — «Готово» в подвале закрывает шторку', (): void => {
         const fixture: ComponentFixture<RtMultiselectComponent<string>> = setupMultiselect(['msk']);
         press(fixture, 'multiselect-trigger');
 
@@ -324,10 +353,12 @@ describe('Панель выбора в нижней шторке', (): void => {
 
         press(fixture, 'select-trigger');
 
-        const pane: HTMLElement | null =
-            document.querySelector('[qa-dataid="popover-sheet"]')?.closest<HTMLElement>('.cdk-overlay-pane') ?? null;
-        expect(pane).not.toBeNull();
-        expect(pane?.style.width).toBe('');
+        const container: HTMLElement = TestBed.inject(OverlayContainer).getContainerElement();
+        const layers: HTMLElement[] = Array.from(container.querySelectorAll<HTMLElement>('*')).filter((node: HTMLElement): boolean =>
+            node.contains(all('select-panel')[0])
+        );
+        expect(layers).toContain(sheet());
+        expect(layers.map((node: HTMLElement): string => node.style.width)).toEqual(layers.map((): string => ''));
     });
 });
 
@@ -336,13 +367,9 @@ const DESCRIBED: ReadonlyArray<IRtSelect.Option<string>> = [
     { label: 'Комментарий', value: 'comment' },
 ];
 
-function all(anchor: string): HTMLElement[] {
-    return Array.from(document.querySelectorAll<HTMLElement>(`[qa-dataid="${anchor}"]`));
-}
-
 describe('Карточки выбора селекта в шторке (вход sheetCards)', (): void => {
     afterEach((): void => {
-        document.querySelectorAll('.cdk-overlay-container').forEach((node: Element): void => node.remove());
+        clearOverlays();
     });
 
     it('SC-UKV-1794 — каждая опция — карточка с радиокнопкой кита справа, выбранная отмечена', async (): Promise<void> => {
@@ -363,7 +390,8 @@ describe('Карточки выбора селекта в шторке (вход
         // Отметка стоит после подписи: в строке карточки она справа.
         const option: HTMLElement = all('select-option')[0];
         expect(option.lastElementChild?.getAttribute('qa-dataid')).toBe('select-option-mark');
-        expect(option.querySelector('.rt-select__check')).toBeNull();
+        // Галочки строки нет и у выбранной карточки: выбор показывает радиокнопка.
+        expect(all('select-option')[1].querySelector('rt-icon')).toBeNull();
     });
 
     it('SC-UKV-1796 — пояснение опции стоит второй строкой карточки, у поля его нет', (): void => {
@@ -374,7 +402,7 @@ describe('Карточки выбора селекта в шторке (вход
             'Правки можно вливать',
         ]);
 
-        document.querySelectorAll('.cdk-overlay-container').forEach((node: Element): void => node.remove());
+        clearOverlays();
         TestBed.resetTestingModule();
         const bySide: ComponentFixture<RtSelectComponent<string>> = setupSelect(false, { options: DESCRIBED });
         press(bySide, 'select-trigger');
@@ -461,6 +489,6 @@ describe('Карточки выбора селекта в шторке (вход
         expect(document.querySelector('[qa-dataid="select-panel"]')?.classList).not.toContain('rt-select__panel--cards');
         expect(all('select-option-mark')).toEqual([]);
         expect(all('select-option-description')).toEqual([]);
-        expect(all('select-option')[0].querySelector('.rt-select__check')).not.toBeNull();
+        expect(all('select-option')[0].querySelector('rt-icon[name="check"]')).not.toBeNull();
     });
 });

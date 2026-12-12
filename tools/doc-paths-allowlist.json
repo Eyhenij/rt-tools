@@ -4,6 +4,10 @@
       "reason": "the changelog is gathered by the release command: the addresses in it describe the day of the record, they are not edited, and there is nothing to match them against",
       "task": "RT-362"
     },
+    "projects/agent-kit/CHANGELOG-0.41.0-0.43.0.md": {
+      "reason": "a part split off the changelog by the release command of 0.46.0: its addresses describe the day of the record, they are not edited; the check matches the allowlist by the exact name, so a split part is not covered by the line of the changelog",
+      "task": "RT-3972"
+    },
     "projects/core/CHANGELOG.md": {
       "reason": "the changelog is gathered by the release command: the addresses in it describe the day of the record, they are not edited, and there is nothing to match them against",
       "task": "RT-362"
@@ -26,6 +30,10 @@
     }
   },
   "paths": {
+    "docs/plans/check-evasion-blocked.md": {
+      "reason": "the plan of the paused epic RT-3980 lives in its own branch; the findings of RT-4016 in main name it before that epic is merged, and the check reads the address as dead. A bridge: the entry leaves when RT-3980 is merged into main",
+      "task": "RT-4068"
+    },
     ".claude/rt-kit/browser-device-id": {
       "reason": "a file of the machine, deliberately outside version control: the check reads the tree by `git ls-files` and does not see it on any machine, so the address reads as dead everywhere while the file is in place",
       "task": "RT-1871"
@@ -34,9 +42,17 @@
       "reason": "a file of the working copy, deliberately outside version control: each copy writes its own name there, and a fresh copy has none until the owner names it, so the address reads as dead in every copy but the named ones",
       "task": "RT-3037"
     },
+    ".claude/handoff": {
+      "reason": "a directory of the working copy, deliberately outside version control: a fresh copy has none, and the check matches the spelling whole, so the entry with the other ending does not cover this one",
+      "task": "RT-3928"
+    },
     ".claude/handoff/": {
       "reason": "a directory of the working copy, deliberately outside version control: the session-closing hook creates it on the first handover, so a fresh copy has none and the address reads as dead there",
       "task": "RT-3037"
+    },
+    ".claude/rt-kit/observations": {
+      "reason": "a directory of the working copy, deliberately outside version control: a fresh copy has none, and the check matches the spelling whole, so the entry with the other ending does not cover this one",
+      "task": "RT-3928"
     },
     ".claude/rt-kit/observations/": {
       "reason": "the line is named in order to say that the tree has none: the text warns about exactly what was taken away or not yet created",
@@ -50,9 +66,17 @@
       "reason": "a file of the machine, deliberately outside version control: the check reads the tree by `git ls-files` and does not see it on any machine, so the address reads as dead everywhere while the file is in place",
       "task": "RT-1871"
     },
+    ".claude/rt-kit/postmortems/": {
+      "reason": "a directory of the working copy, deliberately outside version control: a fresh copy has none, and the check matches the spelling whole, so the entry with the other ending does not cover this one",
+      "task": "RT-3928"
+    },
     ".claude/rt-kit/postmortems/2026-09-16-red-set-explained-away-into-a-bypass.md": {
       "reason": "an incident record of the machine: the whole directory lies outside version control by design, and the address of a record inside it reads as dead on every machine. The entry of the directory itself does not cover it — the check matches the address whole",
       "task": "RT-2162"
+    },
+    ".claude/rt-kit/postmortems/2026-12-04-epic-fixed-symptom-plan-shown-four-times.md": {
+      "reason": "an incident record of the machine: the whole directory lies outside version control by design, and the address of a record inside it reads as dead in every working copy but the one it was written in. The entry of the directory itself does not cover it — the check matches the address whole",
+      "task": "RT-3886"
     },
     ".claude/rt-kit/proposals/": {
       "reason": "the line is named in order to say that the tree has none: the text warns about exactly what was taken away or not yet created",
@@ -249,6 +273,54 @@
     "menu/sub-menu-resize.ts": {
       "reason": "the first kit is removed from the tree; the epic plan and an older plan name it only to say it is gone",
       "task": "RT-3304"
+    },
+    "answers.sh": {
+      "reason": "the hook the shell dispatcher sourced, retired with it: the specs of the dispatcher name it only to say it left the package and that sync names it once in a consumer tree",
+      "task": "RT-3999"
+    },
+    ".claude/hooks/answers.sh": {
+      "reason": "the hook the shell dispatcher sourced, retired with it: the scenario of the retirement names the copy a consumer tree keeps from an earlier version",
+      "task": "RT-3999"
+    },
+    ".claude/rt-kit/cache/suite-runs.json": {
+      "reason": "a file of the working copy outside history, read by check:kit-speed for the rows of the hook suites; no run writes it yet, and the findings of the epic name it as the file a later task of the epic makes the suite runner write",
+      "task": "RT-3999"
+    },
+    "zz.txt": {
+      "reason": "a file of the fixture of a scenario: the suite writes it into a temporary hooks directory to show a file that is not `*.sh` is no branch",
+      "task": "RT-3999"
+    },
+    "info/exclude": {
+      "reason": "the ignore file inside the git directory of a clone, not a path of the tree: the agreement on the task folder in the working copy names it as a file the package never writes",
+      "task": "RT-3870"
+    },
+    "fix/RT-7": {
+      "reason": "a branch name of the form <type>/<KEY>-<n> or the name of that form, not a path: the tree profile names task branches so, and the folder of such a task exists only in a tree that works by it",
+      "task": "RT-3861"
+    },
+    "fix/AB-1": {
+      "reason": "a branch name of the form <type>/<KEY>-<n> or the name of that form, not a path: the tree profile names task branches so, and the folder of such a task exists only in a tree that works by it",
+      "task": "RT-3861"
+    },
+    "feature/RT-7": {
+      "reason": "a branch name of the form <type>/<KEY>-<n> or the name of that form, not a path: the tree profile names task branches so, and the folder of such a task exists only in a tree that works by it",
+      "task": "RT-3861"
+    },
+    "type/key-number": {
+      "reason": "a branch name of the form <type>/<KEY>-<n> or the name of that form, not a path: the tree profile names task branches so, and the folder of such a task exists only in a tree that works by it",
+      "task": "RT-3861"
+    },
+    "release/RT-7": {
+      "reason": "a branch name, not an address: the scenario names the release type among the branch types of the profile",
+      "task": "RT-3871"
+    },
+    "spike/RT-7": {
+      "reason": "a branch name, not an address: the scenario names a type outside the branch types of the profile, which the engine does not read as a task",
+      "task": "RT-3871"
+    },
+    "docs/tasks/fix/RT-7": {
+      "reason": "the task folder of a branch fix/RT-7 in a tree whose profile names the form <type>/<KEY>-<n>: an example of where such a folder lies, not a folder of this tree",
+      "task": "RT-3861"
     }
   }
 }

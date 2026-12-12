@@ -10,7 +10,7 @@ review. The owner's word of 19.11.2026 makes it the way every task here is led; 
 24.11.2026 on the plan of the epic RT-3624 gives a small change the light path and the full path a
 second round by risk.
 
-Ready commands are in the pattern `task-delivery-loop-run`, the guards the loop meets are in
+Ready commands are in the patterns `task-delivery-loop-run` and `task-delivery-loop-ship`, the guards the loop meets are in
 [GUARDS.md](GUARDS.md), the bindings are in `implementation.md` next to it.
 
 ## What it is called here
@@ -29,8 +29,9 @@ The table in `implementation.md` next to it.
 
 ## How the law applies here
 
-- **The skill is loaded as the first action of work on a task.** It comes before the first command
-  of the task: before `task:new`, before the epic is declared and before the branch is taken.
+- **On a task branch the skill comes by itself; on the main one it is loaded before `task:new`.** It
+  stands in `RT_START_RULES`, so a hook brings it with the first call on the branch. On the main branch
+  it is loaded by hand: before the epic is declared and before the branch is taken.
 - **Every task goes through the loop.** A task of texts, a config, a hook or a tool setting goes
   through it like one with screens, and so does the task that opens an epic.
 - **The path of a change is named by the command, not by the executor.** `tools/review-path.mjs`
@@ -46,14 +47,33 @@ The table in `implementation.md` next to it.
 - **Every change is checked live before the first review round.** What the task is about is
   reproduced and measured; the numbers go into the progress.
 - **Every change is read by one review round before the push.** The round reads the whole diff of
-  the branch against its base, by fresh readers, who get the diff and their inputs and never the
+  the branch against its base, by readers who get the diff and their inputs and never the
   executor's conclusions. On the light path these are `qa-engineer` and `goal-critic`.
+  Before the first reading of the roles the lines the set will ask for anyway are settled in the
+  decisions of the progress by one commit. Each violation of `node tools/check-coupling.mjs --base=origin/<base>`
+  is removed by an edit, or kept by an overrun line with its reason. The readiness command prints each
+  untouched path of the footprint:
+  `bash -c '. .claude/rt-kit/defaults/project.sh; . .claude/rt-kit/project.sh; . .claude/hooks/git-guard-push-ready.sh; rt_push_ready_unmet origin/<base>'`.
+  The work touches such a path. Where the file really is not to change, it is lifted by «отказ
+  от» with its reason. «Файл добавлен» names a file outside the footprint and lifts no untouched path.
+  «Цена» and «Отменено» are written before the reading the set starts on.
+  The price is written with what is known by then and holds no word of a lifting. A price that comes
+  later goes into the body of the PR. An item of «Отменено» that waives an edit keeps its «отказ от».
+  Each such line joins the plan the reading is keyed by, and one written after it costs a reading
+  again: on RT-4118 four of its seven readings were such repeats.
+- **A role is launched once per task, and every later round goes to the same instance.** On
+  3 December 2026 one plan of RT-3887 cost 176 launches of roles, 168 of them repeats on the same
+  branch: every round started each role anew, each new instance read the tree from scratch and found
+  new trifles. The owner forbade it. The second round, a reading of a revised plan and a question about
+  a finding go to the instance by `SendMessage` to its id, with only what changed since its last
+  answer. `role-once-guard.sh` refuses a second launch of a role with a file in the agents directory on
+  the same branch while the host can continue the first — a finished one too — and names its id.
 - **On the full path the second round is due by risk and reads the fixes of the first.** It is due on
   a serious finding of the first round and on a change of the kit, of the guards and checks or of
   security. A serious finding is `blocker` or `major` of `qa-engineer`, a line «не выполнено» or
   «частично» of `goal-critic`, «не достигает» of `product-strategist`. Where the first round changed
   nothing but the records of the task and found nothing serious, there is nothing to read. Without the number the answer is «нужен».
-- **A light plan with a full diff is refused at the push.** The plan was read by no role and the change
+- **A light plan with a full diff is refused at the push.** The plan was read by `qa-engineer` alone and the change
   by two: the second round then reads the whole branch by the three roles of the full path, and its
   commit lifts the refusal: one of the branch itself, not empty and with no code after it. A base or a
   branch name that cannot be read is refused too, and an edit left in the copy counts as unread.
@@ -67,10 +87,12 @@ The table in `implementation.md` next to it.
   (RT-N)», then «второго круга». The owner reads the rounds in history: this is the one place
   where a later commit of a branch corrects an earlier one by design. A round without findings closes
   by a record in the progress, committed under that name.
-- **The push set runs beside round two.** It starts in one message with the roles of the round, over a
-  copy that is ready to leave: the fixes of round one committed, the base merged in once, the texts
+- **The push set runs beside round two.** It starts on the answer of the round's `qa-engineer`, beside the
+  other roles, over a copy that is ready to leave: the fixes of round one committed, the base merged in once, the texts
   closed, the expired archive records removed, the own showcase and stand stopped. Nobody touches the
-  copy until both end: the replies of the roles go to the scratchpad, and a run over a changed copy says
+  copy until both end, the progress included: a guard refuses an edit under a live set, and the replies
+  of the roles go to the scratchpad. Its step of the result check takes only a finished reading of
+  `qa-engineer`: a set started beside it went red on RT-4113, and a run over a changed copy says
   «not judged» and costs a second one. A round without fixes is closed by a record in the progress, whose
   commit takes no mark of a heavy step away: between the green run and the push only that record and the
   take-apart commit stand. Where there is something to fix the run is stopped before the first edit, the
@@ -126,30 +148,36 @@ The table in `implementation.md` next to it.
    checks with `node tools/check-dupes.mjs` and `pnpm run check:unused`, then one commit for the round.
 9. **Make the copy ready on every path, then run the push set beside round two where it is due.** In this
    order: the items «Цена» and «Отменено» into the decisions of the progress, by the commit of
-   the round — the record of step 12 refuses without them; on the full path `--round-two` and, where it says «нужен», the diff
+   the round — the record of step 12 refuses without them, each with a word or a digit: a dash is refused; on the full path `--round-two` and, where it says «нужен», the diff
    of the round — both before the base is merged in, after it the diff carries another branch's content;
    then the base, the agreement into the domain spec, the texts up to date — pattern `task-flow-close` —
-   and the expired archive records by `node tools/archive-prune.mjs --apply` in their own commit. No round
+   and the expired archive records by `node tools/archive-prune.mjs --apply` in their own commit, then
+   `node tools/check-doc-paths.mjs`: a live text that linked a removed record names it in words
+   in the pruning's own commit. No round
    two — step 10, after its answer step 11. Where it is due the executor runs the signs of the plan's points
    that the frame of a round beside the set forbids — a build, `nx`, snapshots, the browser — and gives
    their output to `product-strategist`; the rest of the signs the role runs itself. A sign that is the set
    stays «не запущен» in the table of the role: the executor adds its output after the green under the
-   table, as their own line. Fresh subagents read the fixes since the tip of round one; step 8
+   table, as their own line. The instances of round one read the fixes since its tip, by `SendMessage`; step 8
    repeats, and after its commit the copy is made ready again: the texts the fixes touched, the base if it
-   moved. The last live check runs on the code that ships.
+   moved. The last live check runs on the code that ships. An edit of the progress
+   after `PLAN-DIFF` asks the answer again where it changes the effective plan — a line «Файл добавлен», a
+   replaced check, a decision with «превышение» or «отказ от»; the marks and the record of a round do not.
 10. **Show a screen to the owner before the closing steps.** A kit or admin change of look: the address,
     the screen and the width to look at, and the turn waits for the answer. A change of texts,
     rules or tools has nothing to show: its measurements go into the PR body.
 11. **Bring the set to green.** It starts only where a PR would open: the code 3 with «not ready for a PR»
     names an end-to-end test, a moved base or a folder that cannot be taken apart yet — an open step, an
     untouched footprint, an edited plan. Each is fixed, not bypassed; `--no-pr '<reason>'` is for a branch
-    that is not going into a PR. One more use: the only line left is a path of the footprint the work turned
-    out not to need, and a decision in the progress says why. A round without fixes — the run beside it is the one; with fixes, where
+    that is not going into a PR. A path of the footprint the work turned out not to need is lifted by a decision
+    in the progress: «отказ от», the path and the reason. A round without fixes — the run beside it is the one; with fixes, where
     the set waited for the round and where no second round is due, it runs now, in the background. A red
-    is fixed here, while the folder still stands.
+    is fixed here, while the folder still stands. The code 102 is «waiting»: all is green but the answer of
+    `qa-engineer` on the plan; after the answer the set runs again and takes the marks it left.
 12. **Then write the body of the PR whole, take the folder apart by the last commit and push.** The body is
     read by `goal-critic` before the command. The record is built by `npm run task:archive` from the body and the folder (rule `archive-record`); what a requirement
-    of the folder leaves in the spec is there before the call, by `task-flow-archive`. The push reads the
+    of the folder leaves in the spec is there before the call, by `task-flow-archive`. Between the record and
+    the push stands `node tools/task-flow-script.mjs step --done --pr`: it measures every step anew. The push reads the
     marks of the run ahead; a step the last commit reached runs at the push.
 13. **Open the PR by `gh pr create` with the machine account's token.** The body lists what each
     round found and fixed. Reviewer, assignee and labels go in the same call; a PR into `main` is
@@ -203,4 +231,5 @@ on a task folder edit; on a command the default rule comes along with it.
 
 ## Patterns
 
-- `task-delivery-loop-run` — the ready-made calls of every step of the loop.
+- `task-delivery-loop-run` — the ready-made calls of the steps of the loop up to the push.
+- `task-delivery-loop-ship` — the ready-made calls of closing, the push set, the push, the PR and after the merge.

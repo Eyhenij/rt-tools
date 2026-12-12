@@ -16,7 +16,7 @@ report "a guard runs the set that calls it" "$(has "$(pick .claude/hooks/bound-g
 report "a text alone runs no set" "[$(pick "docs/$(printf 'probe-%s' text).md")]" '[]'
 
 # A check, its data or anything a check reads from the live tree: every set runs.
-report "a check of the tree runs every set" "$(pick tools/visual-gate.mjs)" all
+report "a check of the tree runs every set" "$(pick tools/visual/visual-gate.mjs)" all
 report "a kit file runs every set" "$(pick projects/ui-kit-v2/src/a.ts)" all
 report "the harness of the sets runs every set" "$(pick tools/tests/lib.sh)" all
 report "the selection itself runs every set" "$(pick .claude/rt-kit/project.sh tools/tests/select.sh)" all

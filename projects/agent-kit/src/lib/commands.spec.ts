@@ -23,6 +23,7 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
+import { BINARY_TARGET } from './binary.js';
 import { IEntryOfCatalog, readCatalog } from './catalog.js';
 import { adopt, doctor, IEnvironment, init, IOutcomeOfCommand, KEPT_SUFFIX, list, stats, sync } from './commands.js';
 import { CONFIG_PATH, OVERRIDES_DIR } from './config.js';
@@ -30,6 +31,17 @@ import { DISPATCH_PATH } from './hooks-map.js';
 import { OBSERVATIONS_DIR } from './observations.js';
 
 const VERSION: string = '0.1.0';
+
+// Бинарник диспетчера — заглушка с версией фикстуры: спекам не нужен `cargo` (SC-AK-2506).
+const STUB_DIR: string = mkdtempSync(join(tmpdir(), 'rt-kit-stub-'));
+beforeAll(() => {
+    writeFileSync(join(STUB_DIR, 'rt-kit'), `#!/bin/sh\necho "rt-kit ${VERSION}"\n`, { mode: 0o755 });
+    process.env['RT_KIT_BIN'] = join(STUB_DIR, 'rt-kit');
+});
+afterAll(() => {
+    delete process.env['RT_KIT_BIN'];
+    rmSync(STUB_DIR, { recursive: true, force: true });
+});
 /** Разложенный хук: право на запуск спрашивается у того, кого зовут командой. */
 const HOOK: string = ['.claude', 'hooks', 'browser-device-id.sh'].join('/');
 const LAW: string = 'docs/constitution/delivery.md';
@@ -177,6 +189,26 @@ describe('sync', () => {
         expect(runnable(hook)).toBe(true);
         // Тело не переписано: чинилось право, а не текст.
         expect(readFileSync(hook, 'utf8')).toBe(before);
+    });
+
+    it('SC-AK-2384 — сверка называет сумму потолков старта и предел, который та переросла', () => {
+        start();
+        sync(env, false);
+        put(CONFIG_PATH, JSON.stringify({ ...JSON.parse(get(CONFIG_PATH)), startLimit: 100 }));
+        const outcome: IOutcomeOfCommand = sync(env, true);
+
+        expect(outcome.code).toBe(1);
+        expect(said(outcome)).toContain('startLimit дерева 100');
+    });
+
+    it('SC-AK-2384 — раскладка сверх startLimit дерева отказывает строкой с суммой и пределом', () => {
+        start();
+        put(CONFIG_PATH, JSON.stringify({ ...JSON.parse(get(CONFIG_PATH)), startLimit: 100 }));
+        const outcome: IOutcomeOfCommand = sync(env, false);
+
+        expect(outcome.code).toBe(1);
+        expect(said(outcome)).toContain('раскладка не начата: вывод старта не укладывается в предел');
+        expect(said(outcome)).toContain('startLimit дерева 100');
     });
 
     it('SC-AK-888 — сверка о снятом праве не молчит', () => {
@@ -429,6 +461,21 @@ describe('sync --check', () => {
         fillCompanions();
 
         expect(sync(env, true).code).toBe(0);
+    });
+
+    it('SC-AK-2506 — sync кладёт бинарник до хуков, а sync --check называет пропавший', () => {
+        start();
+        const laid: IOutcomeOfCommand = sync(env, false);
+        fillCompanions();
+        rmSync(join(root, BINARY_TARGET));
+
+        const outcome: IOutcomeOfCommand = sync(env, true);
+
+        expect(laid.lines.findIndex((line: string): boolean => line.includes(BINARY_TARGET))).toBeLessThan(
+            laid.lines.findIndex((line: string): boolean => line.includes(DISPATCH_PATH))
+        );
+        expect(outcome.code).toBe(1);
+        expect(said(outcome)).toContain(`бинарника ${BINARY_TARGET} нет`);
     });
 
     // Расхождение говорит, что разложенное разошлось с редакцией; дырка без значения — что

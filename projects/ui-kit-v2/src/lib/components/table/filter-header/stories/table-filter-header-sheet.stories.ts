@@ -56,6 +56,16 @@ export const Sheet: TStory = {
     play: open,
 };
 
+/** Узкий экран с `[sheetCards]="false"`: виды сравнения в шторке строками; касание второй строки её отмечает. */
+export const SheetRows: TStory = {
+    args: { sheet: true, sheetCards: false },
+    parameters: { snapshot: { fullPage: true, overlay: '.rt-popover-sheet .rt-bottom-sheet--open', viewport: PHONE_WINDOW } },
+    play: async (context: { canvasElement: HTMLElement }): Promise<void> => {
+        await open(context);
+        document.querySelectorAll<HTMLElement>('.rt-bottom-sheet--open [qa-dataid="table-filter-operator-item"]')[1]?.click();
+    },
+};
+
 /** Узкий экран с `[sheet]="false"`: шторки нет, список стоит рядом с кнопкой. */
 export const SheetOff: TStory = {
     args: { sheet: false },

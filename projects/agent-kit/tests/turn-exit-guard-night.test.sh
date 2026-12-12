@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# rt-suite-part-of: turn-exit-guard.test.sh
 # Сценарии автономной сессии через хук: до границы «Автономно до:» новейшего списка к утру вместо
 # меню владельцу названо умолчание. Чтение границы и слова умолчания стоят в
 # `turn-exit-guard.test.sh`. Файл подключается оттуда и берёт его обвязку; бегун пакета зовёт его и
@@ -231,7 +232,7 @@ import { buildModel } from '../assets/checks/flow-model.mjs';
 import { holdReason } from '../assets/checks/flow-verdict.mjs';
 const model = buildModel(new URL('../assets/task-flow/flow.js', import.meta.url).pathname);
 const index = model.states.findIndex((state) => state.key === 'taken') + 1;
-const waits = (night) => holdReason(model, { state: 'задача-взята', index }, null, { night }).includes('once the owner approves it');
+const waits = (night) => holdReason(model, { state: 'задача-взята', index }, null, { night }).includes('the roles read it, then plan-red and the window');
 console.log(`${waits({ list: 'x.md', end: 'y' })} ${waits(null)}`);
 JS
 )"

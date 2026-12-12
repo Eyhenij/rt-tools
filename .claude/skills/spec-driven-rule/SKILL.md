@@ -4,7 +4,7 @@ kind: pattern
 rule: spec-driven
 description: Pattern of rule spec-driven. Load when creating or editing a law in docs/constitution, a rule or a pattern in .claude/skills — ready-made headers, the section set of each layer, the binding table, the sign that a rule is due for splitting. Not for a domain spec — that is pattern spec-driven-domain.
 ---
-<!-- rt-kit v0.43.0 · patterns/spec-driven-rule.md · 853b03c5b9ba · правится надстройкой, не здесь -->
+<!-- rt-kit v0.52.0 · patterns/spec-driven-rule.md · 22debda86ec1 · правится надстройкой, не здесь -->
 
 # Law, rule and pattern
 
@@ -214,6 +214,12 @@ whoever reviews a red snapshot — and loads at that moment.
 cure (without it the next session creates the same loop again) and the consequence in the
 reference — it changes how a story is written.
 
+**What is never cut for room.** A phrase that orders something of an artifact is a requirement, not an
+argument: a plan, a commit, a check must do it. The compression is read again sentence by sentence against
+the former text, and a requirement lost on the way returns to the article. Cutting a law for its length
+limit once dropped the phrase that orders the epic plan to answer for the next task; only the check of the
+PR body found it.
+
 ## Common misses
 
 - The check of the requirement "the step is done" is placed on the call of the step itself. A
@@ -266,7 +272,9 @@ reference — it changes how a story is written.
   from a subdirectory, with a quote and a second line in its values.
 - An article that orders something over another rule's subject — the plan, the progress, the PR — was
   written without reading that rule, and the two say different things. The rule of the subject is
-  looked up first, and the new article quotes the nearest one of its articles.
+  looked up first, and the new article quotes the nearest one of its articles. A miss added to a
+  pattern is read against that pattern's own sample the same way:
+  a miss the sample breaks teaches both, and the reader follows the sample.
 - A split left a pointer under the old state heading and cut its next-move line together with the
   moved text. A heading of the form «State `name`» keeps every duty of a state section wherever it
   stands, and the check of the next move reads it so: the pointer names its own next move, or the

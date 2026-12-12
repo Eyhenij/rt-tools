@@ -9,12 +9,13 @@
     (perPageChange)="load(1, $event)" />
 ```
 
-| вход             | тип                                                   | умолчание       |
-| ---------------- | ----------------------------------------------------- | --------------- |
-| `pageModel`      | `IPageModel` (`pageNumber`, `pageSize`, `totalCount`) | **обязателен**  |
-| `perPageOptions` | `ReadonlyArray<number>`                               | `[20, 50, 100]` |
-| `numbering`      | `'neighbours' \| 'seven'`                             | `'neighbours'`  |
-| `loading`        | `boolean`                                             | `false`         |
+| вход                      | тип                                                          | умолчание                                     |
+| ------------------------- | ------------------------------------------------------------ | --------------------------------------------- |
+| `pageModel`               | `IPageModel` (`pageNumber`, `pageSize`, `totalCount`)        | **обязателен**                                |
+| `perPageOptions`          | `ReadonlyArray<number>`                                      | `[20, 50, 100]`                               |
+| `numbering`               | `'neighbours' \| 'seven'`                                    | `'neighbours'`                                |
+| `loading`                 | `boolean`                                                    | `false`                                       |
+| `prevGlyph` / `nextGlyph` | `string \| null` — значки стрелок; `''` считается незаданным | `null` → `'chevron-left'` / `'chevron-right'` |
 
 | выход           | тип      |
 | --------------- | -------- |

@@ -6,7 +6,8 @@ import { firstValueFrom } from 'rxjs';
 import { createRtFixture, hostClasses, provideRtKitTesting, qa, textOf } from '../../../testing/rt-kit-testing';
 import { RtAsideRef } from './rt-aside-ref';
 import { RtAsideContentDirective } from './rt-aside-content.directive';
-import { TRtAsideContentLayout, TRtAsideSize, RtAsideComponent } from './rt-aside.component';
+import { RtAsideComponent } from './rt-aside.component';
+import { TRtAsideContentLayout, TRtAsideSize } from './rt-aside.model';
 import { RtAsideService } from './rt-aside.service';
 import { RT_ASIDE_DATA } from './rt-aside.tokens';
 

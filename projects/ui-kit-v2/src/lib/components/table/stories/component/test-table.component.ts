@@ -17,7 +17,7 @@ import { RtMenuItemComponent } from '../../../menu/rt-menu-item.component';
 import { RtTableComponent } from '../../rt-table.component';
 import { RtTableRowActionsDirective } from '../../rt-table-row-actions.directive';
 import { IRtTable } from '../../rt-table.model';
-import { IRtIcon } from '../../../icon/rt-icon.model';
+import { IRtIcon } from '../../../../models';
 
 /** Строка витрины: то, что показывают ячейки. */
 export interface ITestTableRow {
@@ -62,7 +62,7 @@ const ROWS: readonly ITestTableRow[] = [
             [sort]="sort"
             [skeletonRows]="skeletonRows"
             [emptyMessage]="emptyMessage"
-            [emptyIcon]="emptyIcon"
+            [emptyGlyph]="emptyIcon ?? ''"
             [emptyDescription]="emptyDescription">
             <ng-container cdkColumnDef="title">
                 <th *cdkHeaderCellDef cdk-header-cell>Договор</th>
@@ -78,8 +78,8 @@ const ROWS: readonly ITestTableRow[] = [
             </ng-container>
 
             <ng-template rtTableRowActions let-row [rtTableRowActionsRowType]="rows">
-                <rt-menu-item icon="ico-eye" [label]="'Открыть ' + row.title" />
-                <rt-menu-item icon="ico-trash" label="Удалить" [danger]="true" />
+                <rt-menu-item glyph="ico-eye" [label]="'Открыть ' + row.title" />
+                <rt-menu-item glyph="ico-trash" label="Удалить" [danger]="true" />
             </ng-template>
 
             <tr *cdkHeaderRowDef="table.displayedColumns()" cdk-header-row></tr>

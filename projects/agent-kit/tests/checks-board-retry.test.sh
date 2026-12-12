@@ -22,7 +22,7 @@ cp "$CHECKS/board.github.mjs" "$RETRY_TREE/tools/board.mjs"
 cp "$CHECKS/board-runs.github.mjs" "$RETRY_TREE/tools/board-runs.mjs"
 cp "$CHECKS/board-epic-link.github.mjs" "$RETRY_TREE/tools/board-epic-link.mjs"
 cp "$CHECKS/board-epic-plan.github.mjs" "$RETRY_TREE/tools/board-epic-plan.mjs"
-cp "$CHECKS/board-task-dirs.github.mjs" "$RETRY_TREE/tools/board-task-dirs.mjs"
+cp "$CHECKS/board-task-dirs.mjs" "$RETRY_TREE/tools/board-task-dirs.mjs"
 cp "$CHECKS/board-gh.github.mjs" "$RETRY_TREE/tools/board-gh.mjs"
 RETRY_CALLS="$RETRY_TREE/calls"
 

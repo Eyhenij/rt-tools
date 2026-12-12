@@ -170,6 +170,7 @@
         }
 
         &__burger {
+            position: relative;
             display: none; /* десктоп — гамбургера нет; включается ниже в @media */
             flex-shrink: 0;
             align-items: center;
@@ -206,6 +207,17 @@
 
         &__burger-icon {
             flex-shrink: 0;
+        }
+
+        /* Точка непрочитанного в свёрнутом меню: 4 у правого верхнего угла знака, как у колокольчика. */
+        &__burger-marker {
+            position: absolute;
+            top: var(--rt-space-2);
+            right: calc(var(--rt-space-1) + var(--rt-space-0-5));
+            width: var(--rt-nav-marker-size);
+            height: var(--rt-nav-marker-size);
+            border-radius: var(--rt-nav-marker-radius);
+            background-color: var(--rt-nav-marker-color);
         }
 
         /* Восемь разделов с иконками в ряд не помещаются и переносятся на вторую

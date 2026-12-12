@@ -1,3 +1,12 @@
+## [0.5.2](https://github.com/Eyhenij/rt-tools/compare/rt-core%400.5.1...rt-core%400.5.2) (2026-12-09)
+
+- **RT-3478** innerHTML пишется напрямую, а DomSanitizer обходится в трёх местах ([#3504](https://github.com/Eyhenij/rt-tools/pull/3504))
+- **RT-3479** Слоты кита шаблонами, эффекты без записи сигналов, примеры на @if и @for ([#3507](https://github.com/Eyhenij/rt-tools/pull/3507))
+- **RT-3480** Привязки к хосту, сигнальные запросы и inject() в ките и core ([#3513](https://github.com/Eyhenij/rt-tools/pull/3513))
+- **RT-3481** Находки oxlint в utils, core и ките: isNil, приведения, схема графиков через anyOf ([#3515](https://github.com/Eyhenij/rt-tools/pull/3515))
+- **RT-3484** Angular Doctor не находит глобального document, картинки с причинами — в пороге ([#3562](https://github.com/Eyhenij/rt-tools/pull/3562))
+- **RT-3485** Синглтоны помечены @Service вместо @Injectable с корнем ([#3567](https://github.com/Eyhenij/rt-tools/pull/3567))
+
 ## [0.5.1](https://github.com/Eyhenij/rt-tools/compare/rt-core@0.5.0...rt-core@0.5.1) (2026-10-10)
 
 # [0.5.0](https://github.com/Eyhenij/rt-tools/compare/rt-core@0.4.0...rt-core@0.5.0) (2026-09-09)

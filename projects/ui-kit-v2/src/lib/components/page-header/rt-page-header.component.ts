@@ -230,6 +230,16 @@ export class RtPageHeaderComponent {
         toSections(this.items())
     );
 
+    /** Точка у кнопки меню телефона: непрочитанное есть хоть в одном разделе свёрнутого меню. */
+    protected readonly menuUnread: Signal<boolean> = computed((): boolean =>
+        this.sections().some((section: IRtPageHeaderView.Section): boolean => section.unread)
+    );
+
+    /** Имя бургера: у кнопки своя подпись, и точку читалка экрана слышит только в ней. */
+    protected readonly burgerLabel: Signal<string> = computed((): string =>
+        this.menuUnread() ? `${this.t().uiNavMenu}, ${this.t().uiNavUnread}` : this.t().uiNavMenu
+    );
+
     /**
      * id разделов с активным вложенным адресом — для O(1) lookup в шаблоне.
      * Зависит от #currentUrl + items (сигналы) → подсветка реактивна на навигацию.

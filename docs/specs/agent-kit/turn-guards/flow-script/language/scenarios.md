@@ -436,6 +436,14 @@ Then it prints `flow sync: 6 views match`, then refuses the view of the override
 
 Covered: `projects/agent-kit/tests/flow-language-sync.test.sh`, also run by `projects/agent-kit/tests/flow-language.test.sh`.
 
+### SC-AK-2435 — the hand copy of the actions in the facts hook equals the description
+
+Given the facts hook, which keeps the actions of the states without code as a copy of its own
+When every state of the package description is put to it
+Then it names the action of seven states, and each equals the action of the state in the description
+
+Covered: `projects/agent-kit/tests/flow-language-sync.test.sh`, also run by `projects/agent-kit/tests/flow-language.test.sh`.
+
 ### SC-AK-1849 — the stop words and what holds the turn after them are taken from `words`
 
 Given a description whose `words` set `stop`, `stopExcept` and `holdAfter`
@@ -443,5 +451,24 @@ When messages are judged by them
 Then a message opening with a stop word says stop, and one that goes on with a word of the two other lists does not, «не» before the exception aside
 And a stop word inside another word or not at the start says nothing, and another description has other words
 And exceptions that are no list and a key no description has are refused
+
+Covered: `projects/agent-kit/tests/flow-language.test.sh`.
+
+### SC-AK-2587 — the rules of a state are a list of names
+
+Given a description with a state whose field `rules` is a list of rule names, and a state without it
+When the model is built
+Then both states are accepted
+And a field that is a string, a list with a number or a list with a path is refused by name
+
+Covered: `projects/agent-kit/tests/flow-language.test.sh`.
+
+### SC-AK-2588 — the command prints the step, its pattern and its rules
+
+Given a state with a pattern and rules, a state without rules, the end of the scenario, and a state in
+doubt
+When the lines of each are printed
+Then they name the key, the pattern and the rules, the key alone, `end`, and nothing
+And every name in the description of the package is a resource of the package
 
 Covered: `projects/agent-kit/tests/flow-language.test.sh`.

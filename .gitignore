@@ -5,6 +5,9 @@
 /tmp
 /out-tsc
 /bazel-out
+/projects/agent-kit/rust/target
+# Бинарники, которые выпуск пакета скачивает в корень: без строки их коммитит его же шаг коммита
+/native/
 
 # Node
 node_modules
@@ -104,3 +107,5 @@ screenshots/
 # заново пишет та же команда `npm run graph:build`.
 **/graphify-out/*
 !**/graphify-out/graph.json
+.claude/rt-kit/bin/
+.claude/rt-kit/cache/

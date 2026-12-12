@@ -59,4 +59,16 @@ report "SC-AK-1116 — печать строки вызовом не счита�
 report "SC-AK-1116 — чужая команда перед вызовом не считается" \
     "$(knows "$GP" 'xargs -n1 git push')" нет
 
+# --- SC-AK-2277. Слово-переменная после env вызова не прячет --------------------------------------
+# `env $C git commit` гарды не видели вовсе: подпись в zsh уходила чужой, отправка — мимо гардов.
+GC='git[[:space:]]+commit'
+report "SC-AK-2277 — env с переменной" "$(knows "$GP" 'env $C git push')" да
+report "SC-AK-2277 — env с переменной в кавычках" "$(knows "$GP" 'env "$C" git push')" да
+report "SC-AK-2277 — env с ключом и переменной" "$(knows "$GP" 'env -i $C git push')" да
+report "SC-AK-2277 — env с переменной в скобках" "$(knows "$GC" 'env ${C} git commit -m x')" да
+report "SC-AK-2277 — env с переменной за разделителем" "$(knows "$GC" 'cd x && env $C git commit')" да
+report "SC-AK-2277 — $= делит слова и вызовом не считается" "$(knows "$GP" 'env $=C git push')" нет
+report "SC-AK-2277 — подстановка команды вызовом не считается" "$(knows "$GP" 'env $(cat f) git push')" нет
+report "SC-AK-2277 — печать формы вызовом не считается" "$(knows "$GP" 'echo env $C git push')" нет
+
 suite_result "признак вызова"

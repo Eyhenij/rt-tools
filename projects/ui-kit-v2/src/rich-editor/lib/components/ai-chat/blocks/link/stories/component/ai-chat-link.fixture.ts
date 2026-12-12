@@ -14,7 +14,7 @@ const ADDRESS: string = '/reports/sales?month=11';
 const REASON: string = 'Нет доступа к разделу «Отчёты»';
 
 function link(part: Partial<IRtAiChat.LinkBlock> = {}): IRtAiChat.LinkBlock {
-    return { type: 'link', title: TITLE, url: ADDRESS, section: SECTION, icon: 'chart-bar', ...part };
+    return { type: 'link', title: TITLE, url: ADDRESS, section: SECTION, glyph: 'chart-bar', ...part };
 }
 
 const PENDING: IRtAiChat.LinkBlock = link({ state: 'pending' });
@@ -59,7 +59,7 @@ export const AI_CHAT_LINK_STATE_CASES: readonly IAiChatLinkCase[] = [
 
 /** Необязательные части: без раздела, без значка, длинные название и раздел. */
 export const AI_CHAT_LINK_PARTS_CASES: readonly IAiChatLinkCase[] = [
-    { name: 'без раздела', width: 328, blocks: [{ type: 'link', title: TITLE, url: ADDRESS, icon: 'chart-bar', state: 'opened' }] },
+    { name: 'без раздела', width: 328, blocks: [{ type: 'link', title: TITLE, url: ADDRESS, glyph: 'chart-bar', state: 'opened' }] },
     { name: 'без значка — link', width: 328, blocks: [{ type: 'link', title: TITLE, url: ADDRESS, section: SECTION }] },
     { name: 'длинное название', width: 328, blocks: [LONG] },
 ];
@@ -97,12 +97,12 @@ export const AI_CHAT_LINK_MESSAGES: readonly IRtAiChat.Message[] = [
         blocks: [
             { type: 'markdown', text: 'Обе страницы — в разделе отчётов:' },
             link(),
-            link({ title: 'Финансы за ноябрь', section: 'Отчёты · Финансы', url: AI_CHAT_LINK_REFUSES, icon: 'chart-line' }),
+            link({ title: 'Финансы за ноябрь', section: 'Отчёты · Финансы', url: AI_CHAT_LINK_REFUSES, glyph: 'chart-line' }),
             {
                 type: 'section',
                 title: 'Ещё по теме',
                 // Адрес с пробелами по краям: событие несёт его обрезанным, и исход всё равно находит карточку.
-                blocks: [link({ title: 'Остатки на складе', section: 'Склад · Остатки', url: ' /warehouse/stock ', icon: 'box' })],
+                blocks: [link({ title: 'Остатки на складе', section: 'Склад · Остатки', url: ' /warehouse/stock ', glyph: 'box' })],
             },
         ],
         run: { state: 'done', label: 'Answered', meta: '4 s' },

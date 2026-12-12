@@ -18,3 +18,12 @@ When the label of the status is asked
 Then the key `rtKit.chatStatusUndelivered` comes back
 
 Covered: `projects/ui-kit-v2/src/rich-editor/lib/pipes/rt-chat-status-label.pipe.spec.ts`.
+
+### SC-UKV-2256 — a screen reader hears the word of the status
+
+Given a reply of one's own carries any of the five statuses
+When the correspondence is drawn
+Then the status is named by the word of its label
+
+Covered: `projects/ui-kit-v2/src/rich-editor/lib/pipes/rt-chat-status-label.pipe.spec.ts`, on the page —
+`apps/message-bus-admin-e2e/src/chat-section.spec.ts`.

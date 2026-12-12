@@ -15,7 +15,7 @@ to the public entry that calls it.
 - **The family stands next to `rt-table` and `rt-dynamic-list` and changes neither.** — `projects/ui-kit-v2/src/lib/components/data-table/rt-data-table.component.ts:RtDataTableComponent`; scenario —
 - **The family carries no Material of any kind.** — `projects/ui-kit-v2/src/lib/components/data-table/rt-data-table.component.ts:imports`; scenario —
 - **Every colour of the family comes from an appointment of the kit, except the style line a column gives its icon.** — `projects/ui-kit-v2/src/lib/components/data-table/cell/rt-data-table-cell.component.ts:iconStyle`; scenario `SC-UKV-265`
-- **An application moves a screen from the first kit's table without editing its column declarations, its bindings or its saved settings.** — `projects/ui-kit-v2/src/lib/components/data-table/rt-data-table.model.ts:Column`; scenario `SC-UKV-317`
+- **An application moves a screen from the first kit's table without editing its column declarations, its bindings or its saved settings.** — `projects/ui-kit-v2/src/lib/components/data-table-model/rt-data-table.model.ts:Column`; scenario `SC-UKV-317`
 
 ### Columns and cells
 
@@ -24,7 +24,7 @@ to the public entry that calls it.
 - **The value keeps one line and is cut with an ellipsis; a hint shows the full value only when it was cut.** — `projects/ui-kit-v2/src/lib/components/data-table/cell/rt-data-table-cell.component.ts:onMouseEnter`; scenario `SC-UKV-263`
 - **The column may put an icon before or after the value, and the icon's style is a free line of style the column computes per row from the value.** — `projects/ui-kit-v2/src/lib/components/data-table/cell/rt-data-table-cell.component.html:data-table-cell-suffix`; scenario `SC-UKV-265`
 - **The column gives the cell icon its size, 16, 20 or 24 pixels, and without it the icon is 24.** — `projects/ui-kit-v2/src/lib/components/data-table/cell/rt-data-table-cell.component.ts:iconSize`; the glyph steps at `projects/ui-kit-v2/src/lib/components/data-table/cell/rt-data-table-cell.component.scss:rt-data-table-cell-glyph-size`; scenario `SC-UKV-1162`
-- **The column declaration takes every field of the first kit's, the ones nothing draws included.** — `projects/ui-kit-v2/src/lib/components/data-table/rt-data-table.model.ts:Column`; scenario —
+- **The column declaration takes every field of the first kit's, the ones nothing draws included.** — `projects/ui-kit-v2/src/lib/components/data-table-model/rt-data-table.model.ts:Column`; scenario —
 - **A copyable ready cell carries a copy button, revealed while the pointer is over the cell.** — `projects/ui-kit-v2/src/lib/components/data-table/rt-data-table-cell.logic.ts:dataTableCopyButtonSide`; scenario `SC-UKV-264`
 - **A copyable ready cell whose value is absent, an empty string, an empty list or an empty object has no copy button.** — `projects/ui-kit-v2/src/lib/components/data-table/cell/rt-data-table-cell.component.ts:copyable`; scenario `SC-UKV-266`
 - **A press on the copy button copies the shown value and the button says "Copied!" for two seconds.** — `projects/ui-kit-v2/src/lib/components/data-table/cell/rt-data-table-cell.component.ts:onCopy`; scenarios `SC-UKV-308`, `SC-UKV-264`

@@ -47,7 +47,7 @@
                                     [rtPopoverSheetTitle]="section.label"
                                     (click)="groupPopover.open()">
                                     @if (section.icon) {
-                                        <rt-icon rtElem="icon" size="sm" [name]="section.icon" />
+                                        <rt-icon rtElem="icon" size="sm" [name]="section.icon.name" [glyph]="section.icon.glyph" />
                                     }
                                     <span rtElem="label">{{ section.label }}</span>
                                     @if (section.unread) {
@@ -74,7 +74,11 @@
                                                                 qa-dataid="header-nav-group"
                                                                 [attr.data-id]="group.id">
                                                                 @if (group.icon) {
-                                                                    <rt-icon rtElem="group-icon" size="xs" [name]="group.icon" />
+                                                                    <rt-icon
+                                                                        rtElem="group-icon"
+                                                                        size="xs"
+                                                                        [name]="group.icon.name"
+                                                                        [glyph]="group.icon.glyph" />
                                                                 }
                                                                 <span rtElem="group-label">{{ group.label }}</span>
                                                             </div>
@@ -153,7 +157,7 @@
                                     [routerLink]="section.route"
                                     [routerLinkActiveOptions]="{ exact: section.routerLinkActiveExact }">
                                     @if (section.icon) {
-                                        <rt-icon rtElem="icon" size="sm" [name]="section.icon" />
+                                        <rt-icon rtElem="icon" size="sm" [name]="section.icon.name" [glyph]="section.icon.glyph" />
                                     }
                                     <span rtElem="label">{{ section.label }}</span>
                                     @if (section.unread) {
@@ -174,7 +178,7 @@
                                         [rtTooltip]="'uiSectionInProgress' | rtKitLabel: translate() : { label: section.label }">
                                         <button rtElem="link" type="button" [rtMod]="{ disabled: true }" [attr.aria-disabled]="true">
                                             @if (section.icon) {
-                                                <rt-icon rtElem="icon" size="sm" [name]="section.icon" />
+                                                <rt-icon rtElem="icon" size="sm" [name]="section.icon.name" [glyph]="section.icon.glyph" />
                                             }
                                             <span rtElem="label">{{ section.label }}</span>
                                         </button>
@@ -182,7 +186,7 @@
                                 } @else {
                                     <button rtElem="link" type="button" (click)="onItemClick(section.id)">
                                         @if (section.icon) {
-                                            <rt-icon rtElem="icon" size="sm" [name]="section.icon" />
+                                            <rt-icon rtElem="icon" size="sm" [name]="section.icon.name" [glyph]="section.icon.glyph" />
                                         }
                                         <span rtElem="label">{{ section.label }}</span>
                                         @if (section.unread) {
@@ -222,7 +226,7 @@
             rtPopoverFitViewport
             rtPopoverOffsetY="14"
             rtPopoverBackdropClass="rt-page-header-mobile-backdrop"
-            [attr.aria-label]="t().uiNavMenu"
+            [attr.aria-label]="burgerLabel()"
             [rtMod]="{ isOpen: mobileNavPopover.isOpen() }"
             [attr.aria-haspopup]="true"
             [attr.aria-expanded]="mobileNavPopover.isOpen()"
@@ -230,6 +234,9 @@
             [rtPopoverSheet]="sheet()"
             [rtPopoverSheetTitle]="t().uiNavMenu">
             <rt-icon rtElem="burger-icon" name="bars" size="md" />
+            @if (menuUnread()) {
+                <span rtElem="burger-marker" aria-hidden="true" qa-dataid="header-nav-burger-marker"></span>
+            }
         </button>
 
         <!--
@@ -267,7 +274,7 @@
                             [routerLinkActiveOptions]="{ exact: section.routerLinkActiveExact }"
                             [rtTooltip]="section.label">
                             @if (section.icon; as icon) {
-                                <rt-icon size="sm" [name]="icon" />
+                                <rt-icon size="sm" [name]="icon.name" [glyph]="icon.glyph" />
                             }
                             @if (section.unread) {
                                 <span rtElem="compact-marker" role="img" [attr.aria-label]="t().uiNavUnread"></span>
@@ -286,7 +293,7 @@
                             [rtTooltip]="section.label"
                             (click)="onCompactSectionClick(section)">
                             @if (section.icon; as icon) {
-                                <rt-icon size="sm" [name]="icon" />
+                                <rt-icon size="sm" [name]="icon.name" [glyph]="icon.glyph" />
                             }
                             @if (section.unread) {
                                 <span rtElem="compact-marker" role="img" [attr.aria-label]="t().uiNavUnread"></span>

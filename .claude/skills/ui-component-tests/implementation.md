@@ -11,7 +11,7 @@ subject.
 - **a story for the sake of a check** — an export in a `*.stories.ts` — an axis matrix, `States`, `Themes`
 - **a story snapshot** — a PNG in `<package>/.storybook/__snapshots__`, taken by a run against an already raised showcase
 - **a screen frame** — a PNG in `apps/message-bus-admin-e2e/__snapshots__/<run>`, taken by that screen's end-to-end spec
-- **the snapshot harness** — `projects/ui-kit-v2/.storybook/test-runner.ts` and `tools/visual-snapshots-v2.mjs`
+- **the snapshot harness** — `projects/ui-kit-v2/.storybook/test-runner.ts` and `tools/visual/visual-snapshots-v2.mjs`
 - **the screen-frame harness** — `apps/message-bus-admin-e2e/src/support/shot.ts` and the runner's settings next to it
 - **a measurement of computed values** — the computed properties of a node on a showcase page: the padding, the font size, the rounding, the colour
 - **the divergence threshold** — a share of the frame's area: `0.0002` on the showcase, `0` on the screen frames
@@ -19,7 +19,7 @@ subject.
 ## Where it lives
 
 - **The component specs** — next to the component, `projects/<package>/src/**/…spec.ts`
-- **The kit's snapshot harness** — `projects/ui-kit-v2/.storybook/test-runner.ts` + `tools/visual-snapshots-v2.mjs`
+- **The kit's snapshot harness** — `projects/ui-kit-v2/.storybook/test-runner.ts` + `tools/visual/visual-snapshots-v2.mjs`
 - **The references** — `projects/<package>/.storybook/__snapshots__`
 - **A story's shot parameters** — `projects/ui-kit-v2/src/showcase/story-snapshot.ts`
 - **The agreement about the snapshots** — `docs/specs/ui-kit-v2/`
@@ -52,12 +52,12 @@ applies here". An article without a line and a line without an article are a div
 - **A settled page and a drawn page are different, and the frame waits for the second.** — **Not carried out.** The harness that waited for the drawn frame left the tree with the first kit, and the showcase harness has no such wait.
 - **A divergence that falls out rarely leaves evidence, otherwise there is nothing to sort out.** — `projects/ui-kit-v2/.storybook/snapshot-evidence.ts:keepEvidence` — the difference frame and the run's conditions land in `.rt-snapshot-evidence/<story>--<timestamp>/`. The directory is outside the repository and outside the references directory. The conditions carry the digit advance of the kit's font stack — `projects/ui-kit-v2/.storybook/snapshot-evidence.ts:conditionsOfPage`. The browser computes the width of a field from that, while a measurement of the visible label answers another question: the label is Cyrillic and is drawn by the fallback either way.
 - **A shot beyond the window touches the page under the shutter, and that is cured not by a cycle but by the window.** — `projects/ui-kit-v2/.storybook/test-runner.ts:fitViewportToPage` — the window is widened to the page before the shot. Then an ordinary frame is taken.
-- **A frame of a node beyond the window is cured the same way.** — `projects/ui-kit-v2/.storybook/test-runner.ts:fitViewportToSpan`, guarded by `tools/snapshot-window-probe.mjs` — the window is widened to the root of the showing before an ordinary frame. The base window is 1280×720, and almost every matrix of the kit is higher.
+- **A frame of a node beyond the window is cured the same way.** — `projects/ui-kit-v2/.storybook/test-runner.ts:fitViewportToSpan`, guarded by `tools/visual/snapshot-window-probe.mjs` — the window is widened to the root of the showing before an ordinary frame. The base window is 1280×720, and almost every matrix of the kit is higher.
 - **The trace of such a shot is left at the story after the tall one.** — **Not checked by anything.** The run says only that a frame diverged. That the carrier is the previous story is seen by a measurement of the node before the frame and after it. Held by the widened window itself: with it the trace does not appear.
 - **A frame is assembled from what lies in the tree, and the harness cuts the shot off from a foreign network.** — **Not carried out.** The harness that refused a request beyond the local machine left the tree with the first kit; the showcase harness has no such cutting off yet.
 - **A settled showing and a state that came about are not the same, and a story is waited for by the second.** — `projects/ui-kit-v2/src/showcase/templates/stories/bookings-template.stories.ts:awaitScreen` — each story waits in its `play` step for its own node. Those are a list cell, the emptiness view and a toast that left. That the sign is named rightly nothing checks: a story without the step is shot the same way, and a diverged frame is found by the reviewer.
 - **An overlay opened by a story lives to the frame only where that is declared.** — `projects/ui-kit-v2/.storybook/test-runner.ts:freezeHover` — the muting of the pointer leaving is set before the story is drawn. `requireOpenedOverlay` there refuses if the named node is gone by the shot.
-- **A value that comes from the machine is caught by two raisings of the showcase, not by one run.** — **Not checked.** Nothing counts the raisings behind a green sweep. The run knows the showcase it was pointed at and nothing of the one before. Held by the order of work: `tools/visual-gate.mjs` raises a showcase of its own, so two calls are two raisings.
+- **A value that comes from the machine is caught by two raisings of the showcase, not by one run.** — **Not checked.** Nothing counts the raisings behind a green sweep. The run knows the showcase it was pointed at and nothing of the one before. Held by the order of work: `tools/visual/visual-gate.mjs` raises a showcase of its own, so two calls are two raisings.
 - **A size the kit did not declare is taken from the browser's default, and that default is not a constant.** — `projects/ui-kit-v2/src/rich-editor/lib/components/message-composer/rt-message-composer.component.scss:inline-size` — the first place this was paid for and fixed. The field takes the width of its host, and the input keeps its own default size out of the measurement.
 
 ## What of the law is not here
@@ -89,7 +89,7 @@ surface of a component is invisible to a machine — that is reading and the rul
 - `pnpm exec nx run @rt-tools/ui-kit-v2:typecheck` — the types of the specs and the stories.
 - `pnpm run test:stories:v2` — the sweep over all the showcase's stories: an empty showing
   and drawing errors.
-- `node tools/visual-gate.mjs ui-kit-v2` — the showcase's frames: it builds the showcase, serves it
+- `node tools/visual/visual-gate.mjs ui-kit-v2` — the showcase's frames: it builds the showcase, serves it
   as files and shoots with a browser raised in an image. `--affected <base>` takes the stories the branch
   touched, `--update` re-takes the frames by the same road.
   `pnpm run test:visual:v2` called on its own refuses and names this command.

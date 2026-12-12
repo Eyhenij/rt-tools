@@ -11,6 +11,8 @@
  *   versionAt(path, sha) the text of the file at that commit, null where it is absent
  *   lastVersion(path)   the text at the head, or for a file the head lacks at `removedFrom`
  *   addedBy(path)       the sha of the oldest commit of the branch that added the file, or null
+ *   lastChangedBy(path) the sha of the newest commit of the branch that added or changed the file, or
+ *                       null: a commit that removes it, as the taking-apart of a folder does, is not one
  *   removedAt(path)     the sha of the removal of the path whose parent holds its last version, or null:
  *                       a merge counts, a copy that stood earlier in another candidate's history not
  *   removedFrom(path)   the parent of that removal, which holds the last version
@@ -19,6 +21,7 @@
  *   existsAtHead(path)  the path stands in the head commit
  *   branches(prefix)    [{ name, sha }] — the local branches whose name begins so
  *   head()              the sha of the head commit
+ *   root()              the top directory of the working copy, '' outside git
  *   filesAt(dir, sha)   [path] — the files under the directory at that commit
  *
  * Outside `open()`, the engine puts a taken-apart task folder back from this history for one run of
@@ -26,10 +29,20 @@
  */
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const BASE = 'origin/main';
+/**
+ * The tree profile module: next to the laid-out checks one level above the engine, or among the
+ * checks of the package. Absent — the tree is read as before: base `main`, branches `KEY-n-slug`.
+ */
+const HERE = dirname(fileURLToPath(import.meta.url));
+const PROFILE_FILE = [join(HERE, '..', '..', 'flow-profile.mjs'), join(HERE, '..', '..', 'checks', 'flow-profile.mjs')].find((p) => existsSync(p));
+const profiles = PROFILE_FILE ? await import(pathToFileURL(PROFILE_FILE).href) : null;
+// The frozen copy of a folder in the working copy, next door: a run puts its files back.
+const frozenCopy = await import(new URL('./frozen.mjs', import.meta.url).href);
+const DEFAULT_PROFILE ={ base: 'main', branch: 'key-number-slug', taskFolder: 'history', epics: true, host: 'github' };
 
 const run = (args) => {
     // A path is read as it is written: by default git prints a non-ASCII one in octal codes.
@@ -52,6 +65,14 @@ const parseStatus = (text) => {
 };
 
 export function open() {
+    const root = (run(['rev-parse', '--show-toplevel']) ?? '').trim() || process.cwd();
+    const profile = profiles ? profiles.readProfile(root) : { ...DEFAULT_PROFILE, base: process.env.RT_MAIN_BRANCH || 'main' };
+    const BASE = `origin/${profile.base}`;
+    const taskOf = (name) => {
+        if (profiles) return profiles.taskOfBranch(name, profile.branch);
+        const m = String(name ?? '').match(/^[A-Z]+-(\d+)-[a-z0-9][a-z0-9-]*$/);
+        return m ? Number(m[1]) : null;
+    };
     let cached = null;
     const commits = () => {
         if (cached) return cached;
@@ -107,6 +128,7 @@ export function open() {
     const removedAt = (path) => removal(path)?.sha ?? null;
     return {
         branch: () => (run(['branch', '--show-current']) ?? '').trim(),
+        root: () => (run(['rev-parse', '--show-toplevel']) ?? '').trim(),
         commits,
         versionAt,
         lastVersion(path) {
@@ -118,6 +140,9 @@ export function open() {
         },
         addedBy(path) {
             return commits().find((c) => c.added.includes(path))?.sha ?? null;
+        },
+        lastChangedBy(path) {
+            return commits().findLast((c) => c.added.includes(path) || c.modified.includes(path))?.sha ?? null;
         },
         removedAt,
         removedFrom: (path) => removal(path)?.parent ?? null,
@@ -136,6 +161,12 @@ export function open() {
                 });
         },
         head: () => (run(['rev-parse', 'HEAD']) ?? '').trim(),
+        /** The tree profile: base, branch form, task folder, epics, host. */
+        profile: () => profile,
+        /** The task number a branch name carries in the form of the profile, or null. */
+        taskOf,
+        /** The task key with its number, `RT-7`, a branch name carries in the form of the profile, or null. */
+        taskKeyOf: (name) => (profiles ? profiles.taskKeyOfBranch(name, profile.branch) : (String(name ?? '').match(/^([A-Z]+-\d+)-/)?.[1] ?? null)),
         filesAt: (dir, sha) =>
             (run(['ls-tree', '-r', '--name-only', sha, '--', dir.replace(/\/$/, '')]) ?? '').split('\n').filter(Boolean),
     };
@@ -189,6 +220,7 @@ export function liveRun(folder) {
  * with the files that lie in it otherwise.
  */
 export function putBack(source, folder) {
+    if (source.profile?.().taskFolder === 'workcopy') return putBackFrozen(source, folder);
     const removedBy = source.existsAtHead(folder) ? null : source.removedAt(folder);
     if (existsSync(folder)) {
         const pid = liveRun(folder);
@@ -208,6 +240,36 @@ export function putBack(source, folder) {
     return { folder, removedBy, files: texts.map(([path]) => path) };
 }
 
+/**
+ * A folder in the working copy put back for one run from its frozen copy, the progress aside: the
+ * progress grows on disk only. `{ folder, removedBy: null, files, frozen: true }`; null when the folder
+ * stands or no copy lies; `{ busy: pid }` when another live run holds it.
+ */
+function putBackFrozen(source, folder) {
+    if (existsSync(folder)) return liveRun(folder) ? { busy: liveRun(folder) } : null;
+    const common = run(['rev-parse', '--path-format=absolute', '--git-common-dir']);
+    const [dir, branch] = [common === null ? null : join(common.trim(), 'rt-kit'), source.branch()];
+    const texts = frozenCopy.files(dir, branch).filter((name) => name !== 'progress.md').map((name) => [`${folder}/${name}`, frozenCopy.read(dir, branch, name)]);
+    if (texts.length === 0) return null;
+    const root = (run(['rev-parse', '--show-toplevel']) ?? '').trim();
+    writeEntry({ pid: process.pid, root, folder, frozen: true, files: Object.fromEntries(texts.map(([path, text]) => [path, [digest(text)]])) });
+    for (const [path, text] of texts) {
+        mkdirSync(dirname(path), { recursive: true });
+        writeFileSync(path, text);
+    }
+    return { folder, removedBy: null, files: texts.map(([path]) => path), frozen: true };
+}
+
+/** Removes the files of a run that still hold a text it wrote, and the folder once nothing but directories is left. */
+const dropOwn = (root, folder, files) => {
+    for (const [path, digests] of Object.entries(files)) {
+        const file = join(root, path);
+        if (existsSync(file) && [digests].flat().includes(digest(readFileSync(file, 'utf8')))) rmSync(file);
+    }
+    const dir = join(root, folder);
+    if (existsSync(dir) && readdirSync(dir, { recursive: true }).every((name) => statSync(join(dir, String(name))).isDirectory())) rmSync(dir, { recursive: true, force: true });
+};
+
 /** Writes a new text into a file put back; its digest reaches the record first. */
 export function rewritePutBack(path, text) {
     const entry = readEntry();
@@ -221,7 +283,9 @@ export function rewritePutBack(path, text) {
 /** Removes the folder of this run with all it holds, and the record when it is this run's. */
 export function release(restored) {
     if (!restored?.folder) return;
-    rmSync(restored.folder, { recursive: true, force: true });
+    // A folder of the working copy loses only the files of this run: a file a person wrote meanwhile stays.
+    if (restored.frozen) dropOwn((run(['rev-parse', '--show-toplevel']) ?? '').trim(), restored.folder, readEntry()?.files ?? {});
+    else rmSync(restored.folder, { recursive: true, force: true });
     if (readEntry()?.pid === process.pid) rmSync(recordPath(), { force: true });
 }
 
@@ -245,6 +309,11 @@ export function cleanBroken() {
         return verdict && { verdict, folder: entry.folder };
     };
     if (dir === null || atHead || !existsSync(dir)) return drop(null);
+    if (entry.frozen) {
+        // A run of a folder in the working copy: its own files go, a file a person wrote after it stays.
+        dropOwn(root, entry.folder, entry.files ?? {});
+        return drop('cleaned');
+    }
     if (entry.kept) return { verdict: 'kept', folder: entry.folder };
     const own = Object.entries(entry.files ?? {}).every(([path, digests]) => {
         const file = join(root, path);

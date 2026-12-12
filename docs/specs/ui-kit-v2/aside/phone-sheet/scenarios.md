@@ -41,8 +41,8 @@ Then the record panel rises from the bottom as a full-height sheet
 
 Given a window 375 points wide and a toolbar with filters
 When the person presses the filter button
-Then the filters rise as a full-height sheet with «Применить» on the right of the header and
-«Сбросить» in the footer
+Then the filters rise as a full-height sheet with «Применить» at the full width of the footer and
+«Сбросить» as the reset icon on the right of the header
 
 ### SC-UKV-1807 — the details of the workspace open as a sheet on a phone
 
@@ -54,19 +54,20 @@ Then they rise as a full-height sheet titled by the title of the workspace
 
 Given a window 375 points wide and a table with column settings
 When the settings open
-Then they rise as a full-height sheet with «Сохранить» on the right of the header
+Then they rise as a full-height sheet with «Сохранить» at the full width of the footer
 
 ### SC-UKV-1809 — the data list settings open as a sheet on a phone
 
 Given a window 375 points wide and a data list with settings
 When the settings open
-Then they rise as a full-height sheet with the save button on the right of the header
+Then they rise as a full-height sheet with the save button at the full width of the footer
 
 ### SC-UKV-1810 — a panel with short content takes the full height
 
 Given a window 375 points wide and a panel with one line of content
 When the panel opens
-Then the sheet stands at the full height, and its footer stands at the bottom of the screen
+Then the sheet stands at the full height, and its footer stands at the bottom of the screen; a panel
+with no main action and no button assigned `footer` has no footer
 
 ### SC-UKV-1811 — the header of the panel sheet
 
@@ -74,17 +75,19 @@ Given a window 375 points wide and a panel whose header has a title and a back a
 When the panel opens
 Then its header shows the handle, «×» on the left and the title in the centre, and no back arrow
 
-### SC-UKV-1812 — the main action moves to the header
+### SC-UKV-1812 — the main action stays in the footer at the full width
 
 Given a window 375 points wide and a panel with «Сохранить» in the primary slot of its footer
-When the person presses «Сохранить» on the right of the header
-Then the panel does what its footer button did, and the footer shows no «Сохранить»
-
-### SC-UKV-1813 — a panel without a main action keeps the title in the centre
-
-Given a window 375 points wide and a panel with no button in the primary slot
 When the panel opens
-Then the right side of the header is empty and the title stands in its centre
+Then «Сохранить» stands at the full width of the footer of the sheet, and the header holds no
+«Сохранить»
+
+### SC-UKV-1813 — a panel without footer buttons keeps the title in the centre
+
+Given a window 375 points wide and a panel with no button in its footer
+When the panel opens
+Then the right side of the header holds only the icons the panel puts there, and the title stands in
+its centre
 
 ### SC-UKV-1814 — a swipe down past the threshold closes a clean panel
 
@@ -224,18 +227,19 @@ Given a window 375 points wide and the details of the workspace with «Закр�
 When the details open
 Then the sheet draws no «Закрыть» in its footer, and «×» closes the details
 
-### SC-UKV-1836 — the header icon buttons stand left of the main action
+### SC-UKV-1836 — the header icon buttons stand left of the icons from the footer
 
 Given a window 375 points wide and the table column settings with the reset icon in the header
 When the settings open
-Then the reset icon stands on the right side of the header to the left of «Сохранить»
+Then the reset icon stands on the right side of the header, the header holds no «Сохранить», and
+the icons a panel puts into its header stand to the left of the icons moved from the footer
 
-### SC-UKV-1837 — with several primary buttons the last one moves
+### SC-UKV-1837 — with several primary buttons the last one is the main action
 
-Given a window 375 points wide and a panel with «Удалить» and «Сохранить» in the primary slot
+Given a window 375 points wide and a panel with «Архивировать» without an icon and «Сохранить» in
+the primary slot
 When the panel opens
-Then «Сохранить» stands on the right of the header and «Удалить» stays in the footer at the size of
-«Сохранить»
+Then «Сохранить» stands at the full width of the footer and «Архивировать» stands behind «⋮»
 
 ### SC-UKV-1838 — the panel's own first-focus node wins over «×»
 
@@ -390,11 +394,11 @@ Then one question stays on the screen and nothing closes; Escape answers the que
 
 ### SC-UKV-1861 — the title stands in the centre if it fits, else between the buttons
 
-Given a window 375 points wide and a panel sheet with «×» on the left and «⋮» and «Сохранить» on
-the right
+Given a window 375 points wide and a panel sheet with «×» on the left and «⋮», «Дублировать» and
+«Удалить» on the right
 When the title fits between them symmetrically
 Then it stands in the centre of the header, its middle at 187.5; when it does not fit, it takes
-the whole room between «×» and «⋮», from 60 to 214, stands in the middle of that room at 137 in
+the whole room between «×» and «⋮», from 60 to 219, stands in the middle of that room at 139.5 in
 one line and ends with an ellipsis when it is longer still
 
 ### SC-UKV-1862 — a panel without a name is announced by its title
@@ -407,8 +411,8 @@ Then the sheet is announced as a modal dialog named by the title
 
 Given a window 375 points wide and a panel whose footer holds «Удалить» marked dangerous
 When the panel opens
-Then «Удалить» stands in the footer of the sheet with a red border and red text, and so it does
-from 481 points
+Then «Удалить», having no icon, stands behind «⋮» with a red border and red text, and from 481
+points it stands in the footer of the panel red as well
 
 ### SC-UKV-1864 — Escape obeys its own switch
 
@@ -422,13 +426,13 @@ opened with the tap on the dim switched off still closes by Escape
 Given a window 375 points wide and a panel whose dismiss slot holds «Удалить» marked dangerous
 while its footer keeps the short label of a phone
 When the panel opens
-Then «Удалить» stays in the footer of the sheet with its own label
+Then «Удалить», having no icon, stands behind «⋮» with its own label
 
-### SC-UKV-1866 — a main action replaced by another moves too
+### SC-UKV-1866 — a main action replaced by another stays in the footer too
 
-Given a panel sheet with «Сохранить» moved to the right of its header
+Given a panel sheet with «Сохранить» at the full width of its footer
 When the application replaces it with «Отправить» in the primary slot
-Then «Отправить» stands on the right of the header, and «Сохранить» is gone
+Then «Отправить» stands at the full width of the footer, and «Сохранить» is gone
 
 ### SC-UKV-1868 — a frame panel sheet stays a sheet when the frame rebuilds its right panel
 
@@ -449,7 +453,8 @@ from no sheet keeps «×»
 Given a window 375 points wide and a panel with no header of the kit, whose footer holds
 «Закрыть» and «Сохранить»
 When the panel opens
-Then both buttons stand in the footer of the sheet, and the sheet draws no place for a main action
+Then both buttons stand in the footer of the sheet: «Сохранить» at the full width, and «Закрыть»
+outlined at the full width 8 px above it
 
 ### SC-UKV-1870 — a value written by code counts the same as an edit
 

@@ -4,7 +4,7 @@ import { ComponentFixture } from '@angular/core/testing';
 import { EFilterOperatorType, IFilterModel, TFilterOperatorType } from '@rt-tools/utils';
 
 import { createRtFixture, el, qa } from '../../../../testing/rt-kit-testing';
-import { IRtDataTable } from '../rt-data-table.model';
+import { IRtDataTable } from '../../data-table-model';
 import { RtDataTableFilterCellComponent } from './rt-data-table-filter-cell.component';
 
 @Component({

@@ -15,7 +15,7 @@ import {
     METRICS_DAY_FIELDS,
     parseMetricsDay,
 } from '@rt/message-bus-api/observations/util';
-import { IMetricsDayAccepted } from '@rt-tools/agent-kit/cargo';
+import { IMetricsDayAccepted } from '@rt-tools/agent-kit-cargo';
 import { TreeOperation } from '@rt/message-bus-api/access/util';
 import { PrismaService } from '@rt/message-bus-api/persistence/data-access';
 import { IRequestTree, ITreeBearingRequest, treeOf } from '@rt/message-bus-api/trees/util';

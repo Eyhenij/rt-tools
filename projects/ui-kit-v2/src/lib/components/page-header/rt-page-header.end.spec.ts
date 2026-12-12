@@ -4,7 +4,7 @@ import { provideRouter } from '@angular/router';
 
 import { WINDOW } from '@rt-tools/core';
 
-import { createRtFixture, el, IRtFixtureOptions, qa } from '../../../testing/rt-kit-testing';
+import { createRtFixture, el, IRtFixtureOptions, qa, textOf } from '../../../testing/rt-kit-testing';
 import { IRtPageHeader } from './rt-page-header.model';
 import { RtPageHeaderBellDirective } from './rt-page-header-slots.directive';
 import { RtPageHeaderComponent } from './rt-page-header.component';
@@ -75,5 +75,32 @@ describe('RtPageHeaderComponent — правая группа', (): void => {
         expect(icon).not.toBeNull();
         expect(icon?.attributes['aria-hidden']).toBe('true');
         expect(el(fixture, '.rt-page-header__user-icon use')?.attributes['href']).toBe('#rt-icon-user');
+    });
+
+    describe('пользователь', (): void => {
+        it('без данных блока пользователя нет', (): void => {
+            expect(el(createRtFixture(RtPageHeaderComponent, { items: ITEMS }, PROVIDERS), '.rt-page-header__user')).toBeNull();
+        });
+
+        it('с данными рисуется имя', (): void => {
+            expect(textOf(el(setup(), '.rt-page-header__user'))).toContain('Иванов И.');
+        });
+
+        it('блок пользователя — кнопка, и нажатие поднимает событие ровно один раз', (): void => {
+            // Без выпадающего меню блок сам и есть кнопка. Считаем именно один
+            // вызов: «не больше одного» проходило бы и на нуле, то есть и при
+            // снятом обработчике.
+            const fixture: ComponentFixture<RtPageHeaderComponent> = setup();
+            const clicks: jest.Mock = jest.fn();
+            fixture.componentInstance.userClick.subscribe(clicks);
+            const userButton: HTMLElement = el(fixture, '.rt-page-header__user')?.nativeElement as HTMLElement;
+
+            expect(userButton.tagName).toBe('BUTTON');
+
+            userButton.click();
+            fixture.detectChanges();
+
+            expect(clicks).toHaveBeenCalledTimes(1);
+        });
     });
 });

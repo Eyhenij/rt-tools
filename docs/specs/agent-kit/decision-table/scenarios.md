@@ -20,6 +20,24 @@ helper subscribed to an event refuses nothing on a plain command
 
 Covered: `projects/agent-kit/tests/decision-table.test.sh`.
 
+### SC-AK-2226 — the answers of the probes are kept by the texts they run
+
+Given a table of one row whose conform run has kept its answers, and the kept answers replaced
+When the conform mode runs again on the same texts
+Then it reads the kept answers and runs no hook; after an edit of a hook file, or when the kept answers
+are older than half an hour, the probes run anew and the row matches
+
+Covered: `projects/agent-kit/tests/decision-table.test.sh`.
+
+### SC-AK-2715 — the answers of the probes outlive one run of the suites
+
+Given an answer kept in the directory `KIT_PROBES_DIR` names
+When a suite with a temporary directory of its own runs the same sweep
+Then it reads that answer; another binary, no binary named, an answer past half an hour or a hook cut
+short by a code other than 0 and 2 make the probe run anew
+
+Covered: `projects/agent-kit/tests/suites-run-time.test.sh`.
+
 ### SC-AK-1798 — the pipeline's variables do not reach the hook of a probe
 
 Given a table of the rows of `pre-push.sh`, a hook that passes everything under `CI`

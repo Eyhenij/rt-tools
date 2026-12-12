@@ -1,7 +1,7 @@
 <ng-container rtBlock="rt-ai-chat-link">
     <div rtElem="row">
         <span rtElem="icon-box" aria-hidden="true">
-            <rt-icon [size]="20" [name]="icon()" />
+            <rt-icon [size]="20" [name]="icon()?.name ?? null" [glyph]="icon()?.glyph ?? null" />
         </span>
         <div rtElem="text">
             <!-- Целое название и раздел остаются в разметке: многоточие рисуют стили, читалка читает текст целиком -->

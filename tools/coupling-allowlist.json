@@ -17,10 +17,6 @@
       "reason": "The two halves of the quality count were split and still import each other.",
       "task": "RT-3618"
     },
-    "projects/agent-kit/assets/checks/board-runs.github.mjs | projects/agent-kit/assets/checks/board.github.mjs": {
-      "reason": "The runs of the board take the client of the board, and the board takes the runs.",
-      "task": "RT-3618"
-    },
     "projects/core/src/lib/directives/navigation.directive.ts -> projects/core/src/lib/services/platform.service.ts": {
       "reason": "An import past the barrel of the neighbour folder that stood before the check.",
       "task": "RT-3618"

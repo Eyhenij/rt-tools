@@ -131,6 +131,11 @@
                 <span rtElem="profile-contact">{{ person.contact }}</span>
             </div>
         }
+        @if (notice(); as cardNotice) {
+            <rt-message rtElem="notice" qa-dataid="workspace-details-notice" live="status" [severity]="cardNotice.severity">
+                {{ cardNotice.text }}
+            </rt-message>
+        }
         @if (rows().length > 0) {
             <rt-detail-list>
                 @for (row of rows(); track row.label) {
@@ -182,6 +187,8 @@
                                         (clicked)="cancelEditAgent()" />
                                 </div>
                             }
+                        } @else if (row.tag; as severity) {
+                            <rt-tag [severity]="severity" [value]="row.value" />
                         } @else {
                             {{ row.value }}
                         }
@@ -238,7 +245,8 @@
                     [theme]="panelAction.theme ?? 'primary'"
                     [appearance]="panelAction.appearance ?? 'filled'"
                     [label]="panelAction.label"
-                    [icon]="panelAction.icon"
+                    [icon]="panelAction.icon ?? null"
+                    [glyph]="panelAction.glyph ?? null"
                     [attr.aria-label]="panelAction.label"
                     [rtConfirmTitle]="confirm.title"
                     [rtConfirmLabel]="confirm.label"
@@ -258,7 +266,8 @@
                     [theme]="panelAction.theme ?? 'primary'"
                     [appearance]="panelAction.appearance ?? 'filled'"
                     [label]="panelAction.label"
-                    [icon]="panelAction.icon"
+                    [icon]="panelAction.icon ?? null"
+                    [glyph]="panelAction.glyph ?? null"
                     [attr.aria-label]="panelAction.label"
                     [loading]="panelAction.loading ?? false"
                     [disabled]="(panelAction.disabled ?? false) || busy()"

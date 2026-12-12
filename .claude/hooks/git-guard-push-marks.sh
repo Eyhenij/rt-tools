@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/git-guard-push-marks.sh · c3ed02fb896d · правится надстройкой, не здесь
+# rt-kit v0.52.0 · hooks/git-guard-push-marks.sh · 186bb3b4deec · правится надстройкой, не здесь
 # The base of the push set and the marks of a green run, shared by the push guard and by the
 # command that runs the set ahead (`git-guard-push-ahead.sh`).
 #
@@ -149,9 +149,9 @@ rt_push_mark_clean() {
 }
 
 # What makes the copy unclean, a line per path as `git status` prints it. A new file counts whatever
-# the machine says of untracked ones, and a name is printed as written.
+# the machine says of untracked ones, and a name is printed as written; untracked task folders of a tree that keeps them in the working copy do not count.
 rt_push_mark_dirt() {
-    git -c core.quotePath=false status --porcelain --untracked-files=normal -- . ':(exclude).claude/rt-kit/observations' 2>/dev/null
+    git -c core.quotePath=false status --porcelain --untracked-files=normal -- . ':(exclude).claude/rt-kit/observations' 2>/dev/null | awk -v t="$(command -v rt_flow_field >/dev/null 2>&1 && [ "$(rt_flow_field taskFolder history 2>/dev/null)" = workcopy ] && printf '?? %s/' "${RT_TASKS_DIR:-docs/tasks}")" 't == "" || index($0, t) != 1'
 }
 
 # Whether the head adds nothing to its base: every commit of it already lies in that branch on the
@@ -180,7 +180,7 @@ rt_push_adds_nothing() {
 # index is read rather than the head: a mark is trusted on a clean copy alone, where the two match.
 rt_push_mark_key() {
     local tree base_sha='' unread=''
-    unread="$({ command -v rt_push_check_unread >/dev/null 2>&1 && rt_push_check_unread "$1" 2>/dev/null; printf '\n:(top,exclude)docs/product/owner-words\n'; } | sed '/^$/d')" # the owner's words are outside every check
+    command -v rt_push_check_unread >/dev/null 2>&1 && unread="$(rt_push_check_unread "$1" 2>/dev/null)"
     if [ -n "$unread" ]; then
         # shellcheck disable=SC2086
         # A listing that failed gives no key: its empty output would hash to one constant, and a

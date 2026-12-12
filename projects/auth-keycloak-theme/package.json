@@ -1,6 +1,6 @@
 {
   "name": "@rt-tools/auth-keycloak-theme",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "The Keycloak login theme of the entry module, drawn with the components of @rt-tools/ui-kit-v2",
   "author": "RT Team",
   "license": "Apache-2.0",
@@ -21,7 +21,9 @@
     "themeName": "rt",
     "accountThemeImplementation": "none",
     "environmentVariables": [
-      { "name": "COUNTERS_BY_REALM", "default": "" }
+      { "name": "COUNTERS_BY_REALM", "default": "" },
+      { "name": "SUPPORT_API_BY_REALM", "default": "" },
+      { "name": "SUPPORT_CAPTCHA_BY_REALM", "default": "" }
     ],
     "projectBuildDirPath": "../../dist/auth-keycloak-theme/app",
     "keycloakifyBuildDirPath": "../../dist/auth-keycloak-theme",

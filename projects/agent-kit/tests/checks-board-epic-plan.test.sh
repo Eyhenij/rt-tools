@@ -14,7 +14,7 @@ cp "$CHECKS/board.github.mjs" "$EP_TREE/tools/board.mjs"
 cp "$CHECKS/board-runs.github.mjs" "$EP_TREE/tools/board-runs.mjs"
 cp "$CHECKS/board-epic-link.github.mjs" "$EP_TREE/tools/board-epic-link.mjs"
 cp "$CHECKS/board-gh.github.mjs" "$EP_TREE/tools/board-gh.mjs"
-cp "$CHECKS/board-task-dirs.github.mjs" "$EP_TREE/tools/board-task-dirs.mjs"
+cp "$CHECKS/board-task-dirs.mjs" "$EP_TREE/tools/board-task-dirs.mjs"
 cp "$CHECKS/board-paths.github.mjs" "$EP_TREE/tools/board-paths.mjs"
 cp "$CHECKS/board-epic-plan.github.mjs" "$EP_TREE/tools/board-epic-plan.mjs"
 

@@ -46,7 +46,7 @@ silent about.
 - **Truncation goes in a pair with a tooltip.** — `projects/ui-kit-v2/src/lib/components/table/copy-cell/rt-copy-cell.component.ts:measureTruncation` — the cell shows a tooltip with the whole value, and only on a truncated one: the truncation is measured at the moment of hovering
 - **The size of a control is chosen by the pointer sign, not by the screen width.** — `projects/ui-kit-v2/src/styles/_coarse-pointer.scss:coarse` — the control steps are switched by a media query on the pointer sign, not by the window width.
 - **A styles file is no longer than 500 lines.** — `tools/check-file-size.mjs:LIMIT` — the limit is shared with code and texts; stylelint does not judge length at all.
-- **A stylelint warning fails the run the same as an error.** — `.claude/rt-kit/project.sh:rt_lint_for` — the styles linter with the threshold `--max-warnings 0`. It is called from the push guard, from the sweeping runs `check:all` and `check:affected` and as a separate CI step; the styles-file edit hook runs it with the same threshold.
+- **A stylelint warning fails the run the same as an error.** — `.claude/rt-kit/project.sh:rt_lint_for` — the styles linter with the threshold `--max-warnings 0`. It is called from the sweeping run `check:all` and, as the target `lint-styles` of the affected projects, from `test:affected` of the push guard and of CI; the styles-file edit hook runs it with the same threshold.
 
 ## What else is worth knowing when reading the code
 

@@ -9,6 +9,7 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
 ICON="projects/ui-kit-v2/src/lib/components/icon"
+MODELS="projects/ui-kit-v2/src/lib/models"
 KIT="projects/ui-kit-v2/src/assets/icons"
 MATERIAL="projects/ui-kit-v2/src/assets/icons-material"
 PAIRS="projects/ui-kit-v2/migrations/icon-names.json"
@@ -27,9 +28,9 @@ TS
 
 fresh_tree() {
     rm -rf "$WORK/tree"
-    mkdir -p "$WORK/tree/tools" "$WORK/tree/$ICON" "$WORK/tree/$KIT" "$WORK/tree/$MATERIAL" "$WORK/tree/$(dirname "$PAIRS")"
+    mkdir -p "$WORK/tree/tools" "$WORK/tree/$ICON" "$WORK/tree/$MODELS" "$WORK/tree/$KIT" "$WORK/tree/$MATERIAL" "$WORK/tree/$(dirname "$PAIRS")"
     cp "$TOOLS/check-icon-map.mjs" "$WORK/tree/tools/"
-    printf "export const iconsName = [\n    'trash',\n    'copy',\n] as const;\n" > "$WORK/tree/$ICON/rt-icon-names.ts"
+    printf "export const iconsName = [\n    'trash',\n    'copy',\n] as const;\n" > "$WORK/tree/$MODELS/rt-icon-names.ts"
     sets_file kit ''
     touch "$WORK/tree/$KIT/trash.svg" "$WORK/tree/$KIT/copy.svg" "$WORK/tree/$MATERIAL/trash.svg" "$WORK/tree/$MATERIAL/trash.fill.svg"
     echo '[{ "from": "delete", "to": "trash", "why": "корзина" }]' > "$WORK/tree/$PAIRS"

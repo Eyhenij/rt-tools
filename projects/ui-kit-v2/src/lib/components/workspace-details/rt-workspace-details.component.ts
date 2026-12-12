@@ -35,6 +35,7 @@ import { RtDetailRowComponent } from '@rt-tools/ui-kit-v2/detail-list';
 import { IRtLoadError, RtEmptyStateComponent, rtLoadErrorView } from '@rt-tools/ui-kit-v2/empty-state';
 import { RtFieldComponent } from '@rt-tools/ui-kit-v2/field';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
+import { RtMessageComponent } from '@rt-tools/ui-kit-v2/message';
 import { RtMoneyListComponent } from '@rt-tools/ui-kit-v2/money-list';
 import { RtMoneyRowComponent, RtMoneyRowContentDirective } from '@rt-tools/ui-kit-v2/money-list';
 import { RtNoteComponent } from '@rt-tools/ui-kit-v2/note';
@@ -43,6 +44,7 @@ import { RtServiceLogoComponent } from '@rt-tools/ui-kit-v2/service-logo';
 import { RtSpinnerComponent } from '@rt-tools/ui-kit-v2/spinner';
 import { RtTabDirective } from '@rt-tools/ui-kit-v2/tabs';
 import { RtTabsComponent } from '@rt-tools/ui-kit-v2/tabs';
+import { RtTagComponent } from '@rt-tools/ui-kit-v2/tag';
 import { RtTextareaComponent } from '@rt-tools/ui-kit-v2/textarea';
 import { RtTimelineComponent } from '@rt-tools/ui-kit-v2/timeline';
 import { RtToggleSwitchComponent } from '@rt-tools/ui-kit-v2/toggle-switch';
@@ -78,6 +80,7 @@ interface ITransitionFormShape {
         RtEmptyStateComponent,
         RtFieldComponent,
         RtIconButtonComponent,
+        RtMessageComponent,
         RtMoneyListComponent,
         RtMoneyRowComponent,
         RtMoneyRowContentDirective,
@@ -87,6 +90,7 @@ interface ITransitionFormShape {
         RtSpinnerComponent,
         RtTabDirective,
         RtTabsComponent,
+        RtTagComponent,
         RtTextareaComponent,
         RtTimelineComponent,
         RtToggleSwitchComponent,
@@ -172,6 +176,9 @@ export class RtWorkspaceDetailsComponent {
 
     /** Верх сведений о человеке над строками: без него сведения начинаются со строк */
     public readonly profile: InputSignal<IRtWorkspaceDetails.Profile | null> = input<IRtWorkspaceDetails.Profile | null>(null);
+
+    /** Плашка под верхом карточки человека, над строками; без неё плашки нет */
+    public readonly notice: InputSignal<IRtWorkspaceDetails.Notice | null> = input<IRtWorkspaceDetails.Notice | null>(null);
 
     public readonly agentEdit: InputSignal<IRtWorkspaceDetails.AgentEdit | null> = input<IRtWorkspaceDetails.AgentEdit | null>(null);
 
