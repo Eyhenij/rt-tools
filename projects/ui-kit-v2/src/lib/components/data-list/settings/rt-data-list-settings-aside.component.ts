@@ -22,7 +22,8 @@ import { RtAsideComponent, RtAsideContentDirective } from '@rt-tools/ui-kit-v2/a
 import { RtAsideFooterComponent } from '@rt-tools/ui-kit-v2/aside';
 import { RtAsideHeaderComponent } from '@rt-tools/ui-kit-v2/aside';
 import { RtButtonDirective } from '@rt-tools/ui-kit-v2/button';
-import { IRtDataTable, RT_PRESET_MATERIAL_CLASS } from '@rt-tools/ui-kit-v2/core';
+import { RT_PRESET_MATERIAL_CLASS } from '@rt-tools/ui-kit-v2/core';
+import { IRtDataTable } from '@rt-tools/ui-kit-v2/data-table-model';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
 import { IRtTable } from '@rt-tools/ui-kit-v2/table';

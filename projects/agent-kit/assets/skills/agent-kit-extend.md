@@ -41,6 +41,12 @@ layout loses the edit, and `sync` refuses the file.
 - **`rt_docs_pair_for` prints a path sample, not a path.**
 - **A path sign starts at the tree root: `*/projects/*` also matches a foreign directory.**
 
+## Start: the rules of the beginning
+
+- **The tree adds its own rules of the beginning in `RT_START_RULES`, in `env` of `.claude/settings.json`.**
+  Names split by spaces, after `task-flow`; a rule not laid out is skipped. They open the start output.
+- **The tree's `CLAUDE.md` names the same rules in its first line.** It reaches a session no hook reaches.
+
 ## Signs and checks: data, not code
 
 - **An object merges key by key; a list is replaced and written in full.**

@@ -9,7 +9,7 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 
 ```html
 <rt-field label="Город" hint="Как в адресе доставки">
-    <rt-input placeholder="Москва" iconLeft="ico-search" [formControl]="city" />
+    <rt-input placeholder="Москва" startGlyph="ico-search" [formControl]="city" />
 </rt-field>
 
 <rt-input type="password" [passwordToggle]="true" [formControl]="password" />
@@ -19,7 +19,7 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 ## Когда применять
 
 - Строка, которую пользователь набирает руками: имя, адрес, почта, пароль, время.
-- Поле поиска или фильтра — с `iconLeft="ico-search"` и без вмещающего `rt-field`.
+- Поле поиска или фильтра — с `startGlyph="ico-search"` и без вмещающего `rt-field`.
 
 ## Когда не применять
 
@@ -100,27 +100,29 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 
 ## Входы
 
-| вход                | тип                                         | умолчание                 |
-| ------------------- | ------------------------------------------- | ------------------------- |
-| `appearance`        | `'outline' \| 'fill' \| 'pill'`             | `'outline'`               |
-| `type`              | `'text' \| 'password' \| 'email' \| 'time'` | `'text'`                  |
-| `placeholder`       | `string`                                    | `''`                      |
-| `iconLeft`          | `IRtIcon.Name \| null`                      | `null`                    |
-| `iconRight`         | `IRtIcon.Name \| null`                      | `null`                    |
-| `passwordToggle`    | `boolean`                                   | `false`                   |
-| `autocomplete`      | `string \| null`                            | `null`                    |
-| `maxlength`         | `number \| null`                            | `null` — без предела      |
-| `radius`            | `TRtRadius \| null`                         | `null` → скругление полей |
-| `floatingLabel`     | `string \| null`                            | `null`                    |
-| `iconLeftAction`    | `boolean`                                   | `false`                   |
-| `iconRightAction`   | `boolean`                                   | `false`                   |
-| `iconLeftTooltip`   | `string \| null`                            | `null`                    |
-| `iconRightTooltip`  | `string \| null`                            | `null`                    |
-| `iconLeftDisabled`  | `boolean`                                   | `false`                   |
-| `iconRightDisabled` | `boolean`                                   | `false`                   |
-| `combobox`          | `IRtInput.Combobox \| null`                 | `null` — обычное поле     |
-| `prefix`            | `string \| null`                            | `null` — текста нет       |
-| `suffix`            | `string \| null`                            | `null` — текста нет       |
+| вход                | тип                                                                               | умолчание                 |
+| ------------------- | --------------------------------------------------------------------------------- | ------------------------- |
+| `appearance`        | `'outline' \| 'fill' \| 'pill'`                                                   | `'outline'`               |
+| `type`              | `'text' \| 'password' \| 'email' \| 'time'`                                       | `'text'`                  |
+| `placeholder`       | `string`                                                                          | `''`                      |
+| `startGlyph`        | `string \| null`                                                                  | `null`                    |
+| `endGlyph`          | `string \| null`                                                                  | `null`                    |
+| `iconLeft`          | `IRtIcon.Name \| null` — устарел: задайте `startGlyph`; снимается задачей RT-3836 | `null`                    |
+| `iconRight`         | `IRtIcon.Name \| null` — устарел: задайте `endGlyph`; снимается задачей RT-3836   | `null`                    |
+| `passwordToggle`    | `boolean`                                                                         | `false`                   |
+| `autocomplete`      | `string \| null`                                                                  | `null`                    |
+| `maxlength`         | `number \| null`                                                                  | `null` — без предела      |
+| `radius`            | `TRtRadius \| null`                                                               | `null` → скругление полей |
+| `floatingLabel`     | `string \| null`                                                                  | `null`                    |
+| `iconLeftAction`    | `boolean`                                                                         | `false`                   |
+| `iconRightAction`   | `boolean`                                                                         | `false`                   |
+| `iconLeftTooltip`   | `string \| null`                                                                  | `null`                    |
+| `iconRightTooltip`  | `string \| null`                                                                  | `null`                    |
+| `iconLeftDisabled`  | `boolean`                                                                         | `false`                   |
+| `iconRightDisabled` | `boolean`                                                                         | `false`                   |
+| `combobox`          | `IRtInput.Combobox \| null`                                                       | `null` — обычное поле     |
+| `prefix`            | `string \| null`                                                                  | `null` — текста нет       |
+| `suffix`            | `string \| null`                                                                  | `null` — текста нет       |
 
 **`prefix` и `suffix` — постоянный текст до значения и после него.** Например, начало адреса
 `site.ru/team/` или окончание `.site.ru`. Текст цветом подсказки, вплотную к значению, и в значение

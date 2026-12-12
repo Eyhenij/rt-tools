@@ -1,4 +1,4 @@
-import { isKitIconName, kitNameOf, resolveIconGlyph } from './rt-icon-glyph.logic';
+import { RT_ICON_NO_FONT_SIGN, isKitIconName, kitNameOf, resolveIconGlyph, rtModelGlyph } from './rt-icon-glyph.logic';
 
 /** Имя Material, которого нет в наборе кита. */
 const FOREIGN: string = 'arrow_back';
@@ -33,8 +33,30 @@ describe('resolveIconGlyph', (): void => {
         expect(resolveIconGlyph(null, 'docBox', 'font')).toEqual({ kind: 'kit', name: 'docBox' });
     });
 
+    it('SC-UKV-2218 — по способу font каждое из 32 имён без знака в шрифте рисуется рисунком кита', (): void => {
+        expect(RT_ICON_NO_FONT_SIGN.size).toBe(32);
+        for (const name of RT_ICON_NO_FONT_SIGN) {
+            expect(isKitIconName(name)).toBe(true);
+            expect(resolveIconGlyph(null, name, 'font')).toEqual({ kind: 'kit', name });
+        }
+        expect(resolveIconGlyph(null, 'info', 'font')).toEqual({ kind: 'font', glyph: 'info' });
+    });
+
     it('без имени и без значения glyph значку нечего рисовать', (): void => {
         expect(resolveIconGlyph(null, null, 'map-first')).toBeNull();
         expect(resolveIconGlyph(undefined, '', 'font')).toBeNull();
+    });
+});
+
+describe('rtModelGlyph', (): void => {
+    it('SC-UKV-2236 — строка от модели берётся, если это имя кита или имя вида лигатуры', (): void => {
+        expect(rtModelGlyph('ico-copy')).toBe('ico-copy');
+        expect(rtModelGlyph(FOREIGN)).toBe(FOREIGN);
+    });
+
+    it('SC-UKV-2236 — строка с дефисом вне набора, с заглавной буквой и null не берутся', (): void => {
+        expect(rtModelGlyph('no-such-icon-name')).toBeNull();
+        expect(rtModelGlyph('ArrowBack')).toBeNull();
+        expect(rtModelGlyph(null)).toBeNull();
     });
 });

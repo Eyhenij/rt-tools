@@ -1,28 +1,28 @@
 # `rt-icon-button`
 
 ```html
-<rt-icon-button icon="ico-trash" ariaLabel="Удалить" variant="danger" size="md" (clicked)="remove()" />
+<rt-icon-button glyph="ico-trash" ariaLabel="Удалить" variant="danger" size="md" (clicked)="remove()" />
 ```
 
-| вход                                            | тип                                                                                     | умолчание                          |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------- | ---------------------------------- |
-| `icon`                                          | `IRtIcon.Name \| null` — нужен он или `glyph`; без обоих — шаблон `rtIconButtonContent` | `null`                             |
-| `glyph`                                         | `string \| null` — имя Material, как `glyph` у `rt-icon`                                | `null`                             |
-| `ariaLabel`                                     | `string`                                                                                | **обязателен**                     |
-| `variant`                                       | `'primary' \| 'secondary' \| 'ghost' \| 'danger' \| 'success' \| 'warning'`             | `'ghost'`                          |
-| `size`                                          | `'2xs' \| 'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'`                                | `'md'`                             |
-| `iconSize`                                      | `IRtIcon.Size \| null`                                                                  | `null` → от размера кнопки         |
-| `iconColor`                                     | `IRtIcon.Color`                                                                         | `'current'`                        |
-| `radius`                                        | `TRtRadius \| null` — шаг общей шкалы                                                   | `null` → `md`                      |
-| `type`                                          | `'button' \| 'submit'`                                                                  | `'button'`                         |
-| `tooltip`                                       | `string`                                                                                | `''` (пусто → подсказки нет)       |
-| `tooltipHideOnClick`                            | `boolean` — `false` у переключателя: подсказка остаётся после клика                     | из `provideRtKit`, без него `true` |
-| `tabIndex`                                      | `number`                                                                                | `0`                                |
-| `link`                                          | `RouterLink['routerLink']` — маршрут: компонент рисует ссылку `<a>`                     | `null` → кнопка                    |
-| `expanded`                                      | `boolean \| null` → `aria-expanded`                                                     | `null` (атрибута нет)              |
-| `ariaHaspopup`                                  | `'menu' \| 'listbox' \| 'tree' \| 'grid' \| 'dialog' \| null` → `aria-haspopup`         | `null` (атрибута нет)              |
-| `ariaDescribedby`                               | `string \| null` → `aria-describedby`                                                   | `null` (атрибута нет)              |
-| `loading` / `disabled` / `active` / `indicator` | `boolean`                                                                               | `false`                            |
+| вход                                            | тип                                                                                                        | умолчание                          |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| `glyph`                                         | `string \| null` — имя кита или Material, как `glyph` у `rt-icon`; без него — шаблон `rtIconButtonContent` | `null`                             |
+| `icon`                                          | `IRtIcon.Name \| null` — устарел: задайте `glyph`; снимается задачей RT-3836; рядом с `glyph` побеждает    | `null`                             |
+| `ariaLabel`                                     | `string`                                                                                                   | **обязателен**                     |
+| `variant`                                       | `'primary' \| 'secondary' \| 'ghost' \| 'danger' \| 'success' \| 'warning'`                                | `'ghost'`                          |
+| `size`                                          | `'2xs' \| 'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'`                                                   | `'md'`                             |
+| `iconSize`                                      | `IRtIcon.Size \| null`                                                                                     | `null` → от размера кнопки         |
+| `iconColor`                                     | `IRtIcon.Color`                                                                                            | `'current'`                        |
+| `radius`                                        | `TRtRadius \| null` — шаг общей шкалы                                                                      | `null` → `md`                      |
+| `type`                                          | `'button' \| 'submit'`                                                                                     | `'button'`                         |
+| `tooltip`                                       | `string`                                                                                                   | `''` (пусто → подсказки нет)       |
+| `tooltipHideOnClick`                            | `boolean` — `false` у переключателя: подсказка остаётся после клика                                        | из `provideRtKit`, без него `true` |
+| `tabIndex`                                      | `number`                                                                                                   | `0`                                |
+| `link`                                          | `RouterLink['routerLink']` — маршрут: компонент рисует ссылку `<a>`                                        | `null` → кнопка                    |
+| `expanded`                                      | `boolean \| null` → `aria-expanded`                                                                        | `null` (атрибута нет)              |
+| `ariaHaspopup`                                  | `'menu' \| 'listbox' \| 'tree' \| 'grid' \| 'dialog' \| null` → `aria-haspopup`                            | `null` (атрибута нет)              |
+| `ariaDescribedby`                               | `string \| null` → `aria-describedby`                                                                      | `null` (атрибута нет)              |
+| `loading` / `disabled` / `active` / `indicator` | `boolean`                                                                                                  | `false`                            |
 
 | выход     | тип          |
 | --------- | ------------ |
@@ -73,6 +73,9 @@
 - Модификаторы в камелкейсе конвертируются в дефис: `indicator` → `rt-icon-button--has-indicator`.
 - Кольцо фокуса не рисуется при фокусе от мыши и касания, как у `rtButton`: `CdkMonitorFocus` на
   `<button>` внутри ставит классы `cdk-*-focused`, и правило кольца их читает.
+- Вид места (`setPlaceLook`, `IRtIconButton.PlaceLook`) ставит хозяин места, куда значок попал: он
+  сильнее входов `variant`, `size`, `iconSize` и `radius` (шаг скругления — через `placeStep` у `rtRadius`), а
+  входы не меняет; `null` возвращает вид входов. Так шапка асайда-шторки рисует значки панели «×».
 
 ## Рядом
 

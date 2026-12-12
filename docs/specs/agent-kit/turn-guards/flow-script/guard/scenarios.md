@@ -193,7 +193,7 @@ Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
 
 ### SC-AK-1530 — a plan added before the engine with the footprint row may edit
 
-Given a branch of the closed list whose plan names the directory of the description in an edited row and no approval mark
+Given a branch of the closed list whose plan names the directory of the description in an edited row and no mark that holds the text
 When the description is edited
 Then it passes
 
@@ -235,7 +235,7 @@ Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
 
 ### SC-AK-1940 — a check whose form hides its result is refused when the plan is written
 
-Given a plan of the branch with no approval mark
+Given a plan of the branch with no mark that holds the text
 When Write or Edit puts a check that is a pipe without `pipefail` before it, or one that counts an absence by
 `grep -c` with any keys, `rg -c` or `grep | wc -l`
 Then the write is refused and names the step, the command and the form to write; a pipe with `pipefail`, an
@@ -245,6 +245,24 @@ found and another file pass
 Given the same plan committed, or an approval mark of the branch
 When `plan-red` runs, or the plan is written
 Then neither asks the form: an approved plan keeps its checks, and `plan-check` still names it
+
+Covered: `projects/agent-kit/tests/flow-plan-forms.test.sh`.
+
+### SC-AK-2564 — a number or a code in backticks is refused as an expected result
+
+Given a plan of the branch with no mark that holds the text
+When Write or Edit puts a check whose expected result is a comparison with a number or `exit` with a code, in backticks
+Then the write is refused and names the step: the engine waits for that text as a line and the check never
+matches; the same written bare, a word in backticks and a lone number in backticks pass
+
+Covered: `projects/agent-kit/tests/flow-plan-forms.test.sh`.
+
+### SC-AK-2565 — an edited footprint row with a cell that names no file is refused
+
+Given a plan of the branch with no mark that holds the text
+When Write or Edit puts into a row marked «(правится)» or «(edited)» a directory with or without the slash, a
+mask, a path with a symbol or with `./` before it, two paths in one pair of backticks or a bare word, or `plan-check` reads such a plan
+Then each cell is named; a file, a file that is not there yet and a row without the mark pass
 
 Covered: `projects/agent-kit/tests/flow-plan-forms.test.sh`.
 
@@ -277,7 +295,7 @@ Covered: `projects/agent-kit/tests/flow-decision.test.sh`.
 
 ### SC-AK-1973 — a plan of the branch whose decision is not complete is neither written nor approved
 
-Given a plan of the branch with no approval mark
+Given a plan of the branch with no mark that holds the text
 When Write or Edit puts a decision that is not complete
 Then the write is refused, names all that lacks in one line and the line that replaces the table; a template filled
 in by edits passes while a step keeps the name of the template, and the untouched template is refused

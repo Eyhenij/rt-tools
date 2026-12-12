@@ -243,11 +243,11 @@ export const TAB_LABELS_LONG: readonly string[] = [
 
 /** Разделы кадров: у «Брони» открыта «Все брони», у «Гости» есть непрочитанное. */
 export const PAGE_SECTIONS: ReadonlyArray<IRtPageHeader.Item> = [
-    { id: 'home', label: 'Главная', icon: 'home', route: '/home' },
+    { id: 'home', label: 'Главная', glyph: 'home', route: '/home' },
     {
         id: 'bookings',
         label: 'Брони',
-        icon: 'calendar',
+        glyph: 'calendar',
         columns: [
             {
                 id: 'main',
@@ -268,7 +268,7 @@ export const PAGE_SECTIONS: ReadonlyArray<IRtPageHeader.Item> = [
     {
         id: 'places',
         label: 'Объекты',
-        icon: 'folder',
+        glyph: 'folder',
         columns: [
             {
                 id: 'main',
@@ -288,7 +288,7 @@ export const PAGE_SECTIONS: ReadonlyArray<IRtPageHeader.Item> = [
     {
         id: 'guests',
         label: 'Гости',
-        icon: 'users',
+        glyph: 'users',
         unread: true,
         columns: [
             {
@@ -309,7 +309,7 @@ export const PAGE_SECTIONS: ReadonlyArray<IRtPageHeader.Item> = [
     {
         id: 'finance',
         label: 'Финансы',
-        icon: 'wallet',
+        glyph: 'wallet',
         columns: [
             {
                 id: 'main',
@@ -338,7 +338,7 @@ export const PAGE_SECTIONS: ReadonlyArray<IRtPageHeader.Item> = [
     {
         id: 'reports',
         label: 'Отчёты',
-        icon: 'chart-bar',
+        glyph: 'chart-bar',
         columns: [
             {
                 id: 'main',
@@ -355,22 +355,22 @@ export const PAGE_SECTIONS: ReadonlyArray<IRtPageHeader.Item> = [
             },
         ],
     },
-    { id: 'settings', label: 'Настройки', icon: 'cog', route: '/settings' },
+    { id: 'settings', label: 'Настройки', glyph: 'cog', route: '/settings' },
 ];
 
 /** Разделов больше, чем встаёт в короткое окно: рейка прокручивает их над подвалом. */
 export const PAGE_SECTIONS_MANY: ReadonlyArray<IRtPageHeader.Item> = [
     ...PAGE_SECTIONS,
-    { id: 'history', label: 'История', icon: 'history', route: '/history' },
-    { id: 'stock', label: 'Склад', icon: 'box', route: '/stock' },
-    { id: 'reviews-top', label: 'Отзывы', icon: 'star', route: '/reviews-top' },
-    { id: 'files', label: 'Файлы', icon: 'file', route: '/files' },
-    { id: 'charts', label: 'Диаграммы', icon: 'chart-pie', route: '/charts' },
-    { id: 'find', label: 'Поиск', icon: 'search', route: '/find' },
+    { id: 'history', label: 'История', glyph: 'history', route: '/history' },
+    { id: 'stock', label: 'Склад', glyph: 'box', route: '/stock' },
+    { id: 'reviews-top', label: 'Отзывы', glyph: 'star', route: '/reviews-top' },
+    { id: 'files', label: 'Файлы', glyph: 'file', route: '/files' },
+    { id: 'charts', label: 'Диаграммы', glyph: 'chart-pie', route: '/charts' },
+    { id: 'find', label: 'Поиск', glyph: 'search', route: '/find' },
 ];
 
 /** Те же разделы с недоступным пунктом: рейка и меню телефона показывают это состояние. */
 export const PAGE_SECTIONS_DISABLED: ReadonlyArray<IRtPageHeader.Item> = PAGE_SECTIONS.map(
     (item: IRtPageHeader.Item): IRtPageHeader.Item =>
-        item.id === 'reports' ? { id: item.id, label: item.label, icon: item.icon, disabled: true } : item
+        item.id === 'reports' ? { id: item.id, label: item.label, glyph: item.glyph, disabled: true } : item
 );

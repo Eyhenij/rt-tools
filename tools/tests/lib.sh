@@ -15,6 +15,10 @@ TOOLS="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # the delivery guard measures a step again, and a hook under test would then judge that live call.
 unset RT_HOOK_PARSED RT_HOOK_INPUT RT_HOOK_TOOL RT_HOOK_CMD RT_HOOK_FILE RT_HOOK_CWD RT_HOOK_SOURCE
 
+# The base the runner of the touched sets gives its commands (`tools/test-affected.mjs`) is not the base
+# of a case: a scenario of the touched command run under it judges the live branch. By name, not by prefix.
+unset RT_AFFECTED_BASE RT_AFFECTED_HEAD RT_SUITES_BASE
+
 PASSED=0
 FAILED=0
 

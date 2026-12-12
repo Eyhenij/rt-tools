@@ -46,10 +46,12 @@ Where the tree keeps the knowledge base of the owner's words, the direction of t
 `docs/product/direction.md` is rebuilt before the plan from the words written since the last rebuild:
 a line per direction, each carrying a verbatim quotation «…» of the owner, which the fork decider
 checks among the owner's words. A line nobody's quotation backs is removed.
+The header names the cause and its source in the line `**Cause:**` of the template: what is broken at the root, and the record, the card or the owner's word that shows it. A plan without the line is not written.
 
 ### State `замысел-записан`: the first stage begins in the same turn
 
-The plan is committed — the work moves into the first stage at once, without giving up the turn.
+The plan is committed — the work moves into the first stage at once, without giving up the turn. A
+`workcopy` tree (`flow.taskFolder`) commits no plan: `plan-red` freezes it at approval, and the work moves on the same way.
 
 ## Common misses
 

@@ -116,7 +116,7 @@ task, a line per finding, each with its address.
 - **Without `--update` the snapshot gate reads no path sample.** A confirm run with a path went
   over the whole showcase. Proposed: a trap in `ui-component-tests-visual`; apart, a task to let a
   plain run read the sample. **Address:** names of this tree — the pattern
-  `ui-component-tests-visual` and `tools/visual-gate.mjs`.
+  `ui-component-tests-visual` and `tools/visual/visual-gate.mjs`.
 - **A Figma frame without a fill exports transparent, and the overlay counts every empty pixel.**
   The first overlay diverged by the transparency, not by the layout. Proposed: a paragraph after
   the `overlay` command; apart, a task to let `overlay` take a background colour. **Address:** names

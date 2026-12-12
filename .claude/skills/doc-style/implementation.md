@@ -75,8 +75,8 @@ not in the wrong language.
 - Remaining work is not written into a document but opened as a task on the board.
   `UI-KIT-V2-ISSUES.md` diverges from the law's article about the work queue: it lists what the
   kit does not cover yet. Until its items become tasks, the work goes by the law.
-- The released sections of the changelog are assembled from commit subjects and are not
-  rewritten; only the unreleased one is edited.
+- The sections of the changelog are built at a release, one line per merged task, and are not
+  rewritten by hand.
 - Numbers in texts (how many specs, how many components) go stale within one branch — next to
   the number the day it is true for is named.
 

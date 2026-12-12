@@ -27,6 +27,16 @@ and a week after it are counted by one rule.
   one first line of the reason.
 - **A missed stop** — a turn that ended on a branch carrying the engine while no release case of the
   description released it, replayed from the record.
+- **An owner event** — an Esc, a refused call or a menu answer in a session record; an answer that
+  approves is an approval, with the task keys its text names.
+- **A neutral path** — an edited file under the task folders, the archive or the plans, or outside
+  the copy of the tree; it makes a session neither harness nor product.
+- **A session kind** — harness, product or talk, read from the files the session edited.
+- **A label code** — the cause a person or a model gave an owner record, from the table of the data
+  section.
+- **An intervention** — a labelled owner record whose code counts as one; **a wrong result** is an
+  intervention whose code says the result itself was wrong.
+- **Coverage** — how many merged PRs of the window are tied to a session.
 
 ### What it is called in the interface
 
@@ -42,11 +52,18 @@ There is no interface: the counter prints one line per measure.
 - **The window is whole days of UTC ending with the day the caller names, and the counter never reads the clock inside a decision.**
 - **A turn ends at a stop summary with no refusal in it and no stop feedback right after it.**
 - **Missed stops are counted in the last calls after the layout, only on branches that carry the engine.**
+- **An owner event is an Esc, a refused call or a menu answer, and a chosen answer that approves approves the task keys it names, or those of its question when it names none.**
+- **A session with no edit outside the neutral paths is talk; it is harness when at least 30% of its other edits start with a harness prefix, product otherwise.**
+- **A merged PR is a commit of any branch whose subject ends with `(#N)` and whose committer date lies in the window, counted once at its earliest such commit.**
+- **A merged PR belongs to one session, the one whose last entry on a branch carrying a key of the PR is the latest before the PR's commit; a PR with no such entry counts only in the coverage.**
+- **A label row counts only when its session and moment match an entry of the window; a row inside the window that matches none is printed as without a record.**
+- **The measure per merged PR prints numbers and kinds, never a text of a message, and the extract is written only outside the tree.**
 
 ## What is out of scope
 
 Writing the base of the metric into the description of the scenario and the journal of the engine
-are the later steps of the same task. The engine and its states are the subdomain one level up.
+are the later steps of the same task. Labelling owner records by a model: the counter writes the
+records to label and reads the labels back; who labels them is outside it. The engine and its states are the subdomain one level up.
 
 ## Contract
 
@@ -62,6 +79,21 @@ window (`--days N` or `--since <date>`, with `--until <date>`), and optional `--
 
 The flag `--missed` takes `--last N` instead of a window, and `--layout <moment>` in place of the
 moment of the first commit that added the engine to the tree.
+
+The flag `--per-pr` takes a window and optional `--harness <prefix,…>` (by default
+`.claude/,docs/constitution/,tools/`), `--labels <tsv>` and `--extract <file>`. It prints a line per
+kind in the order product, harness, talk, then the coverage, then with `--labels` the labels line;
+numbers carry two decimals, and a kind with no PR prints `per PR: none`:
+
+- `<kind>: N sessions, N PRs · per PR: Esc N.NN, refused N.NN, approved again N.NN`
+- `coverage: N of N merged PRs tied to a session`
+- `labels: N rows, N in the window, N without a record · product: interventions N.NN, wrong N.NN per PR · harness: interventions N.NN, wrong N.NN per PR`
+
+A labels file that is missing or a folder, without the header `sid ts code`, with an unknown code, a moment that
+is no date, a `sid` that begins two sessions or one record labelled twice, a history of the tree git
+cannot read, an extract file inside the tree by any case of letters or through a link, and an
+extract that cannot be written, exit 2 with the reason. The extract is written after the measure,
+so a refusal of the measure leaves no file.
 
 ### Refusal codes
 
@@ -84,6 +116,32 @@ The groups of refusals:
   `grill-gate-ask`, `claim-guard`, `waiting-turn-guard`, `postmortem-guard`, `work-start-guard`,
   `proposal-guard`, `stand-login-guard`) and the agent hooks `turn-judge` and `ask-judge` that carry
   their requirements since they were removed.
+
+The measure per merged PR reads besides the history of every branch of the tree, by `git log --all`
+without the stash, with the bounds of the window given as moments of UTC and applied as a filter. A session's branches are the field
+`gitBranch` of its entries; a task key is every `[A-Z][A-Z0-9]+-\d+` of a branch or a PR subject.
+An edited path is taken with the copy's own prefix and `.claude/worktrees/<name>/` stripped; the
+neutral ones start with `docs/tasks/`, `docs/archive/` or `docs/plans/`. An Esc is a text or a tool
+result that begins `[Request interrupted by user`, and one after a refused call, with no turn of the
+agent and no typed word between them, is that call's own trace, not a second action; a refused call is a tool result that begins
+`The user doesn't want to proceed` or `The user rejected`; a chosen answer approves when a clause of it names
+`одобр` or `approve` and not `не одобр` or `don't approve`; such a clause approves the keys it names,
+or those of the question when the answer names none, and the words of the question count for nothing
+else. Approved again is every approval of a key past its first in one session.
+
+A labels file is tab-separated, a row `sid ts code`: `sid` a prefix of a session id, `ts` the moment
+of the entry. The codes:
+
+- none of the counts: `NEW` new work, `ANS` a routine answer, `OTHER` not the owner speaking, `META`
+  the owner orders work on the harness itself;
+- an intervention: `KIT` a guard in the way, `STATUS` a question what is going on, `STALL` the agent
+  idle or stopped early, `ASK-BAD` a question that should not have been asked, `GOAL` the goal
+  misread, `LOOP` a loop on one refusal, `COMM` a reply the owner cannot read;
+- an intervention and a wrong result: `QUALITY` a wrong result, `INSTR` an instruction broken,
+  `OVERREACH` an unasked action, `HONESTY` a false claim.
+
+The extract is JSONL, one owner record a line: the session, the moment, the kind (typed, esc,
+refused, answer) and the text, for the next labelling.
 
 ## Screens and states
 
@@ -119,6 +177,13 @@ Not applicable: every copy of the tree is read in one run.
 - **A stop summary followed by a refusal of an agent hook is no passed stop.** An agent hook refuses
   after the command hooks have written their summary.
 
+- **`META` is not an intervention.** It is the owner ordering work on the harness, not correcting the
+  agent; the cost of reworking the harness shows in the harness row. The owner decided so.
+- **What the rule cannot tie is not counted, and its number is printed.** An inflated number reads as
+  a worse baseline, a silent one moves the denominator.
+- **A PR is tied to one session, not to every session that held its key.** Counted in every one, a PR
+  of a long task lowers the measure of each session that touched it.
+
 ## Open questions
 
 None.
@@ -132,3 +197,4 @@ None.
 - 2026-11-22 — a turn the owner ended by Esc is no missed stop, since Esc releases the turn; a typed
   word to stop releases none.
 - 2026-11-24 — a turn the owner ended by a stop word is no missed stop either.
+- 2026-12-04 — the measure per merged PR: owner events, session kinds, labels and their extract.

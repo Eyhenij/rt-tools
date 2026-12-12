@@ -16,7 +16,14 @@ import {
 import { BlockDirective, ElemDirective } from '@rt-tools/core';
 
 import { rtKitLabel } from '@rt-tools/ui-kit-v2/core';
-import { RtAsideComponent, RtAsideContentDirective, RtAsideFooterComponent, RtAsideHeaderComponent } from '@rt-tools/ui-kit-v2/aside';
+import {
+    RT_ASIDE_SHEET,
+    RtAsideComponent,
+    RtAsideContentDirective,
+    RtAsideFooterComponent,
+    RtAsideHeaderComponent,
+    RtAsideSheet,
+} from '@rt-tools/ui-kit-v2/aside';
 import { RtButtonDirective } from '@rt-tools/ui-kit-v2/button';
 import { RtToolbarFiltersHub } from '../rt-toolbar-filters-hub';
 import { IRtToolbar } from '../rt-toolbar.model';
@@ -65,6 +72,7 @@ const BEM_BLOCK: string = 'rt-toolbar-filters-panel';
 })
 export class RtToolbarFiltersPanelComponent {
     readonly #hub: RtToolbarFiltersHub = inject(RtToolbarFiltersHub);
+    readonly #sheet: RtAsideSheet | null = inject(RT_ASIDE_SHEET, { optional: true });
 
     /** Отборы, по которым рисуется панель: отданные входом или полосой через связку. */
     readonly #source: Signal<IRtToolbar.IFiltersPanelData | null> = computed(
@@ -74,6 +82,9 @@ export class RtToolbarFiltersPanelComponent {
     protected readonly title: Signal<string> = rtKitLabel('uiFilters');
     protected readonly resetLabel: Signal<string> = rtKitLabel('uiReset');
     protected readonly applyLabel: Signal<string> = rtKitLabel('uiApply');
+
+    /** «Сбросить» в шторке телефона — значок сброса в шапке (кадр 8636:3060); сбоку — кнопка с подписью. */
+    protected readonly resetIcon: Signal<string | null> = computed((): string | null => (this.#sheet?.active() ? 'ico-reset' : null));
 
     protected readonly template: Signal<TemplateRef<IRtToolbar.IFiltersContext> | null> = computed(
         (): TemplateRef<IRtToolbar.IFiltersContext> | null => this.#source()?.template ?? null

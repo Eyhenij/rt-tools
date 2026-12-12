@@ -1,4 +1,4 @@
-<!-- rt-kit v0.43.0 · samples/tasks/_template/grill.md · 0e4ed25708b1 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.52.0 · samples/tasks/_template/grill.md · 76a04a5b9c22 · правится надстройкой, не здесь -->
 # Grill
 
 <Work begun from cargo that arrived names its records here — by full keys, as the intake reading
@@ -19,6 +19,10 @@ ready-made sample nearby. Filled in before the first question to the owner.>
 
 <What was found in the laws and rules on the subject of the question. The owner is not asked
 what already has a written answer.>
+
+**Cause:** <what is broken at the root> — <source: a record on disk, #N, a task key or the owner's word «…»>
+
+The cause is what the work removes, not its symptom; the plan copies this line into its header.
 
 **Tasks of the grill:** <the number of tasks it gave>
 

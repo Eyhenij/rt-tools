@@ -43,7 +43,8 @@ const history = ({ before = {}, text, after = [], branch = B, planBranch = B }) 
     commits: [{ sha: 'b', files: before }, { sha: 'p', files: { [`docs/tasks/${planBranch}/plan.md`]: text } }, ...[after].flat().map((commit, at) => ({ sha: `c${at}`, ...(commit.files ? commit : { files: commit }) }))],
 });
 // Ответ о зацеплении — готовый или по списку модулей, которые мерило просит счесть поштучно.
-const found = (spec) => gaps({ git: history(spec), design: openDesign(), coupling: { from: (sha, modules) => (typeof spec.coupling === 'function' ? spec.coupling(modules) : spec.coupling ?? SILENT) } })();
+const foundIn = (git, spec) => gaps({ git, folder: git.taskFolder, design: openDesign(), coupling: { from: (sha, modules) => (typeof spec.coupling === 'function' ? spec.coupling(modules) : spec.coupling ?? SILENT) } })();
+const found = (spec) => foundIn(history(spec), spec);
 // Случай: чего ждут — «чисто» или кусок названного расхождения.
 const check = (label, spec, want = 'чисто') => {
     const all = found(spec).join('; ');
@@ -114,6 +115,7 @@ suite('набор есть и тронут', `письмо. SC-AK-10007, \`${SUI
 suite('набора нет', `письмо. SC-AK-10007, \`${SUITE}\``, {}, { 'x.md': 'y\n' }, `the suite \`${SUITE}\` is not there`);
 suite('набор не тронут, но нёс номер', `письмо. SC-AK-10007, \`${SUITE}\``, { [SUITE]: 'SC-AK-10007\n' }, { 'x.md': 'y\n' });
 suite('набор не тронут и номера не нёс', `письмо. SC-AK-10007, \`${SUITE}\``, { [SUITE]: 'SC-AK-10008\n' }, { 'x.md': 'y\n' }, 'does not carry SC-AK-10007');
+check('SC-AK-2187 — набор несёт номер из середины диапазона', { text: decision({ 'Данные: письмо': `письмо. SC-AK-10001…SC-AK-10003, \`${SUITE}\`` }, []), before: {}, after: { [SUITE]: 'SC-AK-10002\n' } });
 suite('набор тронут, номера нет', `письмо. SC-AK-10007, \`${SUITE}\``, { [SUITE]: 'a\n' }, { [SUITE]: 'b\n' }, 'does not carry SC-AK-10007');
 suite('без номера сценария, набор тронут', `письмо; номера нет: дерево без описаний. \`${SUITE}\``, {}, { [SUITE]: 'a\n' });
 suite('без номера сценария, набор не тронут', `письмо; номера нет: дерево без описаний. \`${SUITE}\``, { [SUITE]: 'a\n' }, { 'x.md': 'y\n' }, 'was not touched');
@@ -169,7 +171,7 @@ check('SC-AK-1974 — план без раздела', { text: plan('Текст.
 check('SC-AK-1974 — раздел стоит дважды', { text: `${LOST}\n${LOST}`, after: { 'x.md': 'y\n' } });
 check('SC-AK-1974 — план чужой ветки', { text: LOST, planBranch: 'RT-2-y', after: { 'x.md': 'y\n' } });
 check('SC-AK-1974 — ветки нет', { text: LOST, branch: '', after: { 'x.md': 'y\n' } });
-check('SC-AK-1974 — судится первая версия плана', { text: LOST, after: { [`${F}/plan.md`]: plan('Текст.') } }, GONE);
+check('SC-AK-1974 — судится последняя правка плана', { text: LOST, after: { [`${F}/plan.md`]: plan('Текст.') } });
 check('SC-AK-1974 — папка разобрана', { text: LOST, after: { [`${F}/plan.md`]: null } }, GONE);
 JS
 
@@ -195,6 +197,12 @@ budget('правка версии зависимости', 'новых зави�
 budget('зависимости не правились', 'новых зависимостей: 0', { 'package.json': PKG({ a: '1' }) }, { 'a/b.mjs': L(1) });
 budget('слита база с чужой зависимостью', 'новых зависимостей: 0', { 'package.json': PKG({ a: '1' }) }, [{ own: false, files: { 'package.json': PKG({ a: '1', b: '2' }) } }, { 'package.json': PKG({ a: '2', b: '2' }) }]);
 budget('слита база с чужим новым файлом', 'новых файлов кода: 0', {}, [{ own: false, files: { 'a/c.mjs': L(1) } }, { 'a/d.md': L(1) }]);
+// SC-AK-2189 — новый набор тестов не новый файл кода: бюджет считает то же, что fileGaps.
+const suites = (label, cell, after, want) => check(`SC-AK-2189 — ${label}`, { text: decision({ Бюджет: cell }, pathsOf({}, after)), before: {}, after }, want);
+suites('новый набор при «новых файлов кода: 0»', 'новых файлов кода: 0', { 'a/tests/b.test.sh': L(1) });
+suites('набор и модуль при «новых файлов кода: 1»', 'новых файлов кода: 1', { 'a/tests/b.test.sh': L(1), 'a/c.mjs': L(1) });
+suites('два модуля и набор при «новых файлов кода: 1»', 'новых файлов кода: 1', { 'a/tests/b.test.sh': L(1), 'a/c.mjs': L(1), 'a/d.mjs': L(1) }, 'new code files 2, the budget is 1');
+check('SC-AK-2189 — пример числа в другой строке не бюджет', { text: decision({ Данные: 'ввода нет: пример «new code files: 0» в тексте', Бюджет: 'новых файлов кода: 1' }, pathsOf({}, { 'a/c.mjs': L(1) })), before: {}, after: { 'a/c.mjs': L(1) } });
 
 const [progress, OVER] = [(part, line) => ({ [`${F}/progress.md`]: `# Progress\n\n## ${part}\n\n- ${line}\n` }), '`a/b.mjs` holds 4 lines'];
 const lift = (label, line, want = 'чисто', { cell = '`a/b.mjs` до 3 строк', file = 'a/b.mjs', part = 'Decisions along the way' } = {}) => budget(label, cell, {}, { [file]: L(4), ...progress(part, line) }, want);

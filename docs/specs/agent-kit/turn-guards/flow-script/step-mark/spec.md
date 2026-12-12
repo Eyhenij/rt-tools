@@ -56,7 +56,7 @@ prints a line per fixture.
 - **The marks are kept by branch, and the latest measurement of a step in any working copy is the one that holds.**
 - **On a taken-apart task folder the step command puts the folder back from the history for its run.**
   The files come from the parent of the commit that removed the folder and leave after the run; the
-  step is measured with the progress as it stood when it was measured, and a match writes its mark.
+  step is measured on the progress of the final rerun, and a match writes its mark.
   Files left on disk where the folder is taken apart stop the run: the refusal names them, and the
   mark stays.
 - **A step the last progress of the history does not mark done is refused on a taken-apart folder, with the move `git revert` of the commit that took it apart.**
@@ -95,13 +95,15 @@ prints a line per fixture.
 - **The final rerun reads the plan and the progress from the history when the task folder is already taken apart.**
 - **The final rerun runs on the node the tree pins in `.nvmrc` when that version is installed.**
   The session may carry another default, and a tree with an engines field refuses it.
-- **On the final rerun a check sees the progress as it stood before the first commit that marks its step done.**
-  The last progress has every step done; a check that reads it would see a state it never measured.
-- **The replacement lines of a step come to that progress from the last one.** A replacement
-  written in the commit that marks its step done would otherwise be lost: the progress before that
-  commit lacks it. The replacement lines of the chosen version are swapped for those of the last
-  progress, so a replacement the owner took away stays away. Of two lines for one step the later wins,
-  when a step is marked and when it is rerun alike.
+- **On the final rerun a check sees the last progress with the marks of the steps as they stood before the first commit that marks its step done.**
+  The last progress has every step done, and a check that reads the marks would see a state it never
+  measured. The recorded lines are the last ones: the check measures the code of the head, and a line
+  written in the commit of the mark or rewritten later stands for that code. A step the earlier
+  version lacks is read as not begun. A check that counts such lines exactly does not match once a
+  later step adds one.
+- **The replacement lines of a step are those of the last progress.** A replacement the owner took
+  away stays away. Of two lines for one step the later wins, when a step is marked and when it is
+  rerun alike.
 - **A check that changes a tracked file does not match.** A check measures; one that edits the tree
   could make itself green.
 - **A check that fails on the network does not match, and the refusal names the network as the cause.**
@@ -125,25 +127,26 @@ prints a line per fixture.
 
 ### The approval
 
-- **An edit of the description and the engine needs the owner's approving answer found at the place the approval mark names.**
-- **An approval mark whose place holds no approving answer counts as no approval.** The answer must
+- **An edit of the description and the engine needs an approval mark that holds the plan text.**
+- **An approval mark is written only where its place holds an approving answer, and the record is not read again.** The answer must
   be a menu option or a typed message after the calls the plan needs that approves the plan of the
-  task by `approvalOf` — the same test `plan-red` applies when it writes the mark.
+  task by `approvalOf`; `plan-red` applies the test when it writes the mark, and later readings judge
+  the answer of the mark itself.
 - **An approval given in any working copy of the repository holds in every other.**
 - **A record outside the record directories gives no approval, the one `RT_FLOW_TRANSCRIPT` names included.**
   The variable is set by whoever calls the engine, and the agent can set it.
-- **An approval holds only for the plan commit it names.** A mark naming another commit counts as
-  none, and a plan added again after the approval loses it.
-- **The tree may name the plans that need no roles.** A command of its check settings,
-  `planRolesCommand`, gets the path of the plan text of the plan commit, and the answer `none` lifts
-  the calls of both roles. No command, a command that failed and any other answer leave both. With
-  no roles to wait for, the approving answer must be later than the plan commit: an answer given
-  before it approved another text.
+- **An approval holds for the plan text, whatever commit carries it.** A rebase or a plan commit written again with
+  the same text keeps it; an edit of plan.md takes it off.
+- **The roles a plan needs are the roles of its path.** They are read from the main branch: the three of
+  the full path, or `qa-engineer` alone where `planRolesCommand` answers `none` for the plan text, minus
+  `rolesOff` and the roles without a file. With no roles left to wait for, the approving answer must be
+  later than the commit of the last edit of plan.md: an answer given before it approved another text.
 - **An approval mark that names no place counts as no approval outside `words.legacyBranches`.** A
   mark written before this work is one such; a branch in progress asks the owner again.
-- **`plan-red` on a plan whose approval mark names the same commit and fingerprint takes the red output from that mark.**
-  The checks of a plan in progress are green by then, and the mark already holds what they printed
-  before the work; the engine alone writes it. The new answer is confirmed at its place as usual.
+- **`plan-red` on a plan whose ready record or approval mark holds the same plan text takes the red output from it.**
+  The checks of a plan in progress are green by then, and the record or the mark already holds what they
+  printed before the work; the engine alone writes them. The same fingerprint of the plan text counts too: a
+  rebase moves the commits and keeps the text. The new answer is confirmed at its place as usual.
 - **`plan-red` runs the checks on the tree of the plan commit.** Red is a statement about that tree:
   at the plan commit with no tracked file changed the checks run in place; past it, or with an
   uncommitted edit, in a detached worktree of the plan commit under the system temporary directory,
@@ -151,10 +154,10 @@ prints a line per fixture.
   its end. A rebuilt plan whose checks are green on the branch is approved by one command.
 - **A worktree that cannot be made is a refusal with its reason, and no check runs.** A run on the
   current tree in its place would refuse the plan as green again.
-- **An answer that can no longer be found at its place is refused, and the refusal names the move: run `plan-red`, which finds the answer in the record; the owner is asked only when it finds none.**
+- **An answer that can no longer be found at its place takes nothing off: the record was confirmed when the mark was written.**
   A record removed by the retention cleanup of the harness and an entry gone from a record are both
-  such cases.
-- **Exit 5 confirms the approval at its place as the guard does, and does not read the answer from the mark.**
+  such cases; the mark itself is written by the engine alone.
+- **Exit 5 judges the approval mark as the guard does: its answer, its place and the plan text.**
 - **The session records in the record directories are written by no tool call and no shell command the guard reads.**
   The guard reads them as it reads the directory of the marks: a write named in the command text is
   refused. A session record is a file ending in .jsonl; the memory and the other files of the same
@@ -197,8 +200,8 @@ prints a line per fixture.
 
 Two scenarios of the neighbouring specs follow these rules: `SC-AK-1414` of `guard/` (an edit that
 marks a step done is refused) and `SC-AK-1411` of the engine (the approval mark carries the place of
-the answer). `SC-AK-1726` rests on the rule of the engine that refuses a step while the plan or the
-grill differs from the commit of the plan, and adds only that such a step stays not done.
+the answer). `SC-AK-1726` rests on the rule of the engine that refuses a step while plan.md differs
+from the commit of its last edit, and adds only that such a step stays not done.
 
 ## What is out of scope
 
@@ -220,8 +223,8 @@ The hook of the course of work stays as the subdomain `guard/` describes it. Its
 edit that marks a step done, and a write into the session records; the first maps to the action
 `mark_step_done` of the decision table with the move `node tools/task-flow-script.mjs step <N.M>`,
 the second to the action `write_marks`. A refusal of the approval maps to `edit_flow_description` with
-the move: run `plan-red`, which finds the answer in the record; the owner is asked only when it
-finds none.
+the move: run `plan-red`, which writes the ready record and, with the owner's answer of the exact window
+in the record, the mark; the owner is asked once by `plan-window` only when the answer is not there.
 
 The command `step <N.M>` keeps its output and codes; on a match it also writes the progress. The
 command `step <N>` prints a line per step of the stage, led by its number, and then
@@ -246,8 +249,9 @@ that fixes it.
 - **The step mark** stays as the engine writes it today; exit 7 keeps reading it.
 - **The progress** gets its done marks from the engine; the agent edits the current mark and the rest.
 - **The approval mark** adds the place of the answer — the path of the record in one of the record
-  directories and the `uuid` of the entry — next to the plan commit it already carries. The answer
-  text stays in the mark for a reader; neither the guard nor exit 5 takes it from there.
+  directories and the `uuid` of the entry — next to the plan commit it already carries. The record is
+  read once, when `plan-red` writes the mark; then the guard and exit 5 judge the answer text the mark
+  carries and the fingerprint of the plan text.
 - **The expected verdicts** stay in `projects/agent-kit/tests/turn-replay.expected.json`; the judge
   never receives them.
 
@@ -307,3 +311,5 @@ None.
   past the plan commit: a plan commit rebuilt after the approval is approved again by one command.
 - 2026-11-25 — the tree may name the plans that need no roles by `planRolesCommand`.
 - 2026-11-25 — `step <N>` measures and marks a whole stage.
+- 2026-12-06 — RT-3960: the roles a plan needs are the roles of its path; `plan-red` takes the red output
+  of its ready record too.

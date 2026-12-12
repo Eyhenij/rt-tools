@@ -217,6 +217,7 @@ function selfTest() {
         { type: 'user', timestamp: '2026-11-13T10:00:00Z', message: { role: 'user', content: 'a private request, owner@example.com' } },
         call('product-strategist', 1),
         call('goal-critic', 2),
+        call('qa-engineer', 2),
         {
             type: 'user',
             timestamp: '2026-11-13T10:03:00Z',

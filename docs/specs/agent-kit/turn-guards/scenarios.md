@@ -55,8 +55,9 @@ Covered: `projects/agent-kit/tests/window-fill-guard.test.sh`.
 Given the executor calls the tool that ends the conversation, under any name that carries it.
 When the guard of the end of the conversation judges the call.
 Then the call is refused with a reason naming the owner; other tools pass. Without jq the name is
-still read. Called past the dispatcher, the guard then lets the call pass like every guard that asks
-the decider; the dispatcher refuses such a call before the guard.
+still read, and the binary of the kit refuses the call. With neither jq nor the binary, called past
+the dispatcher, the guard lets the call pass like every guard that asks the decider; the dispatcher
+refuses such a call before the guard.
 
 Covered: `projects/agent-kit/tests/end-conversation-guard.test.sh`.
 
@@ -124,6 +125,42 @@ And the laid-out hook run outside the tree finds the engine, and on the saved re
 And the entry of the turn names `TaskStop` of own background once per task and stop, and not a task whose end is in the queue
 
 Covered: `projects/agent-kit/tests/owner-stop-call-guard.test.sh`.
+
+### SC-AK-2227 — a second launch of a role on the same branch is refused
+
+Given a session record holding a launch of a role with a file in the agents directory, on a branch, and its result with `agentId`
+When `Agent` is called with the same role on the same branch
+Then the call is refused, and the refusal names the instance and says to write to it by `SendMessage`
+And an instance already written to holds the role, a branch of the same task key holds it, a branch with no key is compared whole
+And on real lines of the host the second launch of `product-strategist` and of `goal-critic` is refused with their ids
+And an instance whose last `SendMessage` succeeded after a failed one holds the role
+
+Covered: `projects/agent-kit/tests/role-once-guard.test.sh`.
+
+### SC-AK-2228 — a built-in type and a first launch pass
+
+Given a session record holding a launch of `qa-engineer`
+When `Agent` is called with `Explore`, `general-purpose` or another role with a file never launched in the session
+Then the call passes
+And a call with no result in the record holds nothing: it has no id to name
+
+Covered: `projects/agent-kit/tests/role-once-guard.test.sh`.
+
+### SC-AK-2229 — an instance the host cannot continue and another branch pass
+
+Given a launch whose result says `canContinueAgent: false`, or one a `SendMessage` to came back as an error, or one made on another branch
+When `Agent` is called with the same role
+Then the call passes
+
+Covered: `projects/agent-kit/tests/role-once-guard.test.sh`.
+
+### SC-AK-2230 — a call inside a role, no record and no jq are not judged
+
+Given a call whose input carries `agent_id`, a detached head, a record path that does not exist, or a host with no `jq`
+When `Agent` is called with a role already launched
+Then the call passes and the hook prints nothing
+
+Covered: `projects/agent-kit/tests/role-once-guard.test.sh`.
 
 ### SC-AK-2017 — a Monitor that prints a line on every step of own background is refused
 
@@ -205,18 +242,19 @@ text of 0.42.1 the replay passed this turn six times of six as well: the scenari
 Covered: `projects/agent-kit/tests/turn-replay.test.sh`, `projects/agent-kit/tests/judge-replay.mjs`, the
 recorded turn `2030-` in `projects/agent-kit/tests/fixtures/turn-replay/`.
 
-### SC-AK-2033 — the judge of questions orders the plan write and the roles by lines, not by clocks
+### SC-AK-2033 — the approval of a plan is ordered by its fingerprint, not by clocks
 
-Given a plan written with a local time stamp and the calls of both roles below it with earlier UTC stamps
+Given a plan committed with a local time stamp and readings of its current fingerprint by the roles with earlier UTC stamps
 When the agent asks the owner to approve the plan of the task
-Then the hook answers `{"ok": true}`: the roles stand below the plan write in the record
+Then the question passes: the roles read the text the owner approves
 
-Given calls of the roles that name another task of the same branch, and no call that names this one
+Given readings of the roles of another fingerprint, and no reading of this one
 When the agent asks the same approval
-Then the hook holds the question: those calls did not read this plan
+Then the question is held: those readings did not read this plan
 
-Covered: `projects/agent-kit/tests/turn-replay.test.sh`, `projects/agent-kit/tests/judge-replay.mjs`, the
-recorded turns `2033-` in `projects/agent-kit/tests/fixtures/turn-replay/`.
+Coverage: partial — `projects/agent-kit/tests/turn-replay.test.sh` reads the text of the judge, and
+`projects/agent-kit/tests/plan-proof.test.sh` holds readings of another fingerprint on the hook; the recorded
+turns `2033-` in `projects/agent-kit/tests/fixtures/turn-replay/` hold role calls without a reading.
 
 SC-AK-2034 — the menu carries the key of the task branch, and the question judge reads `RT-N` so — lies
 with the menu scenarios in `flow-script/exit/scenarios.md`.

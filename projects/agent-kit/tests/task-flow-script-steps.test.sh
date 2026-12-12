@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Случаи шага плана и одобрения плана движка task flow: команда `step`, проверка формы плана,
-# `plan-red` и замена проверки. Набор запускается сам, и его же подключает набор движка
-# `task-flow-script.test.sh`: тот считает эти случаи в своём выводе и целиком не помещается в предел
-# длины. Подключённый, набор берёт у него `TF_DIR`, `TESTS` и `report`.
+# rt-suite-part-of: task-flow-script.test.sh
+# Случаи шага плана и одобрения движка task flow: `step`, форма плана, `plan-red` и замена проверки.
+# Набор запускается сам, и его подключает `task-flow-script.test.sh`: тот считает эти случаи в своём выводе
+# и целиком не помещается в предел длины. Подключённый, набор берёт у него `TF_DIR`, `TESTS` и `report`.
 if [ "${BASH_SOURCE[0]}" = "$0" ]; then
     . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
     echo "сценарий task flow: шаг плана и одобрение"
@@ -89,10 +89,19 @@ report "step: SC-AK-1406 — команда работы как проверка
 got="$(tf_step 1.5)"
 report "step: SC-AK-1406 — форма ожидаемого не распознана — отказ до запуска" "$(printf '%s' "$got" | grep -c 'is in no form: примерно ноль.* code=1')" 1
 
-# SC-AK-1407 — разбор отличается от коммита плана; прочие записи папки растут
+# SC-AK-2186 — командой работы считаются пишущие подкоманды gh pr, а не gh pr целиком
+got="$(cd "$TF_STEP" && node --input-type=module -e "
+import { buildModel } from '$TESTS/../assets/checks/flow-model.mjs';
+import { flowPath } from '$TESTS/../assets/checks/task-flow-script.mjs';
+import { isWriteCommand } from '$TESTS/../assets/checks/flow-data.mjs';
+const { words } = buildModel(flowPath());
+console.log(['gh pr view 1 --json state', 'gh pr checks 1', 'gh pr merge 1', 'gh pr checkout 1', 'gh pr update-branch 1', 'gh pr -R a/b merge 1', 'gh pr --repo=a/b merge 1', 'gh pr -Ra/b merge 1', 'gh pr -R \\'a b\\' merge 1', 'gh pr -R \"a/b\"x merge 1'].map((form) => (isWriteCommand(form, words) ? 'w' : 'r')).join(''));
+" 2>&1)"
+report "step: SC-AK-2186 — view и checks читают; merge, checkout, update-branch и merge с -R/-R слитно/--repo пишут" "$got" 'rrwwwwwwww'
+
+# SC-AK-1407 — файл папки, который не текст, держится; записи папки и разбор растут
 printf 'два\n' > "$TF_STEP/docs/tasks/RT-1-x/grill.md"
-report "step: SC-AK-1407 — разбор правлен после плана — отказ" \
-    "$(tf_step 1.1 | grep -c 'differs from the commit of the plan: docs/tasks/RT-1-x/grill.md code=1')" 1
+report "step: SC-AK-2331 — разбор правлен после плана — шаг не отказан" "$(tf_step 1.1 | grep -c '· совпало code=0')" 1
 printf 'один\n' > "$TF_STEP/docs/tasks/RT-1-x/grill.md"
 printf 'два\n' > "$TF_STEP/docs/tasks/RT-1-x/probe.txt"
 report "step: SC-AK-1407 — файл папки, который не текст, правлен после плана — отказ" \
@@ -123,12 +132,12 @@ tf_step 1.2 >/dev/null
 report "step: SC-AK-1736 — несовпавший шаг оставляет ход работы как был" "$([ "$before" = "$(cat "$TF_PROGRESS")" ] && echo тот же || echo другой)" 'тот же'
 report "step: SC-AK-1736 — метки несовпавшего шага нет" "$(test -e "$TF_MARK/1.2.json" && echo есть || echo нет)" 'нет'
 
-# SC-AK-1726 — разбор правлен после коммита плана: step отказывает, шаг не отмечен
-printf 'два\n' > "$TF_STEP/docs/tasks/RT-1-x/grill.md"
+# SC-AK-1726 — plan.md правлен после коммита плана без коммита: step отказывает, шаг не отмечен
+cp "$TF_STEP/docs/tasks/RT-1-x/plan.md" "$TF_DIR/plan-1726.md" && printf 'правка\n' >> "$TF_STEP/docs/tasks/RT-1-x/plan.md"
 printf '# Ход работы\n\n## Шаги\n\n- [>] 1.1 Совпасть\n' > "$TF_PROGRESS"
-report "step: SC-AK-1726 — разбор изменён после плана — отказ" "$(tf_step 1.1 | grep -c 'differs from the commit of the plan.* code=1')" 1
+report "step: SC-AK-1726 — plan.md правлен на диске после плана — отказ" "$(tf_step 1.1 | grep -c 'differs from the commit of the plan.* code=1')" 1
 report "step: SC-AK-1726 — шаг остался неотмеченным" "$(grep -c '^- \[x\] 1.1' "$TF_PROGRESS")" 0
-printf 'один\n' > "$TF_STEP/docs/tasks/RT-1-x/grill.md"
+cp "$TF_DIR/plan-1726.md" "$TF_STEP/docs/tasks/RT-1-x/plan.md"
 
 TF_HOME="$TF_DIR/records-home"
 TF_REC="$TF_HOME/$(printf '%s' "$(cd "$TF_STEP" && pwd -P)" | sed 's#[/.]#-#g')"
@@ -148,10 +157,41 @@ tf_step 1.2 >/dev/null
 report "step: SC-AK-1794 — две замены шага — отметку решает поздняя" "$(grep -c '^- \[x\] 1.2' "$TF_PROGRESS")" 0
 printf '# Ход работы\n\n## Шаги\n\n- [x] 1.1 Совпасть\n- [>] 1.2 Не совпасть\n' > "$TF_PROGRESS"
 
+# SC-AK-2410 — строку замены читает одна функция целиком: шаг, перемер, пересмотр хода работы
+printf '# Ход работы\n\n## Шаги\n\n- [x] 1.1 Совпасть\n- [>] 1.2 Не совпасть\n\n## Decisions along the way\n\n- **Check of step 1.2 replaced:** `echo три`\n  → `три`\n' > "$TF_PROGRESS"
+report "step: SC-AK-2410 — замена на двух строках — шаг меряет её" "$(tf_step 1.2 | grep -c 'ожидалось `три` · получено три · совпало code=0')" 1
+printf '# Ход работы\n\n## Шаги\n\n- [x] 1.1 Совпасть\n- [>] 1.2 Не совпасть\n\n## Decisions along the way\n\n- **Check of step 1.2 replaced:** `echo три`\n' > "$TF_PROGRESS"
+report "step: SC-AK-2410 — строка без стрелки — не замена, шаг меряет проверку плана" "$(tf_step 1.2 | grep -c 'ожидалось `три` · получено два · не совпало code=1')" 1
+printf '# Ход работы\n\n## Шаги\n\n- [x] 1.1 Совпасть\n- [>] 1.2 Не совпасть\n' > "$TF_PROGRESS"
+rm -f "$TF_MARK/1.2.json"
+report "pr: SC-AK-2410 — перемер берёт замену на двух строках из последнего хода работы" "$(cd "$TF_STEP" && node --input-type=module -e "
+import { progressOfStep, replacedCheck } from '$TESTS/../assets/checks/flow-step.mjs';
+const last = '- [x] 1.2 Не совпасть\n\n- **Check of step 1.2 replaced:** \`echo три\`\n  → \`три\`\n';
+const text = progressOfStep(['- [ ] 1.2 Не совпасть\n', last], last, '1.2');
+const got = replacedCheck(text, '1.2', { command: 'echo два', expected: 'три' });
+console.log([got.command, got.expected, got.replaced, text.split('\n').filter((l) => l.includes('replaced')).length].join(' '));
+" 2>&1)" 'echo три `три` true 1'
+report "fresh: SC-AK-2410 — freshOf снимает устаревшую замену на двух строках, и с CRLF тоже" "$(node --input-type=module -e "
+import { freshOf } from '$TESTS/../assets/task-flow/source/plan-text.mjs';
+const plan = (check) => '## Stages\n\n### 1. A\n\n- **Steps:**\n    1. Step\n       Check: \`' + check + '\` → exit 0\n';
+const stale = '- **Check of step 1.1 replaced:** \`echo old\`\n  → exit 0';
+const v = { 'f/plan.md@e^': plan('true'), 'f/plan.md@e': plan('false'), 'f/progress.md@e^': stale + '\n' };
+const edit = Object.fromEntries([['sha', 'e'], ['modified', ['f/plan.md']]]);
+const git = Object.fromEntries([['commits', () => [edit]], ['versionAt', (p, s) => v[p + '@' + s] ?? null]]);
+const fresh = freshOf(git, Object.fromEntries([['sha', 'e'], ['base', 'b']]), 'f/progress.md');
+const text = '# P\n\n' + stale + '\n- **Check of step 1.1 replaced:** \`echo new\` → exit 0\n';
+console.log([fresh(text), fresh(text.replace(/\n/g, '\r\n'))].map((t) => (t.includes('old') ? 'осталась' : 'снята') + '/' + (t.includes('new') ? 'новая' : 'нет')).join(' '));
+" 2>&1)" 'снята/новая снята/новая'
+report "progress: SC-AK-2410 — пересмотр хода работы судит замену на двух строках целиком" "$(node --input-type=module -e "
+import { newItems, ownerRevisions } from '$TESTS/../assets/checks/plan-revised.mjs';
+const lines = (text) => ownerRevisions('', newItems('', text), 'docs/tasks/RT-1-x').length;
+console.log(lines('- **Check of step 1.2 replaced:** \`cat docs/tasks/RT-1-x/a\`\n  → exit 0\n'), lines('- **Check of step 1.2 replaced:** \`cat docs/tasks/RT-1-x/a\`\n'));
+" 2>&1)" '1 0'
+
 # SC-AK-1506 — форма ожидаемого, добавленная в описание, принимается step без правки движка
 mkdir -p "$TF_DIR/kit"
 cp -R "$TESTS/../assets/task-flow" "$TF_DIR/kit/task-flow"
-cp "$TESTS/../assets/checks/work-steps-lib.mjs" "$TESTS/../assets/checks/record-count.mjs" "$TF_DIR/kit/"
+cp "$TESTS/../assets/checks/work-steps-lib.mjs" "$TESTS/../assets/checks/record-count.mjs" "$TESTS/../assets/checks/flow-profile.mjs" "$TF_DIR/kit/"
 node -e "
 const fs = require('fs');
 const f = process.argv[1];
@@ -200,12 +240,21 @@ TF_RED="$TF_DIR/red-repo"
 TF_RED_HOME="$TF_DIR/red-records"
 TF_REC="$TF_RED_HOME/$(printf '%s' "$(cd "$TF_RED" && pwd -P)" | sed 's#[/.]#-#g')/record.jsonl"
 mkdir -p "$(dirname "$TF_REC")"
-# Запись разговора: две роли, затем ответ меню с uuid a1; $1 — ответ.
+# Вызов окна точной формы по плану копии $1 и выбранное «Одобряю план RT-2» без превью, как пишет хост: uuid $2, время $3.
+tf_exact() {
+    local win
+    win="$(cd "$1" && node "$TESTS/../assets/checks/task-flow-script.mjs" plan-window)"
+    node -e 'const [w,uuid,at]=[JSON.parse(process.argv[1]),process.argv[2],process.argv[3]],q=w.questions[0];console.log(JSON.stringify({type:"assistant",message:{content:[{type:"tool_use",id:"w-"+uuid,name:"AskUserQuestion",input:w}]}}));console.log(JSON.stringify({type:"user",uuid,...(at?{timestamp:at}:{}),message:{content:[{type:"tool_result",tool_use_id:"w-"+uuid,content:"answered"}]},toolUseResult:{questions:w.questions.map((x)=>({...x,options:x.options.map(({preview,...o})=>o)})),answers:{[q.question]:q.options[0].label}}}))' "$win" "$2" "$3"
+}
+TF_ROLES='{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Agent","input":{"subagent_type":"product-strategist"}}]}}
+{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Agent","input":{"subagent_type":"goal-critic"}}]}}'
+# Запись разговора: две роли, затем ответ меню с uuid a1; $1 — ответ, `exact` — окно точной формы.
 tf_record() {
     {
-        printf '%s\n' '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Agent","input":{"subagent_type":"product-strategist"}}]}}'
-        printf '%s\n' '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Agent","input":{"subagent_type":"goal-critic"}}]}}'
-        printf '{"type":"user","uuid":"a1","message":{"content":[{"type":"tool_result","content":"answered"}]},"toolUseResult":{"answers":{"Одобряешь план?":"%s"}}}\n' "$1"
+        printf '%s\n' "$TF_ROLES"
+        if [ "$1" = exact ]; then tf_exact "$TF_RED" a1 2099-01-01T00:00:00Z; else
+            printf '{"type":"user","uuid":"a1","message":{"content":[{"type":"tool_result","content":"answered"}]},"toolUseResult":{"answers":{"Одобряешь план?":"%s"}}}\n' "$1"
+        fi
     } > "$TF_REC"
 }
 tf_red() {
@@ -214,7 +263,7 @@ tf_red() {
     code=$?
     printf '%s code=%s' "$out" "$code"
 }
-TF_APPROVAL="$TF_RED/.git/rt-kit/approval/RT-2-red.json"
+TF_APPROVAL="$TF_RED/.git/rt-kit/approval/RT-2-red.json" TF_READY="$TF_RED/.git/rt-kit/ready/RT-2-red.json"
 
 # SC-AK-1410 — форма ожидаемого не распознана — запись плана отказана
 printf '# Plan\n\n## Decision\n\nNo decision: probe fixture\n\n## Stages\n\n### 1. Первый\n\n- **Steps:**\n    1. Сделать\n       Check: `true` → примерно ноль\n' > "$TF_DIR/bad-plan.md"
@@ -224,25 +273,25 @@ got="$(cd "$TF_RED" && node "$TESTS/../assets/checks/task-flow-script.mjs" plan-
 report "plan: SC-AK-1410 — план известных форм проходит" "$got" 'code=0'
 
 # SC-AK-1411 — plan-red пишет красный вывод и метку одобрения
-tf_record 'Одобряю план RT-2 (Recommended)'
+tf_record exact
 got="$(tf_red)"
-report "plan: SC-AK-1411 — обе проверки красные, метка записана" "$(printf '%s' "$got" | grep -cE '^1\.[12] red|approval mark is written.* code=0$')" 3
+report "plan: SC-AK-1411 — обе проверки красные, запись готовности и метка" "$(printf '%s' "$got" | grep -cE '^1\.[12] red|ready record is written|approval mark is written.* code=0$')" 4
 # SC-AK-1751 — на коммите плана с чистым деревом проверки идут на месте
 report "plan: SC-AK-1751 — HEAD на коммите плана, отслеживаемое не тронуто — проверки на месте" \
     "$(printf '%s' "$got" | grep -c '^plan-red: the checks run in place, at the plan commit$')" 1
 report "plan: SC-AK-1411 — метка несёт ответ, место ответа и красный вывод каждого шага" \
-    "$(node -e "const m=require('$TF_APPROVAL');console.log([m.answer, Object.keys(m.red).join(','), m.fingerprint.length, m.place.uuid, m.place.record === '$TF_REC'].join(' '))" 2>&1)" 'Одобряю план RT-2 (Recommended) 1.1,1.2 16 a1 true'
+    "$(node -e "const m=require('$TF_APPROVAL');console.log([m.answer, Object.keys(m.red).join(','), m.fingerprint.length, m.place.uuid, m.place.record === '$TF_REC'].join(' '))" 2>&1)" 'Одобряю план RT-2 1.1,1.2 16 a1 true'
 
 # SC-AK-1738 — план в работе одобряется заново по красному выводу своей метки
 printf 'готово\n' > "$TF_RED/out.txt"
 node -e "const f='$TF_APPROVAL',fs=require('fs'),m=JSON.parse(fs.readFileSync(f));delete m.place;fs.writeFileSync(f,JSON.stringify(m))"
-tf_record 'Одобряю plan.md RT-2 (Recommended)'
+tf_record exact
 got="$(tf_red)"
 report "plan: SC-AK-1738 — проверки не гоняются, метка с местом записана" \
     "$(printf '%s' "$got" | grep -cE 'no check runs|approval mark is written.* code=0$|green before the work')" 2
 report "plan: SC-AK-1738 — красный вывод прежней метки сохранён, место новое" \
     "$(node -e "const m=require('$TF_APPROVAL');console.log([m.red['1.1'].startsWith('exit '), m.place.uuid].join(' '))" 2>&1)" 'true a1'
-node -e "const f='$TF_APPROVAL',fs=require('fs'),m=JSON.parse(fs.readFileSync(f));m.plan='other';fs.writeFileSync(f,JSON.stringify(m))"
+node -e "const f='$TF_APPROVAL',fs=require('fs'),m=JSON.parse(fs.readFileSync(f));m.plan='other';delete m.planSha256;fs.writeFileSync(f,JSON.stringify(m))" && rm -f "$TF_READY"
 # Работа ушла в коммит после плана: на текущем дереве обе проверки зелёные.
 (cd "$TF_RED" && git add out.txt && "${TF_G[@]}" commit -q -m work)
 TF_TMP="$TF_DIR/plan-tmp"
@@ -256,14 +305,16 @@ report "plan: SC-AK-1749 — за коммитом плана проверки �
 report "plan: SC-AK-1749 — после прогона копии нет ни в git, ни на диске" \
     "$(cd "$TF_RED" && git worktree list | wc -l | tr -d ' ')/$(find "$TF_TMP" -mindepth 1 | wc -l | tr -d ' ')" '1/0'
 # SC-AK-1750 — копию не сделать — отказ с причиной, проверки не идут
-rm -f "$TF_APPROVAL"
+rm -f "$TF_APPROVAL" "$TF_READY"
 got="$(TMPDIR="$TF_DIR/no-such-dir" tf_red)"
 report "plan: SC-AK-1750 — каталог для копии не создаётся — отказ с причиной, без метки" \
-    "$(printf '%s' "$got" | grep -cE 'the tree of the plan commit could not be made: .+; no check runs, no mark code=1$')/$(printf '%s' "$got" | grep -c '^1\.')/$(test -e "$TF_APPROVAL" && echo есть || echo нет)" '1/0/нет'
+    "$(printf '%s' "$got" | grep -cE 'the tree of the plan commit could not be made: .+; no check runs, no ready record code=1$')/$(printf '%s' "$got" | grep -c '^1\.')/$(test -e "$TF_APPROVAL" && echo есть || echo нет)" '1/0/нет'
 (cd "$TF_RED" && git reset -q HEAD~1)
 rm -f "$TF_RED/out.txt"
 printf '%s\n' '{"type":"user","uuid":"a1","toolUseResult":{"answers":{"Одобряешь?":"Одобряю план RT-2"}}}' > "$TF_DIR/outside.jsonl"
 report "plan: SC-AK-1411 — запись вне каталогов записей метки не даёт" "$(tf_red "$TF_DIR/outside.jsonl" | grep -c 'not a session record of this repository.* code=1')" 1
+report "plan: SC-AK-2326 — записи сессии нет — plan-red метку не пишет" \
+    "$(tf_red "$TF_RED_HOME/no-such-record.jsonl" | grep -c 'code=1$')/$(test -e "$TF_APPROVAL" && echo есть || echo нет)" '1/нет'
 rm -f "$TF_APPROVAL"
 # SC-AK-1950 — план, которому роли не нужны, переписан в 10:00 с прежней датой автора; $1 — время ответа
 tf_light() {
@@ -273,32 +324,44 @@ tf_light() {
     mkdir -p "$(dirname "$record")" "$light/.claude/rt-kit"
     printf '{"planRolesCommand":"echo none #"}' > "$light/.claude/rt-kit/checks.json"
     (cd "$light" && GIT_COMMITTER_DATE=2026-11-25T10:00:00Z "${TF_G[@]}" commit -q --amend --date=2026-11-25T08:00:00Z -m plan)
-    printf '{"type":"user","uuid":"a1","timestamp":"2026-11-25T%s:00Z","toolUseResult":{"answers":{"Одобряешь план?":"Одобряю план RT-2"}}}\n' "$1" > "$record"
+    tf_exact "$light" a1 "2026-11-25T$1:00Z" > "$record"
     (cd "$light" && RT_FLOW_RECORDS_HOME="$TF_RED_HOME" RT_FLOW_TRANSCRIPT="$record" node "$TESTS/../assets/checks/task-flow-script.mjs" plan-red 2>&1)
 }
-report "plan: SC-AK-1950 — ответ до переписанного плана не засчитан" "$(tf_light 09:00 | grep -c 'no approving answer of the owner after the plan commit')" 1
+report "plan: SC-AK-1950 — ответ до переписанного плана — только запись готовности" "$(tf_light 09:00 | grep -c 'no approval mark yet')" 1
 report "plan: SC-AK-1950 — ответ после переписанного плана засчитан" "$(tf_light 11:00 | grep -c 'approval mark is written')" 1
 tf_record 'Переделай этап 1'
-report "plan: SC-AK-1411 — другой ответ меню метки не даёт" "$(tf_red | grep -c 'no approving answer.* code=1')" 1
+report "plan: SC-AK-1411 — другой ответ меню — запись готовности без метки, код 0" "$(tf_red | grep -c 'no approval mark yet.* code=0')" 1
 report "plan: SC-AK-1411 — после отказа метки нет" "$(test -e "$TF_APPROVAL" && echo есть || echo нет)" 'нет'
-report "plan: SC-AK-1873 — отказ называет меню и набранное сообщение" "$(tf_red | grep -c 'a menu option or a typed message.* code=1')" 1
+report "plan: SC-AK-1873 — после записи готовности plan-red называет окно plan-window" "$(tf_red | grep -c 'plan-window.* code=0')" 1
 tf_record x && head -2 "$TF_REC" > "$TF_REC.r" && printf '%s\n' '{"type":"user","uuid":"t1","message":{"role":"user","content":"одобряю план RT-2"}}' >> "$TF_REC.r" && mv "$TF_REC.r" "$TF_REC"
-report "plan: SC-AK-1873 — набранное строчными «одобряю план RT-2» даёт метку с местом ответа" \
-    "$(tf_red | grep -c 'approval mark is written — «одобряю план RT-2».* code=0')/$(node -e "console.log(require('$TF_APPROVAL').place.uuid)" 2>&1)" '1/t1'
+report "plan: SC-AK-1873 — набранное «одобряю план RT-2» — запись готовности без метки, слово названо" \
+    "$(tf_red | grep -c 'not counted: «одобряю план RT-2».* code=0')/$(test -e "$TF_APPROVAL" && echo есть || echo нет)" '1/нет'
 rm -f "$TF_APPROVAL"
 printf '%s\n' '{"type":"user","toolUseResult":{"answers":{"Одобряешь?":"Одобряю план RT-2"}}}' > "$TF_REC"
-report "plan: SC-AK-1411 — без вызовов ролей метки нет" "$(tf_red | grep -c 'no approving answer.* code=1')" 1
+report "plan: SC-AK-1411 — ответ без места в записи — запись готовности есть, метки нет" "$(tf_red | grep -c 'no approval mark yet.* code=0')/$(test -e "$TF_READY" && echo есть || echo нет)" '1/есть'
+
+# SC-AK-2139 — метку даёт только выбранный вариант окна точной формы с текущим отпечатком
+rm -f "$TF_APPROVAL"
+tf_record exact
+report "plan: SC-AK-2139 — выбранное «Одобряю план RT-2» окна точной формы — метка" "$(tf_red | grep -c 'approval mark is written.* code=0')" 1
+rm -f "$TF_APPROVAL"
+{ printf '%s\n' "$TF_ROLES"; tf_exact "$TF_RED" a1 2099-01-01T00:00:00Z | jq -c 'if .type == "assistant" then .message.content[0].input.questions[0].options[0].preview += "\nпрежний текст" else . end'; } > "$TF_REC"
+report "plan: SC-AK-2139 — окно с прежним текстом плана — запись готовности без метки" "$(tf_red | grep -c 'no approval mark yet.* code=0')" 1
+{ printf '%s\n' "$TF_ROLES"; printf '%s\n' '{"type":"user","uuid":"t2","timestamp":"2099-01-01T00:00:00Z","message":{"role":"user","content":"Одобряю план RT-2"}}'; } > "$TF_REC"
+report "plan: SC-AK-2139 — набранное «Одобряю план RT-2» — запись готовности без метки" "$(tf_red | grep -c 'no approval mark yet.* code=0')" 1
+{ printf '%s\n' "$TF_ROLES"; tf_exact "$TF_RED" a1 2099-01-01T00:00:00Z | jq -c 'if .type == "user" then .toolUseResult.answers["Одобряете план RT-2?"] = "одобряю" else . end'; } > "$TF_REC"
+report "plan: SC-AK-2139 — «Другое» со словом «одобряю» — запись готовности без метки" "$(tf_red | grep -c 'no approval mark yet')/$(test -e "$TF_APPROVAL" && echo есть || echo нет)" '1/нет'
 
 # SC-AK-1950 — дерево ответило none: метка без вызова ролей, по ответу после коммита плана
 mkdir -p "$TF_RED/.claude/rt-kit"
 printf '{"planRolesCommand":"grep -q Steps \\"$1\\" && echo none #"}' > "$TF_RED/.claude/rt-kit/checks.json"
 printf '%s\n' '{"type":"user","uuid":"o1","timestamp":"2020-01-01T00:00:00Z","toolUseResult":{"answers":{"Одобряешь?":"Одобряю план RT-2"}}}' > "$TF_REC"
-report "plan: SC-AK-1950 — ответ до коммита плана метки не даёт, отказ называет коммит" "$(tf_red | grep -c 'no approving answer of the owner after the plan commit .* code=1')" 1
-printf '%s\n' '{"type":"user","uuid":"l1","timestamp":"2099-01-01T00:00:00Z","toolUseResult":{"answers":{"Одобряешь?":"Одобряю план RT-2"}}}' > "$TF_REC"
+report "plan: SC-AK-1950 — ответ до коммита плана — запись готовности без метки" "$(tf_red | grep -c 'no approval mark yet.* code=0')/$(test -e "$TF_APPROVAL" && echo есть || echo нет)" '1/нет'
+tf_exact "$TF_RED" l1 2099-01-01T00:00:00Z > "$TF_REC"
 report "plan: SC-AK-1950 — ответ после коммита плана даёт метку без ролей" \
     "$(tf_red | grep -c 'approval mark is written.* code=0')/$(node -e "console.log(require('$TF_APPROVAL').place.uuid)" 2>&1)" '1/l1'
-rm -rf "$TF_APPROVAL" "$TF_RED/.claude"
-report "plan: SC-AK-1950 — без команды дерева тот же ответ метки не даёт" "$(tf_red | grep -c 'no approving answer.* code=1')" 1
+rm -rf "$TF_APPROVAL" "$TF_RED/.claude" && tf_exact "$TF_RED" l2 > "$TF_REC"
+report "plan: SC-AK-1950 — ответ без времени — запись готовности без метки" "$(tf_red | grep -c 'no approval mark yet.* code=0')/$(test -e "$TF_APPROVAL" && echo есть || echo нет)" '1/нет'
 
 # SC-AK-2038 — метка ждёт строки договорённости, которую читают хук и выход 3; $1 — имя, $2 — шапка плана,
 # $3 — строка разбора, $4 — шапка, исправленная в дереве после коммита плана.
@@ -314,7 +377,7 @@ tf_agree() {
     (cd "$copy" && git add -A && "${TF_G[@]}" commit -q --amend -m plan)
     [ -n "$4" ] && node -e "const fs=require('fs'),f=process.argv[1];fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace(process.argv[2],process.argv[3]))" \
         "$copy/docs/tasks/RT-2-red/plan.md" "$2" "$4"
-    tf_record 'Одобряю план RT-2' && cp "$TF_REC" "$record"
+    { printf '%s\n' "$TF_ROLES"; tf_exact "$copy" a1 2099-01-01T00:00:00Z; } > "$record"
     (cd "$copy" && RT_FLOW_RECORDS_HOME="$TF_RED_HOME" RT_FLOW_TRANSCRIPT="$record" node "$TESTS/../assets/checks/task-flow-script.mjs" plan-red 2>&1; printf 'code=%s' "$?")
 }
 report "plan: SC-AK-2038 — русская строка черновика без пробела с путём на диске даёт метку" \
@@ -324,7 +387,7 @@ report "plan: SC-AK-2038 — путь, которого нет, метки не 
 report "plan: SC-AK-2038 — строка только в разборе метки не даёт" \
     "$(tf_agree grill '' '**Spec:** `docs/specs/x/`' | grep -cE 'no agreement line|code=1')" 2
 report "plan: SC-AK-2038 — строка, исправленная в дереве после коммита плана, метки не даёт" \
-    "$(tf_agree late '**Драфт:** `docs/specs/нет/`' '' '**Драфт:** `docs/specs/x/`' | grep -cE 'no agreement line|code=1')" 2
+    "$(tf_agree late '**Драфт:** `docs/specs/нет/`' '' '**Драфт:** `docs/specs/x/`' | grep -cE 'no agreement line|commit the edit of the plan|code=1')" 2
 report "plan: SC-AK-2038 — заготовка черновика выше годного спека даёт метку, как и хуку" \
     "$(tf_agree tpl "$(printf '**Draft:** `<path to the product agreement>`\n**Spec:** `docs/specs/x/`')" | grep -c 'approval mark is written')" 1
 report "plan: SC-AK-2038 — заготовка причины выше годной даёт метку, как и хуку" \
@@ -333,11 +396,11 @@ report "plan: SC-AK-2038 — причина-заготовка метки не �
     "$(tf_agree stub '**Behaviour:** unchanged — <reason>' | grep -cE 'no agreement line|code=1')" 2
 
 # SC-AK-1412 — проверка зелёная в минуту записи — отказ
-printf 'готово\n' > "$TF_RED/out.txt"
+printf 'готово\n' > "$TF_RED/out.txt" && rm -f "$TF_READY"
 tf_record 'Одобряю план RT-2'
 got="$(tf_red)"
 report "plan: SC-AK-1412 — зелёная до работы проверка — отказ без метки" \
-    "$(printf '%s' "$got" | grep -cE '^1\.1 green before the work|measures nothing; no mark code=1')" 2
+    "$(printf '%s' "$got" | grep -cE '^1\.1 green before the work|measures nothing; no ready record code=1')" 2
 rm -f "$TF_RED/out.txt"
 
 # SC-AK-1413 — замена проверки только с цитатой владельца
@@ -363,11 +426,13 @@ tf_legacy() {
         git checkout -q -b "$branch"
         mkdir -p "docs/tasks/$branch"
         printf '# Plan\n\n## Stages\n\n### 1. Первый\n\n- **Steps:**\n    1. Сказать\n       Check: `echo раз` → `раз`\n' > "docs/tasks/$branch/plan.md"
-        git add -A
-        "${TF_G[@]}" commit -q -m plan
+        git add -A && "${TF_G[@]}" commit -q -m plan
         printf '# Plan\n\n## Stages\n\n### 1. Первый\n\n- **Steps:**\n    1. Сказать\n       Check: `echo два` → `два`\n' > "docs/tasks/$branch/plan.md"
         git add -A
         "${TF_G[@]}" commit -q -m edit
+        # SC-AK-2544 — закоммить progress с первым шагом на `[>]`
+        printf '# Ход работы\n\n## Шаги\n\n- [>] 1.1 Сказать\n' > "docs/tasks/$branch/progress.md"
+        git add -A && "${TF_G[@]}" commit -q -m progress
     )
     local out code
     out="$(cd "$dir" && node "$TESTS/../assets/checks/task-flow-script.mjs" step 1.1 2>&1)"
@@ -376,92 +441,10 @@ tf_legacy() {
 }
 report "plan: SC-AK-1539 — ветка до движка меряет проверку последней правки плана" \
     "$(tf_legacy RT-3329-task-flow-scenario)" 'ожидалось `два` · получено два · совпало code=0'
-report "plan: SC-AK-1539 — новая ветка с правленым планом отказана" \
-    "$(tf_legacy RT-5-new | grep -c 'differs from the commit of the plan: docs/tasks/RT-5-new/plan.md code=1')" 1
-
-# --- Перемер перед PR: step --done --pr ---------------------------------------------------------
-(
-    cd "$TF_DIR" || exit 1
-    git -c init.defaultBranch=main init -q pr-repo
-    cd pr-repo || exit 1
-    printf 'tracked\n' > tracked.txt
-    git add tracked.txt && "${TF_G[@]}" commit -q -m start
-    git update-ref refs/remotes/origin/main HEAD
-    git checkout -q -b RT-2-pr
-    mkdir -p docs/tasks/RT-2-pr
-    cat > docs/tasks/RT-2-pr/plan.md <<'PLAN'
-# Plan
-
-## Stages
-
-### 1. Первый
-
-- **Steps:**
-    1. Совпасть
-       Check: `cat docs/tasks/RT-2-pr/probe.txt` → `один`
-    2. Совпасть тоже
-       Check: `echo два` → `два`
-    3. Испортить файл
-       Check: `echo x >> tracked.txt; echo ок` → `ок`
-    4. Сходить в сеть
-       Check: `echo 'curl: (6) Could not resolve host: example.invalid' >&2; exit 6` → exit 0
-    5. Ждать дольше предела
-       Check: `sleep 5` → exit 0
-    6. Не запуститься
-       Check: `no-such-command-anywhere` → exit 0
-- **Readiness sign:** шаги измерены
-PLAN
-    printf 'один\n' > docs/tasks/RT-2-pr/probe.txt
-    printf '# Ход работы\n\n## Шаги\n\n- [x] 1.1 Совпасть\n- [x] 1.2 Совпасть тоже\n- [ ] 1.3 Испортить файл\n' > docs/tasks/RT-2-pr/progress.md
-    git add -A && "${TF_G[@]}" commit -q -m plan
-)
-TF_PR="$TF_DIR/pr-repo"
-TF_PRP="$TF_PR/docs/tasks/RT-2-pr/progress.md"
-tf_pr() {
-    local out code
-    out="$(cd "$TF_PR" && RT_FLOW_STEP_LIMIT_MS=1500 node "$TESTS/../assets/checks/task-flow-script.mjs" step --done --pr 2>&1)"
-    code=$?
-    printf '%s code=%s' "$out" "$code"
-}
-tf_pr_progress() { printf '# Ход работы\n\n## Шаги\n\n%s\n' "$1" > "$TF_PRP"; (cd "$TF_PR" && git add -A && "${TF_G[@]}" commit -q -m "progress"); }
-
-report "pr: SC-AK-1732 — все сделанные шаги совпали — PR открывается" "$(tf_pr | grep -c 'matched 2 code=0')" 1
-
-# Метка и [x], записанные мимо движка: перемер не верит метке.
-mkdir -p "$TF_PR/.git/rt-kit/steps/RT-2-pr" && printf '{"matched":true}\n' > "$TF_PR/.git/rt-kit/steps/RT-2-pr/1.4.json"
-tf_pr_progress '- [x] 1.1 Совпасть
-- [x] 1.4 Сходить в сеть'
-got="$(tf_pr)"
-report "pr: SC-AK-1731 — [x] и метка мимо движка — PR отказан" "$(printf '%s' "$got" | grep -c 'matched 1 code=1')" 1
-report "pr: SC-AK-1725 — сеть названа причиной" "$(printf '%s' "$got" | grep -c '^1.4 .*the cause is the network')" 1
-
-tf_pr_progress '- [x] 1.5 Ждать дольше предела
-- [x] 1.6 Не запуститься'
-got="$(tf_pr)"
-report "pr: SC-AK-1704 — шаг дольше предела — PR отказан" "$(printf '%s' "$got" | grep -c '^1.5 .*ran out · не совпало')" 1
-report "pr: SC-AK-1705 — команда проверки не запускается — PR отказан" "$(printf '%s' "$got" | grep -c '^1.6 .*exit 127.*не совпало')" 1
-report "pr: SC-AK-1706 — отказ называет каждый несовпавший шаг" "$(printf '%s' "$got" | grep -cE '^1\.[56] ожидалось .* · получено .* · не совпало')" 2
-
-tf_pr_progress '- [x] 1.3 Испортить файл'
-got="$(tf_pr)"
-report "pr: SC-AK-1724 — проверка изменила файл истории — не совпало" "$(printf '%s' "$got" | grep -c 'changed tracked files.*tracked.txt')" 1
-(cd "$TF_PR" && git checkout -q -- tracked.txt)
-
-tf_pr_progress '- [x] 1.2 Совпасть тоже
-
-## Decisions along the way
-
-- **Check of step 1.2 replaced:** `echo три` → `три` · the owner'"'"'s word: «замени проверку 1.2 на три»'
-printf '%s\n' '{"type":"user","uuid":"u9","message":{"role":"user","content":"замени проверку 1.2 на три"}}' > "$TF_DIR/pr-record.jsonl"
-report "pr: SC-AK-1707 — перемер берёт заменённую проверку" \
-    "$(cd "$TF_PR" && RT_FLOW_TRANSCRIPT="$TF_DIR/pr-record.jsonl" node "$TESTS/../assets/checks/task-flow-script.mjs" step --done --pr 2>&1 | grep -c '^1.2 ожидалось `три` · получено три · совпало')" 1
-
-tf_pr_progress '- [x] 1.1 Совпасть'
-(cd "$TF_PR" && git rm -q -r docs/tasks/RT-2-pr && "${TF_G[@]}" commit -q -m "folder taken apart")
-got="$(tf_pr)"
-report "pr: SC-AK-1733 — разобранная папка поднята из истории, шаг совпал" "$(printf '%s' "$got" | grep -c 'matched 1 code=0')" 1
-report "pr: SC-AK-1733 — после перемера папки снова нет" "$(test -d "$TF_PR/docs/tasks/RT-2-pr" && echo есть || echo нет)" 'нет'
-
+report "plan: SC-AK-2331 — новая ветка с закоммиченной правкой плана меряет проверку последней правки" \
+    "$(tf_legacy RT-5-new)" 'ожидалось `два` · получено два · совпало code=0'
+report "plan: SC-AK-2331 — правка plan.md без коммита отказывает шаг" \
+    "$(cd "$TF_DIR/legacy-RT-5-new" && printf 'x\n' >> docs/tasks/RT-5-new/plan.md && node "$TESTS/../assets/checks/task-flow-script.mjs" step 1.1 2>&1 | grep -c 'differs from the commit of the plan: docs/tasks/RT-5-new/plan.md')" 1
 if [ -n "${TF_ALONE:-}" ]; then
     rm -rf "$TF_DIR"
     suite_result "сценарий task flow: шаг плана и одобрение"

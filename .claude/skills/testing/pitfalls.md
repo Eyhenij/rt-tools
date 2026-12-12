@@ -1,4 +1,4 @@
-<!-- rt-kit v0.43.0 · pitfalls/testing.md · 4a6b92fd934a · правится надстройкой, не здесь -->
+<!-- rt-kit v0.52.0 · pitfalls/testing.md · 5538a8f17a25 · правится надстройкой, не здесь -->
 # Verification — cold part
 
 Pitfalls: traps already stepped on. Loaded not with the rule but on demand — an ordinary
@@ -100,6 +100,10 @@ The rule is `testing`; the articles that hold the law stand there.
   same tip an hour earlier means the search is not in the edit: a fixture's expiry date, a leap
   day, the day rolling over in universal time, the machine's time zone. A test waited two days
   and turned red by itself — the run fell four minutes after the date written in its fixture.
+- **A scenario number in the data of a test is a reference for the spec check.** The check reads an
+  `SC-…` number of one to four digits in a test file as a scenario the spec must carry, the sample data
+  of a fixture included. A number that is only data is written with five digits: five are not read as
+  a reference. A scenario the test really checks goes into the spec instead — the refusal says both.
 
 ## What stood in the articles
 

@@ -4,8 +4,8 @@
     [attr.role]="live()"
     [attr.data-severity]="severity()"
     [rtMod]="{ severity: severity() }">
-    @if (effectiveIcon(); as iconName) {
-        <rt-icon rtElem="icon" [name]="iconName" />
+    @if (effectiveIcon(); as place) {
+        <rt-icon rtElem="icon" [name]="place.name" [glyph]="place.glyph" />
     }
     <div rtElem="body" qa-dataid="message-body">
         <ng-content />

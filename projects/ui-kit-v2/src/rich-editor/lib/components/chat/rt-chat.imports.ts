@@ -15,6 +15,7 @@ import {
     RtFileDropComponent,
     RtIconButtonComponent,
     RtIconComponent,
+    RtIconPlacePipe,
     RtMenuComponent,
     RtMenuContentDirective,
     RtNoteComponent,
@@ -28,6 +29,7 @@ import {
     RtTooltipDirective,
 } from '@rt-tools/ui-kit-v2';
 import { RtChatMessageHasActionsPipe } from './rt-chat-message-actions.pipe';
+import { RtChatQuoteComponent } from './quote/rt-chat-quote.component';
 import { RtChatStatusLabelPipe } from '../../pipes/rt-chat-status-label.pipe';
 import { RtMessageComposerComponent } from '../message-composer/rt-message-composer.component';
 
@@ -45,6 +47,7 @@ export const RT_CHAT_IMPORTS: Type<unknown>[] = [
     // standalone components / directives
     RtAiPromptInputComponent,
     RtButtonDirective,
+    RtChatQuoteComponent,
     RtChatStatusLabelPipe,
     RtConfirmDirective,
     RtDeltaViewComponent,
@@ -53,6 +56,7 @@ export const RT_CHAT_IMPORTS: Type<unknown>[] = [
     RtFileDropComponent,
     RtIconButtonComponent,
     RtIconComponent,
+    RtIconPlacePipe,
     RtChatMessageHasActionsPipe,
     RtMenuComponent,
     RtMenuContentDirective,

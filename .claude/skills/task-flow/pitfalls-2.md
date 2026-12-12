@@ -1,4 +1,4 @@
-<!-- rt-kit v0.43.0 · pitfalls/task-flow.2.md · 7c103846d91d · правится надстройкой, не здесь -->
+<!-- rt-kit v0.52.0 · pitfalls/task-flow.2.md · a6be69ff4ce7 · правится надстройкой, не здесь -->
 # Work conduct — cold part, second file
 
 The sections the rule `task-flow` handed over when it was cut to its statements and split in
@@ -10,10 +10,6 @@ its flow and every article of all four parts whole, with its reasons. Read on de
 Rule under the law `docs/constitution/work-conduct.md`. The law says what must be true about the
 course of work; here — what it is called in this tree, where it lives and what is not checked here.
 How a series of tasks is held together as one epic — rule `epic-flow` under the same law.
-
-**Cold part:** `pitfalls.md` next to it — traps and conduct from incident analyses. Loaded on
-demand, not with the rule: an ordinary decision does not need it — whoever analyses a miss or argues
-with a guard does.
 
 **Requires:** `hooks/task-flow-guard.sh`, `hooks/task-flow-draft-guard.sh`,
 `hooks/task-context-load.sh`, `hooks/window-fill-guard.sh`, `hooks/turn-exit-guard.sh`,
@@ -35,9 +31,8 @@ with a guard does.
 
 ## Where it lives
 
-In this tree — the table in `implementation.md` next to it. Paths live there, not here: the rule
-travels between repositories, the layout does not, and a path named in the rule lies in the first
-tree that keeps its code differently.
+In this tree — the table in `implementation.md` next to it: the rule travels between repositories,
+and a path named in it lies in the first tree that keeps its code differently.
 
 ## Work states
 
@@ -92,7 +87,7 @@ flowchart TD
     I -->|Yes| J[A mark in the progress — the only place where done work is marked]
     J --> I
     I -->|Stages are over| T[The agreement merges into the domain spec, texts are brought up to what was done, then the suite runs]
-    T --> N[The task folder is taken apart by the last commit: the grill — to the archive, findings — to the epic plan, the plan — away]
+    T --> N[The task folder is taken apart by the last commit: the grill — to the archive, findings — to the epic plan, the plan — away; a workcopy tree removes it from disk]
     N --> S[Work queue audit]
     S --> K[The PR opens; the executor names the number, what it waits for and what comes next]
     K --> W[The rules review of the closed work goes to the background, findings land on disk]
@@ -164,7 +159,7 @@ flowchart TD
   is executed as permission. It goes in before the first edit.
 - **The task folder goes into the branch by a commit, not lives in one working tree.** Uncommitted,
   it passes edits without refusal until the plan is already gone. Outside history one draft without
-  a number is lawful.
+  a number is lawful. A `workcopy` tree never commits it: approval freezes the plan.
 - **The task folder is taken apart by the last commit before the PR opens, not after approval.** A
   person merges as soon as they see green, and no room is left for a closing commit.
 - **After opening the PR, the executor tells the owner the number, what it waits for and what comes
@@ -220,8 +215,8 @@ flowchart TD
   the two lists: a reworded name reads as a different step.
 - **Exactly one step carries the mark of going on right now, while any step is not done.** Marked on
   none, the progress says the work stands; marked on two, it says nothing at all.
-- **A word for a new notion is looked up in the tree's glossary.** It goes into the context whole
-  at session start, so "did not read it" is never a ground.
+- **A word for a new notion is looked up in the tree's glossary.** Its path comes at session start,
+  and the file is read before a word it may hold, so "did not read it" is never a ground.
 - **The task folder is created as a draft and gets its number by a command.** Until the grill ends,
   how many tasks come out is unknown, so the number never comes first.
 - **An abandoned grill is visible.** A draft older than a week is listed by the work queue audit.
@@ -321,8 +316,9 @@ over when cut to its statements, word for word.
 The tree's own section, by the owner's word of 19.11.2026: the package rule names no review
 before the push, and the rule `task-delivery-loop` adds it on top of the states and guards here.
 
-- **The rule `task-delivery-loop` is loaded as the first action of work on a task.** The gate
-  demands it on an edit of a task folder or an epic plan and on the delivery commands.
+- **The rule `task-delivery-loop` comes by itself with the first call on a task branch.** On the main
+  branch it is loaded before `task:new`; the gate demands it on an edit of a task folder or an epic
+  plan and on the delivery commands.
 - **Every change passes a live check and the review its path asks for before the push.** One round on
   the light path, a second by risk on the full one (the owner's word of 24.11.2026); fixes stay in the branch.
 - **Every task goes through it.** A task of texts, a config or a tool, the one that opens an epic and one outside it.

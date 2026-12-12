@@ -1,4 +1,4 @@
-<!-- rt-kit v0.43.0 · docs/GLOSSARY.md · d539d7e18ca1 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.52.0 · docs/GLOSSARY.md · 8d79e0759283 · правится надстройкой, не здесь -->
 # Project glossary
 
 Words that mean something definite in this tree. Read before writing a spec, a rule, a comment,
@@ -36,6 +36,7 @@ sections through the override; they merge here by heading, and a package edit do
 - **Trait** — what a tree has: a storage, an admin, an application, a code graph. Named in a list in the tree settings; a resource that needs a trait is laid out only to a tree that named it
 - **Code graph** — a build artefact next to the tree: which file calls, imports and contains what. Answers relations, not numbers or behaviour; it is fresh when it was built from the head
 - **Disabled role** — a role whose call the tree no longer treats as mandatory: the guard stays silent about it. Named in a list in the tree settings, not removed from the layout, and called by hand
+- **Role instance** — one launch of a role, known by the id the host returns. Launched once per task; every later request about the same work goes to it by a message, not to a new launch
 - **Observation** — a line about an event of the rules layer: a rule was loaded, a gate refused, a guard declined. Written by a guard, lives in the tree, leaves as counters. Not called a log
 - **Digest** — what the observations say over a span of days: what was used, what never was, what people stumbled on
 - **Proposal** — a ready-made wording of a rules edit with an address: the package, a companion or the tree. A person sends it with a command
@@ -46,9 +47,9 @@ sections through the override; they merge here by heading, and a package edit do
 - **Task** — a unit of work in the work queue. Created before the branch, and its number stands in the branch name and in the PR title
 - **PR** — the request to merge: the same name as the task, turned into what was done. Not called a report or a pull request, neither in files nor in conversation
 - **Work queue** — the board where the state of every task is visible. It does not see branches
-- **Task folder** — one piece of work from grill to merge: the grill of the request, the plan, the progress. Dies with the merge: it is taken apart, and what explains a decision moves to the archive
+- **Task folder** — one piece of work from grill to merge: the grill of the request, the plan, the progress. Dies with the merge: it is taken apart, and what explains a decision moves to the archive. In a `workcopy` tree (`flow.taskFolder`) it never enters the history and is taken apart by removal from disk
 - **Grill** — questioning the owner before the first edit. Written in the owner's words and never rewritten afterwards
-- **Plan** — a file of the task folder: the task footprint and the stages with readiness signs. Not edited after it is written; the result is checked against it at acceptance
+- **Plan** — a file of the task folder: the task footprint and the stages with readiness signs. Its text is plan.md of its last commit; an edit is a commit that the owner approves again. The result is checked against it at acceptance
 - **Progress** — a file of the task folder: "Where we stand", decisions along the way with reasons, session entries. The only place where done work is marked. Not called a log
 - **Work state** — the unit by which work is conducted: each has a named entry, a mandatory action and an exit. Measured by the flow script from the branch, the task folder and the host; the line in the "Where we stand" section of the progress mirrors it and never stands ahead of it
 - **Task footprint** — a section of the plan: which specs, laws, rules and parts of the code the work touches
@@ -128,6 +129,7 @@ one, so that the same notion does not arrive under three names.
 | remark            | замечание                     |
 | resource          | ресурс                    |
 | role              | роль                      |
+| role instance     | экземпляр роли            |
 | rollout           | выкатка                   |
 | rule              | правило                   |
 | rules layer       | слой правил               |

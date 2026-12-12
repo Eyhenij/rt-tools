@@ -1,0 +1,15 @@
+{
+  "name": "agent-kit-cargo",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "projects/agent-kit/src/lib/cargo",
+  "projectType": "library",
+  "tags": ["scope:package"],
+  "targets": {
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "eslint projects/agent-kit/src/lib/cargo"
+      }
+    }
+  }
+}

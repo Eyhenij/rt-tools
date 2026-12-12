@@ -55,6 +55,19 @@ export const Sheet: TStory = {
     play: open,
 };
 
+/** Узкий экран: отмечены две строки, как в кадре 8776:2773, — «Выбрано: 2» над доступной «Применить». */
+export const SheetMarked: TStory = {
+    args: { sheet: true },
+    parameters: { snapshot: { fullPage: true, overlay: '.rt-popover-sheet .rt-bottom-sheet--open', viewport: PHONE_WINDOW } },
+    play: async (context: { canvasElement: HTMLElement }): Promise<void> => {
+        await open(context);
+        const boxes: HTMLElement[] = Array.from(
+            document.querySelectorAll<HTMLElement>('.rt-bottom-sheet--open [qa-dataid="dynamic-selector-option"] [role="checkbox"]')
+        );
+        boxes.slice(0, 2).forEach((box: HTMLElement): void => box.click());
+    },
+};
+
 /** Узкий экран с `[sheet]="false"`: шторки нет, окно выбора стоит рядом с кнопкой. */
 export const SheetOff: TStory = {
     args: { sheet: false },

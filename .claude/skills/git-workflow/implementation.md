@@ -97,7 +97,7 @@ silent about.
 - **The lower branch of a chain does not rewrite history — neither `rebase` nor a force push.** — **Not checked by anything.** No guard refuses a force push or a `rebase`: the delivery guard names a force push only in a comment. Held by this article and by the pattern `git-workflow-stack`.
 - **A divergence inside a chain is resolved by the one who branches.** — **Not checked by anything.** Who resolved a divergence is not written down in the history: a merge looks the same by whichever hand it was made.
 - **The working tree is not emptied for a tool run.** — **Not checked by anything.** Stashing is indistinguishable by the shape of the command from a lawful branch switch: both take the edits off the working copy, and which of them is for a run and which for the work is invisible to a machine
-- **The main branch is merged into the epic branch, and the epic branch into the branches of its tasks — while the work runs, not before the hand-over.** — `.claude/hooks/git-guard-delivery.sh:remote_main` — the tip of the main branch is asked of the remote ref and matched against the current branch's ancestors. The freshness of a branch of an epic is judged by `.claude/hooks/git-guard-delivery-epic.sh:rt_epic_base`. It asks the tip of the base too, so a merge not sent yet answers by the base.
+- **The main branch is merged into the epic branch, and the epic branch into the branches of its tasks — while the work runs, not before the hand-over.** — `.claude/hooks/git-guard-delivery-open.sh:remote_main` — the tip of the main branch is asked of the remote ref and matched against the current branch's ancestors. The freshness of a branch of an epic is judged by `.claude/hooks/git-guard-delivery-epic.sh:rt_epic_base`. It asks the tip of the base too, so a merge not sent yet answers by the base.
 - **Unmet delivery conditions are named in one refusal.** — `.claude/hooks/git-guard-delivery.sh:refuse` — the unmet conditions are gathered as facts along the parsing and handed to the decider in one call before the exit.
 - **A condition known at the start of work is asked at the start.** — `.claude/hooks/git-guard-delivery.sh:branch_arg` — on `git checkout -b` and `git switch -c` the tip of the main branch at the host is asked of the base, and `git config user.email` is asked against `RT_COMMIT_EMAIL`. Flags between the verb and `-b` the sample accepts.
 - **The base judged is the one named by the command, not the tip of the working copy.** — `.claude/hooks/git-guard-delivery.sh:base_ref` — by the second argument of the branch-creating command; with no named base the tip of the working copy is judged, with one unknown to the tree nothing is judged.
@@ -226,9 +226,9 @@ silent about.
     for the former one `gh api user/314674161` answered "not found" under any token, including its
     own. So the number is checked by the answer about oneself, not by a search by number.
 
-- On a release the changelog is assembled from commit subjects: released sections are not
-  rewritten, only the unreleased one is appended to. It travels as a separate commit after the
-  branch has left for the host.
+- On a release the changelog section is built by `tools/changelog-release.mjs`: one line per merged
+  task, its key, the PR title and number, a ⚠ for a breaking edit. A PR writes nothing into the
+  changelog; released sections are not rewritten.
 - **PR cards are created by the board's built-in rule "Auto-add to project", and it is switched
   off only in the interface.** Through the API the project rules are not edited at all — neither
   `gh project` nor GraphQL changes them — so what has accumulated is removed by a call, while a
@@ -263,7 +263,7 @@ silent about.
     test -s ~/.config/rt-tools-bot-token && GH_TOKEN=$(cat ~/.config/rt-tools-bot-token) command gh api user -q '.login'   # rt-tools-dev
     ```
 
-- `pnpm run check:affected` — the same as the send guard runs, only by hand.
+- `pnpm run test:affected` — the same as the send guard and the pipeline run, only by hand.
 - `scripts/board.sh list` — the audit of the columns against the open PRs.
 - `bash tools/tests/board-deployed.test.sh` — the selection of the cards that move to Deployed.
 - `node tools/board-deployed.mjs --dry-run` — what would move today; the host is edited by nothing.

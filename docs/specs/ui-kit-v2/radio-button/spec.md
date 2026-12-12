@@ -116,7 +116,8 @@ radio button.
   Material one until it is removed.
 - **A label given as markup.** The sample takes texts; a projected label, as at the checkbox, is not
   promised.
-- **The mark of an error of the form.** The sample draws no invalid state, and none is promised.
+- **The mark of an error of the form.** It lives in the state of a form at a choice control and is shown
+  only under the sign of the field.
 
 ## Contract
 
@@ -216,3 +217,4 @@ None.
   the open question got the number `Q-RB-1`.
 - 28 September 2026 — by the review: radio buttons of one control take the choice off one another,
   `Q-RB-1` closed.
+- 1 December 2026 — the mark of an error of the form appeared under the sign of the field; task RT-2880.

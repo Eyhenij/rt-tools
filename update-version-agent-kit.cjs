@@ -65,3 +65,11 @@ console.log(`@rt-tools/agent-kit version updated successfully: ${currentVersion}
 // The version also travels inside every file the package lays down: `sync` stamps each one with
 // it, and `sync --check` compares against it. Nothing else in the repo depends on this package,
 // so there is no sibling manifest to rewrite.
+
+// The binary answers `rt-kit <version>`, and the dispatcher and `sync --check` compare that with the
+// package: the crate and its lock take the same version in the same move.
+const cratePath = path.join(agentKitDir, 'rust/Cargo.toml');
+const lockPath = path.join(agentKitDir, 'rust/Cargo.lock');
+fs.writeFileSync(cratePath, fs.readFileSync(cratePath, 'utf8').replace(/^version = "[^"]+"/m, `version = "${newVersion}"`), 'utf8');
+fs.writeFileSync(lockPath, fs.readFileSync(lockPath, 'utf8').replace(/(name = "rt-kit"\nversion = )"[^"]+"/, `$1"${newVersion}"`), 'utf8');
+console.log(`rt-kit crate version updated: ${newVersion}`);

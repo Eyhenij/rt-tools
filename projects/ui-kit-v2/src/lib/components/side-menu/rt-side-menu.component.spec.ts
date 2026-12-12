@@ -137,7 +137,7 @@ describe('RtSideMenuComponent', (): void => {
         search(fixture, 'выр');
 
         expect(rowTitles(fixture)).toEqual(['Выручка', 'Финансы']);
-        expect(textOf(fixture.debugElement.nativeElement.querySelector('.rt-side-menu-sub-item__match'))).toBe('Выр');
+        expect(textOf(qa(fixture, 'side-menu-sub-item-match'))).toBe('Выр');
     });
 
     it('поиск без совпадений говорит, что ничего не найдено', (): void => {

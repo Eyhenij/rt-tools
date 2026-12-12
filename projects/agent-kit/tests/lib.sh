@@ -28,6 +28,46 @@ unset rt_name
 # должна дойти до сети.
 export RT_KIT_TEST=1
 
+# Бинарник диспетчера — настоящий, собранный из исходников пакета: вход передаёт ему событие, и
+# заглушка не провела бы ни одной ветки. `cargo` собирает его раз на прогон, повторная сборка без
+# правок занимает доли секунды. Набор, судящий отказ без бинарника или заглушку, ставит свою сам.
+# cargo ищется в том же порядке, что у сборки выпуска: `$CARGO`, затем `rustup which` из папки крейта
+# (ответ зависит от папки и её `rust-toolchain.toml`), затем `~/.cargo/bin`, затем PATH. rustup вне
+# `~/.cargo` туда ничего не кладёт. Ответ rustup берётся только при коде 0. rustc от rustup идёт только
+# вместе с его cargo и только в саму сборку: cargo, названный вызывающим, остаётся со своим rustc.
+# Прогон собирает бинарник заранее и отдаёт его путь в `KIT_SUITES_BIN`: каждая сборка — запуск cargo,
+# а одна таблица решений подключает обвязку больше тысячи раз. Путь берётся только свой: копия пакета
+# в другой папке собирает бинарник сама.
+rt_kit_built="$ASSETS/../rust/target/debug/rt-kit"
+RT_KIT_BIN="$rt_kit_built-suites"
+if [ "${KIT_SUITES_BIN:-}" != "$RT_KIT_BIN" ] || [ ! -x "$RT_KIT_BIN" ]; then
+    rt_kit_from_rustup=""
+    rt_kit_rustc=""
+    if [ -z "${CARGO:-}" ]; then
+        rt_kit_from_rustup="$(cd "$ASSETS/../rust" && rustup which cargo 2>/dev/null)" || rt_kit_from_rustup=""
+        if [ -n "$rt_kit_from_rustup" ] && [ -z "${RUSTC:-}" ]; then
+            rt_kit_rustc="$(cd "$ASSETS/../rust" && rustup which rustc 2>/dev/null)" || rt_kit_rustc=""
+        fi
+    fi
+    rt_kit_cargo="${CARGO:-$rt_kit_from_rustup}"
+    [ -x "$rt_kit_cargo" ] || [ -n "${CARGO:-}" ] || rt_kit_cargo="$HOME/.cargo/bin/cargo"
+    [ -x "$rt_kit_cargo" ] || rt_kit_cargo="$(command -v cargo 2>/dev/null)"
+    [ "$rt_kit_cargo" = "$rt_kit_from_rustup" ] || rt_kit_rustc=""
+    if [ -z "$rt_kit_cargo" ] \
+        || ! ( [ -z "$rt_kit_rustc" ] || export RUSTC="$rt_kit_rustc"
+               exec "$rt_kit_cargo" build -q --manifest-path "$ASSETS/../rust/Cargo.toml" >&2 ); then
+        echo "бинарник кита не собран: нужен cargo (rustup), версия — rust-toolchain.toml" >&2
+    fi
+    # `cargo build` кладёт `target/debug/rt-kit` новым файлом на каждой сборке, и без правок тоже: набор,
+    # что идёт рядом и зовёт бинарник в этот миг, получал код 127. Наборы зовут копию, которую сменяет
+    # только переименование и только при новых байтах: вызов видит прежний файл или новый, а не пустоту.
+    if [ -f "$rt_kit_built" ] && ! cmp -s "$rt_kit_built" "$RT_KIT_BIN"; then
+        cp "$rt_kit_built" "$RT_KIT_BIN.$$" && mv -f "$RT_KIT_BIN.$$" "$RT_KIT_BIN"
+    fi
+fi
+export RT_KIT_BIN KIT_SUITES_BIN="$RT_KIT_BIN"
+unset rt_kit_cargo rt_kit_built rt_kit_from_rustup rt_kit_rustc
+
 # Адрес хранилища снимается с окружения по той же причине, и цена промаха здесь выше. Набор
 # бывает запущен из-под крючка отправки, а тот выставляет `GIT_DIR` на настоящее дерево: вызовы
 # фикстуры уходят в него мимо своего репозитория — заводят там ветки, двигают ссылки на удалённые
@@ -83,12 +123,17 @@ fixture_tree() {
 fixture_repo() {
     local dir
     dir="$(mktemp -d)"
-    git -C "$dir" init -q 2>/dev/null
+    git init -q -b "$1" "$dir" 2>/dev/null
     git -C "$dir" config commit.gpgsign false 2>/dev/null
-    git -C "$dir" checkout -q -b "$1" 2>/dev/null
     printf '{"name":"probe"}\n' > "$dir/package.json"
     printf '%s' "$dir"
 }
+
+# Копия набора: свой репозиторий на главной ветке. Вход вызова несёт её `cwd`, а не рабочую копию,
+# поэтому гард, который судит ветку, судит одинаково на главной и на ветке задачи.
+# Проба таблицы решений подключает обвязку ради одного вызова и почти всегда называет свою копию:
+# репозиторий заводится, только когда вход её не назвал.
+RT_TEST_CWD="$([ -n "${KIT_PROBE:-}" ] || fixture_repo main)"
 
 # Репозиторий с историей: главная ветка с коммитом и рабочая ветка от неё. Нужен там, где гард
 # судит содержимое ветки, а не рабочее дерево: `git ls-tree HEAD` и точка ветвления без
@@ -102,8 +147,7 @@ fixture_repo_branched() {
     main="${1:-main}"
     work="$2"
     dir="$(mktemp -d)"
-    git -C "$dir" init -q 2>/dev/null
-    git -C "$dir" checkout -q -b "$main" 2>/dev/null
+    git init -q -b "$main" "$dir" 2>/dev/null
     printf '{"name":"probe"}\n' > "$dir/package.json"
     git -C "$dir" add package.json 2>/dev/null
     git -C "$dir" -c user.name=probe -c user.email=probe@example.com -c commit.gpgsign=false \
@@ -146,7 +190,7 @@ fixture_remove() {
 
 # Вход PreToolUse для команды. Второй довод — имя инструмента, третий — рабочий каталог.
 input_cmd() {
-    jq -n --arg c "$1" --arg t "${2:-Bash}" --arg d "${3:-$PWD}" \
+    jq -n --arg c "$1" --arg t "${2:-Bash}" --arg d "${3:-${RT_TEST_CWD:-$(fixture_repo main)}}" \
         '{session_id:"tests",tool_name:$t,tool_input:{command:$c},cwd:$d}'
 }
 

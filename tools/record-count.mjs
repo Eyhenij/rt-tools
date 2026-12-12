@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · checks/record-count.mjs · dfbd90480e43 · правится надстройкой, не здесь
+// rt-kit v0.52.0 · checks/record-count.mjs · 95a30b4a62ad · правится надстройкой, не здесь
 /**
  * The counter of a session record: what the owner said and what the agent was refused, read from the
  * conversation record Claude Code keeps per session.
@@ -32,6 +32,7 @@
  *
  * The decisions take the entries as they are and never read the clock or the disk.
  */
+import { taskKeyOfBranch } from './flow-profile.mjs';
 
 /** The opening of a text that the host or another session writes, not a person. */
 export const WRAPPER =
@@ -187,11 +188,11 @@ export function refusalClass(text) {
     return null;
 }
 
-/** The refusals of the entries, oldest first. */
-export function refusals(entries) {
+/** The refusals of the entries, oldest first; `roles` lets in the entries of the roles. */
+export function refusals(entries, { roles = false } = {}) {
     const out = [];
     for (const entry of unique(entries)) {
-        if (entry?.type !== 'user' || !mainThread(entry)) continue;
+        if (entry?.type !== 'user' || !(roles || mainThread(entry))) continue;
         const where = { at: entry.timestamp ?? null, session: entry.sessionId ?? null, branch: entry.gitBranch ?? null };
         const content = entry.message?.content;
         const typed = typeof content === 'string' ? content : Array.isArray(content) && !content.some((p) => p?.type === 'tool_result') ? resultText(content) : null;
@@ -257,7 +258,7 @@ const INTERRUPT = /^\[Request interrupted/;
 const ANSWERED = /^(?:The user answered|Your questions have been answered)/;
 
 /** The task of a branch: its key, or the branch itself when it names no task. */
-export const taskOf = (branch) => (branch ? (branch.match(/^([A-Z]+-\d+)(?:-|$)/)?.[1] ?? branch) : null);
+export const taskOf = (branch) => (branch ? (branch.match(/^([A-Z]+-\d+)(?:-|$)/)?.[1] ?? taskKeyOfBranch(branch, 'type/key-number') ?? branch) : null);
 
 /**
  * The events of the entries, oldest first — what every count below is made of, and what the hook at
@@ -437,7 +438,7 @@ export const treeChanges = (entries) => eventsOf(entries).filter((e) => e.ev ===
 export const interrupts = (entries) => eventsOf(entries).filter((e) => e.ev === 'interrupt');
 
 /** The reasons the rules gate writes into its refusal note, in the order the report names them. */
-export const GATE_REASONS = ['too-long', 'together', 'not-read', 'before'];
+export const GATE_REASONS = ['too-long', 'together', 'not-read', 'before', 'start'];
 
 /**
  * The rules gate on a day, from its own notes in the observations: a refusal `gate-deny` counted by

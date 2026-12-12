@@ -85,7 +85,7 @@ describe('RtToggleButtonGroupComponent — сворачивание', (): void =
         document.querySelectorAll('.cdk-overlay-container').forEach((node: Element): void => node.remove());
     });
 
-    it('SC-UKV-1693 — кнопки не помещаются: группа стоит полем выбора, а выбор в шторке уходит как нажатие', (): void => {
+    it('SC-UKV-1693 — кнопки не помещаются: группа стоит полем выбора, касание в шторке отмечает, «Применить» пишет', (): void => {
         stubWidths(520, 343);
         const fixture: ComponentFixture<RtToggleButtonGroupComponent<string>> = setup({ value: 'week' });
         const picked: string[] = [];
@@ -101,6 +101,11 @@ describe('RtToggleButtonGroupComponent — сворачивание', (): void =
         settle(fixture);
         expect(document.querySelector('.rt-popover-sheet')).not.toBeNull();
         (document.querySelectorAll('.rt-popover-sheet [qa-dataid="select-option"]')[2] as HTMLElement).click();
+        settle(fixture);
+
+        expect(picked).toEqual([]);
+
+        (document.querySelector('.rt-popover-sheet [qa-dataid="select-sheet-apply"]') as HTMLElement).click();
         settle(fixture);
 
         expect(picked).toEqual(['month']);

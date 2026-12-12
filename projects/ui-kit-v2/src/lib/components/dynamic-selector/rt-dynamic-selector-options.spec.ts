@@ -1,5 +1,6 @@
+import { OverlayContainer } from '@angular/cdk/overlay';
 import { signal, ChangeDetectionStrategy, Component, WritableSignal } from '@angular/core';
-import { ComponentFixture } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { provideRouter } from '@angular/router';
 
@@ -109,7 +110,7 @@ async function openPopup(fixture: ComponentFixture<SelectorHostComponent>): Prom
 
 describe('Переключатели динамического селектора', (): void => {
     afterEach((): void => {
-        document.querySelectorAll('.cdk-overlay-container').forEach((container: Element): void => container.remove());
+        TestBed.inject(OverlayContainer).getContainerElement().remove();
     });
 
     it('SC-UKV-613 — без корзины строки рисуются без кнопки удаления', (): void => {

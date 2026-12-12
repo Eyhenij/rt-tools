@@ -2,7 +2,7 @@
 
 ```html
 <span rtBadge="12" [rtBadgeOverlap]="false">Отели</span>
-<rt-icon name="bell" [rtBadge]="day.decoration?.badge" />
+<rt-icon glyph="bell" [rtBadge]="day.decoration?.badge" />
 ```
 
 | вход              | тип                                     | умолчание       |

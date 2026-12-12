@@ -8,7 +8,7 @@ description: Pattern of rule epic-flow. Load when the grill gave a series of tas
 # Declaring an epic
 
 Pattern of the rule `epic-flow`. What must be true meanwhile — the law
-`docs/constitution/work-conduct.md`.
+`docs/constitution/epics.md`.
 
 ## When to use
 
@@ -19,7 +19,11 @@ Pattern of the rule `epic-flow`. What must be true meanwhile — the law
 
 The grill ended with one task — no epic is declared for it, pattern `task-flow-start`. Several came out, and the order between them
 matters — the epic is declared here, before the first of them, and twice. As a card in the work
-queue with the epic label, and as a plan next to it.
+queue with the epic label, and as a plan next to it. The plan names the cause and its source in a
+`**Cause:**` line before its first window: an epic from an incident names the analysis by its path,
+and the roles of the path read it canonically before the owner sees the plan. The owner approves the
+epic plan by the same window as a task plan, `plan-window` with the epic key, and plan-red marks the
+answer: a plan edited after the mark asks the window again.
 
 ```bash
 npm run task:new -- --epic --title '<Возможность, которая разрабатывается>' --slug <slug> < тело.md
@@ -40,6 +44,10 @@ one phrase, the makeup of the tasks in order, and how the branches of the tasks 
 an order is no order: two tasks whose order rested on understanding went into work the other way
 round, and the second was redone under the first. The assigned order holds to the end of the epic; a
 revision is the owner's decision.
+
+A task whose premise is a run of the pipeline is checked against the setting of the step and the
+`git log` of its files, each task before its card. A step can hide the output of its targets: two
+tasks filed from one such run had a false premise, and a card made is taken off only by an administrator.
 
 The row of the table of assignments that gives the epic to this working copy is the owner's, and it
 is asked for right after the epic card is created, before the task cards: the assignment guard

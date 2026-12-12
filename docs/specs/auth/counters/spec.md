@@ -1,6 +1,6 @@
 # The counters of the entry screens
 
-**Status:** in force · **Revision:** 2026-11-30 · **Scenario prefix:** `SC-AUTH`
+**Status:** in force · **Revision:** 2026-12-10 · **Scenario prefix:** `SC-AUTH`
 **Depends on:** `theme`
 **Laws:** `verifiability`
 **Procedures:** none
@@ -43,8 +43,8 @@ Not applicable: the counters show nothing on the screen.
   property holds a pair per realm; a realm without an entry loads no counter, so no product
   reports to another's.
 - **The security policy of the realm lets the Metrika frame in.** Metrika opens a frame of
-  `https://mc.yandex.ru` on the page; the realm `rt` adds it to `frame-src` and declares its other
-  security headers with their former values. A realm of a product does the same in its own file.
+  `https://mc.yandex.ru` on the page; the realm `rt` adds it to `frame-src`, next to the robot check
+  of the support chat, and declares its other security headers with their former values. A realm of a product does the same in its own file.
 - **The page view goes to both counters with the page id.** The id is the template name without
   `.ftl` — `login`, `register`. GA4 sends the view from the tag config, and Metrika from the hit
   with the page address and title.
@@ -133,7 +133,7 @@ an entry loads nothing. The owner's choice of 14.11.2026: «Пара на каж
   entry address copied from an operator's browser would otherwise mark the browser that opens it.
   The owner's choice of 30.11.2026: «Убирать признак (Рекомендую)».
 - **A malformed number counts as absent.** A typo in the environment loads no foreign tag.
-- **`https://mc.yandex.ru` is the only host added to `frame-src`.** The login node with a real
+- **`https://mc.yandex.ru` is the only host the counters add to `frame-src`.** The login node with a real
   Metrika number showed the refusal of that frame on 14.11.2026; the stand with a made-up number
   never asks for it, because the tag takes its settings by the number. Rejected: the other Metrika
   hosts — nothing has asked for them.
@@ -159,3 +159,5 @@ None.
 
 - 2026-11-14 — the counters on every page, task RT-3301.
 - 2026-11-30 — no counter on a platform operator's machine, task RT-3781.
+- 2026-12-10 — the robot check of the support chat in `frame-src`, the chat out of Webvisor, task
+  RT-4139.

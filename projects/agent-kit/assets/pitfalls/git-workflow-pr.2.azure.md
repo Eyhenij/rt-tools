@@ -4,12 +4,12 @@ The second half of the pattern `git-workflow-pr`; the first is `pitfalls.md`.
 
 ## Оставшийся шаг
 
-Не осталось: прогон зелёный. Можно вливать, отметка «Complete associated work items after
-merging» в окне Complete остаётся.
+В окне Complete оставить отметку «Complete associated work items after merging»: рабочий элемент
+86 закрывается этим запросом.
 ```
 
-Where no build validation stands on the target, the section says from the opening that nothing is
-left and names the push gate as the only check, not a green run.
+The section is not rewritten when the run is read green or when no build validation stands on the
+target: the run and the merge are not its matter, only what the work leaves to a person's hand.
 
 It stands there because the merge decision is made on that page, not in the conversation: what
 was said to the owner aloud lives until the next reply, and the body lies right by the button.
@@ -39,7 +39,7 @@ the owner was offered to merge what they had merged an hour earlier.
 An open PR means the work item awaits review — the state is moved in the same motion:
 
 ```bash
-npm run task:move -- 86 in-review
+node tools/board.mjs move 86 in-review
 ```
 
 ## Answering under remarks
@@ -101,11 +101,11 @@ scenarios are taken by the push gate — below is what it does not know.
    locales** — the search visibility rule of the tree that has one.
 10. **The PR is bound to the work item**, the reviewer is set, and the body is
     assembled by the sample — the sections "What was done", "Points", "Goal", "What confirms it" and "Remaining
-    step". By this moment the remaining step section names what is left: the run, where a build
-    validation stands on the target, or nothing. The folder is taken apart before the PR opens.
-11. **The PR title carries the work item number and names the work done:** `[<номер>] <Что
-сделано>`, with the same number as the work item and the branch name.
-12. **The work queue matches** — `npm run check:board`.
+    step". The remaining step section names only what the work leaves to a person's hand, otherwise
+    «Ничего». The folder is taken apart before the PR opens.
+11. **The PR title names its category and the work done:** `[<Category>] <Что сделано>`; the work
+item is bound by `--work-items` with the number of the branch.
+12. **The work item stands in review** — `az boards work-item show --id <номер>`.
 13. **The PR state is read, not derived from return codes.**
 14. **The set is taken from the pipeline file, not assembled from memory.** The push gate is
     never narrower than the pipeline, and a check judges that. The declared exclusions of

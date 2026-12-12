@@ -14,9 +14,11 @@ task_repo() {
     printf '%s' "$repo"
 }
 
-# План с двумя шагами одного этапа; `bare` — без строк проверки, `edits <путь>` — со строкой следа.
+# План с двумя шагами одного этапа; `bare` — без строк проверки, `edits <путь>` — со строкой следа,
+# `nosign` — без признака точки, который называет команду шагов: замену такого шага решает владелец.
 plan_text() {
-    printf '# План\n\n## Task footprint\n\n| Layer | What |\n| --- | --- |\n'
+    printf '# План\n\n' && { [ "$1" = nosign ] || printf -- '- **Признак:** `true`\n\n'; }
+    printf '## Task footprint\n\n| Layer | What |\n| --- | --- |\n'
     [ "$1" = edits ] && printf '| Code (правится) | `%s` |\n' "$2"
     printf '\n## Stages\n\n### 1. Этап\n\n- **Шаги:**\n    1. Первый шаг\n'
     [ "$1" = bare ] || printf '       Проверка: `true` → exit 0\n'

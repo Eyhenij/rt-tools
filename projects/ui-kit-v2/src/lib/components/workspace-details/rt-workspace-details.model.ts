@@ -1,7 +1,9 @@
 import { IButton } from '@rt-tools/ui-kit-v2/core';
 import { IRtConfirmPopover } from '@rt-tools/ui-kit-v2/confirm-popover';
+import { TRtIconBy } from '@rt-tools/ui-kit-v2/icon';
 import { IRtSelect } from '@rt-tools/ui-kit-v2/select';
 import { IRtServiceLogo } from '@rt-tools/ui-kit-v2/service-logo';
+import { IRtTag } from '@rt-tools/ui-kit-v2/tag';
 import { IRtTimeline } from '@rt-tools/ui-kit-v2/timeline';
 
 export namespace IRtWorkspaceDetails {
@@ -12,10 +14,18 @@ export namespace IRtWorkspaceDetails {
         contact: string;
     }
 
+    /** Плашка под верхом карточки человека, над строками сведений */
+    export interface Notice {
+        severity: IRtTag.Severity;
+        text: string;
+    }
+
     export interface Row {
         label: string;
         value: string;
         agent?: boolean;
+        /** Цвет метки для значения строки; без него значение рисуется текстом */
+        tag?: IRtTag.Severity;
     }
 
     export interface AgentEdit {
@@ -80,14 +90,17 @@ export namespace IRtWorkspaceDetails {
         text: string;
     }
 
-    export interface Action {
+    /**
+     * Действие подвала: значок задаётся `icon` или строкой `glyph`; строка сильнее, пустая снимает значок.
+     * Поле `icon` устарело: метка `@deprecated` стоит у него в `TRtIconBy`, замена — `glyph`.
+     */
+    export type Action = TRtIconBy<string> & {
         id: string;
         label: string;
-        icon: string;
         theme?: IButton.Theme;
         appearance?: IButton.Appearance;
         loading?: boolean;
         disabled?: boolean;
         confirm?: ActionConfirm;
-    }
+    };
 }

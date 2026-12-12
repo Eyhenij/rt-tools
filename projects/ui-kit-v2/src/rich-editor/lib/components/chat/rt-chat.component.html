@@ -126,6 +126,7 @@
                                             {{ t().chatMessageDeleted }}
                                         </p>
                                     } @else {
+                                        <rt-chat-quote [quote]="m.quote" />
                                         @if (m.delta) {
                                             <rt-delta-view rtElem="message-text" qa-dataid="chat-message-text" [delta]="m.delta" />
                                         } @else {
@@ -201,9 +202,10 @@
                                             <span
                                                 rtElem="message-status"
                                                 qa-dataid="chat-message-status"
+                                                [attr.role]="m.status === MessageStatus.Failed ? 'group' : 'img'"
                                                 [attr.data-status]="m.status"
                                                 [rtMod]="{ status: m.status }"
-                                                [attr.aria-label]="m.status | rtChatStatusLabel">
+                                                [attr.aria-label]="m.status | rtChatStatusLabel: t()">
                                                 @if (m.status === MessageStatus.Failed) {
                                                     <rt-icon rtElem="status-icon" name="exclamation-circle" size="sm" />
                                                     <rt-icon-button
@@ -220,27 +222,39 @@
                                                     <span rtElem="status-caption" qa-dataid="chat-message-undelivered">
                                                         {{ t().chatStatusUndelivered }}
                                                     </span>
-                                                } @else {
+                                                } @else if (m.dateGlyph !== '') {
                                                     <!-- Часы, пока сообщение в пути; дальше двойной чек, цвет которого
-                                                         (серый/синий) различает доставлено и прочитано. -->
+                                                         (серый/синий) различает доставлено и прочитано. Пустая строка
+                                                         dateGlyph снимает значок, как у чужого сообщения. -->
+                                                    @let statusPlace = m.dateIcon | rtIconPlace: m.dateGlyph;
                                                     <rt-icon
                                                         rtElem="status-icon"
                                                         size="sm"
                                                         [name]="
-                                                            m.dateIcon || (m.status === MessageStatus.Sending ? 'clock' : 'check-double')
-                                                        " />
+                                                            statusPlace
+                                                                ? statusPlace.name
+                                                                : m.status === MessageStatus.Sending
+                                                                  ? 'clock'
+                                                                  : 'check-double'
+                                                        "
+                                                        [glyph]="statusPlace?.glyph ?? null" />
                                                 }
                                             </span>
-                                        } @else if (m.dateIcon) {
+                                        } @else if (m.dateIcon | rtIconPlace: m.dateGlyph; as datePlace) {
                                             <span rtElem="message-status" qa-dataid="chat-message-date-icon">
-                                                <rt-icon rtElem="status-icon" size="sm" [name]="m.dateIcon" />
+                                                <rt-icon rtElem="status-icon" size="sm" [name]="datePlace.name" [glyph]="datePlace.glyph" />
                                             </span>
                                         }
                                     </span>
                                 </div>
                             </div>
                         } @empty {
-                            <rt-note qa-dataid="chat-empty-thread">{{ t().chatEmptyThread }}</rt-note>
+                            <rt-empty-state
+                                rtElem="placeholder"
+                                qa-dataid="chat-empty-thread"
+                                icon="comments"
+                                [title]="t().chatEmptyThread"
+                                [description]="canReply() ? t().chatEmptyThreadHint : null" />
                         }
                     </div>
                 }
@@ -259,7 +273,7 @@
                 <div rtElem="composer-bar" qa-dataid="chat-composer-bar">
                     <ng-container [rtSlotOutlet]="composerBarSlots()" />
                 </div>
-                @if (messenger()) {
+                @if (promptReply()) {
                     <!-- Поле ответа мессенджера: одна рамка, скрепка и кнопки потребителя внутри неё слева -->
                     <input
                         #composerFileEl
@@ -386,7 +400,8 @@
             <rt-empty-state
                 rtElem="placeholder"
                 qa-dataid="chat-empty-hint"
-                [icon]="emptyIcon()"
+                [icon]="emptyPlace()?.name ?? null"
+                [glyph]="emptyPlace()?.glyph ?? null"
                 [title]="emptyTitle()"
                 [description]="emptyHintText()" />
         </ng-template>
@@ -395,16 +410,18 @@
             <rt-empty-state
                 rtElem="placeholder"
                 qa-dataid="chat-error"
-                icon="ico-alert"
+                icon="exclamation-circle"
+                danger
                 [title]="loadError.title()"
                 [description]="loadError.hint()">
                 <button
                     rtButton
                     appearance="outlined"
                     type="button"
+                    icon="refresh"
                     qa-dataid="chat-retry"
-                    [label]="t().uiRetry"
-                    [attr.aria-label]="t().uiRetry"
+                    [label]="t().uiRetryLoad"
+                    [attr.aria-label]="t().uiRetryLoad"
                     (click)="retry.emit()"></button>
             </rt-empty-state>
         </ng-template>

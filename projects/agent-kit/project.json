@@ -36,8 +36,20 @@
             "input": "projects/agent-kit",
             "glob": "README.md",
             "output": "."
+          },
+          {
+            "input": "projects/agent-kit",
+            "glob": "CONFIG.md",
+            "output": "."
           }
         ]
+      }
+    },
+    "build-native": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/dist/agent-kit/native"],
+      "options": {
+        "command": "node tools/agent-kit-platforms.mjs --build"
       }
     },
     "lint": {
@@ -52,6 +64,7 @@
     },
     "test-hooks": {
       "executor": "nx:run-commands",
+      "dependsOn": ["build"],
       "options": {
         "command": "bash projects/agent-kit/tests/run.sh"
       }

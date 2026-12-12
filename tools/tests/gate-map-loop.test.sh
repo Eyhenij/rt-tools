@@ -37,8 +37,14 @@ report "an epic plan edit demands the loop" "$(loop edit "$P/docs/plans/x.md")" 
 report "a spec edit stays with its rule" "$(rules edit "$P/docs/specs/core/spec.md")" "spec-driven"
 report "a component edit stays with its rule" "$(rules edit "$P/projects/ui-kit-v2/src/x.component.ts")" "component-structure"
 report "a file with no rule stays silent" "$(rules edit "$P/README.txt")" ""
+report "a suite of the package demands its source rule and testing" "$(rules edit "$P/projects/agent-kit/tests/run.sh")" "agent-kit-source testing"
+report "a hook of the package stays with its source rule" "$(rules edit "$P/projects/agent-kit/assets/hooks/x.sh")" "agent-kit-source"
 
 report "task:new demands the loop" "$(loop bash "npm run task:new -- --outside-epic x --title y")" loop
+report "task:archive demands the rule of the archive record" "$(rules bash "npm run -s task:archive -- body.md --title 'x'" | grep -c archive-record)" 1
+report "a direct call of the record command demands it too (task:archive)" "$(rules bash "node tools/archive-record.mjs body.md --title x" | grep -c archive-record)" 1
+report "task:archive closed by a parenthesis demands it too (task:archive)" "$(rules bash "(npm run task:archive)" | grep -c archive-record)" 1
+report "a word archive in another command stays silent (task:archive)" "$(rules bash "git log --grep archive" | grep -c archive-record)" 0
 report "task:new with a flag of npm demands the loop" "$(loop bash "npm run -s task:new -- --epic-of 5 --title y")" loop
 report "checkout -b demands the loop" "$(loop bash "$G checkout -b RT-1-x origin/main")" loop
 report "checkout -q -b demands the loop" "$(loop bash "$G checkout -q -b RT-1-x origin/main")" loop
@@ -48,6 +54,13 @@ report "worktree add -b demands the loop" "$(loop bash "$G worktree add -b RT-1-
 report "push demands the loop" "$(loop bash "$G push -u origin RT-1-x")" loop
 report "git -C <dir> push demands the loop" "$(loop bash "$G -C /x push")" loop
 report "pr create by the full path demands the loop" "$(loop bash "/opt/homebrew/bin/$H pr create --base main")" loop
+report "pr create after a token prefix by the full path demands task-delivery-loop-ship" "$(rules bash "GH_TOKEN=\"\$(cat f)\" /opt/homebrew/bin/$H pr create --base main" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 1
+report "pr create through a variable demands task-delivery-loop-ship" "$(rules bash "\$GH pr create --base main" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 1
+report "pr create after command demands task-delivery-loop-ship" "$(rules bash "command $H pr create --base main" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 1
+report "pr new demands task-delivery-loop-ship" "$(rules bash "$H pr new --base main" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 1
+report "pr list demands no task-delivery-loop-ship" "$(rules bash "$H pr list --head x" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 0
+report "push demands no task-delivery-loop-ship" "$(rules bash "$G push -u origin RT-1-x" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 0
+report "task:new demands no task-delivery-loop-ship" "$(rules bash "npm run task:new -- --title y" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 0
 report "pr create after a token prefix demands the loop" "$(loop bash "GH_TOKEN=\"\$(cat f)\" $H pr create --base main")" loop
 report "pr create after command demands the loop" "$(loop bash "command $H pr create --base main")" loop
 report "pr create through a variable demands the loop" "$(loop bash "GH=/opt/homebrew/bin/gh; \$GH pr create --base main")" loop
@@ -55,6 +68,34 @@ report "pr create through a variable demands the loop" "$(loop bash "GH=/opt/hom
 report "pr create through a quoted variable demands the loop" "$(loop bash "\"\$GH\" pr create --base main")" loop
 report "pr create through a variable with a default demands the loop" "$(loop bash "\${GH:-gh} pr create --base main")" loop
 report "pr new, the alias of create, demands the loop" "$(loop bash "$H pr new --base main")" loop
+report "commit message naming the opening demands no task-delivery-loop-ship" "$(rules bash "echo \"docs: $H pr create in the body\"" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 0
+report "commit message naming the opening demands no loop" "$(loop bash "$G commit -q -m 'docs: $H pr create in the body'")" none
+report "opening in a subshell demands task-delivery-loop-ship" "$(rules bash "($H pr create --base main)" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 1
+report "opening after an assignment demands task-delivery-loop-ship" "$(rules bash "GH_TOKEN=x $H pr create --base main" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 1
+report "opening inside bash -c demands task-delivery-loop-ship" "$(rules bash "bash -c \"$H pr create --fill\"" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 1
+report "opening inside sh -c in single quotes demands task-delivery-loop-ship" "$(rules bash "sh -c '$H pr create'" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 1
+report "opening inside eval demands task-delivery-loop-ship" "$(rules bash "eval \"$H pr create\"" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 1
+report "opening after then demands task-delivery-loop-ship" "$(rules bash "if true; then $H pr create; fi" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 1
+report "opening as the condition of if demands task-delivery-loop-ship" "$(rules bash "if $H pr create; then :; fi" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 1
+report "opening in a group demands task-delivery-loop-ship" "$(rules bash "cd d && { $H pr create; }" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 1
+report "opening after ! demands task-delivery-loop-ship" "$(rules bash "! $H pr create" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 1
+report "opening after env demands task-delivery-loop-ship" "$(rules bash "env X=1 $H pr create" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 1
+report "opening after time demands task-delivery-loop-ship" "$(rules bash "time $H pr create" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 1
+report "opening after nohup demands task-delivery-loop-ship" "$(rules bash "nohup $H pr create" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 1
+report "opening after sudo demands task-delivery-loop-ship" "$(rules bash "sudo $H pr create" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 1
+report "opening after xargs demands task-delivery-loop-ship" "$(rules bash "echo x | xargs $H pr create" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 1
+report "opening in backticks demands task-delivery-loop-ship" "$(rules bash "x=\`$H pr create\`" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 1
+report "opening after && demands task-delivery-loop-ship" "$(rules bash "x && $H pr create" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 1
+report "opening after a loop do demands task-delivery-loop-ship" "$(rules bash "for i in 1; do $H pr create; done" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 1
+report "a message naming the opening after if demands no task-delivery-loop-ship" "$(rules bash "$G commit -q -m \"fix: retry if $H pr create\"" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 0
+report "a message naming the opening after do demands no task-delivery-loop-ship" "$(rules bash "$G commit -q -m \"docs: tell it to do $H pr create\"" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 0
+report "a message naming the opening after eval demands no task-delivery-loop-ship" "$(rules bash "$G commit -q -m \"docs: eval $H pr create\"" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 0
+report "a message naming the opening after ! demands no task-delivery-loop-ship" "$(rules bash "$G commit -q -m \"fix! $H pr create\"" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 0
+report "opening inside bash -lc demands task-delivery-loop-ship" "$(rules bash "bash -lc \"$H pr create\"" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 1
+report "opening inside while do demands task-delivery-loop-ship" "$(rules bash "while false; do $H pr create; done" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 1
+report "a message naming the opening after a word demands no task-delivery-loop-ship" "$(rules bash "$G commit -q -m \"docs: run $H pr create later\"" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 0
+report "opening on the next line of a token prefix demands task-delivery-loop-ship" "$(rules bash "test -s f && GH_TOKEN=\"\$(cat f)\" \\
+    /opt/homebrew/bin/$H pr create --base main" | tr ' ' '\n' | grep -cx task-delivery-loop-ship)" 1
 report "the task command by its script demands the loop" "$(loop bash "node tools/task-new.mjs --outside-epic x --title y")" loop
 report "task:new in quotes demands the loop" "$(loop bash "npm run \"task:new\" -- --title y")" loop
 report "push after -c keys demands the loop" "$(loop bash "$G -c user.email=x push -u origin RT-1-x")" loop
@@ -88,6 +129,8 @@ report "another layer is not lifted" "$(skip reuse-first "$P/eslint/boundaries/d
 ONLY=browser-verification-stand
 C='docker compose -f deploy/auth/compose.yml'
 report "the entry stand: serve:auth" "$(rules bash "pnpm run serve:auth")" "$ONLY"
+# The one command of the affected checks raises the entry stand through the target of its suite.
+report "the entry stand: the affected checks" "$(rules bash "pnpm run test:affected -- --base=origin/main")" "$ONLY"
 report "the entry stand: serve:stand after a variable" "$(rules bash "E2E_API_PORT=3377 pnpm run serve:stand")" "$ONLY"
 report "the entry stand: check:auth-stand after another call" "$(rules bash "cd /x && pnpm run check:auth-stand")" "$ONLY"
 report "the entry stand: the entry suite by nx run" "$(rules bash "pnpm exec nx run auth-example-e2e:e2e")" "$ONLY"
@@ -95,7 +138,7 @@ report "the entry stand: the admin suite with files" "$(rules bash "pnpm exec nx
 report "the entry stand: nx e2e" "$(rules bash "pnpm exec nx e2e auth-example-e2e")" "$ONLY"
 report "the entry stand: affected -t e2e" "$(rules bash "pnpm exec nx affected -t e2e --base=origin/main")" "$ONLY"
 report "the entry stand: e2e in a list of targets" "$(rules bash "pnpm exec nx affected -t lint,e2e")" "$ONLY"
-report "the entry stand: the question to the stand by node" "$(rules bash "node tools/auth-stand-check.mjs")" "$ONLY"
+report "the entry stand: the question to the stand by node" "$(rules bash "node apps/auth-example-e2e/stand/auth-stand-check.mjs")" "$ONLY"
 report "the entry stand: the stand script" "$(rules bash "node apps/auth-example-e2e/stand/up.mjs")" "$ONLY"
 report "the entry stand: the removal of a stale server" "$(rules bash "node apps/auth-example-e2e/stand/drop-stale.mjs")" "$ONLY"
 report "the entry stand: playwright after a change of directory" "$(rules bash "cd apps/auth-example-e2e && npx playwright test")" "$ONLY"
@@ -115,7 +158,7 @@ report "the entry stand: compose start" "$(rules bash "$C start keycloak")" "$ON
 report "the entry stand: a start of its container" "$(rules bash "docker container start rt-auth-keycloak-1")" "$ONLY"
 report "the entry stand: status stays silent" "$(rules bash "git status")" ""
 report "the entry stand: checks without e2e stay silent" "$(rules bash "pnpm exec nx affected -t lint typecheck test --base=origin/main")" ""
-report "the entry stand: reading the question stays silent" "$(rules bash "cat tools/auth-stand-check.mjs")" ""
+report "the entry stand: reading the question stays silent" "$(rules bash "cat apps/auth-example-e2e/stand/auth-stand-check.mjs")" ""
 report "the entry stand: compose ps is a read" "$(rules bash "$C ps")" "git-workflow"
 report "the entry stand: compose logs is a read" "$(rules bash "$C logs keycloak")" "git-workflow"
 report "the entry stand: the database stays silent" "$(rules bash "pnpm run serve:db")" ""
@@ -127,7 +170,7 @@ report "the entry stand: a commit message does not demand it" "$(rules bash "git
 report "the entry stand: an echo stays silent" "$(rules bash "echo \"pnpm run serve:auth\"")" ""
 report "the entry stand: a variable before a wrapper" "$(rules bash "E2E_API_PORT=1 nohup pnpm exec nx run message-bus-admin-e2e:e2e")" "$ONLY"
 report "the entry stand: a variable after a change of directory" "$(rules bash "cd apps/message-bus-admin-e2e && E2E_API_PORT=3377 npx playwright test")" "$ONLY"
-report "the entry stand: the suite as its project writes it" "$(rules bash "cd apps/message-bus-admin-e2e && node ../../tools/shot-browser.mjs npx playwright test")" "$ONLY"
+report "the entry stand: the suite as its project writes it" "$(rules bash "cd apps/message-bus-admin-e2e && node ../../tools/shot/shot-browser.mjs npx playwright test")" "$ONLY"
 report "the entry stand: a flag before the target" "$(rules bash "pnpm exec nx run --skip-nx-cache auth-example-e2e:e2e")" "$ONLY"
 report "the entry stand: a binary by its path" "$(rules bash "./node_modules/.bin/nx run auth-example-e2e:e2e")" "$ONLY"
 report "the entry stand: in a condition" "$(rules bash "if pnpm run check:auth-stand; then echo ok; fi")" "$ONLY"
@@ -151,7 +194,7 @@ pnpm run serve:auth")" "$ONLY"
 report "the entry stand: a here-document fed to a shell" "$(rules bash "bash <<'E'
 pnpm run serve:auth
 E")" "$ONLY"
-report "the entry stand: a node flag before the script" "$(rules bash "node --enable-source-maps tools/auth-stand-check.mjs")" "$ONLY"
+report "the entry stand: a node flag before the script" "$(rules bash "node --enable-source-maps apps/auth-example-e2e/stand/auth-stand-check.mjs")" "$ONLY"
 report "the entry stand: a flag with its value before the script" "$(rules bash "node --import=./hook.mjs apps/auth-example-e2e/stand/up.mjs")" "$ONLY"
 report "the entry stand: a variable with a space in its value" "$(rules bash "NOTE=\"a b\" pnpm run serve:auth")" "$ONLY"
 report "the entry stand: a variable in single quotes" "$(rules bash "NOTE='a b' pnpm run serve:auth")" "$ONLY"
@@ -177,10 +220,10 @@ report "the entry stand: another composition stays" "$(rules bash "git add deplo
 report "the entry stand: a production directory stays" "$(rules bash "cd deploy/auth/prod && docker compose up -d")" "git-workflow"
 report "the entry stand: another playwright run stays silent" "$(rules bash "grep -rn auth-example-e2e apps; pnpm exec playwright test -c tools/probe.config.ts")" ""
 report "the entry stand: an excluded target stays silent" "$(rules bash "pnpm exec nx affected -t lint test --exclude=e2e")" ""
-report "the entry stand: a syntax check stays silent" "$(rules bash "node --check tools/auth-stand-check.mjs")" ""
+report "the entry stand: a syntax check stays silent" "$(rules bash "node --check apps/auth-example-e2e/stand/auth-stand-check.mjs")" ""
 report "the entry suite: a test takes the verifiability rules" "$(rules edit "$P/apps/auth-example-e2e/src/entry.spec.ts")" "testing browser-verification"
 report "the entry suite: the stand takes the verifiability rules" "$(rules edit "$P/apps/auth-example-e2e/stand/up.mjs")" "testing browser-verification"
-report "the entry suite: the question to the stand takes them too" "$(rules edit "$P/tools/auth-stand-check.mjs")" "testing browser-verification"
+report "the entry suite: the question to the stand takes them too" "$(rules edit "$P/apps/auth-example-e2e/stand/auth-stand-check.mjs")" "testing browser-verification"
 report "the entry suite: its browser settings take the verifiability rules" "$(rules edit "$P/apps/auth-example-e2e/playwright.config.ts")" "testing browser-verification"
 report "the entry suite: its project settings take them too" "$(rules edit "$P/apps/auth-example-e2e/project.json")" "testing browser-verification"
 report "the entry suite: its readme stays with the wording rule" "$(rules edit "$P/apps/auth-example-e2e/README.md")" "doc-style"
@@ -188,5 +231,23 @@ report "a kit spec stays with the component check rule" "$(rules edit "$P/projec
 report "the table of assignments takes no layer rule" "$(rules edit "$P/.claude/rt-kit/assignments.md")" ""
 report "the name of the copy takes no layer rule" "$(rules edit "$P/.claude/rt-kit/tree-name")" ""
 report "its neighbour in the layer keeps its rule" "$(rules edit "$P/.claude/rt-kit/project.sh")" "agent-kit-extend"
+
+# The rules the map prints for an edit with its written text.
+rules_written() {
+    skill_for edit "$1" "$2" 2>/dev/null | tr '\n' ' ' | sed 's/ $//'
+}
+ON_DISK="$(mktemp -d)"
+mkdir -p "$ON_DISK/docs/tasks/RT-1-x"
+printf '| Code (правится) | `projects/ui-kit-v2/src/lib/x.ts` |\n' > "$ON_DISK/docs/tasks/RT-1-x/plan.md"
+report "a task plan naming a kit source brings the approvals rule" "$(rules_written "$P/docs/tasks/RT-1-x/plan.md" '| Code | `projects/ui-kit-v2/src/lib/x.ts` |')" "task-delivery-loop task-flow task-flow-plan kit-approval"
+report "a task plan naming a kit source with no root brings it too" "$(rules_written "$P/docs/tasks/RT-1-x/plan.md" 'правится `ui-kit-v2/src/lib/x.scss`')" "task-delivery-loop task-flow task-flow-plan kit-approval"
+report "an edit with no kit path of a plan naming one on disk brings it" "$(rules_written "$ON_DISK/docs/tasks/RT-1-x/plan.md" 'a step renamed')" "task-delivery-loop task-flow task-flow-plan kit-approval"
+printf '| Showcase (правится) | `projects/ui-kit/stories/x.stories.ts` |\n' > "$ON_DISK/docs/tasks/RT-1-x/plan.md"
+report "a task plan naming a story file brings the showcase rule" "$(rules_written "$P/docs/tasks/RT-1-x/plan.md" '| Showcase | `x/stories/x.stories.ts` |')" "task-delivery-loop task-flow task-flow-plan rt-tools-storybook"
+report "an edit with no story path of a plan naming one on disk brings it" "$(rules_written "$ON_DISK/docs/tasks/RT-1-x/plan.md" 'a step renamed')" "task-delivery-loop task-flow task-flow-plan rt-tools-storybook"
+report "the progress naming a story file takes no showcase rule" "$(rules_written "$P/docs/tasks/RT-1-x/progress.md" '`x/stories/x.stories.ts`')" "task-delivery-loop task-flow task-flow-plan"
+report "the progress naming a kit source takes no approvals rule" "$(rules_written "$P/docs/tasks/RT-1-x/progress.md" '`projects/ui-kit-v2/src/lib/x.ts`')" "task-delivery-loop task-flow task-flow-plan"
+report "an epic plan naming a kit source takes no approvals rule" "$(rules_written "$P/docs/plans/x.md" '`projects/ui-kit-v2/src/lib/x.ts`')" "$(rules_written "$P/docs/plans/x.md" 'x')"
+rm -rf "$ON_DISK"
 
 suite_result "gate-map-loop"

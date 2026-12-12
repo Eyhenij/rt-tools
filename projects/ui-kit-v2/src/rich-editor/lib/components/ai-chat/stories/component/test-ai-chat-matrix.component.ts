@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-import { IRtIcon } from '../../../../../../lib/components/icon/rt-icon.model';
+import { IRtIcon } from '../../../../../../lib/models';
 import { StoryPresetsComponent } from '../../../../../../showcase/story-presets.component';
 import { StoryRowComponent } from '../../../../../../showcase/story-row.component';
 import { StoryThemesComponent } from '../../../../../../showcase/story-themes.component';

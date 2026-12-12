@@ -16,7 +16,7 @@ import {
 
 import { RtSideMenuFooterDirective, RtSideMenuHeaderDirective, RtSideMenuIconDirective } from '../../rt-side-menu.directives';
 import { RtSideMenuComponent } from '../../rt-side-menu.component';
-import { IRtInput } from '../../../input/rt-input.model';
+import { IRtInput } from '../../../../models';
 import { IRtSideMenu } from '../../rt-side-menu.model';
 
 /**

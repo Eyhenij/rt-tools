@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.43.0 · checks/flow-model.mjs · 746368022037 · правится надстройкой, не здесь
+// rt-kit v0.52.0 · checks/flow-model.mjs · e7db488eb94e · правится надстройкой, не здесь
 /**
  * The model of the task flow description: what the parsed description means, checked against the
  * files it names, before any of them is run.
@@ -216,6 +216,10 @@ export function buildModel(path, { override } = {}) {
         titles.add(s.title);
         if (!('exit' in s)) fail(`state.${key}: the exit is missing — a measurer reference or a condition`);
         validateCondition(s.exit, measures, `state.${key}.exit`, fail);
+        const names = s.rules ?? [];
+        if (!Array.isArray(names) || !names.every((name) => typeof name === 'string' && /^[a-z][a-z0-9-]*$/.test(name))) {
+            fail(`state.${key}.rules: a list of rule names`);
+        }
         return { key, ...s };
     });
 

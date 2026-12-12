@@ -16,7 +16,7 @@ import { RtConfirmDirective } from '../../rt-confirm.directive';
     selector: 'app-confirm',
     template: `
         <rt-icon-button
-            icon="ico-trash"
+            glyph="ico-trash"
             variant="danger"
             ariaLabel="Удалить запись"
             [rtConfirm]="message"

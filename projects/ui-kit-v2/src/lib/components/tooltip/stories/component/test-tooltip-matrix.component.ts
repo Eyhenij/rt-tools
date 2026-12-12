@@ -126,7 +126,7 @@ interface ITooltipTruncatedCase {
                                         }
                                         @case ('иконочная кнопка') {
                                             <rt-icon-button
-                                                icon="ico-trash"
+                                                glyph="ico-trash"
                                                 ariaLabel="Удалить"
                                                 tooltip="Удалить строку"
                                                 [attr.data-story-trigger]="triggerAttribute" />

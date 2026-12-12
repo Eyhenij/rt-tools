@@ -111,3 +111,35 @@ When the details are opened over the window and closed by the arrow back, then o
 Then the workspace reports the panel as closed each time, and the record stays open in the centre
 
 Covered: `projects/ui-kit-v2/src/lib/components/workspace/rt-workspace-breakpoint.spec.ts`.
+
+### SC-UKV-2249 — in the narrow view the conversation stands in the centre without the strip
+
+Given a record is open, the narrow view is `center` and the place is 768 wide
+When the workspace is drawn
+Then the centre holds the conversation, there is neither the strip with the arrow back nor the details panel, and `asideButtonInHeader` is true
+
+Covered: `projects/ui-kit-v2/src/lib/components/workspace/rt-workspace-narrow-view.spec.ts`.
+
+### SC-UKV-2250 — the details take the centre and the conversation under them stays alive
+
+Given a record is open at a place 768 wide, and a reply is typed into the conversation
+When the narrow view becomes `aside` and then `center` again
+Then the centre holds the details and after them the same conversation with the typed reply
+
+Covered: `projects/ui-kit-v2/src/lib/components/workspace/rt-workspace-narrow-view.spec.ts`.
+
+### SC-UKV-2251 — wider than 1080 the narrow view changes nothing
+
+Given the narrow view is `aside` and the place is 1440 wide
+When the workspace is drawn
+Then the conversation stands in the centre and the details in their own column
+
+Covered: `projects/ui-kit-v2/src/lib/components/workspace/rt-workspace-narrow-view.spec.ts`.
+
+### SC-UKV-2252 — without a details template the narrow view changes nothing
+
+Given the narrow view is `aside`, the place is 768 wide and no details template is declared
+When the workspace is drawn
+Then the centre holds the conversation and the strip with the arrow back
+
+Covered: `projects/ui-kit-v2/src/lib/components/workspace/rt-workspace-narrow-view.spec.ts`.

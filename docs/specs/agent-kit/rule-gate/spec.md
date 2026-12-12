@@ -1,6 +1,6 @@
 # The rules gate
 
-**Status:** in force · **Revision:** 2026-11-24 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 2026-12-06 · **Scenario prefix:** `SC-AK`
 **Depends on:** none
 **Laws:** `verifiability`, `work-conduct`
 **Procedures:** none
@@ -133,7 +133,11 @@ The gate has no interface: only the executor sees it — as the text of a refusa
 - **The line of the re-arming names the rules the session had loaded.** The gate asks for one rule
   per refusal, and a session that does not know which rules it had loaded meets them one refusal at
   a time. The hook reads the names from the record before removing it; an empty or missing record
-  gives no names, and the line stays as it was.
+  gives no names, and the line stays as it was. The line opens with the start rules, which come by
+  themselves with the first call after the compaction, see `rule-gate-start`.
+- **On a task branch the gate judges an edit for the start rules before it picks a rule of an area,
+  and any other call of an area after it.** The areas, the layers and the delivery of an area are unchanged; the start requirement and
+  what passes it are the subdomain `rule-gate-start`.
 
 ## What is out of scope
 
@@ -209,6 +213,9 @@ no map gets no gate: the package has no paths of its own.
 The open questions of the domain are shared, and they live in the spec next to it.
 
 ## History of changes
+
+- 2026-12-06 — the gate judges every tool for the start rules on a task branch, and the re-arming
+  line opens with them; the start requirement is the subdomain `rule-gate-start` (RT-3965).
 
 - 2026-11-24 — the layer of code design was added, and a file written by a command got the layers by
   path: such a file used to pass all of them.

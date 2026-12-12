@@ -4,7 +4,7 @@ kind: pattern
 rule: browser-verification
 description: Pattern of rule browser-verification. Load when a stand from the production build is needed — the build of the site, the admin stand, a stand behind real nginx, signing in to the admin, finding out what sits on a port. Not for layout measurements — that is pattern browser-verification-measure.
 ---
-<!-- rt-kit v0.43.0 · patterns/browser-verification-stand.md · 9ad41c9f3310 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.52.0 · patterns/browser-verification-stand.md · cf548beb1db3 · правится надстройкой, не здесь -->
 
 # A stand from the production build
 
@@ -271,7 +271,7 @@ question is asked without touching anything, and before a hand call of `docker c
 stand or of a seeding script, which do not ask it themselves:
 
 ```bash
-node tools/auth-stand-busy.mjs
+node apps/auth-example-e2e/stand/auth-stand-busy.mjs
 ```
 
 A refusal means the call waits in the background and is repeated after code 0. The wait is a call
@@ -279,7 +279,7 @@ of its own, with a pause of random length, and the command goes in the next call
 the command in its own text holds the stand, and two such loops in two copies wait for each other.
 
 ```bash
-until node tools/auth-stand-busy.mjs; do sleep $((RANDOM % 30 + 30)); done
+until node apps/auth-example-e2e/stand/auth-stand-busy.mjs; do sleep $((RANDOM % 30 + 30)); done
 ```
 
 A push set holds the server only while its step of the stand runs, and a pipeline run the same way.
@@ -293,8 +293,9 @@ ancestors of the call and the shell of an agent's call hold nothing; neither doe
 whose suite died — it is named an orphan with its `kill` and is taken down by whoever reads it.
 
 The ports of the end-to-end stand are overridden by the variables `E2E_API_PORT` and
-`E2E_ADMIN_PORT` — they are declared in `apps/message-bus-admin-e2e/stand/stand.mjs`. The stand
-takes no working ports: on it one looks at what the working database does not have.
+`E2E_ADMIN_PORT` — they are declared in `apps/message-bus-admin-e2e/stand/stand.mjs`. On it
+one looks at what the working database does not have. The database of the stand lies in the container of
+the working one, port 55432; `E2E_DB_PORT` moves the port only where another copy holds it.
 
 Sorting out an occupied port, telling a built artefact from a dev server and the rule that a
 second instance is not raised hold here in full — and they are what one uses when the showcase

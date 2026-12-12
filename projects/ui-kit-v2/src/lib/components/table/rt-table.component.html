@@ -78,7 +78,8 @@
         <rt-empty-state
             rtElem="empty-message"
             qa-dataid="table-empty"
-            [icon]="emptyIcon()"
+            [icon]="emptyPlace()?.name ?? null"
+            [glyph]="emptyPlace()?.glyph ?? null"
             [title]="emptyText()"
             [description]="emptyDescription()" />
     </ng-template>

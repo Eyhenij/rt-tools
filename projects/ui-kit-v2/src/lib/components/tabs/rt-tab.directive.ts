@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 
 import { rtKitLabel } from '@rt-tools/ui-kit-v2/core';
+import { IRtIconPlace, rtIconPlace } from '@rt-tools/ui-kit-v2/icon';
 import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
 import { IRtTooltip } from '@rt-tools/ui-kit-v2/tooltip';
 import { IRtTabs } from './rt-tabs.model';
@@ -34,6 +35,12 @@ export class RtTabDirective {
     readonly #t_uiClose: Signal<string> = rtKitLabel('uiClose');
     readonly #t_uiEmptyTitle: Signal<string> = rtKitLabel('uiEmptyTitle');
 
+    /** Значок места `emptyIcon`: новый вход `emptyGlyph` побеждает старый. */
+    public readonly emptyPlace: Signal<IRtIconPlace | null> = computed(
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+        (): IRtIconPlace | null => rtIconPlace(this.emptyIcon(), this.emptyGlyph())
+    );
+
     /** Шаблон тела панели — рендерится в области контента при активной вкладке. */
     public readonly templateRef: TemplateRef<unknown> = inject<TemplateRef<unknown>>(TemplateRef);
 
@@ -46,7 +53,11 @@ export class RtTabDirective {
     /** Кастомный шаблон заголовка — замещает `label`. */
     public readonly titleTemplate: InputSignal<TemplateRef<unknown> | null> = input<TemplateRef<unknown> | null>(null);
 
-    /** Иконка слева от заголовка. */
+    /**
+     * Иконка слева от заголовка.
+     *
+     * @deprecated Задайте `glyph`; вход `icon` снимается задачей RT-3836.
+     */
     public readonly icon: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(null);
 
     /**
@@ -142,11 +153,18 @@ export class RtTabDirective {
         transform: booleanAttribute,
     });
 
-    /** Значок заглушки пустой вкладки; `null` убирает его. */
+    /**
+     * Значок заглушки пустой вкладки; `null` убирает его.
+     *
+     * @deprecated Задайте `emptyGlyph`; вход `emptyIcon` снимается задачей RT-3836.
+     */
     public readonly emptyIcon: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>('inbox');
 
     /** Заголовок заглушки; `null` и пустая строка оставляют подпись кита `uiEmptyTitle`. */
     public readonly emptyTitle: InputSignal<string | null> = input<string | null>(null);
+
+    /** Значок пустого состояния строкой: рисуется по стратегии глифов и побеждает `emptyIcon`; пустая строка снимает значок. */
+    public readonly emptyGlyph: InputSignal<string | null> = input<string | null>(null);
 
     /** Пояснение под заголовком заглушки; `null` — без него. */
     public readonly emptyDescription: InputSignal<string | null> = input<string | null>(null);
@@ -189,6 +207,7 @@ export class RtTabDirective {
 
     /** Какая иконка рисуется: своя, а у закреплённой без своей — кнопка закрепления. */
     public readonly shownIcon: Signal<IRtIcon.Name | null> = computed(
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
         (): IRtIcon.Name | null => this.icon() ?? (this.pinned() && !this.glyph() ? 'pin' : null)
     );
 

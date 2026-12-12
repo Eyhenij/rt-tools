@@ -27,6 +27,7 @@ import { PROFILE_MENU_LOCALES } from '../../../profile-menu/stories/component/te
 import { RtSelectComponent } from '../../../select/rt-select.component';
 import { IRtSelect } from '../../../select/rt-select.model';
 import { RtTabDirective } from '../../../tabs/rt-tab.directive';
+import { RtToggleSwitchComponent } from '../../../toggle-switch/rt-toggle-switch.component';
 import { RtTabsControlDirective } from '../../../tabs/rt-tabs-control.directive';
 import { RtTabsComponent } from '../../../tabs/rt-tabs.component';
 import { IRtTabs } from '../../../tabs/rt-tabs.model';
@@ -89,6 +90,7 @@ const SHORT_TAB_LIST: number = 5;
         RtTabDirective,
         RtTabsComponent,
         RtTabsControlDirective,
+        RtToggleSwitchComponent,
         TestRtPageTableComponent,
     ],
 })
@@ -124,9 +126,9 @@ export class TestRtPageHeaderVerticalComponent {
     protected readonly assistantUsage: number = ASSISTANT_USAGE;
 
     protected readonly barActions: ReadonlyArray<IRtPageBar.Action> = [
-        { id: 'new', label: 'Создать бронь', icon: 'ico-plus' },
-        { id: 'refresh', label: 'Обновить', icon: 'sync' },
-        { id: 'columns', label: 'Настроить колонки', icon: 'sliders-v' },
+        { id: 'new', label: 'Создать бронь', glyph: 'ico-plus' },
+        { id: 'refresh', label: 'Обновить', glyph: 'sync' },
+        { id: 'columns', label: 'Настроить колонки', glyph: 'sliders-v' },
     ];
 
     protected readonly tabList: Signal<readonly number[]> = computed((): readonly number[] =>
@@ -143,12 +145,16 @@ export class TestRtPageHeaderVerticalComponent {
         if (this.disabledSection()) {
             return PAGE_SECTIONS_DISABLED;
         }
-        return this.manySections() ? PAGE_SECTIONS_MANY : PAGE_SECTIONS;
+        const sections: ReadonlyArray<IRtPageHeader.Item> = this.manySections() ? PAGE_SECTIONS_MANY : PAGE_SECTIONS;
+
+        return this.allRead()
+            ? sections.map((section: IRtPageHeader.Item): IRtPageHeader.Item => ({ ...section, unread: false }))
+            : sections;
     });
 
     protected readonly railActions: Signal<ReadonlyArray<IRtPageHeader.Item>> = computed((): ReadonlyArray<IRtPageHeader.Item> => [
-        { id: ASSISTANT_ACTION, label: 'Ассистент', icon: 'sparkle', active: this.assistantOpen() },
-        { id: 'bell', label: 'Уведомления', icon: 'bell', unread: true },
+        { id: ASSISTANT_ACTION, label: 'Ассистент', glyph: 'sparkle', active: this.assistantOpen() },
+        { id: 'bell', label: 'Уведомления', glyph: 'bell', unread: true },
     ]);
 
     /** С открытым ассистентом и во второй строке кадры берут короткие подписи. */
@@ -176,8 +182,17 @@ export class TestRtPageHeaderVerticalComponent {
         transform: booleanAttribute,
     });
     public readonly screenHeight: InputSignal<number | null> = input<number | null>(null);
+    /**
+     * Переключатель «Свободные» стоит отбором второго экрана: в шторке отборов он за «⋮», над
+     * «Применить» — справка «Найдено: 12», как в кадре 8762:2095.
+     */
+    public readonly secondFilter: InputSignalWithTransform<boolean, unknown> = input<boolean, unknown>(false, {
+        transform: booleanAttribute,
+    });
     /** История открывает панель жестом: съёмка ждёт её и не снимает кадр без неё. */
     public readonly overlay: InputSignalWithTransform<boolean, unknown> = input<boolean, unknown>(false, { transform: booleanAttribute });
+    /** Всё прочитано: у разделов нет `unread`, и у кнопки меню телефона нет точки. */
+    public readonly allRead: InputSignalWithTransform<boolean, unknown> = input<boolean, unknown>(false, { transform: booleanAttribute });
     public readonly user: InputSignal<IRtPageHeader.User> = input<IRtPageHeader.User>({ name: 'Анна' });
 
     constructor() {

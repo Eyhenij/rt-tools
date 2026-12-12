@@ -8,7 +8,7 @@ import { StoryThemesComponent } from '../../../../../showcase/story-themes.compo
 import { RtColorPaletteComponent } from '../../../color-palette/rt-color-palette.component';
 import { RtInputNumberComponent } from '../../../input-number/rt-input-number.component';
 import { RtInputComponent } from '../../../input/rt-input.component';
-import { IRtInput } from '../../../input/rt-input.model';
+import { IRtInput } from '../../../../models';
 import { RtSelectComponent } from '../../../select/rt-select.component';
 import { IRtSelect } from '../../../select/rt-select.model';
 import { RtTextareaComponent } from '../../../textarea/rt-textarea.component';

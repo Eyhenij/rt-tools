@@ -9,7 +9,7 @@
       "source_file": "project.json",
       "source_location": "L1",
       "id": "project_json",
-      "community": 6,
+      "community": 5,
       "norm_label": "project.json"
     },
     {
@@ -18,7 +18,7 @@
       "source_file": "project.json",
       "source_location": "L2",
       "id": "message_bus_admin_e2e_project_name",
-      "community": 6,
+      "community": 5,
       "norm_label": "name"
     },
     {
@@ -27,7 +27,7 @@
       "source_file": "project.json",
       "source_location": "L3",
       "id": "message_bus_admin_e2e_project_schema",
-      "community": 6,
+      "community": 5,
       "norm_label": "$schema"
     },
     {
@@ -36,7 +36,7 @@
       "source_file": "project.json",
       "source_location": "L4",
       "id": "message_bus_admin_e2e_project_projecttype",
-      "community": 6,
+      "community": 5,
       "norm_label": "projecttype"
     },
     {
@@ -45,7 +45,7 @@
       "source_file": "project.json",
       "source_location": "L5",
       "id": "message_bus_admin_e2e_project_sourceroot",
-      "community": 6,
+      "community": 5,
       "norm_label": "sourceroot"
     },
     {
@@ -54,7 +54,7 @@
       "source_file": "project.json",
       "source_location": "L6",
       "id": "message_bus_admin_e2e_project_tags",
-      "community": 6,
+      "community": 5,
       "norm_label": "tags"
     },
     {
@@ -63,7 +63,7 @@
       "source_file": "project.json",
       "source_location": "L7",
       "id": "message_bus_admin_e2e_project_implicitdependencies",
-      "community": 6,
+      "community": 5,
       "norm_label": "implicitdependencies"
     },
     {
@@ -72,7 +72,7 @@
       "source_file": "project.json",
       "source_location": "L8",
       "id": "message_bus_admin_e2e_project_targets",
-      "community": 6,
+      "community": 5,
       "norm_label": "targets"
     },
     {
@@ -81,7 +81,7 @@
       "source_file": "project.json",
       "source_location": "L9",
       "id": "message_bus_admin_e2e_project_targets_e2e",
-      "community": 6,
+      "community": 5,
       "norm_label": "e2e"
     },
     {
@@ -90,7 +90,7 @@
       "source_file": "project.json",
       "source_location": "L10",
       "id": "message_bus_admin_e2e_project_e2e_executor",
-      "community": 6,
+      "community": 5,
       "norm_label": "executor"
     },
     {
@@ -99,7 +99,7 @@
       "source_file": "project.json",
       "source_location": "L11",
       "id": "message_bus_admin_e2e_project_e2e_options",
-      "community": 6,
+      "community": 5,
       "norm_label": "options"
     },
     {
@@ -108,7 +108,7 @@
       "source_file": "project.json",
       "source_location": "L12",
       "id": "message_bus_admin_e2e_project_options_command",
-      "community": 6,
+      "community": 5,
       "norm_label": "command"
     },
     {
@@ -117,7 +117,7 @@
       "source_file": "project.json",
       "source_location": "L13",
       "id": "message_bus_admin_e2e_project_options_cwd",
-      "community": 6,
+      "community": 5,
       "norm_label": "cwd"
     },
     {
@@ -126,7 +126,7 @@
       "source_file": "project.json",
       "source_location": "L16",
       "id": "message_bus_admin_e2e_project_targets_typecheck",
-      "community": 6,
+      "community": 5,
       "norm_label": "typecheck"
     },
     {
@@ -135,7 +135,7 @@
       "source_file": "project.json",
       "source_location": "L17",
       "id": "message_bus_admin_e2e_project_typecheck_executor",
-      "community": 6,
+      "community": 5,
       "norm_label": "executor"
     },
     {
@@ -144,7 +144,7 @@
       "source_file": "project.json",
       "source_location": "L18",
       "id": "message_bus_admin_e2e_project_typecheck_options",
-      "community": 6,
+      "community": 5,
       "norm_label": "options"
     },
     {
@@ -153,7 +153,7 @@
       "source_file": "project.json",
       "source_location": "L22",
       "id": "message_bus_admin_e2e_project_targets_lint",
-      "community": 6,
+      "community": 5,
       "norm_label": "lint"
     },
     {
@@ -162,8 +162,34 @@
       "source_file": "project.json",
       "source_location": "L23",
       "id": "message_bus_admin_e2e_project_lint_executor",
-      "community": 6,
+      "community": 5,
       "norm_label": "executor"
+    },
+    {
+      "label": "e2e-specs.sh",
+      "file_type": "code",
+      "source_file": "e2e-specs.sh",
+      "source_location": "L1",
+      "metadata": {
+        "language": "bash",
+        "kind": "file"
+      },
+      "id": "e2e_specs_sh",
+      "community": 23,
+      "norm_label": "e2e-specs.sh"
+    },
+    {
+      "label": "e2e-specs.sh script",
+      "file_type": "code",
+      "source_file": "e2e-specs.sh",
+      "source_location": "L1",
+      "metadata": {
+        "language": "bash",
+        "kind": "bash_entrypoint"
+      },
+      "id": "e2e_specs_sh__entry",
+      "community": 23,
+      "norm_label": "e2e-specs.sh script"
     },
     {
       "label": "tsconfig.json",
@@ -171,7 +197,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L1",
       "id": "tsconfig_json",
-      "community": 10,
+      "community": 14,
       "norm_label": "tsconfig.json"
     },
     {
@@ -180,7 +206,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L2",
       "id": "message_bus_admin_e2e_tsconfig_extends",
-      "community": 10,
+      "community": 14,
       "norm_label": "extends"
     },
     {
@@ -189,7 +215,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L3",
       "id": "message_bus_admin_e2e_tsconfig_compileroptions",
-      "community": 10,
+      "community": 14,
       "norm_label": "compileroptions"
     },
     {
@@ -198,7 +224,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L4",
       "id": "message_bus_admin_e2e_tsconfig_compileroptions_module",
-      "community": 10,
+      "community": 14,
       "norm_label": "module"
     },
     {
@@ -207,7 +233,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L5",
       "id": "message_bus_admin_e2e_tsconfig_compileroptions_moduleresolution",
-      "community": 10,
+      "community": 14,
       "norm_label": "moduleresolution"
     },
     {
@@ -216,7 +242,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L6",
       "id": "message_bus_admin_e2e_tsconfig_compileroptions_allowjs",
-      "community": 10,
+      "community": 14,
       "norm_label": "allowjs"
     },
     {
@@ -225,7 +251,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L7",
       "id": "message_bus_admin_e2e_tsconfig_compileroptions_types",
-      "community": 10,
+      "community": 14,
       "norm_label": "types"
     },
     {
@@ -234,7 +260,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L8",
       "id": "message_bus_admin_e2e_tsconfig_compileroptions_outdir",
-      "community": 10,
+      "community": 14,
       "norm_label": "outdir"
     },
     {
@@ -243,7 +269,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L9",
       "id": "message_bus_admin_e2e_tsconfig_compileroptions_noemit",
-      "community": 10,
+      "community": 14,
       "norm_label": "noemit"
     },
     {
@@ -252,7 +278,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L10",
       "id": "message_bus_admin_e2e_tsconfig_compileroptions_rootdir",
-      "community": 10,
+      "community": 14,
       "norm_label": "rootdir"
     },
     {
@@ -261,7 +287,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L12",
       "id": "message_bus_admin_e2e_tsconfig_include",
-      "community": 10,
+      "community": 14,
       "norm_label": "include"
     },
     {
@@ -279,7 +305,7 @@
       "source_file": "eslint.config.mjs",
       "source_location": "L1",
       "id": "eslint_config_mjs",
-      "community": 14,
+      "community": 24,
       "norm_label": "eslint.config.mjs"
     },
     {
@@ -580,10 +606,19 @@
       "norm_label": "talks_admin_page"
     },
     {
+      "label": "KIT_QUEUE_DIR",
+      "file_type": "code",
+      "source_file": "stand/serve-admin.mjs",
+      "source_location": "L55",
+      "id": "stand_serve_admin_kit_queue_dir",
+      "community": 1,
+      "norm_label": "kit_queue_dir"
+    },
+    {
       "label": "FOREIGN_PAGE",
       "file_type": "code",
       "source_file": "stand/serve-admin.mjs",
-      "source_location": "L64",
+      "source_location": "L73",
       "id": "stand_serve_admin_foreign_page",
       "community": 1,
       "norm_label": "foreign_page"
@@ -592,7 +627,7 @@
       "label": "HOOK_CALLS",
       "file_type": "code",
       "source_file": "stand/serve-admin.mjs",
-      "source_location": "L72",
+      "source_location": "L81",
       "id": "stand_serve_admin_hook_calls",
       "community": 1,
       "norm_label": "hook_calls"
@@ -601,7 +636,7 @@
       "label": "takeHookCall()",
       "file_type": "code",
       "source_file": "stand/serve-admin.mjs",
-      "source_location": "L78",
+      "source_location": "L87",
       "id": "stand_serve_admin_takehookcall",
       "community": 1,
       "norm_label": "takehookcall()"
@@ -610,7 +645,7 @@
       "label": "sendHookCalls()",
       "file_type": "code",
       "source_file": "stand/serve-admin.mjs",
-      "source_location": "L91",
+      "source_location": "L100",
       "id": "stand_serve_admin_sendhookcalls",
       "community": 1,
       "norm_label": "sendhookcalls()"
@@ -619,7 +654,7 @@
       "label": "MEDIA",
       "file_type": "code",
       "source_file": "stand/serve-admin.mjs",
-      "source_location": "L97",
+      "source_location": "L106",
       "id": "stand_serve_admin_media",
       "community": 1,
       "norm_label": "media"
@@ -628,7 +663,7 @@
       "label": "fileOf()",
       "file_type": "code",
       "source_file": "stand/serve-admin.mjs",
-      "source_location": "L108",
+      "source_location": "L117",
       "id": "stand_serve_admin_fileof",
       "community": 1,
       "norm_label": "fileof()"
@@ -637,25 +672,25 @@
       "label": "sendFile()",
       "file_type": "code",
       "source_file": "stand/serve-admin.mjs",
-      "source_location": "L119",
+      "source_location": "L128",
       "id": "stand_serve_admin_sendfile",
       "community": 1,
       "norm_label": "sendfile()"
     },
     {
-      "label": "talksFileOf()",
+      "label": "pageFileOf()",
       "file_type": "code",
       "source_file": "stand/serve-admin.mjs",
-      "source_location": "L125",
-      "id": "stand_serve_admin_talksfileof",
+      "source_location": "L134",
+      "id": "stand_serve_admin_pagefileof",
       "community": 1,
-      "norm_label": "talksfileof()"
+      "norm_label": "pagefileof()"
     },
     {
       "label": "sendSignature()",
       "file_type": "code",
       "source_file": "stand/serve-admin.mjs",
-      "source_location": "L142",
+      "source_location": "L151",
       "id": "stand_serve_admin_sendsignature",
       "community": 1,
       "norm_label": "sendsignature()"
@@ -664,7 +699,7 @@
       "label": "proxy()",
       "file_type": "code",
       "source_file": "stand/serve-admin.mjs",
-      "source_location": "L156",
+      "source_location": "L165",
       "id": "stand_serve_admin_proxy",
       "community": 1,
       "norm_label": "proxy()"
@@ -673,7 +708,7 @@
       "label": "file",
       "file_type": "code",
       "source_file": "stand/serve-admin.mjs",
-      "source_location": "L222",
+      "source_location": "L237",
       "id": "stand_serve_admin_file",
       "community": 1,
       "norm_label": "file"
@@ -697,10 +732,28 @@
       "norm_label": "quality_lines"
     },
     {
+      "label": "EPIC_WINDOWS",
+      "file_type": "code",
+      "source_file": "stand/seed-quality.mjs",
+      "source_location": "L116",
+      "id": "stand_seed_quality_epic_windows",
+      "community": 2,
+      "norm_label": "epic_windows"
+    },
+    {
+      "label": "WINDOW_STAMP",
+      "file_type": "code",
+      "source_file": "stand/seed-quality.mjs",
+      "source_location": "L150",
+      "id": "stand_seed_quality_window_stamp",
+      "community": 2,
+      "norm_label": "window_stamp"
+    },
+    {
       "label": "seedQualityRepeat()",
       "file_type": "code",
       "source_file": "stand/seed-quality.mjs",
-      "source_location": "L58",
+      "source_location": "L153",
       "id": "stand_seed_quality_seedqualityrepeat",
       "community": 2,
       "norm_label": "seedqualityrepeat()"
@@ -709,7 +762,7 @@
       "label": "seedQuality()",
       "file_type": "code",
       "source_file": "stand/seed-quality.mjs",
-      "source_location": "L69",
+      "source_location": "L164",
       "id": "stand_seed_quality_seedquality",
       "community": 2,
       "norm_label": "seedquality()"
@@ -738,7 +791,7 @@
       "source_file": "stand/metrics-day-rows.mjs",
       "source_location": "L1",
       "id": "stand_metrics_day_rows_mjs",
-      "community": 7,
+      "community": 6,
       "norm_label": "metrics-day-rows.mjs"
     },
     {
@@ -747,7 +800,7 @@
       "source_file": "stand/metrics-day-rows.mjs",
       "source_location": "L12",
       "id": "stand_metrics_day_rows_metricsdayrows",
-      "community": 7,
+      "community": 6,
       "norm_label": "metricsdayrows()"
     },
     {
@@ -972,7 +1025,7 @@
       "source_file": "stand/stand.mjs",
       "source_location": "L81",
       "id": "stand_stand_stand_tree_token_file",
-      "community": 7,
+      "community": 6,
       "norm_label": "stand_tree_token_file"
     },
     {
@@ -1053,7 +1106,7 @@
       "source_file": "stand/stand.mjs",
       "source_location": "L229",
       "id": "stand_stand_chat",
-      "community": 1,
+      "community": 4,
       "norm_label": "chat"
     },
     {
@@ -1062,7 +1115,7 @@
       "source_file": "stand/stand.mjs",
       "source_location": "L346",
       "id": "stand_stand_sections",
-      "community": 5,
+      "community": 1,
       "norm_label": "sections"
     },
     {
@@ -1096,10 +1149,37 @@
       "label": "columns",
       "file_type": "code",
       "source_file": "src/columns.spec.ts",
-      "source_location": "L56",
+      "source_location": "L37",
       "id": "src_columns_spec_columns",
       "community": 3,
       "norm_label": "columns"
+    },
+    {
+      "label": "list-state-filter-sheet.narrow.spec.ts",
+      "file_type": "code",
+      "source_file": "src/list-state-filter-sheet.narrow.spec.ts",
+      "source_location": "L1",
+      "id": "src_list_state_filter_sheet_narrow_spec_ts",
+      "community": 11,
+      "norm_label": "list-state-filter-sheet.narrow.spec.ts"
+    },
+    {
+      "label": "sheet",
+      "file_type": "code",
+      "source_file": "src/list-state-filter-sheet.narrow.spec.ts",
+      "source_location": "L27",
+      "id": "src_list_state_filter_sheet_narrow_spec_sheet",
+      "community": 11,
+      "norm_label": "sheet"
+    },
+    {
+      "label": "confirm",
+      "file_type": "code",
+      "source_file": "src/list-state-filter-sheet.narrow.spec.ts",
+      "source_location": "L70",
+      "id": "src_list_state_filter_sheet_narrow_spec_confirm",
+      "community": 11,
+      "norm_label": "confirm"
     },
     {
       "label": "quality.narrow.spec.ts",
@@ -1107,7 +1187,7 @@
       "source_file": "src/quality.narrow.spec.ts",
       "source_location": "L1",
       "id": "src_quality_narrow_spec_ts",
-      "community": 0,
+      "community": 19,
       "norm_label": "quality.narrow.spec.ts"
     },
     {
@@ -1116,7 +1196,7 @@
       "source_file": "src/shell.narrow.spec.ts",
       "source_location": "L1",
       "id": "src_shell_narrow_spec_ts",
-      "community": 5,
+      "community": 1,
       "norm_label": "shell.narrow.spec.ts"
     },
     {
@@ -1125,8 +1205,26 @@
       "source_file": "src/shell.narrow.spec.ts",
       "source_location": "L23",
       "id": "src_shell_narrow_spec_items",
-      "community": 5,
+      "community": 1,
       "norm_label": "items"
+    },
+    {
+      "label": "burger",
+      "file_type": "code",
+      "source_file": "src/shell.narrow.spec.ts",
+      "source_location": "L40",
+      "id": "src_shell_narrow_spec_burger",
+      "community": 1,
+      "norm_label": "burger"
+    },
+    {
+      "label": "profile",
+      "file_type": "code",
+      "source_file": "src/shell.narrow.spec.ts",
+      "source_location": "L59",
+      "id": "src_shell_narrow_spec_profile",
+      "community": 1,
+      "norm_label": "profile"
     },
     {
       "label": "sections.spec.ts",
@@ -1260,7 +1358,7 @@
       "source_file": "src/release-version.spec.ts",
       "source_location": "L1",
       "id": "src_release_version_spec_ts",
-      "community": 0,
+      "community": 19,
       "norm_label": "release-version.spec.ts"
     },
     {
@@ -1269,7 +1367,7 @@
       "source_file": "src/release-version.spec.ts",
       "source_location": "L20",
       "id": "src_release_version_spec_rowoffile",
-      "community": 0,
+      "community": 19,
       "norm_label": "rowoffile()"
     },
     {
@@ -1278,8 +1376,35 @@
       "source_file": "src/release-version.spec.ts",
       "source_location": "L35",
       "id": "src_release_version_spec_other",
-      "community": 0,
+      "community": 19,
       "norm_label": "other"
+    },
+    {
+      "label": "details-panel-sheet.narrow.spec.ts",
+      "file_type": "code",
+      "source_file": "src/details-panel-sheet.narrow.spec.ts",
+      "source_location": "L1",
+      "id": "src_details_panel_sheet_narrow_spec_ts",
+      "community": 22,
+      "norm_label": "details-panel-sheet.narrow.spec.ts"
+    },
+    {
+      "label": "panel",
+      "file_type": "code",
+      "source_file": "src/details-panel-sheet.narrow.spec.ts",
+      "source_location": "L22",
+      "id": "src_details_panel_sheet_narrow_spec_panel",
+      "community": 22,
+      "norm_label": "panel"
+    },
+    {
+      "label": "close",
+      "file_type": "code",
+      "source_file": "src/details-panel-sheet.narrow.spec.ts",
+      "source_location": "L23",
+      "id": "src_details_panel_sheet_narrow_spec_close",
+      "community": 22,
+      "norm_label": "close"
     },
     {
       "label": "shell.spec.ts",
@@ -1287,25 +1412,61 @@
       "source_file": "src/shell.spec.ts",
       "source_location": "L1",
       "id": "src_shell_spec_ts",
-      "community": 5,
+      "community": 3,
       "norm_label": "shell.spec.ts"
+    },
+    {
+      "label": "style",
+      "file_type": "code",
+      "source_file": "src/shell.spec.ts",
+      "source_location": "L30",
+      "id": "src_shell_spec_style",
+      "community": 3,
+      "norm_label": "style"
+    },
+    {
+      "label": "glyphSizes()",
+      "file_type": "code",
+      "source_file": "src/shell.spec.ts",
+      "source_location": "L60",
+      "id": "src_shell_spec_glyphsizes",
+      "community": 3,
+      "norm_label": "glyphsizes()"
+    },
+    {
+      "label": "missing()",
+      "file_type": "code",
+      "source_file": "src/shell.spec.ts",
+      "source_location": "L79",
+      "id": "src_shell_spec_missing",
+      "community": 3,
+      "norm_label": "missing()"
+    },
+    {
+      "label": "errors",
+      "file_type": "code",
+      "source_file": "src/shell.spec.ts",
+      "source_location": "L97",
+      "id": "src_shell_spec_errors",
+      "community": 3,
+      "norm_label": "errors"
     },
     {
       "label": "chosen",
       "file_type": "code",
       "source_file": "src/shell.spec.ts",
-      "source_location": "L101",
+      "source_location": "L188",
       "id": "src_shell_spec_chosen",
-      "community": 5,
+      "community": 3,
       "norm_label": "chosen"
     },
     {
       "label": "asked",
       "file_type": "code",
       "source_file": "src/shell.spec.ts",
-      "source_location": "L146",
+      "source_location": "L233",
       "id": "src_shell_spec_asked",
-      "community": 5,
+      "community": 3,
       "norm_label": "asked"
     },
     {
@@ -1314,7 +1475,7 @@
       "source_file": "src/quality-section.spec.ts",
       "source_location": "L1",
       "id": "src_quality_section_spec_ts",
-      "community": 7,
+      "community": 3,
       "norm_label": "quality-section.spec.ts"
     },
     {
@@ -1323,7 +1484,7 @@
       "source_file": "src/quality-section.spec.ts",
       "source_location": "L33",
       "id": "src_quality_section_spec_widths",
-      "community": 7,
+      "community": 3,
       "norm_label": "widths"
     },
     {
@@ -1332,7 +1493,7 @@
       "source_file": "src/quality-section.spec.ts",
       "source_location": "L35",
       "id": "src_quality_section_spec_sendfaultline",
-      "community": 7,
+      "community": 3,
       "norm_label": "sendfaultline()"
     },
     {
@@ -1341,7 +1502,7 @@
       "source_file": "src/quality-section.spec.ts",
       "source_location": "L51",
       "id": "src_quality_section_spec_shownqa",
-      "community": 7,
+      "community": 3,
       "norm_label": "shownqa()"
     },
     {
@@ -1350,7 +1511,7 @@
       "source_file": "src/quality-section.spec.ts",
       "source_location": "L56",
       "id": "src_quality_section_spec_expectfits",
-      "community": 7,
+      "community": 3,
       "norm_label": "expectfits()"
     },
     {
@@ -1359,7 +1520,7 @@
       "source_file": "src/quality-section.spec.ts",
       "source_location": "L67",
       "id": "src_quality_section_spec_changeanswer",
-      "community": 7,
+      "community": 3,
       "norm_label": "changeanswer()"
     },
     {
@@ -1368,17 +1529,53 @@
       "source_file": "src/quality-section.spec.ts",
       "source_location": "L76",
       "id": "src_quality_section_spec_pickversion",
-      "community": 7,
+      "community": 3,
       "norm_label": "pickversion()"
     },
     {
       "label": "retry",
       "file_type": "code",
       "source_file": "src/quality-section.spec.ts",
-      "source_location": "L200",
+      "source_location": "L199",
       "id": "src_quality_section_spec_retry",
-      "community": 7,
+      "community": 3,
       "norm_label": "retry"
+    },
+    {
+      "label": "thread-list-hover.spec.ts",
+      "file_type": "code",
+      "source_file": "src/thread-list-hover.spec.ts",
+      "source_location": "L1",
+      "id": "src_thread_list_hover_spec_ts",
+      "community": 4,
+      "norm_label": "thread-list-hover.spec.ts"
+    },
+    {
+      "label": "inside()",
+      "file_type": "code",
+      "source_file": "src/thread-list-hover.spec.ts",
+      "source_location": "L17",
+      "id": "src_thread_list_hover_spec_inside",
+      "community": 4,
+      "norm_label": "inside()"
+    },
+    {
+      "label": "backgroundOf()",
+      "file_type": "code",
+      "source_file": "src/thread-list-hover.spec.ts",
+      "source_location": "L22",
+      "id": "src_thread_list_hover_spec_backgroundof",
+      "community": 4,
+      "norm_label": "backgroundof()"
+    },
+    {
+      "label": "rows",
+      "file_type": "code",
+      "source_file": "src/thread-list-hover.spec.ts",
+      "source_location": "L34",
+      "id": "src_thread_list_hover_spec_rows",
+      "community": 4,
+      "norm_label": "rows"
     },
     {
       "label": "no-sections.spec.ts",
@@ -1386,7 +1583,7 @@
       "source_file": "src/no-sections.spec.ts",
       "source_location": "L1",
       "id": "src_no_sections_spec_ts",
-      "community": 5,
+      "community": 1,
       "norm_label": "no-sections.spec.ts"
     },
     {
@@ -1395,7 +1592,7 @@
       "source_file": "src/no-sections.spec.ts",
       "source_location": "L18",
       "id": "src_no_sections_spec_screen",
-      "community": 5,
+      "community": 11,
       "norm_label": "screen()"
     },
     {
@@ -1444,12 +1641,57 @@
       "norm_label": "forward"
     },
     {
+      "label": "kit-ai-queue.spec.ts",
+      "file_type": "code",
+      "source_file": "src/kit-ai-queue.spec.ts",
+      "source_location": "L1",
+      "id": "src_kit_ai_queue_spec_ts",
+      "community": 11,
+      "norm_label": "kit-ai-queue.spec.ts"
+    },
+    {
+      "label": "ask()",
+      "file_type": "code",
+      "source_file": "src/kit-ai-queue.spec.ts",
+      "source_location": "L15",
+      "id": "src_kit_ai_queue_spec_ask",
+      "community": 11,
+      "norm_label": "ask()"
+    },
+    {
+      "label": "expectQueue()",
+      "file_type": "code",
+      "source_file": "src/kit-ai-queue.spec.ts",
+      "source_location": "L23",
+      "id": "src_kit_ai_queue_spec_expectqueue",
+      "community": 11,
+      "norm_label": "expectqueue()"
+    },
+    {
+      "label": "rowButton()",
+      "file_type": "code",
+      "source_file": "src/kit-ai-queue.spec.ts",
+      "source_location": "L31",
+      "id": "src_kit_ai_queue_spec_rowbutton",
+      "community": 11,
+      "norm_label": "rowbutton()"
+    },
+    {
+      "label": "openEdit()",
+      "file_type": "code",
+      "source_file": "src/kit-ai-queue.spec.ts",
+      "source_location": "L40",
+      "id": "src_kit_ai_queue_spec_openedit",
+      "community": 11,
+      "norm_label": "openedit()"
+    },
+    {
       "label": "metrics-intake.spec.ts",
       "file_type": "code",
       "source_file": "src/metrics-intake.spec.ts",
       "source_location": "L1",
       "id": "src_metrics_intake_spec_ts",
-      "community": 7,
+      "community": 6,
       "norm_label": "metrics-intake.spec.ts"
     },
     {
@@ -1458,7 +1700,7 @@
       "source_file": "src/metrics-intake.spec.ts",
       "source_location": "L14",
       "id": "src_metrics_intake_spec_idayline",
-      "community": 7,
+      "community": 6,
       "norm_label": "idayline"
     },
     {
@@ -1467,7 +1709,7 @@
       "source_file": "src/metrics-intake.spec.ts",
       "source_location": "L19",
       "id": "src_metrics_intake_spec_send",
-      "community": 7,
+      "community": 6,
       "norm_label": "send()"
     },
     {
@@ -1476,7 +1718,7 @@
       "source_file": "src/metrics-intake.spec.ts",
       "source_location": "L29",
       "id": "src_metrics_intake_spec_line",
-      "community": 7,
+      "community": 6,
       "norm_label": "line"
     },
     {
@@ -1611,7 +1853,7 @@
       "source_file": "src/list-state-filter.narrow.spec.ts",
       "source_location": "L1",
       "id": "src_list_state_filter_narrow_spec_ts",
-      "community": 4,
+      "community": 20,
       "norm_label": "list-state-filter.narrow.spec.ts"
     },
     {
@@ -1620,7 +1862,7 @@
       "source_file": "src/list-state-filter.narrow.spec.ts",
       "source_location": "L6",
       "id": "src_list_state_filter_narrow_spec_ibox",
-      "community": 4,
+      "community": 20,
       "norm_label": "ibox"
     },
     {
@@ -1629,7 +1871,7 @@
       "source_file": "src/list-state-filter.narrow.spec.ts",
       "source_location": "L14",
       "id": "src_list_state_filter_narrow_spec_nowhere",
-      "community": 4,
+      "community": 20,
       "norm_label": "nowhere"
     },
     {
@@ -1638,7 +1880,7 @@
       "source_file": "src/list-state-filter.narrow.spec.ts",
       "source_location": "L22",
       "id": "src_list_state_filter_narrow_spec_overlap",
-      "community": 4,
+      "community": 20,
       "norm_label": "overlap()"
     },
     {
@@ -1647,7 +1889,7 @@
       "source_file": "src/usage-section.spec.ts",
       "source_location": "L1",
       "id": "src_usage_section_spec_ts",
-      "community": 11,
+      "community": 13,
       "norm_label": "usage-section.spec.ts"
     },
     {
@@ -1656,7 +1898,7 @@
       "source_file": "src/usage-section.spec.ts",
       "source_location": "L29",
       "id": "src_usage_section_spec_dayof",
-      "community": 11,
+      "community": 13,
       "norm_label": "dayof()"
     },
     {
@@ -1665,7 +1907,7 @@
       "source_file": "src/usage-section.spec.ts",
       "source_location": "L34",
       "id": "src_usage_section_spec_showndayof",
-      "community": 11,
+      "community": 13,
       "norm_label": "showndayof()"
     },
     {
@@ -1674,53 +1916,71 @@
       "source_file": "src/usage-section.spec.ts",
       "source_location": "L39",
       "id": "src_usage_section_spec_barlisttexts",
-      "community": 11,
+      "community": 13,
       "norm_label": "barlisttexts()"
     },
     {
       "label": "popup",
       "file_type": "code",
       "source_file": "src/usage-section.spec.ts",
-      "source_location": "L101",
+      "source_location": "L106",
       "id": "src_usage_section_spec_popup",
-      "community": 11,
+      "community": 13,
       "norm_label": "popup"
     },
     {
       "label": "outside",
       "file_type": "code",
       "source_file": "src/usage-section.spec.ts",
-      "source_location": "L102",
+      "source_location": "L107",
       "id": "src_usage_section_spec_outside",
-      "community": 11,
+      "community": 13,
       "norm_label": "outside"
     },
     {
       "label": "prev",
       "file_type": "code",
       "source_file": "src/usage-section.spec.ts",
-      "source_location": "L103",
+      "source_location": "L108",
       "id": "src_usage_section_spec_prev",
-      "community": 11,
+      "community": 13,
       "norm_label": "prev"
+    },
+    {
+      "label": "next",
+      "file_type": "code",
+      "source_file": "src/usage-section.spec.ts",
+      "source_location": "L133",
+      "id": "src_usage_section_spec_next",
+      "community": 13,
+      "norm_label": "next"
     },
     {
       "label": "now",
       "file_type": "code",
       "source_file": "src/usage-section.spec.ts",
-      "source_location": "L218",
+      "source_location": "L245",
       "id": "src_usage_section_spec_now",
-      "community": 11,
+      "community": 13,
       "norm_label": "now"
     },
     {
       "label": "seven",
       "file_type": "code",
       "source_file": "src/usage-section.spec.ts",
-      "source_location": "L219",
+      "source_location": "L246",
       "id": "src_usage_section_spec_seven",
-      "community": 11,
+      "community": 13,
       "norm_label": "seven"
+    },
+    {
+      "label": "from",
+      "file_type": "code",
+      "source_file": "src/usage-section.spec.ts",
+      "source_location": "L272",
+      "id": "src_usage_section_spec_from",
+      "community": 13,
+      "norm_label": "from"
     },
     {
       "label": "list-page.spec.ts",
@@ -1728,7 +1988,7 @@
       "source_file": "src/list-page.spec.ts",
       "source_location": "L1",
       "id": "src_list_page_spec_ts",
-      "community": 0,
+      "community": 16,
       "norm_label": "list-page.spec.ts"
     },
     {
@@ -1737,7 +1997,7 @@
       "source_file": "src/list-page.spec.ts",
       "source_location": "L20",
       "id": "src_list_page_spec_inviewport",
-      "community": 0,
+      "community": 16,
       "norm_label": "inviewport()"
     },
     {
@@ -1746,7 +2006,7 @@
       "source_file": "src/list-page.spec.ts",
       "source_location": "L42",
       "id": "src_list_page_spec_last",
-      "community": 0,
+      "community": 16,
       "norm_label": "last"
     },
     {
@@ -1755,8 +2015,44 @@
       "source_file": "src/list-page.spec.ts",
       "source_location": "L55",
       "id": "src_list_page_spec_pagination",
-      "community": 0,
+      "community": 16,
       "norm_label": "pagination"
+    },
+    {
+      "label": "glyphArea()",
+      "file_type": "code",
+      "source_file": "src/list-page.spec.ts",
+      "source_location": "L65",
+      "id": "src_list_page_spec_glypharea",
+      "community": 16,
+      "norm_label": "glypharea()"
+    },
+    {
+      "label": "expectGlyphs()",
+      "file_type": "code",
+      "source_file": "src/list-page.spec.ts",
+      "source_location": "L73",
+      "id": "src_list_page_spec_expectglyphs",
+      "community": 16,
+      "norm_label": "expectglyphs()"
+    },
+    {
+      "label": "refresh",
+      "file_type": "code",
+      "source_file": "src/list-page.spec.ts",
+      "source_location": "L80",
+      "id": "src_list_page_spec_refresh",
+      "community": 16,
+      "norm_label": "refresh"
+    },
+    {
+      "label": "navItem",
+      "file_type": "code",
+      "source_file": "src/list-page.spec.ts",
+      "source_location": "L88",
+      "id": "src_list_page_spec_navitem",
+      "community": 16,
+      "norm_label": "navitem"
     },
     {
       "label": "chat-widget.narrow.spec.ts",
@@ -1786,12 +2082,48 @@
       "norm_label": "screen"
     },
     {
+      "label": "thread-list-hover.narrow.spec.ts",
+      "file_type": "code",
+      "source_file": "src/thread-list-hover.narrow.spec.ts",
+      "source_location": "L1",
+      "id": "src_thread_list_hover_narrow_spec_ts",
+      "community": 4,
+      "norm_label": "thread-list-hover.narrow.spec.ts"
+    },
+    {
+      "label": "inside()",
+      "file_type": "code",
+      "source_file": "src/thread-list-hover.narrow.spec.ts",
+      "source_location": "L18",
+      "id": "src_thread_list_hover_narrow_spec_inside",
+      "community": 4,
+      "norm_label": "inside()"
+    },
+    {
+      "label": "backgroundOf()",
+      "file_type": "code",
+      "source_file": "src/thread-list-hover.narrow.spec.ts",
+      "source_location": "L23",
+      "id": "src_thread_list_hover_narrow_spec_backgroundof",
+      "community": 4,
+      "norm_label": "backgroundof()"
+    },
+    {
+      "label": "rows",
+      "file_type": "code",
+      "source_file": "src/thread-list-hover.narrow.spec.ts",
+      "source_location": "L31",
+      "id": "src_thread_list_hover_narrow_spec_rows",
+      "community": 4,
+      "norm_label": "rows"
+    },
+    {
       "label": "embedded-talks.spec.ts",
       "file_type": "code",
       "source_file": "src/embedded-talks.spec.ts",
       "source_location": "L1",
       "id": "src_embedded_talks_spec_ts",
-      "community": 9,
+      "community": 12,
       "norm_label": "embedded-talks.spec.ts"
     },
     {
@@ -1800,7 +2132,7 @@
       "source_file": "src/embedded-talks.spec.ts",
       "source_location": "L27",
       "id": "src_embedded_talks_spec_inside",
-      "community": 9,
+      "community": 12,
       "norm_label": "inside()"
     },
     {
@@ -1809,7 +2141,7 @@
       "source_file": "src/embedded-talks.spec.ts",
       "source_location": "L32",
       "id": "src_embedded_talks_spec_qainside",
-      "community": 9,
+      "community": 12,
       "norm_label": "qainside()"
     },
     {
@@ -1818,7 +2150,7 @@
       "source_file": "src/embedded-talks.spec.ts",
       "source_location": "L37",
       "id": "src_embedded_talks_spec_rows",
-      "community": 9,
+      "community": 12,
       "norm_label": "rows()"
     },
     {
@@ -1827,7 +2159,7 @@
       "source_file": "src/embedded-talks.spec.ts",
       "source_location": "L42",
       "id": "src_embedded_talks_spec_feedtexts",
-      "community": 9,
+      "community": 12,
       "norm_label": "feedtexts()"
     },
     {
@@ -1836,61 +2168,61 @@
       "source_file": "src/embedded-talks.spec.ts",
       "source_location": "L47",
       "id": "src_embedded_talks_spec_openconsumeradmin",
-      "community": 9,
+      "community": 12,
       "norm_label": "openconsumeradmin()"
     },
     {
       "label": "asked",
       "file_type": "code",
       "source_file": "src/embedded-talks.spec.ts",
-      "source_location": "L64",
+      "source_location": "L66",
       "id": "src_embedded_talks_spec_asked",
-      "community": 9,
+      "community": 12,
       "norm_label": "asked"
     },
     {
       "label": "remarks",
       "file_type": "code",
       "source_file": "src/embedded-talks.spec.ts",
-      "source_location": "L132",
+      "source_location": "L136",
       "id": "src_embedded_talks_spec_remarks",
-      "community": 9,
+      "community": 12,
       "norm_label": "remarks"
     },
     {
       "label": "thread",
       "file_type": "code",
       "source_file": "src/embedded-talks.spec.ts",
-      "source_location": "L133",
+      "source_location": "L137",
       "id": "src_embedded_talks_spec_thread",
-      "community": 9,
+      "community": 12,
       "norm_label": "thread"
     },
     {
       "label": "reply()",
       "file_type": "code",
       "source_file": "src/embedded-talks.spec.ts",
-      "source_location": "L139",
+      "source_location": "L143",
       "id": "src_embedded_talks_spec_reply",
-      "community": 9,
+      "community": 12,
       "norm_label": "reply()"
     },
     {
       "label": "gapOf()",
       "file_type": "code",
       "source_file": "src/embedded-talks.spec.ts",
-      "source_location": "L150",
+      "source_location": "L154",
       "id": "src_embedded_talks_spec_gapof",
-      "community": 9,
+      "community": 12,
       "norm_label": "gapof()"
     },
     {
       "label": "gapAfterScrollUp()",
       "file_type": "code",
       "source_file": "src/embedded-talks.spec.ts",
-      "source_location": "L155",
+      "source_location": "L159",
       "id": "src_embedded_talks_spec_gapafterscrollup",
-      "community": 9,
+      "community": 12,
       "norm_label": "gapafterscrollup()"
     },
     {
@@ -1899,7 +2231,7 @@
       "source_file": "src/list-version-filter.narrow.spec.ts",
       "source_location": "L1",
       "id": "src_list_version_filter_narrow_spec_ts",
-      "community": 4,
+      "community": 21,
       "norm_label": "list-version-filter.narrow.spec.ts"
     },
     {
@@ -1908,7 +2240,7 @@
       "source_file": "src/list-version-filter.narrow.spec.ts",
       "source_location": "L6",
       "id": "src_list_version_filter_narrow_spec_ibox",
-      "community": 4,
+      "community": 21,
       "norm_label": "ibox"
     },
     {
@@ -1917,7 +2249,7 @@
       "source_file": "src/list-version-filter.narrow.spec.ts",
       "source_location": "L14",
       "id": "src_list_version_filter_narrow_spec_nowhere",
-      "community": 4,
+      "community": 21,
       "norm_label": "nowhere"
     },
     {
@@ -1926,8 +2258,197 @@
       "source_file": "src/list-version-filter.narrow.spec.ts",
       "source_location": "L22",
       "id": "src_list_version_filter_narrow_spec_overlap",
-      "community": 4,
+      "community": 21,
       "norm_label": "overlap()"
+    },
+    {
+      "label": "dump-side.spec.ts",
+      "file_type": "code",
+      "source_file": "src/dump-side.spec.ts",
+      "source_location": "L1",
+      "id": "src_dump_side_spec_ts",
+      "community": 17,
+      "norm_label": "dump-side.spec.ts"
+    },
+    {
+      "label": "ROOT",
+      "file_type": "code",
+      "source_file": "src/dump-side.spec.ts",
+      "source_location": "L17",
+      "id": "src_dump_side_spec_root",
+      "community": 17,
+      "norm_label": "root"
+    },
+    {
+      "label": "INTAKE_ENV",
+      "file_type": "code",
+      "source_file": "src/dump-side.spec.ts",
+      "source_location": "L20",
+      "id": "src_dump_side_spec_intake_env",
+      "community": 17,
+      "norm_label": "intake_env"
+    },
+    {
+      "label": "ENTRY_ENV",
+      "file_type": "code",
+      "source_file": "src/dump-side.spec.ts",
+      "source_location": "L25",
+      "id": "src_dump_side_spec_entry_env",
+      "community": 17,
+      "norm_label": "entry_env"
+    },
+    {
+      "label": "askWhere()",
+      "file_type": "code",
+      "source_file": "src/dump-side.spec.ts",
+      "source_location": "L38",
+      "id": "src_dump_side_spec_askwhere",
+      "community": 17,
+      "norm_label": "askwhere()"
+    },
+    {
+      "label": "intake",
+      "file_type": "code",
+      "source_file": "src/dump-side.spec.ts",
+      "source_location": "L53",
+      "id": "src_dump_side_spec_intake",
+      "community": 17,
+      "norm_label": "intake"
+    },
+    {
+      "label": "entry",
+      "file_type": "code",
+      "source_file": "src/dump-side.spec.ts",
+      "source_location": "L58",
+      "id": "src_dump_side_spec_entry",
+      "community": 17,
+      "norm_label": "entry"
+    },
+    {
+      "label": "broken",
+      "file_type": "code",
+      "source_file": "src/dump-side.spec.ts",
+      "source_location": "L63",
+      "id": "src_dump_side_spec_broken",
+      "community": 17,
+      "norm_label": "broken"
+    },
+    {
+      "label": "chat-filters-sheet.narrow.spec.ts",
+      "file_type": "code",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L1",
+      "id": "src_chat_filters_sheet_narrow_spec_ts",
+      "community": 10,
+      "norm_label": "chat-filters-sheet.narrow.spec.ts"
+    },
+    {
+      "label": "talks()",
+      "file_type": "code",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L14",
+      "id": "src_chat_filters_sheet_narrow_spec_talks",
+      "community": 10,
+      "norm_label": "talks()"
+    },
+    {
+      "label": "filtersSheet()",
+      "file_type": "code",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L19",
+      "id": "src_chat_filters_sheet_narrow_spec_filterssheet",
+      "community": 10,
+      "norm_label": "filterssheet()"
+    },
+    {
+      "label": "filterButton()",
+      "file_type": "code",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L24",
+      "id": "src_chat_filters_sheet_narrow_spec_filterbutton",
+      "community": 10,
+      "norm_label": "filterbutton()"
+    },
+    {
+      "label": "indicator()",
+      "file_type": "code",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L28",
+      "id": "src_chat_filters_sheet_narrow_spec_indicator",
+      "community": 10,
+      "norm_label": "indicator()"
+    },
+    {
+      "label": "markState()",
+      "file_type": "code",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L33",
+      "id": "src_chat_filters_sheet_narrow_spec_markstate",
+      "community": 10,
+      "norm_label": "markstate()"
+    },
+    {
+      "label": "sheetButton()",
+      "file_type": "code",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L41",
+      "id": "src_chat_filters_sheet_narrow_spec_sheetbutton",
+      "community": 10,
+      "norm_label": "sheetbutton()"
+    },
+    {
+      "label": "stateShown()",
+      "file_type": "code",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L46",
+      "id": "src_chat_filters_sheet_narrow_spec_stateshown",
+      "community": 10,
+      "norm_label": "stateshown()"
+    },
+    {
+      "label": "isTalksRead()",
+      "file_type": "code",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L51",
+      "id": "src_chat_filters_sheet_narrow_spec_istalksread",
+      "community": 10,
+      "norm_label": "istalksread()"
+    },
+    {
+      "label": "applyAndCount()",
+      "file_type": "code",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L60",
+      "id": "src_chat_filters_sheet_narrow_spec_applyandcount",
+      "community": 10,
+      "norm_label": "applyandcount()"
+    },
+    {
+      "label": "marks",
+      "file_type": "code",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L92",
+      "id": "src_chat_filters_sheet_narrow_spec_marks",
+      "community": 10,
+      "norm_label": "marks"
+    },
+    {
+      "label": "asked",
+      "file_type": "code",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L119",
+      "id": "src_chat_filters_sheet_narrow_spec_asked",
+      "community": 10,
+      "norm_label": "asked"
+    },
+    {
+      "label": "retry",
+      "file_type": "code",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L186",
+      "id": "src_chat_filters_sheet_narrow_spec_retry",
+      "community": 10,
+      "norm_label": "retry"
     },
     {
       "label": "list-tree-filter.spec.ts",
@@ -1935,7 +2456,7 @@
       "source_file": "src/list-tree-filter.spec.ts",
       "source_location": "L1",
       "id": "src_list_tree_filter_spec_ts",
-      "community": 13,
+      "community": 18,
       "norm_label": "list-tree-filter.spec.ts"
     },
     {
@@ -1944,7 +2465,7 @@
       "source_file": "src/list-tree-filter.spec.ts",
       "source_location": "L15",
       "id": "src_list_tree_filter_spec_ioptionmetrics",
-      "community": 13,
+      "community": 18,
       "norm_label": "ioptionmetrics"
     },
     {
@@ -1953,7 +2474,7 @@
       "source_file": "src/list-tree-filter.spec.ts",
       "source_location": "L25",
       "id": "src_list_tree_filter_spec_itriggermetrics",
-      "community": 13,
+      "community": 18,
       "norm_label": "itriggermetrics"
     },
     {
@@ -1962,7 +2483,7 @@
       "source_file": "src/list-tree-filter.spec.ts",
       "source_location": "L45",
       "id": "src_list_tree_filter_spec_range",
-      "community": 13,
+      "community": 18,
       "norm_label": "range"
     },
     {
@@ -1971,7 +2492,7 @@
       "source_file": "src/list-tree-filter.spec.ts",
       "source_location": "L68",
       "id": "src_list_tree_filter_spec_style",
-      "community": 13,
+      "community": 18,
       "norm_label": "style"
     },
     {
@@ -1980,7 +2501,7 @@
       "source_file": "src/list-tree-filter.spec.ts",
       "source_location": "L92",
       "id": "src_list_tree_filter_spec_longest",
-      "community": 13,
+      "community": 18,
       "norm_label": "longest"
     },
     {
@@ -1989,7 +2510,7 @@
       "source_file": "src/chat-widget.spec.ts",
       "source_location": "L1",
       "id": "src_chat_widget_spec_ts",
-      "community": 3,
+      "community": 4,
       "norm_label": "chat-widget.spec.ts"
     },
     {
@@ -1998,7 +2519,7 @@
       "source_file": "src/chat-widget.spec.ts",
       "source_location": "L20",
       "id": "src_chat_widget_spec_widgetpage",
-      "community": 3,
+      "community": 4,
       "norm_label": "widgetpage()"
     },
     {
@@ -2007,7 +2528,7 @@
       "source_file": "src/chat-widget.spec.ts",
       "source_location": "L25",
       "id": "src_chat_widget_spec_unfold",
-      "community": 3,
+      "community": 4,
       "norm_label": "unfold()"
     },
     {
@@ -2016,7 +2537,7 @@
       "source_file": "src/chat-widget.spec.ts",
       "source_location": "L30",
       "id": "src_chat_widget_spec_feedtexts",
-      "community": 3,
+      "community": 4,
       "norm_label": "feedtexts()"
     },
     {
@@ -2025,52 +2546,52 @@
       "source_file": "src/chat-widget.spec.ts",
       "source_location": "L35",
       "id": "src_chat_widget_spec_say",
-      "community": 3,
+      "community": 4,
       "norm_label": "say()"
     },
     {
       "label": "action",
       "file_type": "code",
       "source_file": "src/chat-widget.spec.ts",
-      "source_location": "L253",
+      "source_location": "L266",
       "id": "src_chat_widget_spec_action",
-      "community": 3,
+      "community": 4,
       "norm_label": "action"
     },
     {
       "label": "ended",
       "file_type": "code",
       "source_file": "src/chat-widget.spec.ts",
-      "source_location": "L298",
+      "source_location": "L311",
       "id": "src_chat_widget_spec_ended",
-      "community": 3,
+      "community": 4,
       "norm_label": "ended"
     },
     {
       "label": "bubble",
       "file_type": "code",
       "source_file": "src/chat-widget.spec.ts",
-      "source_location": "L312",
+      "source_location": "L325",
       "id": "src_chat_widget_spec_bubble",
-      "community": 3,
+      "community": 4,
       "norm_label": "bubble"
     },
     {
       "label": "field",
       "file_type": "code",
       "source_file": "src/chat-widget.spec.ts",
-      "source_location": "L333",
+      "source_location": "L346",
       "id": "src_chat_widget_spec_field",
-      "community": 3,
+      "community": 4,
       "norm_label": "field"
     },
     {
       "label": "measured",
       "file_type": "code",
       "source_file": "src/chat-widget.spec.ts",
-      "source_location": "L417",
+      "source_location": "L430",
       "id": "src_chat_widget_spec_measured",
-      "community": 3,
+      "community": 4,
       "norm_label": "measured"
     },
     {
@@ -2079,7 +2600,7 @@
       "source_file": "src/details-panel.spec.ts",
       "source_location": "L1",
       "id": "src_details_panel_spec_ts",
-      "community": 4,
+      "community": 15,
       "norm_label": "details-panel.spec.ts"
     },
     {
@@ -2088,7 +2609,7 @@
       "source_file": "src/details-panel.spec.ts",
       "source_location": "L15",
       "id": "src_details_panel_spec_ipanelcase",
-      "community": 4,
+      "community": 15,
       "norm_label": "ipanelcase"
     },
     {
@@ -2097,7 +2618,7 @@
       "source_file": "src/details-panel.spec.ts",
       "source_location": "L21",
       "id": "src_details_panel_spec_panels",
-      "community": 4,
+      "community": 15,
       "norm_label": "panels"
     },
     {
@@ -2106,7 +2627,7 @@
       "source_file": "src/details-panel.spec.ts",
       "source_location": "L28",
       "id": "src_details_panel_spec_panelqa",
-      "community": 4,
+      "community": 15,
       "norm_label": "panelqa()"
     },
     {
@@ -2115,7 +2636,7 @@
       "source_file": "src/details-panel.spec.ts",
       "source_location": "L33",
       "id": "src_details_panel_spec_skeletonof",
-      "community": 4,
+      "community": 15,
       "norm_label": "skeletonof()"
     },
     {
@@ -2124,7 +2645,7 @@
       "source_file": "src/details-panel.spec.ts",
       "source_location": "L66",
       "id": "src_details_panel_spec_release",
-      "community": 4,
+      "community": 15,
       "norm_label": "release()"
     },
     {
@@ -2133,7 +2654,7 @@
       "source_file": "src/details-panel.spec.ts",
       "source_location": "L67",
       "id": "src_details_panel_spec_held",
-      "community": 4,
+      "community": 15,
       "norm_label": "held"
     },
     {
@@ -2142,7 +2663,7 @@
       "source_file": "src/details-panel.spec.ts",
       "source_location": "L96",
       "id": "src_details_panel_spec_header",
-      "community": 4,
+      "community": 15,
       "norm_label": "header"
     },
     {
@@ -2151,7 +2672,7 @@
       "source_file": "src/details-panel.spec.ts",
       "source_location": "L101",
       "id": "src_details_panel_spec_row",
-      "community": 4,
+      "community": 15,
       "norm_label": "row"
     },
     {
@@ -2160,7 +2681,7 @@
       "source_file": "src/details-panel.spec.ts",
       "source_location": "L102",
       "id": "src_details_panel_spec_file",
-      "community": 4,
+      "community": 15,
       "norm_label": "file"
     },
     {
@@ -2173,12 +2694,111 @@
       "norm_label": "list.narrow.spec.ts"
     },
     {
+      "label": "boxOf()",
+      "file_type": "code",
+      "source_file": "src/list.narrow.spec.ts",
+      "source_location": "L7",
+      "id": "src_list_narrow_spec_boxof",
+      "community": 3,
+      "norm_label": "boxof()"
+    },
+    {
+      "label": "quality-section-result.spec.ts",
+      "file_type": "code",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L1",
+      "id": "src_quality_section_result_spec_ts",
+      "community": 6,
+      "norm_label": "quality-section-result.spec.ts"
+    },
+    {
+      "label": "WIDTHS",
+      "file_type": "code",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L40",
+      "id": "src_quality_section_result_spec_widths",
+      "community": 6,
+      "norm_label": "widths"
+    },
+    {
+      "label": "windowCargo()",
+      "file_type": "code",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L43",
+      "id": "src_quality_section_result_spec_windowcargo",
+      "community": 6,
+      "norm_label": "windowcargo()"
+    },
+    {
+      "label": "sendWindow()",
+      "file_type": "code",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L64",
+      "id": "src_quality_section_result_spec_sendwindow",
+      "community": 6,
+      "norm_label": "sendwindow()"
+    },
+    {
+      "label": "tile()",
+      "file_type": "code",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L71",
+      "id": "src_quality_section_result_spec_tile",
+      "community": 6,
+      "norm_label": "tile()"
+    },
+    {
+      "label": "expectFits()",
+      "file_type": "code",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L76",
+      "id": "src_quality_section_result_spec_expectfits",
+      "community": 6,
+      "norm_label": "expectfits()"
+    },
+    {
+      "label": "growToPage()",
+      "file_type": "code",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L91",
+      "id": "src_quality_section_result_spec_growtopage",
+      "community": 6,
+      "norm_label": "growtopage()"
+    },
+    {
+      "label": "rows",
+      "file_type": "code",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L142",
+      "id": "src_quality_section_result_spec_rows",
+      "community": 6,
+      "norm_label": "rows"
+    },
+    {
+      "label": "row",
+      "file_type": "code",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L166",
+      "id": "src_quality_section_result_spec_row",
+      "community": 6,
+      "norm_label": "row"
+    },
+    {
+      "label": "windows",
+      "file_type": "code",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L261",
+      "id": "src_quality_section_result_spec_windows",
+      "community": 6,
+      "norm_label": "windows"
+    },
+    {
       "label": "markup-text.spec.ts",
       "file_type": "code",
       "source_file": "src/markup-text.spec.ts",
       "source_location": "L1",
       "id": "src_markup_text_spec_ts",
-      "community": 4,
+      "community": 8,
       "norm_label": "markup-text.spec.ts"
     },
     {
@@ -2187,7 +2807,7 @@
       "source_file": "src/markup-text.spec.ts",
       "source_location": "L36",
       "id": "src_markup_text_spec_openrecord",
-      "community": 4,
+      "community": 8,
       "norm_label": "openrecord()"
     },
     {
@@ -2196,7 +2816,7 @@
       "source_file": "src/markup-text.spec.ts",
       "source_location": "L44",
       "id": "src_markup_text_spec_node",
-      "community": 4,
+      "community": 8,
       "norm_label": "node()"
     },
     {
@@ -2205,7 +2825,7 @@
       "source_file": "src/markup-text.spec.ts",
       "source_location": "L49",
       "id": "src_markup_text_spec_openmarkuppostmortem",
-      "community": 4,
+      "community": 8,
       "norm_label": "openmarkuppostmortem()"
     },
     {
@@ -2214,7 +2834,7 @@
       "source_file": "src/markup-text.spec.ts",
       "source_location": "L56",
       "id": "src_markup_text_spec_openproposal",
-      "community": 4,
+      "community": 8,
       "norm_label": "openproposal()"
     },
     {
@@ -2223,7 +2843,7 @@
       "source_file": "src/markup-text.spec.ts",
       "source_location": "L126",
       "id": "src_markup_text_spec_code",
-      "community": 4,
+      "community": 8,
       "norm_label": "code"
     },
     {
@@ -2232,7 +2852,7 @@
       "source_file": "src/markup-text.spec.ts",
       "source_location": "L164",
       "id": "src_markup_text_spec_paragraph",
-      "community": 4,
+      "community": 8,
       "norm_label": "paragraph"
     },
     {
@@ -2241,7 +2861,7 @@
       "source_file": "src/markup-text.spec.ts",
       "source_location": "L173",
       "id": "src_markup_text_spec_asked",
-      "community": 4,
+      "community": 8,
       "norm_label": "asked"
     },
     {
@@ -2250,7 +2870,7 @@
       "source_file": "src/markup-text.spec.ts",
       "source_location": "L192",
       "id": "src_markup_text_spec_links",
-      "community": 4,
+      "community": 8,
       "norm_label": "links"
     },
     {
@@ -2259,8 +2879,35 @@
       "source_file": "src/markup-text.spec.ts",
       "source_location": "L229",
       "id": "src_markup_text_spec_table",
-      "community": 4,
+      "community": 8,
       "norm_label": "table"
+    },
+    {
+      "label": "kit-ai-queue.narrow.spec.ts",
+      "file_type": "code",
+      "source_file": "src/kit-ai-queue.narrow.spec.ts",
+      "source_location": "L1",
+      "id": "src_kit_ai_queue_narrow_spec_ts",
+      "community": 11,
+      "norm_label": "kit-ai-queue.narrow.spec.ts"
+    },
+    {
+      "label": "ask()",
+      "file_type": "code",
+      "source_file": "src/kit-ai-queue.narrow.spec.ts",
+      "source_location": "L15",
+      "id": "src_kit_ai_queue_narrow_spec_ask",
+      "community": 11,
+      "norm_label": "ask()"
+    },
+    {
+      "label": "edit",
+      "file_type": "code",
+      "source_file": "src/kit-ai-queue.narrow.spec.ts",
+      "source_location": "L27",
+      "id": "src_kit_ai_queue_narrow_spec_edit",
+      "community": 11,
+      "norm_label": "edit"
     },
     {
       "label": "chat-section.spec.ts",
@@ -2268,7 +2915,7 @@
       "source_file": "src/chat-section.spec.ts",
       "source_location": "L1",
       "id": "src_chat_section_spec_ts",
-      "community": 5,
+      "community": 7,
       "norm_label": "chat-section.spec.ts"
     },
     {
@@ -2277,7 +2924,7 @@
       "source_file": "src/chat-section.spec.ts",
       "source_location": "L26",
       "id": "src_chat_section_spec_italksigns",
-      "community": 5,
+      "community": 7,
       "norm_label": "italksigns"
     },
     {
@@ -2286,7 +2933,7 @@
       "source_file": "src/chat-section.spec.ts",
       "source_location": "L32",
       "id": "src_chat_section_spec_starttalk",
-      "community": 5,
+      "community": 7,
       "norm_label": "starttalk()"
     },
     {
@@ -2295,7 +2942,7 @@
       "source_file": "src/chat-section.spec.ts",
       "source_location": "L46",
       "id": "src_chat_section_spec_visitorsays",
-      "community": 5,
+      "community": 7,
       "norm_label": "visitorsays()"
     },
     {
@@ -2304,7 +2951,7 @@
       "source_file": "src/chat-section.spec.ts",
       "source_location": "L56",
       "id": "src_chat_section_spec_talks",
-      "community": 5,
+      "community": 7,
       "norm_label": "talks()"
     },
     {
@@ -2313,7 +2960,7 @@
       "source_file": "src/chat-section.spec.ts",
       "source_location": "L61",
       "id": "src_chat_section_spec_feedtexts",
-      "community": 5,
+      "community": 7,
       "norm_label": "feedtexts()"
     },
     {
@@ -2322,7 +2969,7 @@
       "source_file": "src/chat-section.spec.ts",
       "source_location": "L66",
       "id": "src_chat_section_spec_talkaction",
-      "community": 5,
+      "community": 7,
       "norm_label": "talkaction()"
     },
     {
@@ -2331,7 +2978,7 @@
       "source_file": "src/chat-section.spec.ts",
       "source_location": "L71",
       "id": "src_chat_section_spec_pick",
-      "community": 5,
+      "community": 7,
       "norm_label": "pick()"
     },
     {
@@ -2340,8 +2987,53 @@
       "source_file": "src/chat-section.spec.ts",
       "source_location": "L77",
       "id": "src_chat_section_spec_pickstate",
-      "community": 5,
+      "community": 7,
       "norm_label": "pickstate()"
+    },
+    {
+      "label": "handle",
+      "file_type": "code",
+      "source_file": "src/chat-section.spec.ts",
+      "source_location": "L131",
+      "id": "src_chat_section_spec_handle",
+      "community": 7,
+      "norm_label": "handle"
+    },
+    {
+      "label": "initial",
+      "file_type": "code",
+      "source_file": "src/chat-section.spec.ts",
+      "source_location": "L134",
+      "id": "src_chat_section_spec_initial",
+      "community": 7,
+      "norm_label": "initial"
+    },
+    {
+      "label": "once",
+      "file_type": "code",
+      "source_file": "src/chat-section.spec.ts",
+      "source_location": "L139",
+      "id": "src_chat_section_spec_once",
+      "community": 7,
+      "norm_label": "once"
+    },
+    {
+      "label": "chosen",
+      "file_type": "code",
+      "source_file": "src/chat-section.spec.ts",
+      "source_location": "L143",
+      "id": "src_chat_section_spec_chosen",
+      "community": 7,
+      "norm_label": "chosen"
+    },
+    {
+      "label": "retry",
+      "file_type": "code",
+      "source_file": "src/chat-section.spec.ts",
+      "source_location": "L221",
+      "id": "src_chat_section_spec_retry",
+      "community": 7,
+      "norm_label": "retry"
     },
     {
       "label": "sign-in.spec.ts",
@@ -2349,7 +3041,7 @@
       "source_file": "src/sign-in.spec.ts",
       "source_location": "L1",
       "id": "src_sign_in_spec_ts",
-      "community": 5,
+      "community": 0,
       "norm_label": "sign-in.spec.ts"
     },
     {
@@ -2358,7 +3050,7 @@
       "source_file": "src/sign-in.spec.ts",
       "source_location": "L74",
       "id": "src_sign_in_spec_refusalof",
-      "community": 5,
+      "community": 0,
       "norm_label": "refusalof()"
     },
     {
@@ -2367,7 +3059,7 @@
       "source_file": "src/chat-widget.foreign.spec.ts",
       "source_location": "L1",
       "id": "src_chat_widget_foreign_spec_ts",
-      "community": 1,
+      "community": 4,
       "norm_label": "chat-widget.foreign.spec.ts"
     },
     {
@@ -2376,7 +3068,7 @@
       "source_file": "src/chat-widget.foreign.spec.ts",
       "source_location": "L21",
       "id": "src_chat_widget_foreign_spec_permission",
-      "community": 1,
+      "community": 4,
       "norm_label": "permission()"
     },
     {
@@ -2385,7 +3077,7 @@
       "source_file": "src/chat-widget.foreign.spec.ts",
       "source_location": "L26",
       "id": "src_chat_widget_foreign_spec_siteurl",
-      "community": 1,
+      "community": 4,
       "norm_label": "siteurl()"
     },
     {
@@ -2430,7 +3122,7 @@
       "source_file": "src/chat-webhook.spec.ts",
       "source_location": "L1",
       "id": "src_chat_webhook_spec_ts",
-      "community": 12,
+      "community": 4,
       "norm_label": "chat-webhook.spec.ts"
     },
     {
@@ -2439,7 +3131,7 @@
       "source_file": "src/chat-webhook.spec.ts",
       "source_location": "L23",
       "id": "src_chat_webhook_spec_ihookcall",
-      "community": 12,
+      "community": 4,
       "norm_label": "ihookcall"
     },
     {
@@ -2448,7 +3140,7 @@
       "source_file": "src/chat-webhook.spec.ts",
       "source_location": "L29",
       "id": "src_chat_webhook_spec_ihookbody",
-      "community": 12,
+      "community": 4,
       "norm_label": "ihookbody"
     },
     {
@@ -2457,7 +3149,7 @@
       "source_file": "src/chat-webhook.spec.ts",
       "source_location": "L36",
       "id": "src_chat_webhook_spec_saidcalls",
-      "community": 12,
+      "community": 4,
       "norm_label": "saidcalls()"
     },
     {
@@ -2466,7 +3158,7 @@
       "source_file": "src/chat-webhook.spec.ts",
       "source_location": "L44",
       "id": "src_chat_webhook_spec_waitcall",
-      "community": 12,
+      "community": 4,
       "norm_label": "waitcall()"
     },
     {
@@ -2475,7 +3167,7 @@
       "source_file": "src/chat-webhook.spec.ts",
       "source_location": "L72",
       "id": "src_chat_webhook_spec_body",
-      "community": 12,
+      "community": 4,
       "norm_label": "body"
     },
     {
@@ -2484,8 +3176,35 @@
       "source_file": "src/chat-webhook.spec.ts",
       "source_location": "L92",
       "id": "src_chat_webhook_spec_action",
-      "community": 12,
+      "community": 4,
       "norm_label": "action"
+    },
+    {
+      "label": "invite-create-sheet.narrow.spec.ts",
+      "file_type": "code",
+      "source_file": "src/invite-create-sheet.narrow.spec.ts",
+      "source_location": "L1",
+      "id": "src_invite_create_sheet_narrow_spec_ts",
+      "community": 8,
+      "norm_label": "invite-create-sheet.narrow.spec.ts"
+    },
+    {
+      "label": "panel",
+      "file_type": "code",
+      "source_file": "src/invite-create-sheet.narrow.spec.ts",
+      "source_location": "L17",
+      "id": "src_invite_create_sheet_narrow_spec_panel",
+      "community": 8,
+      "norm_label": "panel"
+    },
+    {
+      "label": "submit",
+      "file_type": "code",
+      "source_file": "src/invite-create-sheet.narrow.spec.ts",
+      "source_location": "L18",
+      "id": "src_invite_create_sheet_narrow_spec_submit",
+      "community": 8,
+      "norm_label": "submit"
     },
     {
       "label": "shot.ts",
@@ -2556,7 +3275,7 @@
       "source_file": "src/support/admin.ts",
       "source_location": "L37",
       "id": "support_admin_tsectionname",
-      "community": 4,
+      "community": 16,
       "norm_label": "tsectionname"
     },
     {
@@ -2583,7 +3302,7 @@
       "source_file": "src/support/admin.ts",
       "source_location": "L117",
       "id": "support_admin_qa",
-      "community": 5,
+      "community": 11,
       "norm_label": "qa()"
     },
     {
@@ -2592,7 +3311,7 @@
       "source_file": "src/support/admin.ts",
       "source_location": "L127",
       "id": "support_admin_detailvalue",
-      "community": 0,
+      "community": 19,
       "norm_label": "detailvalue()"
     },
     {
@@ -2610,7 +3329,7 @@
       "source_file": "src/support/admin.ts",
       "source_location": "L143",
       "id": "support_admin_rowsof",
-      "community": 0,
+      "community": 19,
       "norm_label": "rowsof()"
     },
     {
@@ -2628,7 +3347,7 @@
       "source_file": "src/support/admin.ts",
       "source_location": "L153",
       "id": "support_admin_expectrealmscreen",
-      "community": 5,
+      "community": 0,
       "norm_label": "expectrealmscreen()"
     },
     {
@@ -2637,7 +3356,7 @@
       "source_file": "src/support/admin.ts",
       "source_location": "L159",
       "id": "support_admin_enteronrealmscreen",
-      "community": 5,
+      "community": 0,
       "norm_label": "enteronrealmscreen()"
     },
     {
@@ -2646,7 +3365,7 @@
       "source_file": "src/support/admin.ts",
       "source_location": "L175",
       "id": "support_admin_signin",
-      "community": 5,
+      "community": 0,
       "norm_label": "signin()"
     },
     {
@@ -2664,7 +3383,7 @@
       "source_file": "src/support/admin.ts",
       "source_location": "L197",
       "id": "support_admin_opensection",
-      "community": 4,
+      "community": 8,
       "norm_label": "opensection()"
     },
     {
@@ -2709,7 +3428,7 @@
       "source_file": "src/support/admin.ts",
       "source_location": "L232",
       "id": "support_admin_pickday",
-      "community": 11,
+      "community": 13,
       "norm_label": "pickday()"
     },
     {
@@ -2754,7 +3473,7 @@
       "source_file": "README.md",
       "source_location": "L1",
       "id": "readme_md",
-      "community": 8,
+      "community": 9,
       "norm_label": "readme.md"
     },
     {
@@ -2763,7 +3482,7 @@
       "source_file": "README.md",
       "source_location": "L1",
       "id": "message_bus_admin_e2e_readme_\u0441\u043a\u0432\u043e\u0437\u043d\u043e\u0439_\u043d\u0430\u0431\u043e\u0440_\u0430\u0434\u043c\u0438\u043d\u043a\u0438",
-      "community": 8,
+      "community": 9,
       "norm_label": "\u0441\u043a\u0432\u043e\u0437\u043d\u043e\u0438 \u043d\u0430\u0431\u043e\u0440 \u0430\u0434\u043c\u0438\u043d\u043a\u0438"
     },
     {
@@ -2772,7 +3491,7 @@
       "source_file": "README.md",
       "source_location": "L7",
       "id": "message_bus_admin_e2e_readme_\u043a\u0430\u043a_\u0433\u043e\u043d\u044f\u0442\u044c",
-      "community": 8,
+      "community": 9,
       "norm_label": "\u043a\u0430\u043a \u0433\u043e\u043d\u044f\u0442\u044c"
     },
     {
@@ -2781,17 +3500,17 @@
       "source_file": "README.md",
       "source_location": "L9",
       "id": "message_bus_admin_e2e_readme_codeblock_1",
-      "community": 8,
+      "community": 9,
       "norm_label": "code:bash (pnpm exec nx run message-bus-admin-e2e:e2e)"
     },
     {
-      "label": "code:bash (node ../../tools/shot-browser.mjs npx playwright test --proj)",
+      "label": "code:bash (node ../../tools/shot/shot-browser.mjs npx playwright test -)",
       "file_type": "document",
       "source_file": "README.md",
       "source_location": "L15",
       "id": "message_bus_admin_e2e_readme_codeblock_2",
-      "community": 8,
-      "norm_label": "code:bash (node ../../tools/shot-browser.mjs npx playwright test --proj)"
+      "community": 9,
+      "norm_label": "code:bash (node ../../tools/shot/shot-browser.mjs npx playwright test -)"
     },
     {
       "label": "\u0411\u0440\u0430\u0443\u0437\u0435\u0440 \u043f\u0440\u0438\u0435\u0437\u0436\u0430\u0435\u0442 \u0438\u0437 \u043e\u0431\u0440\u0430\u0437\u0430",
@@ -2799,17 +3518,17 @@
       "source_file": "README.md",
       "source_location": "L28",
       "id": "message_bus_admin_e2e_readme_\u0431\u0440\u0430\u0443\u0437\u0435\u0440_\u043f\u0440\u0438\u0435\u0437\u0436\u0430\u0435\u0442_\u0438\u0437_\u043e\u0431\u0440\u0430\u0437\u0430",
-      "community": 8,
+      "community": 9,
       "norm_label": "\u0431\u0440\u0430\u0443\u0437\u0435\u0440 \u043f\u0440\u0438\u0435\u0437\u0436\u0430\u0435\u0442 \u0438\u0437 \u043e\u0431\u0440\u0430\u0437\u0430"
     },
     {
-      "label": "code:bash (node ../../tools/shot-browser.mjs npx playwright test --upda)",
+      "label": "code:bash (node ../../tools/shot/shot-browser.mjs npx playwright test -)",
       "file_type": "document",
       "source_file": "README.md",
       "source_location": "L48",
       "id": "message_bus_admin_e2e_readme_codeblock_3",
-      "community": 8,
-      "norm_label": "code:bash (node ../../tools/shot-browser.mjs npx playwright test --upda)"
+      "community": 9,
+      "norm_label": "code:bash (node ../../tools/shot/shot-browser.mjs npx playwright test -)"
     },
     {
       "label": "\u0427\u0442\u043e \u0433\u0434\u0435",
@@ -2817,7 +3536,7 @@
       "source_file": "README.md",
       "source_location": "L55",
       "id": "message_bus_admin_e2e_readme_\u0447\u0442\u043e_\u0433\u0434\u0435",
-      "community": 8,
+      "community": 9,
       "norm_label": "\u0447\u0442\u043e \u0433\u0434\u0435"
     },
     {
@@ -2826,7 +3545,7 @@
       "source_file": "README.md",
       "source_location": "L71",
       "id": "message_bus_admin_e2e_readme_\u0441\u0442\u0435\u043d\u0434",
-      "community": 8,
+      "community": 9,
       "norm_label": "\u0441\u0442\u0435\u043d\u0434"
     },
     {
@@ -2835,7 +3554,7 @@
       "source_file": "README.md",
       "source_location": "L98",
       "id": "message_bus_admin_e2e_readme_\u0441\u043e\u0441\u0442\u043e\u044f\u043d\u0438\u044f_\u043a\u043e\u0442\u043e\u0440\u044b\u0445_\u043d\u0430_\u0441\u0442\u0435\u043d\u0434\u0435_\u043d\u0435_\u0431\u044b\u0432\u0430\u0435\u0442",
-      "community": 8,
+      "community": 9,
       "norm_label": "\u0441\u043e\u0441\u0442\u043e\u044f\u043d\u0438\u044f, \u043a\u043e\u0442\u043e\u0440\u044b\u0445 \u043d\u0430 \u0441\u0442\u0435\u043d\u0434\u0435 \u043d\u0435 \u0431\u044b\u0432\u0430\u0435\u0442"
     },
     {
@@ -2844,7 +3563,7 @@
       "source_file": "README.md",
       "source_location": "L105",
       "id": "message_bus_admin_e2e_readme_\u043b\u043e\u0432\u0443\u0448\u043a\u0438",
-      "community": 8,
+      "community": 9,
       "norm_label": "\u043b\u043e\u0432\u0443\u0448\u043a\u0438"
     },
     {
@@ -2853,7 +3572,7 @@
       "source_file": "README.md",
       "source_location": "L128",
       "id": "message_bus_admin_e2e_readme_codeblock_4",
-      "community": 8,
+      "community": 9,
       "norm_label": "code:bash (node apps/message-bus-admin-e2e/stand/up.mjs)"
     },
     {
@@ -2862,7 +3581,7 @@
       "source_file": "README.md",
       "source_location": "L136",
       "id": "message_bus_admin_e2e_readme_codeblock_5",
-      "community": 8,
+      "community": 9,
       "norm_label": "code:bash (docker system df                    # \u0441\u043a\u043e\u043b\u044c\u043a\u043e \u0437\u0430\u043d\u044f\u0442\u043e \u043e\u0431\u0440\u0430\u0437\u0430\u043c)"
     }
   ],
@@ -3045,6 +3764,16 @@
       "weight": 1.0,
       "source": "message_bus_admin_e2e_project_targets_lint",
       "target": "message_bus_admin_e2e_project_lint_executor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "e2e-specs.sh",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "e2e_specs_sh",
+      "target": "e2e_specs_sh__entry",
       "confidence_score": 1.0
     },
     {
@@ -3653,7 +4382,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "stand/seed-quality.mjs",
-      "source_location": "L59",
+      "source_location": "L154",
       "weight": 1.0,
       "source": "stand_seed_quality_seedqualityrepeat",
       "target": "stand_seed_sql"
@@ -3767,28 +4496,6 @@
       "source": "stand_seed_summaries",
       "target": "stand_seed_intake",
       "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "INFERRED",
-      "confidence_score": 0.8,
-      "source_file": "stand/seed-observations.mjs",
-      "source_location": "L29",
-      "weight": 1.0,
-      "source": "stand_seed_observations_seedobservations",
-      "target": "stand_seed_intake"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "INFERRED",
-      "confidence_score": 0.8,
-      "source_file": "stand/seed-quality.mjs",
-      "source_location": "L71",
-      "weight": 1.0,
-      "source": "stand_seed_quality_seedquality",
-      "target": "stand_seed_intake"
     },
     {
       "relation": "calls",
@@ -4167,7 +4874,17 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "stand/serve-admin.mjs",
-      "source_location": "L64",
+      "source_location": "L55",
+      "weight": 1.0,
+      "source": "stand_serve_admin_mjs",
+      "target": "stand_serve_admin_kit_queue_dir",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/serve-admin.mjs",
+      "source_location": "L73",
       "weight": 1.0,
       "source": "stand_serve_admin_mjs",
       "target": "stand_serve_admin_foreign_page",
@@ -4177,7 +4894,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "stand/serve-admin.mjs",
-      "source_location": "L72",
+      "source_location": "L81",
       "weight": 1.0,
       "source": "stand_serve_admin_mjs",
       "target": "stand_serve_admin_hook_calls",
@@ -4187,7 +4904,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "stand/serve-admin.mjs",
-      "source_location": "L78",
+      "source_location": "L87",
       "weight": 1.0,
       "source": "stand_serve_admin_mjs",
       "target": "stand_serve_admin_takehookcall",
@@ -4197,7 +4914,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "stand/serve-admin.mjs",
-      "source_location": "L91",
+      "source_location": "L100",
       "weight": 1.0,
       "source": "stand_serve_admin_mjs",
       "target": "stand_serve_admin_sendhookcalls",
@@ -4207,7 +4924,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "stand/serve-admin.mjs",
-      "source_location": "L97",
+      "source_location": "L106",
       "weight": 1.0,
       "source": "stand_serve_admin_mjs",
       "target": "stand_serve_admin_media",
@@ -4217,7 +4934,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "stand/serve-admin.mjs",
-      "source_location": "L108",
+      "source_location": "L117",
       "weight": 1.0,
       "source": "stand_serve_admin_mjs",
       "target": "stand_serve_admin_fileof",
@@ -4227,7 +4944,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "stand/serve-admin.mjs",
-      "source_location": "L119",
+      "source_location": "L128",
       "weight": 1.0,
       "source": "stand_serve_admin_mjs",
       "target": "stand_serve_admin_sendfile",
@@ -4237,17 +4954,17 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "stand/serve-admin.mjs",
-      "source_location": "L125",
+      "source_location": "L134",
       "weight": 1.0,
       "source": "stand_serve_admin_mjs",
-      "target": "stand_serve_admin_talksfileof",
+      "target": "stand_serve_admin_pagefileof",
       "confidence_score": 1.0
     },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "stand/serve-admin.mjs",
-      "source_location": "L142",
+      "source_location": "L151",
       "weight": 1.0,
       "source": "stand_serve_admin_mjs",
       "target": "stand_serve_admin_sendsignature",
@@ -4257,7 +4974,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "stand/serve-admin.mjs",
-      "source_location": "L156",
+      "source_location": "L165",
       "weight": 1.0,
       "source": "stand_serve_admin_mjs",
       "target": "stand_serve_admin_proxy",
@@ -4267,7 +4984,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "stand/serve-admin.mjs",
-      "source_location": "L222",
+      "source_location": "L237",
       "weight": 1.0,
       "source": "stand_serve_admin_mjs",
       "target": "stand_serve_admin_file",
@@ -4309,7 +5026,27 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "stand/seed-quality.mjs",
-      "source_location": "L58",
+      "source_location": "L116",
+      "weight": 1.0,
+      "source": "stand_seed_quality_mjs",
+      "target": "stand_seed_quality_epic_windows",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/seed-quality.mjs",
+      "source_location": "L150",
+      "weight": 1.0,
+      "source": "stand_seed_quality_mjs",
+      "target": "stand_seed_quality_window_stamp",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/seed-quality.mjs",
+      "source_location": "L153",
       "weight": 1.0,
       "source": "stand_seed_quality_mjs",
       "target": "stand_seed_quality_seedqualityrepeat",
@@ -4319,7 +5056,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "stand/seed-quality.mjs",
-      "source_location": "L69",
+      "source_location": "L164",
       "weight": 1.0,
       "source": "stand_seed_quality_mjs",
       "target": "stand_seed_quality_seedquality",
@@ -4890,6 +5627,17 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/thread-list-hover.spec.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_thread_list_hover_spec_ts",
+      "target": "stand_stand_mjs",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/no-sections.spec.ts",
       "source_location": "L3",
       "weight": 1.0,
@@ -4967,6 +5715,17 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/thread-list-hover.narrow.spec.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_thread_list_hover_narrow_spec_ts",
+      "target": "stand_stand_mjs",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/embedded-talks.spec.ts",
       "source_location": "L3",
       "weight": 1.0,
@@ -4982,6 +5741,17 @@
       "source_location": "L3",
       "weight": 1.0,
       "source": "src_chat_widget_spec_ts",
+      "target": "stand_stand_mjs",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "src_quality_section_result_spec_ts",
       "target": "stand_stand_mjs",
       "confidence_score": 1.0
     },
@@ -5082,6 +5852,28 @@
       "weight": 1.0,
       "source": "src_metrics_intake_spec_ts",
       "target": "stand_stand_stand_tree_token_file",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "src_quality_section_result_spec_ts",
+      "target": "stand_stand_stand_tree_token_file",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/shell.narrow.spec.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_shell_narrow_spec_ts",
+      "target": "stand_stand_account",
       "confidence_score": 1.0
     },
     {
@@ -5198,6 +5990,17 @@
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "src_quality_section_result_spec_ts",
+      "target": "stand_stand_trees",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/markup-text.spec.ts",
       "source_location": "L3",
       "weight": 1.0,
@@ -5214,6 +6017,17 @@
       "weight": 1.0,
       "source": "src_list_states_spec_ts",
       "target": "stand_stand_trees",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/shell.spec.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_shell_spec_ts",
+      "target": "stand_stand_invites",
       "confidence_score": 1.0
     },
     {
@@ -5253,10 +6067,32 @@
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/thread-list-hover.spec.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_thread_list_hover_spec_ts",
+      "target": "stand_stand_chat",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/chat-widget.narrow.spec.ts",
       "source_location": "L3",
       "weight": 1.0,
       "source": "src_chat_widget_narrow_spec_ts",
+      "target": "stand_stand_chat",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/thread-list-hover.narrow.spec.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_thread_list_hover_narrow_spec_ts",
       "target": "stand_stand_chat",
       "confidence_score": 1.0
     },
@@ -5471,7 +6307,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/columns.spec.ts",
-      "source_location": "L56",
+      "source_location": "L71",
       "weight": 1.0,
       "source": "src_columns_spec_ts",
       "target": "src_columns_spec_columns",
@@ -5519,6 +6355,59 @@
       "weight": 1.0,
       "source": "src_columns_spec_hidecolumn",
       "target": "support_shot_expectscreen",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/list-state-filter-sheet.narrow.spec.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_list_state_filter_sheet_narrow_spec_ts",
+      "target": "src_support_admin_ts",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/list-state-filter-sheet.narrow.spec.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_list_state_filter_sheet_narrow_spec_ts",
+      "target": "support_admin_opensection",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/list-state-filter-sheet.narrow.spec.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_list_state_filter_sheet_narrow_spec_ts",
+      "target": "support_admin_qa",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/list-state-filter-sheet.narrow.spec.ts",
+      "source_location": "L62",
+      "weight": 1.0,
+      "source": "src_list_state_filter_sheet_narrow_spec_ts",
+      "target": "src_list_state_filter_sheet_narrow_spec_sheet",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/list-state-filter-sheet.narrow.spec.ts",
+      "source_location": "L70",
+      "weight": 1.0,
+      "source": "src_list_state_filter_sheet_narrow_spec_ts",
+      "target": "src_list_state_filter_sheet_narrow_spec_confirm",
       "confidence_score": 1.0
     },
     {
@@ -5635,10 +6524,30 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/shell.narrow.spec.ts",
-      "source_location": "L23",
+      "source_location": "L44",
       "weight": 1.0,
       "source": "src_shell_narrow_spec_ts",
       "target": "src_shell_narrow_spec_items",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/shell.narrow.spec.ts",
+      "source_location": "L40",
+      "weight": 1.0,
+      "source": "src_shell_narrow_spec_ts",
+      "target": "src_shell_narrow_spec_burger",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/shell.narrow.spec.ts",
+      "source_location": "L59",
+      "weight": 1.0,
+      "source": "src_shell_narrow_spec_ts",
+      "target": "src_shell_narrow_spec_profile",
       "confidence_score": 1.0
     },
     {
@@ -6159,6 +7068,59 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/details-panel-sheet.narrow.spec.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_details_panel_sheet_narrow_spec_ts",
+      "target": "src_support_admin_ts",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/details-panel-sheet.narrow.spec.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_details_panel_sheet_narrow_spec_ts",
+      "target": "support_admin_opensection",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/details-panel-sheet.narrow.spec.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_details_panel_sheet_narrow_spec_ts",
+      "target": "support_admin_qa",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/details-panel-sheet.narrow.spec.ts",
+      "source_location": "L22",
+      "weight": 1.0,
+      "source": "src_details_panel_sheet_narrow_spec_ts",
+      "target": "src_details_panel_sheet_narrow_spec_panel",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/details-panel-sheet.narrow.spec.ts",
+      "source_location": "L23",
+      "weight": 1.0,
+      "source": "src_details_panel_sheet_narrow_spec_ts",
+      "target": "src_details_panel_sheet_narrow_spec_close",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/shell.spec.ts",
       "source_location": "L4",
       "weight": 1.0,
@@ -6222,6 +7184,17 @@
       "confidence_score": 1.0
     },
     {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/shell.spec.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "src_shell_spec_ts",
+      "target": "support_admin_tsectionname",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
@@ -6247,7 +7220,47 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/shell.spec.ts",
-      "source_location": "L101",
+      "source_location": "L30",
+      "weight": 1.0,
+      "source": "src_shell_spec_ts",
+      "target": "src_shell_spec_style",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/shell.spec.ts",
+      "source_location": "L60",
+      "weight": 1.0,
+      "source": "src_shell_spec_ts",
+      "target": "src_shell_spec_glyphsizes",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/shell.spec.ts",
+      "source_location": "L79",
+      "weight": 1.0,
+      "source": "src_shell_spec_ts",
+      "target": "src_shell_spec_missing",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/shell.spec.ts",
+      "source_location": "L97",
+      "weight": 1.0,
+      "source": "src_shell_spec_ts",
+      "target": "src_shell_spec_errors",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/shell.spec.ts",
+      "source_location": "L188",
       "weight": 1.0,
       "source": "src_shell_spec_ts",
       "target": "src_shell_spec_chosen",
@@ -6257,7 +7270,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/shell.spec.ts",
-      "source_location": "L146",
+      "source_location": "L233",
       "weight": 1.0,
       "source": "src_shell_spec_ts",
       "target": "src_shell_spec_asked",
@@ -6448,7 +7461,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/quality-section.spec.ts",
-      "source_location": "L200",
+      "source_location": "L199",
       "weight": 1.0,
       "source": "src_quality_section_spec_ts",
       "target": "src_quality_section_spec_retry",
@@ -6474,6 +7487,36 @@
       "weight": 1.0,
       "source": "src_quality_section_spec_pickversion",
       "target": "support_admin_qa",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/thread-list-hover.spec.ts",
+      "source_location": "L17",
+      "weight": 1.0,
+      "source": "src_thread_list_hover_spec_ts",
+      "target": "src_thread_list_hover_spec_inside",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/thread-list-hover.spec.ts",
+      "source_location": "L22",
+      "weight": 1.0,
+      "source": "src_thread_list_hover_spec_ts",
+      "target": "src_thread_list_hover_spec_backgroundof",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/thread-list-hover.spec.ts",
+      "source_location": "L34",
+      "weight": 1.0,
+      "source": "src_thread_list_hover_spec_ts",
+      "target": "src_thread_list_hover_spec_rows",
       "confidence_score": 1.0
     },
     {
@@ -6711,6 +7754,123 @@
       "weight": 1.0,
       "source": "src_list_state_filter_spec_ts",
       "target": "src_list_state_filter_spec_forward",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/kit-ai-queue.spec.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_kit_ai_queue_spec_ts",
+      "target": "src_support_admin_ts",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/kit-ai-queue.spec.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_kit_ai_queue_spec_ts",
+      "target": "support_admin_qa",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/kit-ai-queue.spec.ts",
+      "source_location": "L15",
+      "weight": 1.0,
+      "source": "src_kit_ai_queue_spec_ts",
+      "target": "src_kit_ai_queue_spec_ask",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/kit-ai-queue.spec.ts",
+      "source_location": "L23",
+      "weight": 1.0,
+      "source": "src_kit_ai_queue_spec_ts",
+      "target": "src_kit_ai_queue_spec_expectqueue",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/kit-ai-queue.spec.ts",
+      "source_location": "L31",
+      "weight": 1.0,
+      "source": "src_kit_ai_queue_spec_ts",
+      "target": "src_kit_ai_queue_spec_rowbutton",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/kit-ai-queue.spec.ts",
+      "source_location": "L40",
+      "weight": 1.0,
+      "source": "src_kit_ai_queue_spec_ts",
+      "target": "src_kit_ai_queue_spec_openedit",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/kit-ai-queue.spec.ts",
+      "source_location": "L16",
+      "weight": 1.0,
+      "source": "src_kit_ai_queue_spec_ask",
+      "target": "support_admin_qa",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/kit-ai-queue.spec.ts",
+      "source_location": "L24",
+      "weight": 1.0,
+      "source": "src_kit_ai_queue_spec_expectqueue",
+      "target": "support_admin_qa",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/kit-ai-queue.spec.ts",
+      "source_location": "L41",
+      "weight": 1.0,
+      "source": "src_kit_ai_queue_spec_openedit",
+      "target": "src_kit_ai_queue_spec_rowbutton",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/kit-ai-queue.spec.ts",
+      "source_location": "L32",
+      "weight": 1.0,
+      "source": "src_kit_ai_queue_spec_rowbutton",
+      "target": "support_admin_qa",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/kit-ai-queue.spec.ts",
+      "source_location": "L43",
+      "weight": 1.0,
+      "source": "src_kit_ai_queue_spec_openedit",
+      "target": "support_admin_qa",
       "confidence_score": 1.0
     },
     {
@@ -7301,7 +8461,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/usage-section.spec.ts",
-      "source_location": "L101",
+      "source_location": "L131",
       "weight": 1.0,
       "source": "src_usage_section_spec_ts",
       "target": "src_usage_section_spec_popup",
@@ -7311,7 +8471,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/usage-section.spec.ts",
-      "source_location": "L102",
+      "source_location": "L107",
       "weight": 1.0,
       "source": "src_usage_section_spec_ts",
       "target": "src_usage_section_spec_outside",
@@ -7321,7 +8481,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/usage-section.spec.ts",
-      "source_location": "L103",
+      "source_location": "L132",
       "weight": 1.0,
       "source": "src_usage_section_spec_ts",
       "target": "src_usage_section_spec_prev",
@@ -7331,7 +8491,17 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/usage-section.spec.ts",
-      "source_location": "L218",
+      "source_location": "L133",
+      "weight": 1.0,
+      "source": "src_usage_section_spec_ts",
+      "target": "src_usage_section_spec_next",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/usage-section.spec.ts",
+      "source_location": "L273",
       "weight": 1.0,
       "source": "src_usage_section_spec_ts",
       "target": "src_usage_section_spec_now",
@@ -7341,10 +8511,20 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/usage-section.spec.ts",
-      "source_location": "L219",
+      "source_location": "L246",
       "weight": 1.0,
       "source": "src_usage_section_spec_ts",
       "target": "src_usage_section_spec_seven",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/usage-section.spec.ts",
+      "source_location": "L272",
+      "weight": 1.0,
+      "source": "src_usage_section_spec_ts",
+      "target": "src_usage_section_spec_from",
       "confidence_score": 1.0
     },
     {
@@ -7399,6 +8579,17 @@
       "source_location": "L3",
       "weight": 1.0,
       "source": "src_list_page_spec_ts",
+      "target": "support_admin_pageqa",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/list-page.spec.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_list_page_spec_ts",
       "target": "support_admin_qa",
       "confidence_score": 1.0
     },
@@ -7422,6 +8613,17 @@
       "weight": 1.0,
       "source": "src_list_page_spec_ts",
       "target": "support_admin_section",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/list-page.spec.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_list_page_spec_ts",
+      "target": "support_admin_tsectionname",
       "confidence_score": 1.0
     },
     {
@@ -7452,6 +8654,46 @@
       "weight": 1.0,
       "source": "src_list_page_spec_ts",
       "target": "src_list_page_spec_pagination",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/list-page.spec.ts",
+      "source_location": "L65",
+      "weight": 1.0,
+      "source": "src_list_page_spec_ts",
+      "target": "src_list_page_spec_glypharea",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/list-page.spec.ts",
+      "source_location": "L73",
+      "weight": 1.0,
+      "source": "src_list_page_spec_ts",
+      "target": "src_list_page_spec_expectglyphs",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/list-page.spec.ts",
+      "source_location": "L80",
+      "weight": 1.0,
+      "source": "src_list_page_spec_ts",
+      "target": "src_list_page_spec_refresh",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/list-page.spec.ts",
+      "source_location": "L88",
+      "weight": 1.0,
+      "source": "src_list_page_spec_ts",
+      "target": "src_list_page_spec_navitem",
       "confidence_score": 1.0
     },
     {
@@ -7530,6 +8772,36 @@
       "confidence_score": 1.0
     },
     {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/thread-list-hover.narrow.spec.ts",
+      "source_location": "L18",
+      "weight": 1.0,
+      "source": "src_thread_list_hover_narrow_spec_ts",
+      "target": "src_thread_list_hover_narrow_spec_inside",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/thread-list-hover.narrow.spec.ts",
+      "source_location": "L23",
+      "weight": 1.0,
+      "source": "src_thread_list_hover_narrow_spec_ts",
+      "target": "src_thread_list_hover_narrow_spec_backgroundof",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/thread-list-hover.narrow.spec.ts",
+      "source_location": "L31",
+      "weight": 1.0,
+      "source": "src_thread_list_hover_narrow_spec_ts",
+      "target": "src_thread_list_hover_narrow_spec_rows",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
@@ -7605,7 +8877,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/embedded-talks.spec.ts",
-      "source_location": "L64",
+      "source_location": "L66",
       "weight": 1.0,
       "source": "src_embedded_talks_spec_ts",
       "target": "src_embedded_talks_spec_asked",
@@ -7615,7 +8887,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/embedded-talks.spec.ts",
-      "source_location": "L132",
+      "source_location": "L136",
       "weight": 1.0,
       "source": "src_embedded_talks_spec_ts",
       "target": "src_embedded_talks_spec_remarks",
@@ -7625,7 +8897,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/embedded-talks.spec.ts",
-      "source_location": "L133",
+      "source_location": "L137",
       "weight": 1.0,
       "source": "src_embedded_talks_spec_ts",
       "target": "src_embedded_talks_spec_thread",
@@ -7635,7 +8907,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/embedded-talks.spec.ts",
-      "source_location": "L139",
+      "source_location": "L143",
       "weight": 1.0,
       "source": "src_embedded_talks_spec_ts",
       "target": "src_embedded_talks_spec_reply",
@@ -7645,7 +8917,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/embedded-talks.spec.ts",
-      "source_location": "L150",
+      "source_location": "L154",
       "weight": 1.0,
       "source": "src_embedded_talks_spec_ts",
       "target": "src_embedded_talks_spec_gapof",
@@ -7655,7 +8927,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/embedded-talks.spec.ts",
-      "source_location": "L155",
+      "source_location": "L159",
       "weight": 1.0,
       "source": "src_embedded_talks_spec_ts",
       "target": "src_embedded_talks_spec_gapafterscrollup",
@@ -7710,7 +8982,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/embedded-talks.spec.ts",
-      "source_location": "L140",
+      "source_location": "L144",
       "weight": 1.0,
       "source": "src_embedded_talks_spec_reply",
       "target": "src_embedded_talks_spec_qainside",
@@ -7777,6 +9049,317 @@
       "weight": 1.0,
       "source": "src_list_version_filter_narrow_spec_ts",
       "target": "src_list_version_filter_narrow_spec_overlap",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/dump-side.spec.ts",
+      "source_location": "L17",
+      "weight": 1.0,
+      "source": "src_dump_side_spec_ts",
+      "target": "src_dump_side_spec_root",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/dump-side.spec.ts",
+      "source_location": "L20",
+      "weight": 1.0,
+      "source": "src_dump_side_spec_ts",
+      "target": "src_dump_side_spec_intake_env",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/dump-side.spec.ts",
+      "source_location": "L25",
+      "weight": 1.0,
+      "source": "src_dump_side_spec_ts",
+      "target": "src_dump_side_spec_entry_env",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/dump-side.spec.ts",
+      "source_location": "L38",
+      "weight": 1.0,
+      "source": "src_dump_side_spec_ts",
+      "target": "src_dump_side_spec_askwhere",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/dump-side.spec.ts",
+      "source_location": "L53",
+      "weight": 1.0,
+      "source": "src_dump_side_spec_ts",
+      "target": "src_dump_side_spec_intake",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/dump-side.spec.ts",
+      "source_location": "L58",
+      "weight": 1.0,
+      "source": "src_dump_side_spec_ts",
+      "target": "src_dump_side_spec_entry",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/dump-side.spec.ts",
+      "source_location": "L63",
+      "weight": 1.0,
+      "source": "src_dump_side_spec_ts",
+      "target": "src_dump_side_spec_broken",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_chat_filters_sheet_narrow_spec_ts",
+      "target": "src_support_admin_ts",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_chat_filters_sheet_narrow_spec_ts",
+      "target": "support_admin_opensection",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_chat_filters_sheet_narrow_spec_ts",
+      "target": "support_admin_qa",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L14",
+      "weight": 1.0,
+      "source": "src_chat_filters_sheet_narrow_spec_ts",
+      "target": "src_chat_filters_sheet_narrow_spec_talks",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L19",
+      "weight": 1.0,
+      "source": "src_chat_filters_sheet_narrow_spec_ts",
+      "target": "src_chat_filters_sheet_narrow_spec_filterssheet",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L24",
+      "weight": 1.0,
+      "source": "src_chat_filters_sheet_narrow_spec_ts",
+      "target": "src_chat_filters_sheet_narrow_spec_filterbutton",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L28",
+      "weight": 1.0,
+      "source": "src_chat_filters_sheet_narrow_spec_ts",
+      "target": "src_chat_filters_sheet_narrow_spec_indicator",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L33",
+      "weight": 1.0,
+      "source": "src_chat_filters_sheet_narrow_spec_ts",
+      "target": "src_chat_filters_sheet_narrow_spec_markstate",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L41",
+      "weight": 1.0,
+      "source": "src_chat_filters_sheet_narrow_spec_ts",
+      "target": "src_chat_filters_sheet_narrow_spec_sheetbutton",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L46",
+      "weight": 1.0,
+      "source": "src_chat_filters_sheet_narrow_spec_ts",
+      "target": "src_chat_filters_sheet_narrow_spec_stateshown",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L51",
+      "weight": 1.0,
+      "source": "src_chat_filters_sheet_narrow_spec_ts",
+      "target": "src_chat_filters_sheet_narrow_spec_istalksread",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L60",
+      "weight": 1.0,
+      "source": "src_chat_filters_sheet_narrow_spec_ts",
+      "target": "src_chat_filters_sheet_narrow_spec_applyandcount",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L92",
+      "weight": 1.0,
+      "source": "src_chat_filters_sheet_narrow_spec_ts",
+      "target": "src_chat_filters_sheet_narrow_spec_marks",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L164",
+      "weight": 1.0,
+      "source": "src_chat_filters_sheet_narrow_spec_ts",
+      "target": "src_chat_filters_sheet_narrow_spec_asked",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L186",
+      "weight": 1.0,
+      "source": "src_chat_filters_sheet_narrow_spec_ts",
+      "target": "src_chat_filters_sheet_narrow_spec_retry",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L15",
+      "weight": 1.0,
+      "source": "src_chat_filters_sheet_narrow_spec_talks",
+      "target": "support_admin_qa",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L35",
+      "weight": 1.0,
+      "source": "src_chat_filters_sheet_narrow_spec_markstate",
+      "target": "src_chat_filters_sheet_narrow_spec_filterssheet",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L42",
+      "weight": 1.0,
+      "source": "src_chat_filters_sheet_narrow_spec_sheetbutton",
+      "target": "src_chat_filters_sheet_narrow_spec_filterssheet",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L47",
+      "weight": 1.0,
+      "source": "src_chat_filters_sheet_narrow_spec_stateshown",
+      "target": "src_chat_filters_sheet_narrow_spec_filterssheet",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L64",
+      "weight": 1.0,
+      "source": "src_chat_filters_sheet_narrow_spec_applyandcount",
+      "target": "src_chat_filters_sheet_narrow_spec_filterssheet",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L29",
+      "weight": 1.0,
+      "source": "src_chat_filters_sheet_narrow_spec_indicator",
+      "target": "src_chat_filters_sheet_narrow_spec_filterbutton",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L34",
+      "weight": 1.0,
+      "source": "src_chat_filters_sheet_narrow_spec_markstate",
+      "target": "src_chat_filters_sheet_narrow_spec_filterbutton",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/chat-filters-sheet.narrow.spec.ts",
+      "source_location": "L25",
+      "weight": 1.0,
+      "source": "src_chat_filters_sheet_narrow_spec_filterbutton",
+      "target": "support_admin_qa",
       "confidence_score": 1.0
     },
     {
@@ -7972,7 +9555,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/chat-widget.spec.ts",
-      "source_location": "L253",
+      "source_location": "L266",
       "weight": 1.0,
       "source": "src_chat_widget_spec_ts",
       "target": "src_chat_widget_spec_action",
@@ -7982,7 +9565,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/chat-widget.spec.ts",
-      "source_location": "L298",
+      "source_location": "L311",
       "weight": 1.0,
       "source": "src_chat_widget_spec_ts",
       "target": "src_chat_widget_spec_ended",
@@ -7992,7 +9575,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/chat-widget.spec.ts",
-      "source_location": "L312",
+      "source_location": "L325",
       "weight": 1.0,
       "source": "src_chat_widget_spec_ts",
       "target": "src_chat_widget_spec_bubble",
@@ -8002,7 +9585,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/chat-widget.spec.ts",
-      "source_location": "L416",
+      "source_location": "L429",
       "weight": 1.0,
       "source": "src_chat_widget_spec_ts",
       "target": "src_chat_widget_spec_field",
@@ -8012,7 +9595,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/chat-widget.spec.ts",
-      "source_location": "L417",
+      "source_location": "L430",
       "weight": 1.0,
       "source": "src_chat_widget_spec_ts",
       "target": "src_chat_widget_spec_measured",
@@ -8259,7 +9842,29 @@
       "source_location": "L3",
       "weight": 1.0,
       "source": "src_list_narrow_spec_ts",
+      "target": "support_admin_ibox",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/list.narrow.spec.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_list_narrow_spec_ts",
       "target": "support_admin_opensection",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/list.narrow.spec.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_list_narrow_spec_ts",
+      "target": "support_admin_pageqa",
       "confidence_score": 1.0
     },
     {
@@ -8304,6 +9909,227 @@
       "weight": 1.0,
       "source": "src_list_narrow_spec_ts",
       "target": "support_shot_expectscreen",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/list.narrow.spec.ts",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "src_list_narrow_spec_ts",
+      "target": "src_list_narrow_spec_boxof",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "src_quality_section_result_spec_ts",
+      "target": "src_support_admin_ts",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "src_quality_section_result_spec_ts",
+      "target": "support_admin_columntexts",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "src_quality_section_result_spec_ts",
+      "target": "support_admin_opensection",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "src_quality_section_result_spec_ts",
+      "target": "support_admin_picktree",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "src_quality_section_result_spec_ts",
+      "target": "support_admin_pickversion",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "src_quality_section_result_spec_ts",
+      "target": "support_admin_qa",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "src_quality_section_result_spec_ts",
+      "target": "support_admin_rowsof",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "src_quality_section_result_spec_ts",
+      "target": "support_admin_section",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "src_quality_section_result_spec_ts",
+      "target": "src_support_shot_ts",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "src_quality_section_result_spec_ts",
+      "target": "support_shot_expectscreen",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L40",
+      "weight": 1.0,
+      "source": "src_quality_section_result_spec_ts",
+      "target": "src_quality_section_result_spec_widths",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L43",
+      "weight": 1.0,
+      "source": "src_quality_section_result_spec_ts",
+      "target": "src_quality_section_result_spec_windowcargo",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L64",
+      "weight": 1.0,
+      "source": "src_quality_section_result_spec_ts",
+      "target": "src_quality_section_result_spec_sendwindow",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L71",
+      "weight": 1.0,
+      "source": "src_quality_section_result_spec_ts",
+      "target": "src_quality_section_result_spec_tile",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L76",
+      "weight": 1.0,
+      "source": "src_quality_section_result_spec_ts",
+      "target": "src_quality_section_result_spec_expectfits",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L91",
+      "weight": 1.0,
+      "source": "src_quality_section_result_spec_ts",
+      "target": "src_quality_section_result_spec_growtopage",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L142",
+      "weight": 1.0,
+      "source": "src_quality_section_result_spec_ts",
+      "target": "src_quality_section_result_spec_rows",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L166",
+      "weight": 1.0,
+      "source": "src_quality_section_result_spec_ts",
+      "target": "src_quality_section_result_spec_row",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L261",
+      "weight": 1.0,
+      "source": "src_quality_section_result_spec_ts",
+      "target": "src_quality_section_result_spec_windows",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/quality-section-result.spec.ts",
+      "source_location": "L72",
+      "weight": 1.0,
+      "source": "src_quality_section_result_spec_tile",
+      "target": "support_admin_qa",
       "confidence_score": 1.0
     },
     {
@@ -8554,6 +10380,59 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/kit-ai-queue.narrow.spec.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_kit_ai_queue_narrow_spec_ts",
+      "target": "src_support_admin_ts",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/kit-ai-queue.narrow.spec.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_kit_ai_queue_narrow_spec_ts",
+      "target": "support_admin_qa",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/kit-ai-queue.narrow.spec.ts",
+      "source_location": "L15",
+      "weight": 1.0,
+      "source": "src_kit_ai_queue_narrow_spec_ts",
+      "target": "src_kit_ai_queue_narrow_spec_ask",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/kit-ai-queue.narrow.spec.ts",
+      "source_location": "L27",
+      "weight": 1.0,
+      "source": "src_kit_ai_queue_narrow_spec_ts",
+      "target": "src_kit_ai_queue_narrow_spec_edit",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/kit-ai-queue.narrow.spec.ts",
+      "source_location": "L16",
+      "weight": 1.0,
+      "source": "src_kit_ai_queue_narrow_spec_ask",
+      "target": "support_admin_qa",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/chat-section.spec.ts",
       "source_location": "L4",
       "weight": 1.0,
@@ -8705,6 +10584,56 @@
       "weight": 1.0,
       "source": "src_chat_section_spec_ts",
       "target": "src_chat_section_spec_pickstate",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/chat-section.spec.ts",
+      "source_location": "L131",
+      "weight": 1.0,
+      "source": "src_chat_section_spec_ts",
+      "target": "src_chat_section_spec_handle",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/chat-section.spec.ts",
+      "source_location": "L134",
+      "weight": 1.0,
+      "source": "src_chat_section_spec_ts",
+      "target": "src_chat_section_spec_initial",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/chat-section.spec.ts",
+      "source_location": "L139",
+      "weight": 1.0,
+      "source": "src_chat_section_spec_ts",
+      "target": "src_chat_section_spec_once",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/chat-section.spec.ts",
+      "source_location": "L143",
+      "weight": 1.0,
+      "source": "src_chat_section_spec_ts",
+      "target": "src_chat_section_spec_chosen",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/chat-section.spec.ts",
+      "source_location": "L221",
+      "weight": 1.0,
+      "source": "src_chat_section_spec_ts",
+      "target": "src_chat_section_spec_retry",
       "confidence_score": 1.0
     },
     {
@@ -9166,6 +11095,59 @@
       "weight": 1.0,
       "source": "src_chat_webhook_spec_ts",
       "target": "src_chat_webhook_spec_action",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/invite-create-sheet.narrow.spec.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_invite_create_sheet_narrow_spec_ts",
+      "target": "src_support_admin_ts",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/invite-create-sheet.narrow.spec.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_invite_create_sheet_narrow_spec_ts",
+      "target": "support_admin_opensection",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/invite-create-sheet.narrow.spec.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_invite_create_sheet_narrow_spec_ts",
+      "target": "support_admin_qa",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/invite-create-sheet.narrow.spec.ts",
+      "source_location": "L17",
+      "weight": 1.0,
+      "source": "src_invite_create_sheet_narrow_spec_ts",
+      "target": "src_invite_create_sheet_narrow_spec_panel",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/invite-create-sheet.narrow.spec.ts",
+      "source_location": "L18",
+      "weight": 1.0,
+      "source": "src_invite_create_sheet_narrow_spec_ts",
+      "target": "src_invite_create_sheet_narrow_spec_submit",
       "confidence_score": 1.0
     },
     {
@@ -9736,5 +11718,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "75a2b88d5ccea8f412dc77132386460ab96ba72a"
+  "built_at_commit": "59c86879d0841217ec0a56258f06edf2c9815bd3"
 }

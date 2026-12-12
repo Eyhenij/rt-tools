@@ -27,7 +27,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
 import { IRtIcon, IRtInput, rtKitLabel } from '@rt-tools/ui-kit-v2/core';
-import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
+import { IRtIconPlace, RtIconComponent, rtIconPlace } from '@rt-tools/ui-kit-v2/icon';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { RtInputComponent } from '@rt-tools/ui-kit-v2/input';
 import { RtTooltipDirective } from '@rt-tools/ui-kit-v2/tooltip';
@@ -117,6 +117,12 @@ export class RtInlineEditComponent {
         this.truncate() === 'middle' && this.#draft() !== '' ? inlineEditMiddle(this.#draft()) : null
     );
 
+    /** Значок места `fieldIcon`: новый вход `fieldGlyph` побеждает старый. */
+    protected readonly fieldPlace: Signal<IRtIconPlace | null> = computed(
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+        (): IRtIconPlace | null => rtIconPlace(this.fieldIcon(), this.fieldGlyph(), false)
+    );
+
     /** Значение приложения: видно в покое и встаёт в поле при открытии. */
     public readonly value: InputSignal<string> = input.required<string>();
     /** Подсказка пустого значения в покое и пустого поля. */
@@ -143,11 +149,18 @@ export class RtInlineEditComponent {
     });
     /** Что делает уход фокуса из компонента. */
     public readonly blurAction: InputSignal<IRtInlineEdit.BlurAction> = input<IRtInlineEdit.BlurAction>('keep');
-    /** Значок перед текстом плашки-поля: имя значка кита. */
+    /**
+     * Значок перед текстом плашки-поля: имя значка кита.
+     *
+     * @deprecated Задайте `fieldGlyph`; вход `fieldIcon` снимается задачей RT-3836.
+     */
     public readonly fieldIcon: InputSignal<IRtIcon.Name> = input<IRtIcon.Name>('pencil');
 
     /** Поле открыто. Приложение может открыть и закрыть его само. */
     public readonly editing: ModelSignal<boolean> = model<boolean>(false);
+
+    /** Значок поля строкой: рисуется по стратегии глифов и побеждает `fieldIcon`. */
+    public readonly fieldGlyph: InputSignal<string | null> = input<string | null>(null);
 
     /** Новое значение, уже обрезанное по краям. Равное прежнему не уходит. */
     public readonly saved: OutputEmitterRef<string> = output<string>();

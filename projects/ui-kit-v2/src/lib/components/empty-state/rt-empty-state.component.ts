@@ -43,9 +43,11 @@ const BEM_BLOCK: string = 'rt-empty-state';
     host: {
         class: BEM_BLOCK,
         '[class.rt-empty-state--framed]': 'framed()',
+        '[class.rt-empty-state--danger]': 'danger()',
     },
 })
 export class RtEmptyStateComponent {
+    /** @deprecated Задайте `glyph`; вход `icon` снимается задачей RT-3836. */
     public readonly icon: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(null);
 
     /** Имя Material вместо `icon` — рисуется так же, как вход `glyph` у `rt-icon`. */
@@ -57,6 +59,11 @@ export class RtEmptyStateComponent {
 
     /** Пунктирная рамка вокруг заглушки — так она читается как зона, куда бросают файл. */
     public readonly framed: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
+        transform: booleanAttribute,
+    });
+
+    /** Заглушка ошибки: значок цвета danger на подложке danger. Чат, список и виджет включают её этим входом. */
+    public readonly danger: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
         transform: booleanAttribute,
     });
 }

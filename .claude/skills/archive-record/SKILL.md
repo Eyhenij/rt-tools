@@ -38,12 +38,14 @@ grep -rl "<what was done>" docs/archive/   # by content
 ## The record is built, not written
 
 ```bash
-npm run task:archive -- <body of the PR> --title '<title of the PR>'
+npm run task:archive -- <file with the body of the PR> --title '<title of the PR>'
 ```
 
 The command writes the record of the branch, takes the task folder off the disk and the index and
 leaves the commit to the executor. It runs after the push set is green, the body is whole and
-`goal-critic` has read it.
+`goal-critic` has read it, and it reads the green itself: the last line of the log of the run ahead is
+«the set is green», of a run without `--no-pr`, on the base as it stands, and the head and the copy differ
+from that run only inside the task folder. Anything else refuses and names the run: code 3 is no verdict.
 
 - **From the folder, word for word:** the approvals of the kit; the grill, all but what it says of the
   tree and of the rules, its head with the keys of the cargo included; the decisions of the progress and
@@ -61,7 +63,10 @@ leaves the commit to the executor. It runs after the push set is green, the body
 
 What the command cannot know the executor writes into the decisions of the progress before the set,
 by the commit of the last round, and without either item it refuses: `- **Цена:** …` and
-`- **Отменено:** …` — each decision of the grill or of the progress the work cancelled, or «нет». The folder
+`- **Отменено:** …` — each decision of the grill or of the progress the work cancelled, or «нет». The same
+refusal names every missing section of the body. An item is
+said by a letter or a digit: a dash or an empty value is refused, so work that cost nothing beyond its plan
+writes «по плану». The folder
 goes with no files but its own; a script the commit of the plan holds leaves with it. A refusal writes
 and removes nothing.
 
@@ -101,8 +106,12 @@ history. It is taken out of there by the same file name it is found by while ali
 ```bash
 node tools/archive-prune.mjs            # a dry run: it names what has overstayed and touches none
 node tools/archive-prune.mjs --apply    # it removes them
+node tools/check-doc-paths.mjs          # after --apply: a live text that linked a removed record turns red
 node tools/check-archive-age.mjs        # turns red if what has overstayed is still there
 ```
+
+A red address check after the pruning is fixed in the pruning's own commit: the link gives way to the
+decision in words.
 
 The dry run is the default not out of caution in general, but because the command removes the
 grill of the request: the owner's words are nowhere else.

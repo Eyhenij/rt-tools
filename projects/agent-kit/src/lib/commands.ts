@@ -9,11 +9,23 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync,
 import { join } from 'node:path';
 
 import { IAsset, collectAssets } from './assets.js';
+import { BINARY_TARGET } from './binary.js';
 import { ICargoOverride } from './cargo.js';
 import { cascadeCuts, ICascadeCut, IIdleSkip } from './cascade.js';
 import { IBrokenLink, IEntryOfCatalog, IGapOfVariant, isChosen, readCatalog } from './catalog.js';
 import { debtLine, ICompanion, isUnfilled, IUnaddressed, pathOf as companionPathOf, TCompanionState, unaddressedOf } from './companion.js';
-import { CONFIG_PATH, DEFAULT_LAYOUT, IConfig, KINDS, OVERRIDES_DIR, PROFILE_FILE, readConfig, RT_KIT_DIR, TKind } from './config.js';
+import {
+    CONFIG_PATH,
+    DEFAULT_LAYOUT,
+    flowFault,
+    IConfig,
+    KINDS,
+    OVERRIDES_DIR,
+    PROFILE_FILE,
+    readConfig,
+    RT_KIT_DIR,
+    TKind,
+} from './config.js';
 import { IStaleBuild } from './freshness.js';
 import { IAmbiguousName } from './integrity.js';
 import { agentRecord, IAgentBindResult, IAgentCheck, IAgentDrift } from './agent-checks.js';
@@ -630,9 +642,14 @@ const warnings: (result: ISyncResult) => string[] = (result: ISyncResult): strin
     ...strayLines(result),
 ];
 
+/** Строки отказа суммы потолков старта: сумма и предел, как их назвал `planSync`. */
+const startLines: (result: ISyncResult) => string[] = (result: ISyncResult): string[] =>
+    result.start.map((line: string): string => `  ${line}`);
+
 const describe: (result: ISyncResult) => string[] = (result: ISyncResult): string[] => [
     ...gapLines(result),
     ...ambiguousLines(result),
+    ...startLines(result),
     ...unboundLines(result),
     ...driftedLines(result),
     ...shortLines(result.short),
@@ -835,6 +852,11 @@ function refusalBeforeSync(env: IEnvironment, config: IConfig): IOutcomeOfComman
         return { code: 1, lines: ['раскладка не начата: свойство дерева не объявлено пакетом', ...strange] };
     }
 
+    const flow: string | null = flowFault(config);
+    if (flow) {
+        return { code: 1, lines: [`раскладка не начата: ${CONFIG_PATH}: ${flow}`] };
+    }
+
     return null;
 }
 
@@ -858,6 +880,15 @@ function staleOverrideLines(root: string, assetsDir: string): string[] {
         '  — раздел снимается, и дерево возвращается к пакетной формулировке',
     ];
 }
+
+/** Бинарник диспетчера, которого нет или чья версия не та: без него хуки отказывают событиям. */
+const binaryLines: (result: ISyncResult, install: string) => readonly string[] = (
+    result: ISyncResult,
+    install: string
+): readonly string[] =>
+    result.binary
+        ? [`  ${result.binary}`, `  без ${BINARY_TARGET} диспетчер отказывает вызовам и концу хода`, `  кладёт его \`${install}\``]
+        : [];
 
 /** Ответ `sync --check`: расхождения считаются, на диск не пишется ничего. */
 function syncCheck(config: IConfig, root: string, version: string, assetsDir: string): IOutcomeOfCommand {
@@ -884,13 +915,15 @@ function syncCheck(config: IConfig, root: string, version: string, assetsDir: st
         const count: number =
             result.gaps.length +
             result.ambiguous.length +
+            result.start.length +
             pending.length +
             empty.length +
             result.unbound.length +
             result.drifted.length +
             result.short.length +
             result.agentUnbound.length +
-            result.agentDrifted.filter((drift: IAgentDrift): boolean => drift.refused).length;
+            result.agentDrifted.filter((drift: IAgentDrift): boolean => drift.refused).length +
+            (result.binary ? 1 : 0);
         if (!count) {
             return {
                 code: 0,
@@ -898,8 +931,37 @@ function syncCheck(config: IConfig, root: string, version: string, assetsDir: st
             };
         }
 
-        return { code: 1, lines: [`sync --check: расхождений ${count}`, ...describe(result)] };
+        return {
+            code: 1,
+            lines: [`sync --check: расхождений ${count}`, ...binaryLines(result, config.binaryInstall), ...describe(result)],
+        };
     }
+}
+
+/**
+ * Отказ раскладки целиком по плану: ресурс без вида под выбор дерева (правило без инструмента, который
+ * оно зовёт, читалось бы как действующее), двусмысленное имя (каскад снял бы потомков не того
+ * родителя) и вывод старта сверх предела (хост положил бы его в файл, и правила начала до захода не
+ * дошли бы).
+ */
+function layoutRefusal(result: ISyncResult): IOutcomeOfCommand | null {
+    if (result.gaps.length) {
+        return { code: 1, lines: ['раскладка не начата: у этих ресурсов нет вида под выбор дерева', ...gapLines(result)] };
+    }
+    if (result.ambiguous.length) {
+        return { code: 1, lines: ['раскладка не начата: у ресурсов одного рода одинаковое короткое имя', ...ambiguousLines(result)] };
+    }
+    if (result.start.length) {
+        return {
+            code: 1,
+            lines: ['раскладка не начата: вывод старта не укладывается в предел', ...startLines(result)],
+        };
+    }
+    if (result.binary) {
+        return { code: 1, lines: ['раскладка не начата: бинарник диспетчера положить не из чего', `  ${result.binary}`] };
+    }
+
+    return null;
 }
 
 export function sync(env: IEnvironment, check: boolean): IOutcomeOfCommand {
@@ -925,19 +987,9 @@ export function sync(env: IEnvironment, check: boolean): IOutcomeOfCommand {
         return { code: 1, lines: ['раскладка не начата: нечего подставить в дырки', ...holes(result)] };
     }
 
-    // Ресурс без вида под выбор дерева отбивает раскладку целиком, а не выпадает из неё молча:
-    // правило, разложенное без инструмента, который оно зовёт, читается как действующее.
-    if (result.gaps.length) {
-        return {
-            code: 1,
-            lines: ['раскладка не начата: у этих ресурсов нет вида под выбор дерева', ...gapLines(result)],
-        };
-    }
-
-    // Двусмысленное имя отбивает раскладку целиком: каскад по нему снял бы потомков не того
-    // родителя, и разложенное читалось бы как верное.
-    if (result.ambiguous.length) {
-        return { code: 1, lines: ['раскладка не начата: у ресурсов одного рода одинаковое короткое имя', ...ambiguousLines(result)] };
+    const blocked: IOutcomeOfCommand | null = layoutRefusal(result);
+    if (blocked) {
+        return blocked;
     }
 
     const refused: readonly IPlanned[] = result.planned.filter((entry: IPlanned): boolean => isRefusal(entry.outcome));

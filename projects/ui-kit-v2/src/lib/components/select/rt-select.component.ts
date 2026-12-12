@@ -27,10 +27,11 @@ import { RT_KIT_LABELS, TRtKitLabelMap, rtKitLabel } from '@rt-tools/ui-kit-v2/c
 import { rtNotchWidth, RtFormControlBase } from '@rt-tools/ui-kit-v2/form-control';
 import { IRtInput } from '@rt-tools/ui-kit-v2/core';
 import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
-import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
+import { IRtIconPlace, RtIconComponent, rtIconPlace } from '@rt-tools/ui-kit-v2/icon';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { RtInputComponent } from '@rt-tools/ui-kit-v2/input';
-import { RtPopoverDirective, RtSheetTemplatesDirective } from '@rt-tools/ui-kit-v2/popover';
+import { RtButtonDirective } from '@rt-tools/ui-kit-v2/button';
+import { RT_SHEET_TEMPLATES_VIEW, RtPopoverDirective, RtSheetPick, RtSheetTemplatesDirective } from '@rt-tools/ui-kit-v2/popover';
 import { IRtPopover } from '@rt-tools/ui-kit-v2/popover';
 import { RtRadioButtonComponent } from '@rt-tools/ui-kit-v2/radio-button';
 import { RtRadiusDirective } from '@rt-tools/ui-kit-v2/radius';
@@ -84,6 +85,7 @@ function nextPanelId(): number {
         NgTemplateOutlet,
 
         // standalone components / directives
+        RtButtonDirective,
         RtIconButtonComponent,
         RtIconComponent,
         RtInputComponent,
@@ -97,9 +99,10 @@ function nextPanelId(): number {
         // Алиас базового токена — для contentChild(RtFormControlBase) в rt-field.
         { provide: RtFormControlBase, useExisting: forwardRef(() => RtSelectComponent) },
     ],
+    viewProviders: [RT_SHEET_TEMPLATES_VIEW],
     hostDirectives: [
         { directive: RtRadiusDirective, inputs: ['radius'] },
-        { directive: RtSheetTemplatesDirective, inputs: ['sheetHeaderTemplate', 'sheetFooterTemplate'] },
+        { directive: RtSheetTemplatesDirective, inputs: ['sheetHeaderTemplate', 'sheetFooterTemplate', 'sheetMoreTemplate'] },
     ],
     host: {
         class: BEM_BLOCK,
@@ -111,7 +114,7 @@ function nextPanelId(): number {
         '[class.rt-select--appearance--fill]': "appearance() === 'fill'",
         '[class.rt-select--size--sm]': "size() === 'sm'",
         '[class.rt-select--size--lg]': "size() === 'lg'",
-        '[class.rt-select--with-icon-left]': '!!iconLeft()',
+        '[class.rt-select--with-icon-left]': '!!startPlace()',
         '[class.rt-select--floating]': '!!floatingLabel()',
         '[style.--rt-select-notch-width]': "notchWidth() + 'px'",
         '[class.rt-select--filled]': 'hasValue()',
@@ -141,6 +144,26 @@ export class RtSelectComponent<TValue> extends RtFormControlBase<TValue | null> 
     protected readonly openBranches: WritableSignal<ReadonlySet<TValue>> = signal<ReadonlySet<TValue>>(new Set<TValue>());
 
     protected readonly isOpen: Signal<boolean> = computed((): boolean => this.popover().isOpen());
+
+    /** В шторке касание и клавиши отмечают, «Применить» пишет; у поля и с `sheetTapApplies` — сразу. */
+    protected readonly pick: RtSheetPick<TValue | null> = new RtSheetPick<TValue | null>(
+        (): TValue | null => this.value(),
+        (): boolean => this.isOpen() && this.popover().shownInSheet() && !this.sheetTapApplies()
+    );
+
+    /** Отмеченное в списке. Отметка, чей вариант приложение убрало, снимается; поиск вариантов не убирает. */
+    protected readonly shownValue: Signal<TValue | null> = computed((): TValue | null => {
+        const marked: TValue | null = this.pick.marked();
+        return this.pick.active() && marked !== null && rtTreeFind(this.options(), marked) === undefined ? null : marked;
+    });
+
+    /** Неприменённая отметка, которую можно записать: о ней спрашивает закрытие. */
+    protected readonly unsaved: Signal<boolean> = computed((): boolean => this.pick.dirty() && this.shownValue() !== null);
+
+    /** «Применить» рисуется, когда есть варианты или значение. */
+    protected readonly hasPrimary: Signal<boolean> = computed(
+        (): boolean => !this.sheetTapApplies() && (this.options().length > 0 || this.value() !== null)
+    );
 
     /** Список рисуется карточками: он открыт в шторке, и вход `sheetCards` их не выключил. */
     protected readonly cards: Signal<boolean> = computed((): boolean => this.sheetCards() && this.popover().shownInSheet());
@@ -221,6 +244,12 @@ export class RtSelectComponent<TValue> extends RtFormControlBase<TValue | null> 
         isDisabled: this.isDisabled(),
     }));
 
+    /** Значок начала поля: новый вход `startGlyph` побеждает `iconLeft`. */
+    protected readonly startPlace: Signal<IRtIconPlace | null> = computed(
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+        (): IRtIconPlace | null => rtIconPlace(this.iconLeft(), this.startGlyph())
+    );
+
     /** Вид рамки: `outline` — рамка со всех сторон, `fill` — залитое поле с чертой снизу. */
     public override readonly fieldLabelInside: boolean = true;
     public readonly appearance: InputSignal<IRtInput.Appearance> = input<IRtInput.Appearance>('outline');
@@ -231,7 +260,11 @@ export class RtSelectComponent<TValue> extends RtFormControlBase<TValue | null> 
 
     public readonly placeholder: InputSignal<string> = input<string>('');
 
+    /** @deprecated Задайте `startGlyph`; вход `iconLeft` снимается задачей RT-3836. */
     public readonly iconLeft: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(null);
+
+    /** Значок начала поля строкой: имя Material или имя кита, побеждает `iconLeft`; пустая строка снимает значок. */
+    public readonly startGlyph: InputSignal<string | null> = input<string | null>(null);
 
     /**
      * Видимая подпись на рамке. Пока ничего не выбрано и список закрыт, лежит на месте подсказки;
@@ -267,6 +300,11 @@ export class RtSelectComponent<TValue> extends RtFormControlBase<TValue | null> 
      * справа. Включены по умолчанию; `false` возвращает в шторку строки, какими список стоит у поля.
      */
     public readonly sheetCards: InputSignalWithTransform<boolean, TBooleanInput> = input<boolean, TBooleanInput>(true, {
+        transform: booleanAttribute,
+    });
+
+    /** Касание в шторке пишет и закрывает её без «Применить» — для выбора-меню, как язык страницы входа. */
+    public readonly sheetTapApplies: InputSignalWithTransform<boolean, TBooleanInput> = input<boolean, TBooleanInput>(false, {
         transform: booleanAttribute,
     });
 
@@ -338,12 +376,27 @@ export class RtSelectComponent<TValue> extends RtFormControlBase<TValue | null> 
     }
 
     protected select(opt: IRtSelect.Option<TValue>): void {
-        if (opt.disabled) {
+        if (opt.disabled || this.isDisabled()) {
+            return;
+        }
+        if (this.pick.active()) {
+            this.pick.mark(opt.value);
             return;
         }
         this.value.set(opt.value);
         this.emitChange(opt.value);
         this.selectionChange.emit(opt.value);
+        this.popover().close();
+    }
+
+    /** «Применить» шторки и её вопроса: пишет отметку и закрывает; равная значению только закрывает. */
+    protected applyPick(): void {
+        const taken: { value: TValue | null } | null = this.unsaved() && !this.isDisabled() ? this.pick.take() : null;
+        if (taken !== null) {
+            this.value.set(taken.value);
+            this.emitChange(taken.value);
+            this.selectionChange.emit(taken.value);
+        }
         this.popover().close();
     }
 
@@ -395,7 +448,7 @@ export class RtSelectComponent<TValue> extends RtFormControlBase<TValue | null> 
                 // Escape закрывает один слой: панель. Без остановки событие всплывает до document,
                 // и оверлей под панелью — боковая панель, окно — закрывается вместе с ней.
                 event.stopPropagation();
-                this.popover().close();
+                this.popover().closeByEscape();
                 break;
             case 'side':
                 this.#sideKey(event.key);

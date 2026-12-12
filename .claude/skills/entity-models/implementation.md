@@ -29,7 +29,7 @@ divergence is written down as a line.
 - **the type cast** — `projects/utils/src/lib/helpers/type-cast.helper.ts`
 - **the selection types for the kit** — `projects/utils/src/lib/interfaces/list.interface.ts`
 - **the contract page types** — `libs/message-bus-common/src/lib/page.ts`
-- **the cargo shape** — `projects/agent-kit/src/lib/cargo.ts` — declared by the sending side
+- **the cargo shape** — `projects/agent-kit/src/lib/cargo/cargo.ts` — declared by the sending side
 - **what the receiver adds of its own** — `libs/message-bus-common/src/lib/cargo.ts`
 - **the model of the signed-in person** — `libs/message-bus-admin/common/container/util/src/lib/session.model.ts`
 - **the cargo record models** — `libs/message-bus-admin/postmortems/util/src/lib/postmortem.model.ts`, `.../proposals/util/src/lib/proposal.model.ts`, `.../summaries/util/src/lib/month-record.model.ts`
@@ -51,7 +51,7 @@ silent about.
 
 ## What else is worth knowing when reading the code
 
-- The cargo shape is declared in the published package (`projects/agent-kit/src/lib/cargo.ts`),
+- The cargo shape is declared in the published package (`projects/agent-kit/src/lib/cargo/cargo.ts`),
   not in the shared lib: the package goes to the registry, and an import of an internal lib
   would ride into its type descriptions and break the installation. The receiver takes the shape
   from there directly and does not substitute it by a re-export.

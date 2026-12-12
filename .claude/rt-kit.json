@@ -8,6 +8,7 @@
     "templates": ".claude/rt-kit/templates"
   },
   "postmortems": ".claude/rt-kit/postmortems",
+  "binaryInstall": "pnpm run agent-kit:sync",
   "rolesOff": ["strict-teacher"],
   "variants": {
     "host": "github"

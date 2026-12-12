@@ -4,6 +4,8 @@ export * from './lib/cascade.js';
 export * from './lib/catalog.js';
 export * from './lib/commands.js';
 export * from './lib/config.js';
+// The refusal of a config read lives with the shared readers of values; the entry keeps it public.
+export { ConfigError } from './lib/config-value.js';
 export * from './lib/picker.js';
 export * from './lib/plan.js';
 export * from './lib/sections.js';

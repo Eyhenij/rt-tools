@@ -28,7 +28,7 @@ import { RtTooltipDirective } from '@rt-tools/ui-kit-v2/tooltip';
 import { dataTableCellText, dataTableCellValue, dataTableCopyButtonSide, dataTableIconName } from '../rt-data-table-cell.logic';
 import { IRtDataTableIconContext } from '../rt-data-table-icon.directive';
 import { RtDataTableStopRowClickDirective } from '../rt-data-table-row-click.directive';
-import { IRtDataTable } from '@rt-tools/ui-kit-v2/core';
+import { IRtDataTable } from '@rt-tools/ui-kit-v2/data-table-model';
 
 const BEM_BLOCK: string = 'rt-data-table-cell';
 

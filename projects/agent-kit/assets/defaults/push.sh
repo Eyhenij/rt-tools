@@ -86,6 +86,9 @@ rt_push_checks_default() {
 
     # The coupling is judged against the base: growth is counted from the point the branch left it.
     [ -f "$root/$RT_CHECKS_DIR/check-coupling.mjs" ] && printf '%s\n' "node $RT_CHECKS_DIR/check-coupling.mjs${1:+ --base=$1}"
+    # Every file of the branch is named by its approved plan, and qa-engineer checked the result against it.
+    [ -f "$root/$RT_CHECKS_DIR/plan-drift.mjs" ] && [ -f "$root/$RT_CHECKS_DIR/task-flow-script.mjs" ] &&
+        printf '%s\n' "node $RT_CHECKS_DIR/task-flow-script.mjs plan-drift-call --push"
 
     # The table of what each step reads against what the steps read now. The selection starts it
     # only when a step or the table itself is touched: a step's reads change with its code.

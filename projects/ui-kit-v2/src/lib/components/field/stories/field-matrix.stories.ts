@@ -1,6 +1,7 @@
 import { Args, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 
 import { STORY_PSEUDO_PARAMETERS, storyPseudoParameters } from '../../../../showcase/story-states';
+import { TestRtFieldChoiceComponent } from './component/test-field-choice.component';
 import { TestRtFieldMaterialComponent } from './component/test-field-material.component';
 import { TestRtFieldMatrixComponent } from './component/test-field-matrix.component';
 
@@ -69,4 +70,13 @@ export const Material: TStory = {
     // Признак стоит на поле: подпись поднимает фокус поля, а черту фокуса рисует контрол внутри него.
     parameters: { pseudo: { focusWithin: [STORY_PSEUDO_PARAMETERS['focusWithin'], storyPseudoParameters('.rt-input')['focusWithin']] } },
     render: (args: Args): { props: Args; template: string } => ({ props: args, template: '<app-field-material />' }),
+};
+
+/**
+ * Поля выбора с входом `choiceState`: негодные флажок, переключатель, счётчик и радиокнопки в обеих
+ * темах — обычные, выбранные, смешанный, карточкой и отключённый. Последнее поле без входа прежнее.
+ */
+export const Choice: TStory = {
+    decorators: [moduleMetadata({ imports: [TestRtFieldChoiceComponent] })],
+    render: (args: Args): { props: Args; template: string } => ({ props: args, template: '<app-field-choice />' }),
 };

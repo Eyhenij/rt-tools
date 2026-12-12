@@ -76,6 +76,18 @@ skill_for() {
                 */docs/tasks/* | */docs/plans/*)
                     printf '%s\n' 'task-delivery-loop'
                     command -v skill_for_default >/dev/null 2>&1 && skill_for_default "$kind" "$target" "$written"
+                    # A task plan naming a kit source brings the order of approvals before the code:
+                    # the mockup question comes first, and the push check is too late for it. The
+                    # text written or the plan on disk counts — an edit may not carry the path.
+                    case "$target" in
+                        */docs/tasks/*/plan.md)
+                            case "$written" in *ui-kit-v2/src/*) printf '%s\n' 'kit-approval' ;; *)
+                                grep -qF 'ui-kit-v2/src/' "$target" 2>/dev/null && printf '%s\n' 'kit-approval' ;; esac
+                            # A plan naming a story file brings the showcase rule before the plan is
+                            # approved: its steps check references, not a count of stories.
+                            case "$written" in *.stories.ts*) printf '%s\n' 'rt-tools-storybook' ;; *)
+                                grep -qF '.stories.ts' "$target" 2>/dev/null && printf '%s\n' 'rt-tools-storybook' ;; esac ;;
+                    esac
                     return 0
                     ;;
 
@@ -131,10 +143,18 @@ skill_for() {
                     return 0
                     ;;
 
+                # The suites of the package: the rule of the package source, and the testing rule —
+                # a scenario number in their data is read by the spec check, and their output by nx.
+                */projects/agent-kit/tests/*)
+                    printf '%s\n' 'agent-kit-source'
+                    printf '%s\n' 'testing'
+                    return 0
+                    ;;
+
                 # The executable part of the package source: the hooks, the checks, the defaults,
                 # the roles, the samples. It is edited here, and it reaches a tree only by a build
                 # and a layout.
-                */projects/agent-kit/assets/* | */projects/agent-kit/tests/*)
+                */projects/agent-kit/assets/*)
                     printf '%s\n' 'agent-kit-source'
                     return 0
                     ;;
@@ -174,7 +194,7 @@ skill_for() {
                 # The two end-to-end suites and the question put to the entry stand: they are judged by
                 # the verifiability rules, not by the rule of the showcase frames. The texts of the
                 # entry suite stay with the wording rule, so its code and settings are named one by one.
-                */apps/message-bus-admin-e2e/* | */apps/auth-example-e2e/src/* | */apps/auth-example-e2e/stand/* | */apps/auth-example-e2e/playwright.config.ts | */apps/auth-example-e2e/project.json | */tools/auth-stand-check.mjs)
+                */apps/message-bus-admin-e2e/* | */apps/auth-example-e2e/src/* | */apps/auth-example-e2e/stand/* | */apps/auth-example-e2e/playwright.config.ts | */apps/auth-example-e2e/project.json)
                     printf '%s\n' 'testing'
                     printf '%s\n' 'browser-verification'
                     return 0
@@ -307,7 +327,7 @@ skill_for() {
                 # showcase rule is about the shape of a story, not about checking a frame — here
                 # the component check rule leads.
                 # The harness carries the showcase waits and the probes of the references: both parts.
-                */.storybook/test-runner.ts | */__snapshots__/* | */tools/visual-snapshots-v2.mjs | */tools/story-sweep-v2.mjs)
+                */.storybook/test-runner.ts | */__snapshots__/* | */tools/visual/* | */tools/shot/* | */tools/story-sweep-v2.mjs)
                     printf '%s\n' 'ui-component-tests'
                     printf '%s\n' 'ui-component-tests-screens'
                     return 0
@@ -370,24 +390,34 @@ skill_for() {
             #
             # Read by a plain match over the command text, not by the call check of the default:
             # that one misses the forms this tree types every day — a token prefix with `$(…)`,
-            # `command gh`, `git -C <dir>`, `git checkout -q -b`, `npm run -s task:new`. A mention
-            # in an `echo` demands the loop too; that costs one load, a missed call costs a task
-            # led past the loop.
+            # `command gh`, `git -C <dir>`, `git checkout -q -b`, `npm run -s task:new`. The opening
+            # of a PR is read where a command stands: a line start, `;`, `&`, `|`, `(`, `{`, a backtick, a
+            # `!`, `then`, `do`, `else`, `if`, `eval` standing there, `-c "`, `-lc "`, past assignments,
+            # `command`, `env`, `time`, `nohup`, `exec`, `sudo`, `xargs`; and so
+            # a message that names it demands nothing.
             #
             # The options git takes before its verb (`-C <dir>`, `-c <key=value>`, `--no-pager`) are
             # skipped; a branch is taken by `-b`, `-B`, `-c`, `-C` or `--create` anywhere in the
             # segment, glued to its name or not, and by `git branch <name>`; the hosting client is
             # read by its name, by a quoted name and by a variable that holds `GH` in its name.
             gitv='(^|[[:space:];&|(/"])git([[:space:]]+(-[Cc][[:space:]]+[^[:space:]]+|--[a-z-]+(=[^[:space:]]+)?))*[[:space:]]+'
+            prhead='(^|[;&|(`{]|(^|[;&|({])[[:space:]]*(!|then|do|else|if|while|until|eval)[[:space:]]+["'"'"']?|-[a-z]*c[[:space:]]+["'"'"'])[[:space:]]*'
+            prhead="$prhead"'(([A-Za-z_][A-Za-z0-9_]*=("[^"]*"|'"'"'[^'"'"']*'"'"'|\$\([^)]*\)|[^[:space:];&|]*)|(command|env|time|nohup|exec|sudo|xargs)([[:space:]]+-[^[:space:]]*)*)[[:space:]]+)*'
+            prcreate="$prhead"'("?([^[:space:];&|"]*/)?gh"?|"?\$\{?[A-Za-z_]*GH[A-Za-z_]*(:-[^}]*)?\}?"?)[[:space:]]+pr[[:space:]]+(create|new)([[:space:]);&|}`"'"'"']|$)'
             if printf '%s' "$target" | grep -qE \
                 -e '(^|[[:space:];&|(/"'"'"'])task:new(["'"'"']|[[:space:]]|$)' \
                 -e 'tools/task-new\.mjs' \
                 -e "${gitv}"'(checkout|switch|worktree[[:space:]]+add)[^;&|]*[[:space:]](-[bBcC]|--create)' \
                 -e "${gitv}"'branch[[:space:]]+[^-[:space:]]' \
                 -e "${gitv}"'push([[:space:]]|$)' \
-                -e '(^|[[:space:];&|(/"])gh"?[[:space:]]+pr[[:space:]]+(create|new)([[:space:]]|$)' \
-                -e '\$\{?[A-Za-z_]*GH[A-Za-z_]*(:-[^}]*)?\}?"?[[:space:]]+pr[[:space:]]+(create|new)([[:space:]]|$)'; then
+                -e "$prcreate"; then
                 printf '%s\n' 'task-delivery-loop'
+            fi
+            # Opening a PR brings the closing pattern of the loop too: it holds the sample of the
+            # body and the opening call, and an opening without them was refused twice on one task.
+            # The form of the call is the one `prcreate` above names, for both blocks.
+            if printf '%s' "$target" | grep -qE -e "$prcreate"; then
+                printf '%s\n' 'task-delivery-loop-ship'
             fi
             # The read and the mark of the cargo: a record is validated before it is taken into
             # work, so the rule and its validation pattern are loaded before the first of them.
@@ -397,6 +427,9 @@ skill_for() {
                 printf '%s\n' 'cargo-triage'
                 printf '%s\n' 'cargo-triage-validate'
             fi
+            # Taking the task folder apart waits for the green verdict of the push set: its rule is read first.
+            printf '%s' "$target" | grep -qE -e '(^|[[:space:];&|(/"'"'"'])task:archive(["'"'"';&|<>)`]|[[:space:]]|$)' \
+                -e 'tools/archive-record\.mjs' && printf '%s\n' 'archive-record'
             # The entry stand is one for every working copy and the pipeline runner, and a call that
             # changes it recreates the server under a neighbour's run: the stand pattern is demanded
             # before such a call. A command is read where it stands: at the start of the text, after a
@@ -418,12 +451,12 @@ skill_for() {
             composed='docker([[:space:]]+|-)compose[^;&|]*'
             # A command named by itself, wherever it stands in the call.
             if printf '%s' "$called" | grep -qE \
-                -e "$head$pm"'(serve:auth|serve:stand|check:auth-stand)'"$end" \
+                -e "$head$pm"'(serve:auth|serve:stand|check:auth-stand|test:affected)'"$end" \
                 -e "$head($pm)?$bin"'nx[[:space:]]+run'"$flags$quote$e2es"':e2e' \
                 -e "$head($pm)?$bin"'nx[[:space:]]+e2e'"$flags$e2es" \
                 -e "$head($pm)?$bin"'nx[[:space:]]+(affected|run-many)[^;&|]*[[:space:]](-t|--targets?)([[:space:]]+|=)'"$quote"'([a-z0-9:-]+(,|[[:space:]]+))*e2e([[:space:],;&|)<>"'"'"']|$)' \
-                -e "$head"'node[[:space:]]+((--[a-z-]+=[^[:space:]]+|--(enable|inspect|require|env|no|max|stack|trace)[a-z-]*)[[:space:]]+)*[^-[:space:];&|]*[^[:space:];&|]*(tools/auth-stand-check|-e2e/stand/(up|drop-stale))\.mjs' \
-                -e "$head"'node[[:space:]]+tools/auth-stand-check\.mjs' \
+                -e "$head"'node[[:space:]]+((--[a-z-]+=[^[:space:]]+|--(enable|inspect|require|env|no|max|stack|trace)[a-z-]*)[[:space:]]+)*[^-[:space:];&|]*[^[:space:];&|]*-e2e/stand/(up|drop-stale|auth-stand-check)\.mjs' \
+                -e "$head"'node[[:space:]]+apps/auth-example-e2e/stand/auth-stand-check\.mjs' \
                 -e "$head($pm)?$bin"'playwright[[:space:]]+test[^;&|]*'"$e2es" \
                 -e "$head$composed"'(deploy/auth/compose\.yml|(-p|--project-name)([[:space:]]+|=)rt-auth)[^;&|]*'"$verbs" \
                 -e "$head"'docker[[:space:]]+(container[[:space:]]+)?(rm|restart|stop|kill|start)[^;&|]*[[:space:]]rt-auth-' ||
@@ -431,7 +464,7 @@ skill_for() {
                 # the command are looked for apart, so other commands may stand between them.
                 { printf '%s' "$called" | grep -qE "$head"'(cd|pushd)[[:space:]]+[^;&|]*'"$e2es" &&
                     printf '%s' "$called" | grep -qE -e "$head($pm)?$bin"'playwright[[:space:]]+test' \
-                        -e "$head"'node[[:space:]]+stand/(up|drop-stale)\.mjs'; } ||
+                        -e "$head"'node[[:space:]]+stand/(up|drop-stale|auth-stand-check)\.mjs'; } ||
                 { printf '%s' "$called" | grep -qE "$head"'(cd|pushd)[[:space:]]+([^;&|]*[/"'"'"'])?deploy/auth/?(["'"'"'[:space:];&|]|$)' &&
                     printf '%s' "$called" | grep -qE "$head$composed$verbs"; }; then
                 printf '%s\n' 'browser-verification-stand'

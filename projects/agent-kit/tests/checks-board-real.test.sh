@@ -31,9 +31,9 @@ trap 'rm -rf "$BOARD_TREE"' EXIT
 
 replay() { GH_TOKEN="$1" REPLAY_TOKEN_FILE="$FAKE_TOKEN" "$REPLAY" "${@:2}"; }
 # A runner that forces colours — nx does — makes node paint a stack trace; the outputs were recorded
-# without colours, and the readers run without them too.
+# without colours, and `run.sh` takes them off for every suite, the readers included.
 reader() {
-    (cd "$ROOT" && env -u FORCE_COLOR NO_COLOR=1 HOME="$SUITE_HOME" GH_BIN="$REPLAY" REPLAY_TOKEN_FILE="$FAKE_TOKEN" node "$@" 2>&1 \
+    (cd "$ROOT" && HOME="$SUITE_HOME" GH_BIN="$REPLAY" REPLAY_TOKEN_FILE="$FAKE_TOKEN" node "$@" 2>&1 \
         | sed -e "s#$REAL_HOME#~#g" -e "s#$SUITE_HOME#~#g")
 }
 # A stack trace names the tree by its absolute path, which differs from machine to machine; both sides
@@ -71,7 +71,7 @@ report "SC-AK-1600 — последний прогон главной на на�
 # of the audit is written from the replay; the lines judged by the files of the tree move with every
 # merge, so the cases compare the line of the lag, the last line and the exit code.
 audit_out="$(reader tools/check-board.mjs)"
-audit_code="$(cd "$ROOT" && env -u FORCE_COLOR NO_COLOR=1 HOME="$SUITE_HOME" GH_BIN="$REPLAY" REPLAY_TOKEN_FILE="$FAKE_TOKEN" \
+audit_code="$(cd "$ROOT" && HOME="$SUITE_HOME" GH_BIN="$REPLAY" REPLAY_TOKEN_FILE="$FAKE_TOKEN" \
     node tools/check-board.mjs > /dev/null 2>&1; printf '%s' "$?")"
 # The number comes from the recorded answer of the GraphQL comparison, and a line lost on both sides
 # must not pass: the line is counted on each side, then compared.

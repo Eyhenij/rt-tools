@@ -24,7 +24,7 @@ import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 import { RT_KIT_LABELS, TRtKitLabelMap } from '@rt-tools/ui-kit-v2/core';
 import { rtMaxlength, rtNotchWidth, RtFormControlBase } from '@rt-tools/ui-kit-v2/form-control';
 import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
-import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
+import { IRtIconPlace, RtIconComponent, rtIconPlace } from '@rt-tools/ui-kit-v2/icon';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { RtRadiusDirective } from '@rt-tools/ui-kit-v2/radius';
 import { IRtInput } from '@rt-tools/ui-kit-v2/core';
@@ -85,7 +85,7 @@ function nextFloatingLabelId(): string {
         '[class.rt-input--appearance--pill]': "appearance() === 'pill'",
         '[class.rt-input--size--sm]': "size() === 'sm'",
         '[class.rt-input--size--lg]': "size() === 'lg'",
-        '[class.rt-input--with-icon-left]': '!!iconLeft()',
+        '[class.rt-input--with-icon-left]': '!!startPlace()',
         '[class.rt-input--with-icon-right]': 'hasIconRight()',
         '[class.rt-input--floating]': '!!floatingLabel()',
         '[class.rt-input--clearable]': 'clearable()',
@@ -166,7 +166,7 @@ export class RtInputComponent extends RtFormControlBase<string> {
 
     protected readonly showPasswordToggle: Signal<boolean> = computed((): boolean => this.passwordToggle() && this.type() === 'password');
 
-    protected readonly hasIconRight: Signal<boolean> = computed((): boolean => !!this.iconRight() || this.showPasswordToggle());
+    protected readonly hasIconRight: Signal<boolean> = computed((): boolean => !!this.endPlace() || this.showPasswordToggle());
 
     /** Иконка-кнопка отключена вместе с полем или своим входом. */
     protected readonly isIconLeftDisabled: Signal<boolean> = computed((): boolean => this.isDisabled() || this.iconLeftDisabled());
@@ -174,6 +174,18 @@ export class RtInputComponent extends RtFormControlBase<string> {
 
     protected readonly passwordToggleIcon: Signal<IRtIcon.Name> = computed((): IRtIcon.Name =>
         this.isPasswordVisible() ? 'ico-eyeClose' : 'ico-eye'
+    );
+
+    /** Значок конца поля: новый вход `endGlyph` побеждает `iconRight`. */
+    protected readonly endPlace: Signal<IRtIconPlace | null> = computed(
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+        (): IRtIconPlace | null => rtIconPlace(this.iconRight(), this.endGlyph())
+    );
+
+    /** Значок начала поля: новый вход `startGlyph` побеждает `iconLeft`. */
+    protected readonly startPlace: Signal<IRtIconPlace | null> = computed(
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+        (): IRtIconPlace | null => rtIconPlace(this.iconLeft(), this.startGlyph())
     );
 
     /** Вид рамки: `outline` — рамка со всех сторон, `fill` — залитое поле с чертой снизу. */
@@ -184,8 +196,16 @@ export class RtInputComponent extends RtFormControlBase<string> {
 
     public readonly type: InputSignal<IRtInput.Type> = input<IRtInput.Type>('text');
     public readonly placeholder: InputSignal<string> = input<string>('');
+    /** @deprecated Задайте `startGlyph`; вход `iconLeft` снимается задачей RT-3836. */
     public readonly iconLeft: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(null);
+
+    /** Значок начала поля строкой: имя Material или имя кита, побеждает `iconLeft`; пустая строка снимает значок. */
+    public readonly startGlyph: InputSignal<string | null> = input<string | null>(null);
+    /** @deprecated Задайте `endGlyph`; вход `iconRight` снимается задачей RT-3836. */
     public readonly iconRight: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(null);
+
+    /** Значок конца поля строкой: имя Material или имя кита, побеждает `iconRight`; пустая строка снимает значок. */
+    public readonly endGlyph: InputSignal<string | null> = input<string | null>(null);
     public readonly passwordToggle: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
         transform: booleanAttribute,
     });
