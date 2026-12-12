@@ -19,10 +19,11 @@ Rewritten by every session, not appended to.
 - [ ] 2.2 Add the input `dragHint` and its host class to `RtEmptyStateComponent`, and mark the drop zone of the image upload
 - [ ] 2.3 Write the styles spec SC-UKV-2274 and the rule that hides the title of a marked empty state under `pointer: coarse`
 - [ ] 2.4 Run the image upload suite with the mark
+- [ ] 2.5 Run the snapshots of the existing empty state and image upload stories, unchanged
 - [ ] 3.1 Add the story `DragHint` of the empty state, framed with an icon, a title and a choose button, write the input into the overview, and take its snapshot
 - [ ] 3.2 Measure `DragHint` against the frame, show the story to the owner and record the match and the showcase approval
-- [ ] 3.3 Open `DragHint` in Safari on the iPhone simulator and in the pinned Chrome and write a line «Касания:» with the title height on each into the progress
-- [ ] 3.4 Write the text of the application's edit — `dragHint` on each drop zone empty state, its own text on a zone without one — into the progress under «Текст для приложения»
+- [ ] 3.3 Open `DragHint` in Safari on the iPhone simulator and in the pinned Chrome and write a line «Касания:» with the title height on each into the progress, in the form «Safari 0 px, Chrome N px»
+- [ ] 3.4 Write the text of the application's edit into the progress under «Текст для приложения»: a line «Место:» for each drop zone of the application (the payout file, the photos), with `dragHint` where it is a `rt-empty-state` with an action and its own touch rule where it is not; that the edit works after the kit release and the package update; that iPad hides the hint too
 - [ ] 3.5 Bind the rules of the agreement to the code, mark the covered scenarios and merge the agreement into the domain spec `docs/specs/ui-kit-v2/empty-state-drag-hint/`, removing its directory under `proposed/`
 
 ## Decisions along the way
