@@ -21,8 +21,8 @@ concurrency:
     cancel-in-progress: false
 
 env:
-    THEME_VERSION: '0.5.0'
-    THEME_SHA256: d73ba2155d2538b5af528bcc4e535a0025efb3b8b98a12dc82097e167353731c
+    THEME_VERSION: '0.6.1'
+    THEME_SHA256: 22805252311f15ed829c03d090d74a15779958727c256f5decdc83220a169c2d
 
 jobs:
     deploy:
