@@ -87,11 +87,33 @@ describe('KcSupportApi', () => {
     );
 
     it('SC-AUTH-160 — JSON of another service in place of an answer is a failure', async () => {
-        service.take('GetSupportConversation', {});
         service.take('SendSupportMessage', { status: 'ok' });
 
-        expect(await reasonOf(api.load())).toBe(EKcSupportRefusal.Failed);
         expect(await reasonOf(api.send('Вопрос', 'ru'))).toBe(EKcSupportRefusal.Failed);
+    });
+
+    it.each([null, [], 'text', { conversation: 'text' }])(
+        'SC-AUTH-160 — a conversation answered by what is not an object (%j) is a failure',
+        async (answer: unknown) => {
+            service.take('GetSupportConversation', answer);
+
+            expect(await reasonOf(api.load())).toBe(EKcSupportRefusal.Failed);
+        }
+    );
+
+    it.each([{}, { conversation: null }])(
+        'SC-AUTH-164 — an answer without a conversation (%j) says the browser has none',
+        async (answer: unknown) => {
+            service.take('GetSupportConversation', answer);
+
+            expect(await reasonOf(api.load())).toBe(EKcSupportRefusal.NoConversation);
+        }
+    );
+
+    it.each(['unauthenticated', 'not_found'])('SC-AUTH-164 — the refusal %s says the browser has no conversation', async (code: string) => {
+        service.refuse('GetSupportConversation', code);
+
+        expect(await reasonOf(api.load())).toBe(EKcSupportRefusal.NoConversation);
     });
 
     it('SC-AUTH-155 — the feed asks in the stream type, gives the news and ends with the service', async () => {

@@ -127,3 +127,10 @@ passed, and a check that did not load is named beside the form
 Given a page with the chat and a Metrika number
 When the chat is drawn
 Then its node carries `ym-hide-content`, and its fields carry `ym-disable-keys`
+
+### SC-AUTH-164 — a browser the service says has no conversation gets the form
+
+Given a browser without a conversation
+When the service answers the call for the conversation without `conversation`, or refuses it as
+`unauthenticated` or `not_found`, on opening the window or after a break of the feed
+Then the window shows the form of the first letter, not a refusal with «try again»

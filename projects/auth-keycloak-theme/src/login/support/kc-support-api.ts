@@ -31,6 +31,10 @@ async function bodyOf(answer: Response): Promise<unknown> {
     }
 }
 
+function isJsonObject(value: unknown): value is object {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 /** The last frame carries the refusal the feed ended with, or nothing. */
 function takeFrame(frame: IKcSupportFrame, take: (news: IKcSupport.News) => void): void {
     if (!frame.last) {
@@ -59,8 +63,18 @@ export class KcSupportApi {
         return conversationOf(await this.#call('StartSupportConversation', letter, 'conversation'));
     }
 
+    /** The field is optional: an answer without it says the browser has no conversation, as `not_found` does. */
     public async load(): Promise<IKcSupport.Conversation> {
-        return conversationOf(await this.#call('GetSupportConversation', {}, 'conversation'));
+        const read: unknown = await this.#call('GetSupportConversation', {});
+        const conversation: unknown = isJsonObject(read) ? Reflect.get(read, 'conversation') : read;
+        if (isJsonObject(read) && (conversation === undefined || conversation === null)) {
+            throw new KcSupportFailure(EKcSupportRefusal.NoConversation);
+        }
+        if (!isJsonObject(conversation)) {
+            throw new KcSupportFailure(EKcSupportRefusal.Failed);
+        }
+
+        return conversationOf(read);
     }
 
     public async send(text: string, locale: string): Promise<IKcSupport.Message> {
