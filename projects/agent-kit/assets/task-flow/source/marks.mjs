@@ -63,11 +63,12 @@ export function open() {
             const file = stepFile(branch, number);
             if (file) rmSync(file, { force: true });
         },
-        // The red runs of a step under one plan, one per commit: `{ plan, heads }`; and the deferral the fork decider wrote: `{ plan, line }`.
-        red: (branch, number) => readMark(dir && join(dir, 'red', branch, `${number}.json`)),
-        writeRed: (branch, number, record) => writeMark(dir && join(dir, 'red', branch, `${number}.json`), record),
-        dropRed: (branch, number) => dir && rmSync(join(dir, 'red', branch, `${number}.json`), { force: true }),
-        deferral: (branch, number) => readMark(dir && join(dir, 'deferred', branch, `${number}.json`)),
-        writeDeferral: (branch, number, record) => writeMark(dir && join(dir, 'deferred', branch, `${number}.json`), record),
+        // The red runs of a step under one plan, one per commit of the work: `{ plan, heads }`; and the deferral the fork decider wrote: `{ plan, line }`.
+        // Both lie under `steps/`, which the guard of shell commands keeps.
+        red: (branch, number) => readMark(dir && join(dir, 'steps', branch, 'red', `${number}.json`)),
+        writeRed: (branch, number, record) => writeMark(dir && join(dir, 'steps', branch, 'red', `${number}.json`), record),
+        dropRed: (branch, number) => dir && rmSync(join(dir, 'steps', branch, 'red', `${number}.json`), { force: true }),
+        deferral: (branch, number) => readMark(dir && join(dir, 'steps', branch, 'deferred', `${number}.json`)),
+        writeDeferral: (branch, number, record) => writeMark(dir && join(dir, 'steps', branch, 'deferred', `${number}.json`), record),
     };
 }

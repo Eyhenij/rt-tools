@@ -205,10 +205,12 @@ async function deferralOf(answer, branch) {
     const here = dirname(fileURLToPath(import.meta.url));
     const path = [join(here, 'task-flow/source/marks.mjs'), join(here, '..', 'task-flow/source/marks.mjs')].find((one) => existsSync(one));
     const marks = path ? (await import(pathToFileURL(path).href)).open() : null;
-    if (!marks?.approval(branch)) return { refuse: `a deferral of step ${number} waits for the approval mark of the plan` };
-    const heads = marks.red(branch, number)?.heads ?? [];
+    const plan = marks?.approval(branch)?.fingerprint;
+    if (!plan) return { refuse: `a deferral of step ${number} waits for the approval mark of the plan` };
+    const red = marks.red(branch, number);
+    const heads = red?.plan === plan ? red.heads : [];
     if (heads.length < 2) return { refuse: `the engine measured step ${number} red at ${heads.length} commits of this plan, and a deferral takes two` };
-    return { marks, number, plan: marks.red(branch, number).plan };
+    return { marks, number, plan };
 }
 
 async function main(argv) {
@@ -239,8 +241,8 @@ async function main(argv) {
     const now = new Date();
     const day = `${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}`;
     const line = lineOf(fork, answer, day);
-    if (!opts.dry && deferral) deferral.marks.writeDeferral(branch, deferral.number, { plan: deferral.plan, line });
     if (!opts.dry) writeFileSync(progress, insert(readFileSync(progress, 'utf8'), line));
+    if (!opts.dry && deferral) deferral.marks.writeDeferral(branch, deferral.number, { plan: deferral.plan, line });
     console.log(JSON.stringify({ ...answer, line }));
     return 0;
 }

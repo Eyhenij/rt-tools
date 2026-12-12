@@ -280,7 +280,9 @@ async function runVerdict(model, base) {
     const cause = menuCause(measured);
     // After the approved plan the decider takes the place of the menu; the red commits of the step say whether it may put the step off.
     const afterPlan = measured('measure.plan.approved') === true;
-    const red = afterPlan && cause?.by && step && branch ? ((await openSources(model, base))('marks').red?.(branch, step.number)?.heads?.length ?? 0) : 0;
+    const marks = afterPlan && cause?.by && step && branch ? (await openSources(model, base))('marks') : null;
+    const runs = marks?.red?.(branch, step.number);
+    const red = runs && runs.plan === marks.approval(branch)?.fingerprint ? runs.heads.length : 0;
     return withNight({ block: holdReason(model, result, step, { cause, task, night: night(), afterPlan, red }) });
 }
 

@@ -76,7 +76,7 @@ code_of() { step "$@" >/dev/null; printf '%s' "$?"; }
 out() { cat "$R/out"; }
 # The marks of the progress as one word: `xx>    `.
 marks() { sed -nE 's/^- \[(.)\] [0-9]+\.[0-9]+ .*/\1/p' "$P" | tr -d '\n' | tr ' ' '.'; }
-disk() { (cd "$MARKS" 2>/dev/null && ls | sed 's/\.json$//' | sort -V | tr '\n' ' ' | sed 's/ $//'); }
+disk() { (cd "$MARKS" 2>/dev/null && ls | sed -n 's/\.json$//p' | sort -V | tr '\n' ' ' | sed 's/ $//'); }
 # A neutral edit of the progress judged by the step guard.
 edit() {
     jq -n --arg f "$P" --arg d "$R" \
@@ -231,8 +231,8 @@ report "SC-AK-2003 — one step as before: step --done prints its line and the c
 
 # --- a step the fork decider put off --------------------------------------------------------
 # SC-AK-2748 — a red run counts once per commit; a record of deferral of this plan ends the red step.
-RED="$R/.git/rt-kit/red/$B/1.2.json"
-DEFER="$R/.git/rt-kit/deferred/$B/1.2.json"
+RED="$MARKS/red/1.2.json"
+DEFER="$MARKS/deferred/1.2.json"
 heads() { if [ -f "$RED" ]; then node -p "require('$RED').heads.length"; else echo 0; fi; }
 states 1.2
 progress 'x>     '
@@ -240,6 +240,8 @@ green 1.1
 step 1.2
 step 1.2
 report "SC-AK-2748 — two red runs at one commit count one" "$(heads)" 1
+git -C "$R" -c user.name=t -c user.email=t@example.test -c commit.gpgsign=false commit -q --allow-empty -m 'test: empty'
+report "SC-AK-2748 — an empty commit changes no work and counts nothing" "$(code_of 1.2) $(heads)" '1 1'
 fixture_commit "$R" probe.txt "$(date +%s%N)" 'test: another commit'
 report "SC-AK-2748 — a red run at another commit counts a second" "$(code_of 1.2) $(heads)" '1 2'
 printf -- '- **12.12: отложить шаг 1.2 (fork.mjs)** — дешевле. Вопрос: «Как закончить шаг 1.2?». Признак: reversible.\n' >> "$P"

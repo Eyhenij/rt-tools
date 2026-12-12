@@ -188,12 +188,14 @@ export function markedProgress(text, number) {
 function settleStep({ git, marks }, model, { plan, step }, run, limitMs, { keepMark = false, restored = false } = {}) {
     const verdict = run.timedOut ? { form: null, matched: false } : compareExpected(model.expect, step.expected, run.code, run.output);
     const head = git.head();
-    // A red run counts once per commit under one plan; a green one clears the count. A record of
-    // deferral the fork decider wrote under this plan ends a red step: the mark carries its line.
+    // A red run counts once per commit of the work under one plan: an empty commit and one of the task
+    // folder or of the owner's words change no work, and a run past its limit measured nothing. A green
+    // run clears the count. A record of deferral the decider wrote under this plan ends a red step.
+    const work = spawnSync('git', ['log', '-1', '--format=%H', '--', '.', `:(exclude)${plan.folder}`, ':(exclude)docs/product/owner-words'], { encoding: 'utf8' }).stdout?.trim() || head;
     const red = verdict.matched ? null : marks.red?.(plan.branch, step.number);
     const heads = red?.plan === plan.fingerprint ? red.heads : [];
     if (verdict.matched) marks.dropRed?.(plan.branch, step.number);
-    else if (!heads.includes(head)) marks.writeRed?.(plan.branch, step.number, { plan: plan.fingerprint, heads: [...heads, head] });
+    else if (!run.timedOut && !heads.includes(work)) marks.writeRed?.(plan.branch, step.number, { plan: plan.fingerprint, heads: [...heads, work] });
     const deferral = verdict.matched ? null : marks.deferral?.(plan.branch, step.number);
     const deferred = deferral?.plan === plan.fingerprint ? deferral.line : null;
     const matched = verdict.matched || Boolean(deferred);
