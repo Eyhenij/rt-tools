@@ -20,9 +20,9 @@ Rewritten by every session, not appended to.
 - [x] 2.3 Write the styles spec SC-UKV-2274 and the rule that hides the title of a marked empty state under `pointer: coarse`
 - [x] 2.4 Run the image upload suite with the mark
 - [x] 3.1 Add the story `DragHint` of the empty state, framed with an icon, a title and a choose button, write the input into the overview, take its snapshot, and shoot the touched story files against their references: the old stories of the empty state stay unchanged
-- [>] 3.2 Measure `DragHint` against the frame, show the story to the owner and record the match and the showcase approval
-- [ ] 3.3 Open `DragHint` in Safari on the iPhone simulator and in the pinned Chrome and write a line «Касания:» with the title height on each into the progress, in the form «Safari 0 px, Chrome N px»
-- [ ] 3.4 Write the text of the application's edit into the progress under «Текст для приложения»: a line «Место:» for each drop zone of the application (the payout file, the photos), with `dragHint` where it is a `rt-empty-state` with an action and its own touch rule where it is not; that the edit works after the kit release and the package update; that iPad hides the hint too
+- [x] 3.2 Measure `DragHint` against the frame, show the story to the owner and record the match and the showcase approval
+- [x] 3.3 Open `DragHint` in Safari on the iPhone simulator and in the pinned Chrome and write a line «Касания:» with the title height on each into the progress, in the form «Safari 0 px, Chrome N px»
+- [>] 3.4 Write the text of the application's edit into the progress under «Текст для приложения»: a line «Место:» for each drop zone of the application (the payout file, the photos), with `dragHint` where it is a `rt-empty-state` with an action and its own touch rule where it is not; that the edit works after the kit release and the package update; that iPad hides the hint too
 - [ ] 3.5 Bind the rules of the agreement to the code, mark the covered scenarios and merge the agreement into the domain spec `docs/specs/ui-kit-v2/empty-state-drag-hint/`, removing its directory under `proposed/`
 
 ## Decisions along the way
@@ -42,6 +42,14 @@ Rewritten by every session, not appended to.
 
 - **Касания:** история `DragHint` — Safari на симуляторе iPhone 17 рисует значок и «Выбрать файл» без заголовка, Safari 0 px, Chrome 19 px
 - **Почему заменены проверки шагов 2.2–2.4** — jest этого дерева и с `--verbose` не печатает имена тестов, строка «✓ SC-UKV-…» не появляется никогда; отбор по имени сценария и строка «Tests: … N passed» проверяют то же. Affected stage of the plan: 2.
+
+## Текст для приложения
+
+Правка приложения после выпуска кита с входом `dragHint` и обновления пакета `@rt-tools/ui-kit-v2` в приложении; до обновления вход неизвестен и сборка упадёт.
+
+- **Место:** вкладка «Файл выплат» — зона «Перетащите CSV из кабинета … или выберите файл»: это `rt-empty-state framed` с кнопкой «Выбрать файл» внутри `rt-file-drop`. Добавить атрибут `dragHint` на `rt-empty-state`. На касании заголовок уйдёт, останутся значок и кнопка.
+- **Место:** фото — зона «Перетащите кадры сюда». Если это `rt-empty-state` с кнопкой выбора — тоже атрибут `dragHint`. Если подсказка — свой текст вне `rt-empty-state` или в зоне нет кнопки — своё правило: `@media (pointer: coarse) { .<класс подсказки> { display: none; } }`; зону без кнопки на касании нельзя оставлять пустой, кнопку выбора тогда добавить.
+- iPad тоже прячет подсказку: его основной ввод — палец, это `pointer: coarse` (решение договорённости). С мышью или трекпадом на iPad подсказка видна.
 
 ## Sessions
 
