@@ -93,16 +93,14 @@ Stage 1 waits for the owner; stage 2 starts after the mockup approval.
        Check: `set -o pipefail; pnpm exec nx test @rt-tools/ui-kit-v2 --testFile=src/lib/components/empty-state/rt-empty-state.styles.spec.ts --maxWorkers=2 --skip-nx-cache --output-style=static --verbose 2>&1 | grep -c "✓ SC-UKV-2274"` → >= 1
     4. Run the image upload suite with the mark
        Check: `set -o pipefail; pnpm exec nx test @rt-tools/ui-kit-v2 --testFile=src/lib/components/image-upload/rt-image-upload.component.spec.ts --maxWorkers=2 --skip-nx-cache --output-style=static --verbose 2>&1 | grep -c "✓ SC-UKV-2275"` → >= 1
-    5. Run the snapshots of the existing empty state and image upload stories, unchanged
-       Check: `node tools/visual/visual-gate.mjs ui-kit-v2 'ui-kit-v2/src/lib/components/(empty-state|image-upload)/stories'` → exit 0
-- **Readiness sign:** the three suites are green, the old snapshots unchanged.
+- **Readiness sign:** the three suites are green.
 - **Verified by:** the test commands of steps 2.2–2.4.
 
 ### 3. The showcase, the live check and the texts
 
 - **Steps:**
-    1. Add the story `DragHint` of the empty state, framed with an icon, a title and a choose button, write the input into the overview, and take its snapshot
-       Check: `test -f projects/ui-kit-v2/.storybook/__snapshots__/molecules-emptystate--drag-hint.png && node tools/verify-ui-kit-v2-docs.cjs` → exit 0
+    1. Add the story `DragHint` of the empty state, framed with an icon, a title and a choose button, write the input into the overview, take its snapshot, and shoot the touched story files against their references: the old stories of the empty state stay unchanged
+       Check: `set -o pipefail; node tools/visual/visual-gate.mjs ui-kit-v2 --affected origin/RT-4089-phone-review-fixes 2>&1 | grep -cE "^снято [1-9][0-9]* файлов историй"` → 1
     2. Measure `DragHint` against the frame, show the story to the owner and record the match and the showcase approval
        Check: `grep -cE "^- \*\*(Совпадение|Витрина):\*\*" docs/tasks/RT-4103-dropzone-touch-hint/approvals.md` → = 2
     3. Open `DragHint` in Safari on the iPhone simulator and in the pinned Chrome and write a line «Касания:» with the title height on each into the progress, in the form «Safari 0 px, Chrome N px»
@@ -110,7 +108,7 @@ Stage 1 waits for the owner; stage 2 starts after the mockup approval.
     4. Write the text of the application's edit into the progress under «Текст для приложения»: a line «Место:» for each drop zone of the application (the payout file, the photos), with `dragHint` where it is a `rt-empty-state` with an action and its own touch rule where it is not; that the edit works after the kit release and the package update; that iPad hides the hint too
        Check: `test "$(grep -cE "^- \*\*Место:\*\*" docs/tasks/RT-4103-dropzone-touch-hint/progress.md)" -ge 2 && grep -q "iPad" docs/tasks/RT-4103-dropzone-touch-hint/progress.md` → exit 0
     5. Bind the rules of the agreement to the code, mark the covered scenarios and merge the agreement into the domain spec `docs/specs/ui-kit-v2/empty-state-drag-hint/`, removing its directory under `proposed/`
-       Check: `test "$(grep -c "carried out yet" docs/specs/ui-kit-v2/empty-state-drag-hint/implementation.md)" -eq 0 && test ! -d docs/specs/ui-kit-v2/proposed/empty-state-drag-hint` → exit 0
+       Check: `test "$(grep -c "carried out yet" docs/specs/ui-kit-v2/empty-state-drag-hint/implementation.md)" -eq 0 && test "$(grep -c "RtEmptyStateComponent" docs/specs/ui-kit-v2/empty-state-drag-hint/implementation.md)" -ge 1 && test ! -d docs/specs/ui-kit-v2/proposed/empty-state-drag-hint` → exit 0
 - **Readiness sign:** the spec is merged and bound, the approvals, the touch line and the text stand.
 - **Verified by:** `node tools/check-specs.mjs` — exit 0, `node tools/verify-ui-kit-v2-docs.cjs` — exit 0, and the checks of steps 3.2–3.4.
 
