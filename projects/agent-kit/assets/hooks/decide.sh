@@ -109,7 +109,7 @@ rt_decide_bin() {
 
 # The text of a refusal by day after the plan: a text that names the owner, while the plan of the branch
 # is approved and no night runs, goes through `rt_after_plan_text` into `_rt_after`; returns 1 otherwise.
-# The engine is asked only on that path, and a broken one leaves the text as it was.
+# The engine is asked only for a text the list changes, and a broken one leaves the text as it was.
 rt_decide_after_plan() {
     local here="${BASH_SOURCE[0]%/*}"
     [ "$here" != "${BASH_SOURCE[0]}" ] || here=.
@@ -118,8 +118,8 @@ rt_decide_after_plan() {
     command -v rt_after_plan >/dev/null 2>&1 || . "$here/after-plan-call.sh" 2>/dev/null
     command -v rt_after_plan_text >/dev/null 2>&1 || . "$here/deny-tail.sh" 2>/dev/null
     command -v rt_after_plan >/dev/null 2>&1 && command -v rt_after_plan_text >/dev/null 2>&1 || return 1
-    rt_after_plan "$([ "$_input" = null ] || printf '%s' "$_input")" || return 1
     _rt_after="$(rt_after_plan_text "$1")"
+    [ "$_rt_after" != "$1" ] && rt_after_plan "$([ "$_input" = null ] || printf '%s' "$_input")"
 }
 
 # The record of the decision: every refusal and every question of a guard passes through here, and

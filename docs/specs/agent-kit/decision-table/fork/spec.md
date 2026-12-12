@@ -62,11 +62,16 @@ the mark `(fork.mjs)`.
   their word», «show the analysis to the owner and correct the check», «ask the owner, do not bypass it
   yourself», «tell the owner instead of launching a second one», «name the repeat to the owner in
   words», «then say so to the owner:», «where the work stands on the owner's word, wait for the word»,
-  «the way out is to name the change to the owner:». The text the check itself puts in counts the same.
-  A phrase off the list stays: a ground `--by owner` and the owner's word as a fact. A question window
+  «the way out is to name the change to the owner:», «are created only with the explicit approval of the
+  owner, and it is asked before the first file is written», «and give the owner the path to it», «a read
+  of any file, a question to the owner;». The text the check itself puts in counts the same. The options
+  of the decider are ways to do what the check names; a bypass of the check is never one of them. A
+  phrase off the list stays: a ground `--by owner` and the owner's word as a fact. A question window
   and a pass are not rewritten, and the decision of the check does not change. Before the approval and
   at night the text stays as it was, and so it does when the engine is broken or runs past its limit.
-  One answer about the approved plan serves this text and the guard of questions after the plan.
+  The engine is asked only when git shows the approval mark of the branch, no night is given and the
+  list changes the text: a refusal before the mark starts no node. One answer about the approved plan
+  serves this text and the guard of questions after the plan, asked once per call.
 - **Every word of the owner lies verbatim in the knowledge base of the repository, and the decider
   reads it there.** A typed message and an answer in a window are written under their date into the
   file of a task branch. A word off a task branch, or while git is busy, waits outside the working

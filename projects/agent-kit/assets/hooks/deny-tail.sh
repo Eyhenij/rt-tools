@@ -112,7 +112,7 @@ rt_judged_part() {
 # a ground `--by owner`, the owner's word as a fact — stays.
 #   text="$(rt_after_plan_text "$text")"
 rt_after_plan_text() {
-    local t="$1" m='close the choice by the fork decider: node tools/fork.mjs --question <the choice> --option <a> --option <b> (--reversible | --kind irreversible|outward|payment) --undo <a>=<minutes> --undo <b>=<minutes> --by <ground> picks a way by the written rules and writes the line into the progress; it neither postpones nor marks a step of the plan, and after the plan the owner is not asked'
+    local t="$1" m='close the choice by the fork decider: node tools/fork.mjs --question <the choice> --option <a> --option <b> (--reversible | --kind irreversible|outward|payment) --undo <a>=<minutes> --undo <b>=<minutes> [--by owner|law|mission|direction <quotation> --pick <a>] picks a way by the written rules and writes the line into the progress; the options are ways to do what the check names, a bypass of the check is never one of them; it neither postpones nor marks a step of the plan, and after the plan the owner is not asked'
     _rt_said() {
         # A quoted replacement keeps its quotes in bash 3.2: the replacement goes bare, the pattern quoted.
         local r="$2"
@@ -126,6 +126,9 @@ rt_after_plan_text() {
     _rt_said "then say so to the owner:" "then write it off with its reason in the progress:"
     _rt_said "where the work stands on the owner's word, wait for the word" "where the work stands on a choice, $m"
     _rt_said "the way out is to name the change to the owner:" "the way out is to $m:"
+    _rt_said "are created only with the explicit approval of the owner, and it is asked before the first file is written" "are created only where the approved plan names them; elsewhere, before the first file is written, $m"
+    _rt_said "and give the owner the path to it" "and write its path into the progress"
+    _rt_said "a read of any file, a question to the owner;" "a read of any file, a call of the fork decider;"
     printf '%s' "$t"
 }
 

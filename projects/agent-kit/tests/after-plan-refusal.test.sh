@@ -13,10 +13,14 @@ unset RT_FLOW_ENGINE RT_HANDOFF_DIR RT_FLOW_TRANSCRIPT RT_AFTER_PLAN_LIMIT
 TABLE="$ASSETS/checks/decision-table.json"
 
 # Заглушки движка: план одобрен днём, план не одобрен (до плана и ночью движок отвечает одно и то же) и
-# сломанный движок.
-printf 'process.stdout.write(JSON.stringify({refuse:true}))' >"$TMP/approved.mjs"
-printf 'process.stdout.write(JSON.stringify({refuse:false})); process.exit(1)' >"$TMP/before.mjs"
-printf 'process.exit(3)' >"$TMP/broken.mjs"
+# сломанный движок. Каждая отмечает запуск в $TMP/runs. Стенд — ветка RT-1-x с меткой одобрения, как её
+# пишет plan-red: без метки движок не спрашивается.
+for e in 'approved:process.stdout.write(JSON.stringify({refuse:true}))' 'before:process.stdout.write(JSON.stringify({refuse:false})); process.exit(1)' 'broken:process.exit(3)'; do
+    printf 'import { appendFileSync } from "fs"; appendFileSync(%s, "r\\n"); %s' "'$TMP/runs'" "${e#*:}" >"$TMP/${e%%:*}.mjs"
+done
+git -C "$TMP" init -q -b RT-1-x
+mark() { mkdir -p "$TMP/.git/rt-kit/approval" && printf '{"answer":"Одобряю план RT-1"}' >"$TMP/.git/rt-kit/approval/RT-1-x.json"; }
+mark
 
 # Фразы зова владельца — список статьи спеки решателя.
 PHRASES=(
@@ -67,6 +71,16 @@ for path in node binary; do
 done
 said="$(refusal approved "$TMP/no-binary")"
 report "SC-AK-2742 — ход решателя не откладывает шаг плана" "$(printf '%s' "$said" | grep -cF 'it neither postpones nor marks a step of the plan')" 1
+report "SC-AK-2742 — обход проверки не вариант решателя" "$(printf '%s' "$said" | grep -cF 'a bypass of the check is never one of them')" 1
+report "SC-AK-2742 — форма вызова решателя полная" "$(printf '%s' "$said" | grep -cF "[--by owner|law|mission|direction <quotation> --pick <a>]")" 1
+# До метки одобрения и при данной ночи движок не запускается: отказ не платит за node.
+: >"$TMP/runs"
+rm -rf "$TMP/.git/rt-kit"
+report "SC-AK-2743 — до метки одобрения движок не спрашивается" "$(verdict "$(refusal approved "$TMP/no-binary")")|$(wc -l <"$TMP/runs" | tr -d ' ')" 'зовёт владельца|0'
+mark
+night="$(RT_DECIDE_NIGHT='{"list":"L.md"}' refusal approved "$TMP/no-binary")"
+report "SC-AK-2743 — при данной ночи движок не спрашивается" "$(printf '%s' "$night" | grep -c 'L.md')|$(verdict "$night")|$(wc -l <"$TMP/runs" | tr -d ' ')" '1|нет ни того ни другого|0'
+report "SC-AK-2743 — днём после метки движок спрошен раз" "$(refusal approved "$TMP/no-binary" >/dev/null; wc -l <"$TMP/runs" | tr -d ' ')" 1
 
 # SC-AK-2744: каждая строка таблицы с решением `deny` — её текст, подставленный проверкой текст и общий
 # хвост — после плана не несёт ни одной фразы зова. Окна `ask` и пропуски `allow` не трогаются.
@@ -77,22 +91,40 @@ const fs = require("fs");
 const t = JSON.parse(fs.readFileSync(process.argv[1], "utf8").replace(/^#[^\n]*\n/, ""));
 for (const r of t.rows.filter((r) => r.decision === "deny")) {
     const text = (r.text ?? "").replace(/\{said\}/g, "found a write. Two moves from here: fix what is named and repeat the call, or bring the owner the price of a bypass and wait for their word.");
-    console.log(Buffer.from(JSON.stringify({ text, tail: Boolean(r.tail) })).toString("base64"));
+    console.log(Buffer.from(JSON.stringify({ hook: r.hook, text, tail: Boolean(r.tail) })).toString("base64"));
 }' "$TABLE" >"$TMP/rows"
-rows=0 dirty=0 before=0
+# Независимый поиск зова — не список подстановки: глагол, обращённый к владельцу, его одобрение, его
+# слово или меню как условие хода. Известные проверки вне поиска, каждая со своей причиной:
+#   night-permission-guard.sh, night-ask-guard.sh — работают только ночью, а ночью подстановки нет;
+#   owner-stop-call-guard.sh — останову владельца нужно его новое слово: это факт, а не вопрос;
+#   end-conversation-guard.sh — сессию закрывает владелец: отказ велит продолжать работу, а не спрашивать;
+#   after-plan-ask-guard.sh — сам отказ вопроса после плана; его меню застрявшего шага — задача RT-4188.
+KNOWN=(night-permission-guard.sh night-ask-guard.sh owner-stop-call-guard.sh end-conversation-guard.sh after-plan-ask-guard.sh)
+CALLS="\b(ask|tell|bring|show|give|say so to|name)\b[^.;:]{0,40}\bthe owner\b|question to the owner|approval of the owner|owner.s (word|menu|approval)|wait for (the|their) word"
+rows=0 dirty=0 before=0 calls=0
 while IFS= read -r line; do
     rows=$((rows + 1))
     row="$(printf '%s' "$line" | base64 -d 2>/dev/null || printf '%s' "$line" | base64 -D)"
     text="$(printf '%s' "$row" | jq -r .text)"
     [ "$(printf '%s' "$row" | jq -r .tail)" = true ] && text="$text $(rt_deny_tail '')"
     calls_owner "$text" && before=$((before + 1))
-    calls_owner "$(rt_after_plan_text "$text")" && dirty=$((dirty + 1))
+    after="$(rt_after_plan_text "$text")"
+    calls_owner "$after" && dirty=$((dirty + 1))
+    hook="$(printf '%s' "$row" | jq -r .hook)"
+    case " ${KNOWN[*]} " in *" $hook "*) continue ;; esac
+    printf '%s' "$after" | grep -qiE "$CALLS" && { calls=$((calls + 1)); printf '%s: %s\n' "$hook" "$(printf '%s' "$after" | grep -oiE "$CALLS" | head -1)" >&2; }
 done <"$TMP/rows"
 # Пара к проверке отсутствия: без подстановки те же строки зовут владельца.
 [ "$before" -ge 686 ] && before=686+
 report "SC-AK-2744 — без подстановки строки зовут владельца" "$before" 686+
 report "SC-AK-2744 — пройдены все строки с отказом" "$rows" "$(node -e 'const t = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8").replace(/^#[^\n]*\n/, "")); console.log(t.rows.filter((r) => r.decision === "deny").length)' "$TABLE")"
 report "SC-AK-2744 — после плана ни одна строка не зовёт владельца" "$dirty" 0
+report "SC-AK-2744 — независимый поиск зова вне известных проверок пуст" "$calls" 0
+# Пара к поиску: на тексте без подстановки он находит зов, а каждая известная проверка есть в таблице.
+report "SC-AK-2744 — поиск находит зов без подстановки" "$(rt_deny_tail '' | grep -ciE "$CALLS")" 1
+for hook in "${KNOWN[@]}"; do
+    report "SC-AK-2744 — известная проверка $hook стоит в таблице" "$(grep -c "\"hook\": *\"$hook\"" "$TABLE" | awk '{print ($1 > 0)}')" 1
+done
 report "SC-AK-2744 — основание --by owner не тронуто" "$(rt_after_plan_text "a ground — the owner's word, a law or the mission — goes with --by")" "a ground — the owner's word, a law or the mission — goes with --by"
 
 # SC-AK-2745: признак один — его берут проверка вопросов и текст отказа, и движок спрашивает только он.

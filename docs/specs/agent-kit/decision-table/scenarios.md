@@ -496,19 +496,4 @@ them:
 - `commit-msg.sh:commit_bad_message:deny` against `git-guard-main.sh:commit:deny`, `git-guard-delivery.sh:commit:deny`, `skill-gate.sh:commit:deny`,
   `docs-guard.sh:commit:deny`;
 
-Covered: `projects/agent-kit/tests/decision-table.test.sh`.
-
-## The fork decider
-
-Its scenarios stand in the subdomain, `docs/specs/agent-kit/decision-table/fork/scenarios.md`:
-
-- `SC-AK-2110` — the owner's written word picks its option, an outward one too;
-- `SC-AK-2111` — irreversible, outward or payment without the owner's word is postponed;
-- `SC-AK-2112` — a law or the mission picks its option;
-- `SC-AK-2113` — without a ground the cheaper option to redo wins, then the recommended one;
-- `SC-AK-2114` — the fork decider refuses instead of guessing;
-- `SC-AK-2115` — after the approved plan a question window is refused and handed to the decider;
-- `SC-AK-2116` — before the approval, at night and without a task the window passes this check;
-- `SC-AK-2117` — every word of the owner lands verbatim in the knowledge base;
-- `SC-AK-2118` — the decider finds the owner's word in the knowledge base;
-- `SC-AK-2119` — a line of the direction is a ground when its quotation is the owner's.
+Covered: `projects/agent-kit/tests/decision-table.test.sh`. The scenarios of the fork decider stand in its subdomain, `docs/specs/agent-kit/decision-table/fork/scenarios.md`.

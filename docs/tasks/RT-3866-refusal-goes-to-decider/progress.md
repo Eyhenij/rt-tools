@@ -40,3 +40,24 @@
 - **Check of step 2.2 replaced:** `set -o pipefail; grep -c '^### SC-AK-274[2-5]' docs/specs/agent-kit/decision-table/fork/scenarios.md` → = 4
 - **Помощник `after-plan-call.sh` записан в список хуков таблицы решений** — `projects/agent-kit/assets/checks/decision-table.json`,
   раздел `hooks`, вид `helper`, как `night-call.sh`. Строки решений таблицы не менялись. Затронутый этап плана: 3.
+- **Первый круг ревью: находки разобраны** — исправлены: движок спрашивался на каждом отказе и ломал
+  обещание «отказ без node» (`decide-binary` 6 провалов) — теперь только при метке одобрения в git, без
+  данной ночи и когда список меняет текст, раз на вызов; решатель мог выбрать обход проверки — ход решателя
+  это запрещает; неполная форма `--by`; три фразы мимо списка (`reuse-first-guard`, `window-fill-guard`);
+  SC-AK-2744 проверял себя тем же списком — добавлен независимый поиск зова с известными проверками и их
+  причинами. Списаны: меню застрявшего шага в тексте `after-plan-ask-guard` (goal-critic 3, 4) — предмет
+  RT-4188; номера в «Sign» плана (qa 6) — одобрение держится, движок мерит состояние 9. Найдено мимо
+  ветки: SC-AK-2464 `decide-binary` сверяет ночной текст байт в байт с коммитом 8bb4c210c, а его сменил
+  RT-3864 (37c3ab243) — красный до этой задачи. Файл сценариев таблицы решений после слияния главной
+  514 строк — указатель на сценарии решателя сжат в одну строку, 499. Затронутые этапы: 2, 3.
+
+## Live check
+
+- `echo '{}' | node tools/task-flow-script.mjs ask-call` на ветке с одобренным планом → `{"refuse":true}`, exit 0,
+  2868 мс (холодный запуск node, предел `RT_AFTER_PLAN_LIMIT` 10 с).
+- `bash projects/agent-kit/tests/after-plan-refusal.test.sh` → `after-plan-refusal: 14 ok, 0 провалов`: путь node и
+  бинарника, проход по 693 строкам с отказом; до одобрения текст не меняется.
+- `bash projects/agent-kit/tests/after-plan-ask-guard.test.sh` → 18 ok, 0 провалов.
+- `bash projects/agent-kit/tests/metric-events.test.sh` → 64 ok, 0 провалов.
+- `pnpm run agent-kit:check` → exit 0, «разложенное сходится с пакетом v0.52.0».
+- `node tools/review-path.mjs` → путь полный: 1052 строки кода, защиты правил.
