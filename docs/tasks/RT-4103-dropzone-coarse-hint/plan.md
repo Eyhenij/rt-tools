@@ -1,6 +1,6 @@
 # Plan
 
-**Task:** RT-4103 · **Branch:** RT-4103-dropzone-touch-hint
+**Task:** RT-4103 · **Branch:** RT-4103-dropzone-coarse-hint
 **Draft:** `docs/specs/ui-kit-v2/proposed/empty-state-drag-hint/spec.md`
 **Behaviour:** changes
 **Путь:** полный · около 80 строк · новый вход `dragHint` у `rt-empty-state`
@@ -58,8 +58,8 @@
 | Code (правится) | `projects/ui-kit-v2/src/lib/components/image-upload/rt-image-upload.component.html` |
 | Code (правится) | `projects/ui-kit-v2/src/lib/components/image-upload/rt-image-upload.component.spec.ts` |
 | Snapshots (правится) | `projects/ui-kit-v2/.storybook/__snapshots__/molecules-emptystate--drag-hint.png` |
-| Approvals (правится) | `docs/tasks/RT-4103-dropzone-touch-hint/approvals.md` |
-| Progress (правится) | `docs/tasks/RT-4103-dropzone-touch-hint/progress.md` |
+| Approvals (правится) | `docs/tasks/RT-4103-dropzone-coarse-hint/approvals.md` |
+| Progress (правится) | `docs/tasks/RT-4103-dropzone-coarse-hint/progress.md` |
 | Rules | `.claude/skills/kit-approval/` |
 
 ## What counts as done
@@ -78,9 +78,9 @@ Stage 1 waits for the owner; stage 2 starts after the mockup approval.
 
 - **Steps:**
     1. Draw at the width 375 the framed drop zone with the icon and the choose button and without the title, next to the same zone at the desktop width with the title, in the Figma file of the second kit, measure it and record the owner's approval with the frame link in the approvals of the task
-       Check: `grep -cE "^- \*\*Макет:\*\* «.+» — https://www.figma.com/" docs/tasks/RT-4103-dropzone-touch-hint/approvals.md` → = 1
+       Check: `grep -cE "^- \*\*Макет:\*\* «.+» — https://www.figma.com/" docs/tasks/RT-4103-dropzone-coarse-hint/approvals.md` → = 1
 - **Readiness sign:** the approvals of the task hold the mockup line.
-- **Verified by:** `grep -cE "^- \*\*Макет:\*\*" docs/tasks/RT-4103-dropzone-touch-hint/approvals.md` — 1.
+- **Verified by:** `grep -cE "^- \*\*Макет:\*\*" docs/tasks/RT-4103-dropzone-coarse-hint/approvals.md` — 1.
 
 ### 2. The mark and its styles
 
@@ -102,11 +102,11 @@ Stage 1 waits for the owner; stage 2 starts after the mockup approval.
     1. Add the story `DragHint` of the empty state, framed with an icon, a title and a choose button, write the input into the overview, take its snapshot, and shoot the touched story files against their references: the old stories of the empty state stay unchanged
        Check: `set -o pipefail; node tools/visual/visual-gate.mjs ui-kit-v2 --affected origin/RT-4089-phone-review-fixes 2>&1 | grep -cE "^снято [1-9][0-9]* файлов историй"` → = 1
     2. Measure `DragHint` against the frame, show the story to the owner and record the match and the showcase approval
-       Check: `grep -cE "^- \*\*(Совпадение|Витрина):\*\*" docs/tasks/RT-4103-dropzone-touch-hint/approvals.md` → = 2
+       Check: `grep -cE "^- \*\*(Совпадение|Витрина):\*\*" docs/tasks/RT-4103-dropzone-coarse-hint/approvals.md` → = 2
     3. Open `DragHint` in Safari on the iPhone simulator and in the pinned Chrome and write a line «Касания:» with the title height on each into the progress, in the form «Safari 0 px, Chrome N px»
-       Check: `grep -cE "^- \*\*Касания:\*\* .*Safari 0 px, Chrome [1-9][0-9]* px" docs/tasks/RT-4103-dropzone-touch-hint/progress.md` → = 1
+       Check: `grep -cE "^- \*\*Касания:\*\* .*Safari 0 px, Chrome [1-9][0-9]* px" docs/tasks/RT-4103-dropzone-coarse-hint/progress.md` → = 1
     4. Write the text of the application's edit into the progress under «Текст для приложения»: a line «Место:» for each drop zone of the application (the payout file, the photos), with `dragHint` where it is a `rt-empty-state` with an action and its own touch rule where it is not; that the edit works after the kit release and the package update; that iPad hides the hint too
-       Check: `test "$(grep -cE "^- \*\*Место:\*\*" docs/tasks/RT-4103-dropzone-touch-hint/progress.md)" -ge 2 && grep -q "iPad" docs/tasks/RT-4103-dropzone-touch-hint/progress.md` → exit 0
+       Check: `test "$(grep -cE "^- \*\*Место:\*\*" docs/tasks/RT-4103-dropzone-coarse-hint/progress.md)" -ge 2 && grep -q "iPad" docs/tasks/RT-4103-dropzone-coarse-hint/progress.md` → exit 0
     5. Bind the rules of the agreement to the code, mark the covered scenarios and merge the agreement into the domain spec `docs/specs/ui-kit-v2/empty-state-drag-hint/`, removing its directory under `proposed/`
        Check: `test "$(grep -c "carried out yet" docs/specs/ui-kit-v2/empty-state-drag-hint/implementation.md)" -eq 0 && test "$(grep -c "RtEmptyStateComponent" docs/specs/ui-kit-v2/empty-state-drag-hint/implementation.md)" -ge 1 && test ! -d docs/specs/ui-kit-v2/proposed/empty-state-drag-hint` → exit 0
 - **Readiness sign:** the spec is merged and bound, the approvals, the touch line and the text stand.
