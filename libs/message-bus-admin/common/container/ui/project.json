@@ -6,6 +6,7 @@
   "projectType": "library",
   "tags": ["scope:message-bus-admin-common-container-ui"],
   "targets": {
+    "lint-styles": {},
     "lint": {
       "executor": "@nx/eslint:lint"
     }

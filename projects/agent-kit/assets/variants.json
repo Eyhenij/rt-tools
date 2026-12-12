@@ -13,7 +13,28 @@
       },
       {
         "value": "azure",
-        "title": "Azure DevOps — az repos, work items, Boards"
+        "title": "Azure DevOps — az repos, work items, Boards",
+        "silent": [
+          "rules/queue-audit",
+          "pitfalls/queue-audit",
+          "patterns/queue-audit-read",
+          "patterns/status-report-table",
+          "checks/board-epic-link",
+          "checks/board-epic-plan",
+          "checks/board-epics",
+          "checks/board-gh",
+          "checks/board-long-work",
+          "checks/board-paths",
+          "checks/board-pull-state",
+          "checks/board-runs",
+          "checks/board-titles",
+          "checks/check-board",
+          "checks/epic-table",
+          "checks/main-run",
+          "checks/task-new-epic",
+          "checks/task-new-queue",
+          "checks/task-new-single"
+        ]
       }
     ]
   }

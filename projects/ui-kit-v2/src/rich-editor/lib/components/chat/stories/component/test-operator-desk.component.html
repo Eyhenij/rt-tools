@@ -1,0 +1,69 @@
+<div qa-dataid="story-desk" [style]="frame()">
+    <rt-workspace
+        hasActive
+        singleColumnBreakpoint="600"
+        style="block-size: 100%"
+        [cards]="!phone()"
+        [background]="phone() ? 'page' : 'surface'"
+        [narrowView]="view()">
+        <ng-template rtWorkspaceList>
+            <rt-thread-list messenger searchPlaceholder="Поиск" [rows]="rows" [activeId]="2">
+                <ng-template rtThreadListFilters><span>Канал</span></ng-template>
+                <ng-template rtThreadListTabs>
+                    <rt-toggle-button-group fullWidth ariaLabel="Вкладки списка" value="all" [options]="tabOptions" />
+                </ng-template>
+                <ng-template rtThreadListRow let-row>
+                    <div style="display: flex; flex: 1; gap: 0.5rem; min-inline-size: 0; font-size: var(--rt-text-sm); line-height: 17px">
+                        <div style="display: grid; flex: 1; gap: 0.125rem; min-inline-size: 0">
+                            <span
+                                style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap"
+                                [style.font-weight]="row.hasUnread ? 'var(--rt-font-weight-semibold)' : 'var(--rt-font-weight-regular)'">
+                                {{ row.title }}
+                            </span>
+                            <span style="overflow: hidden; color: var(--rt-color-text-muted); text-overflow: ellipsis; white-space: nowrap">
+                                {{ row.preview }}
+                            </span>
+                        </div>
+                        <div style="display: grid; align-content: start; justify-items: end; gap: 0.25rem">
+                            <span style="color: var(--rt-color-text-muted)">12:40</span>
+                            @if (row.waiting) {
+                                <rt-tag severity="warning" size="sm" radius="sm" value="Ждёт ответа" />
+                            }
+                        </div>
+                    </div>
+                </ng-template>
+            </rt-thread-list>
+        </ng-template>
+
+        <ng-template rtWorkspaceCenter>
+            <div style="box-sizing: border-box; block-size: 100%; padding: 1rem" [style.padding-inline]="phone() ? 0 : null">
+                <rt-chat
+                    fill
+                    hasThread
+                    canReply
+                    attachments
+                    placeholder="Напишите сообщение…"
+                    style="block-size: 100%"
+                    [messenger]="!phone()"
+                    [title]="phone() ? 'Переписка с гостем' : '№12 Анна Смирнова'"
+                    [subtitle]="phone() ? null : 'WhatsApp · +66 81 234 5678'"
+                    [sign]="phone() ? null : sign"
+                    [messages]="messages" />
+            </div>
+        </ng-template>
+
+        <ng-template rtWorkspaceAside>
+            @if (desktop()) {
+                <rt-workspace-details
+                    [rows]="booking"
+                    [money]="money"
+                    [toggles]="toggles"
+                    [transition]="transition"
+                    [audit]="audit"
+                    [actions]="bookingActions" />
+            } @else {
+                <rt-workspace-details title="Посетитель" [profile]="profile" [notice]="notice" [rows]="person" [actions]="personActions" />
+            }
+        </ng-template>
+    </rt-workspace>
+</div>

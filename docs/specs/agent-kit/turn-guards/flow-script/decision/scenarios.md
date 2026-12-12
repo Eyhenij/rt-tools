@@ -58,6 +58,22 @@ And the path without a mask answers as before
 
 Covered: `projects/agent-kit/tests/task-flow-script.test.sh`.
 
+### SC-AK-2093 — a decisions line with the path, the word and a reason lifts an untouched footprint path
+
+Given a marked row whose path the branch did not change, and a line of the decisions that names the path whole or by its tail with «отказ от» or «waived» and a reason
+When exit 8 is measured
+Then it is met; the same line in a commit of the branch lifts it once the progress is gone
+
+Covered: `projects/agent-kit/tests/task-flow-script.test.sh`.
+
+### SC-AK-2094 — a line without a reason or without the path lifts nothing
+
+Given the same untouched path, and a line that says «отказ от» with no reason, or names another path
+When exit 8 is measured
+Then it is unmet
+
+Covered: `projects/agent-kit/tests/task-flow-script.test.sh`.
+
 ### SC-AK-1978 — the engine holds the end of the stages on a mismatch
 
 Given a branch whose plan promises a symbol and no outgoing links, and the real coupling command in the tree

@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
- * Which review path a change takes: light — a short plan, no reading of the plan by the roles, one
+ * Which review path a change takes: light — a short plan read by `qa-engineer` alone, one
  * round of `qa-engineer` and `goal-critic`; full — the whole course. The rule is `task-delivery-loop`,
  * the signs lie in `review-path-signs.mjs`.
  *
  *   node tools/review-path.mjs [--base <ref>] [--head <ref>]   the path of the branch by its diff
  *   node tools/review-path.mjs --plan <plan.md>                the path by the plan, before the code
- *   node tools/review-path.mjs --roles <plan.md>               `none`, or the roles that read the plan
+ *   node tools/review-path.mjs --roles <plan.md>               `none`, or the roles that read the plan beside qa-engineer
  *   node tools/review-path.mjs --round-two [--serious <N>] [--since <ref>] [--base <ref>]
  *                                                              whether the second round is due
  *   node tools/review-path.mjs --check [--base <ref>]          code 1: the plan says light, the diff full
@@ -22,10 +22,11 @@
  * after it, in a merge included.
  */
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 import { parseApprovals } from './check-kit-approval.mjs';
 import { isCode, isLightPlan, isRecord, judgeDiff, judgePlan, riskOf, signsOfFile } from './review-path-signs.mjs';
+import { handoverMiss } from './work-steps-lib.mjs';
 
 const ROLES = 'product-strategist goal-critic';
 const FLAGS = new Set(['--base', '--head', '--plan', '--roles', '--serious', '--since']);
@@ -65,6 +66,8 @@ const tryGit = (...args) => {
     }
 };
 const linesOf = (text) => (text ?? '').split('\n').filter(Boolean);
+/** The handover section of a past session in the progress of the branch on disk: a round reads the work, not its retelling. */
+const handoverOnDisk = (branch = tryGit('branch', '--show-current')?.trim()) => (branch && existsSync(`docs/tasks/${branch}/progress.md`) ? handoverMiss(readFileSync(`docs/tasks/${branch}/progress.md`, 'utf8')) : null);
 
 /** The changed lines of every file of the range, with their sign, in the order git prints the files. */
 function changedLines(from, to) {
@@ -299,8 +302,9 @@ function main() {
 
     if (args.roles !== undefined) console.log(readPlan(args.roles).light ? 'none' : ROLES);
     else if (args.plan !== undefined) printPath(readPlan(args.plan));
-    else if (args['round-two']) console.log(roundTwo({ base, serious: args.serious, since: args.since }));
     else if (args.check) process.exitCode = check(base);
+    else if (handoverOnDisk()) throw new Error(handoverOnDisk());
+    else if (args['round-two']) console.log(roundTwo({ base, serious: args.serious, since: args.since }));
     else printPath(pathOfBranch(base, args.head));
 }
 

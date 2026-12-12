@@ -38,7 +38,8 @@ import {
     RtDataTableCustomCellsDirective,
     RtDataTableRowActionsDirective,
 } from '@rt-tools/ui-kit-v2/data-table';
-import { IRtDataTable, RT_DATA_TABLE_PRESET_FROM_HOST, RT_PRESET_MATERIAL_CLASS, TRtDataTableFilters } from '@rt-tools/ui-kit-v2/core';
+import { RT_PRESET_MATERIAL_CLASS } from '@rt-tools/ui-kit-v2/core';
+import { IRtDataTable, RT_DATA_TABLE_PRESET_FROM_HOST, TRtDataTableFilters } from '@rt-tools/ui-kit-v2/data-table-model';
 import { RtButtonDirective } from '@rt-tools/ui-kit-v2/button';
 import { IRtLoadError, RtEmptyStateComponent, rtLoadErrorView } from '@rt-tools/ui-kit-v2/empty-state';
 import { RtSpinnerComponent } from '@rt-tools/ui-kit-v2/spinner';

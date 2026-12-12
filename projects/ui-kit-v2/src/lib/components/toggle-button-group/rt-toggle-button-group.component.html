@@ -66,13 +66,8 @@
             @if (optionTpl(); as tpl) {
                 <ng-container [ngTemplateOutlet]="tpl.templateRef" [ngTemplateOutletContext]="item.context" />
             } @else {
-                @if (item.option.icon || item.option.glyph) {
-                    <rt-icon
-                        rtElem="icon"
-                        color="current"
-                        [name]="item.option.icon ?? null"
-                        [glyph]="item.option.glyph ?? null"
-                        [size]="iconSize()" />
+                @if (item.option.icon | rtIconPlace: item.option.glyph; as place) {
+                    <rt-icon rtElem="icon" color="current" [name]="place.name" [glyph]="place.glyph" [size]="iconSize()" />
                 }
                 <span rtElem="label">{{ item.option.label }}</span>
             }

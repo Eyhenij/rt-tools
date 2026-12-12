@@ -1,0 +1,26 @@
+@for (subtitle of subtitles; track subtitle) {
+    <div style="block-size: 300px; margin-block-end: 1rem; background: var(--rt-color-bg-surface)">
+        <rt-workspace cards hasActive detailsInHeader singleColumnBreakpoint="600" style="block-size: 100%">
+            <ng-template rtWorkspaceList>
+                <rt-thread-list messenger searchPlaceholder="Поиск" [rows]="rows" [activeId]="12">
+                    <ng-template rtThreadListRow let-row>{{ row.title }}</ng-template>
+                </rt-thread-list>
+            </ng-template>
+            <ng-template rtWorkspaceCenter let-ws>
+                <rt-chat fill messenger hasThread title="№12 Анна Смирнова" [subtitle]="subtitle" [messages]="messages">
+                    <ng-template rtChatHeaderActions>
+                        @if (ws.asideButtonInHeader()) {
+                            <rt-icon-button icon="info-circle" variant="ghost" size="sm" ariaLabel="Сведения" (clicked)="ws.openAside()" />
+                        }
+                        <rt-icon-button icon="calendar-plus" variant="ghost" size="sm" ariaLabel="Завести бронь" />
+                    </ng-template>
+                </rt-chat>
+            </ng-template>
+            <ng-template rtWorkspaceAside>
+                <rt-tabs>
+                    <ng-template label="Гость" rtTab="guest">Анна Смирнова</ng-template>
+                </rt-tabs>
+            </ng-template>
+        </rt-workspace>
+    </div>
+}

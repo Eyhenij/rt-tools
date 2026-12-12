@@ -36,7 +36,8 @@ import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
 import { rtKitLabel, RtSlotOutletDirective } from '@rt-tools/ui-kit-v2/core';
 import { BreakpointsService, carryThemeScope, materialPresetClassesOf } from '@rt-tools/ui-kit-v2/core';
-import { IRtIconButton, RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
+import { IRtIconPlace, rtIconPlace } from '@rt-tools/ui-kit-v2/icon';
+import { IRtIconButton, RT_ICON_BUTTON_PLACE, RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
 import {
     IRtPopoverSheetOpened,
@@ -124,6 +125,7 @@ const POSITION_ABOVE_START: ConnectedPosition = {
         ElemDirective,
         ModDirective,
     ],
+    providers: [{ provide: RT_ICON_BUTTON_PLACE, useExisting: RtMenuComponent }],
     host: {
         class: BEM_BLOCK,
         '[class.rt-menu--open]': 'isOpen()',
@@ -151,6 +153,9 @@ export class RtMenuComponent {
     protected readonly panelTpl: Signal<TemplateRef<unknown>> = viewChild.required<TemplateRef<unknown>>('panelTpl');
 
     protected readonly isOpen: WritableSignal<boolean> = signal<boolean>(false);
+
+    /** Вид места, куда меню попало; он сильнее `triggerSize`. `null` — кнопка в своём виде. */
+    protected readonly placeLook: WritableSignal<IRtIconButton.PlaceLook | null> = signal<IRtIconButton.PlaceLook | null>(null);
 
     /** Шаблоны пунктов: создаются, пока панель открыта. */
     protected readonly contents: Signal<readonly RtMenuContentDirective[]> = contentChildren(RtMenuContentDirective);
@@ -197,8 +202,21 @@ export class RtMenuComponent {
             : [POSITION_BELOW_START, POSITION_ABOVE_START, POSITION_BELOW_END, POSITION_ABOVE_END]
     );
 
-    /** Иконка триггера. Default `ellipsis-h` («…» — три точки в конце строки). */
+    /** Значок триггера: новый вход `glyph`, а без него — `icon`. Пустой `glyph` значок не снимает. */
+    protected readonly triggerIcon: Signal<IRtIconPlace | null> = computed(
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+        (): IRtIconPlace | null => rtIconPlace(this.icon(), this.glyph(), false)
+    );
+
+    /**
+     * Иконка триггера. Default `ellipsis-h` («…» — три точки в конце строки).
+     *
+     * @deprecated Задайте `glyph`; вход `icon` снимается задачей RT-3836.
+     */
     public readonly icon: InputSignal<IRtIcon.Name> = input<IRtIcon.Name>('ellipsis-h');
+
+    /** Значок триггера строкой: рисуется по стратегии глифов приложения и побеждает `icon`. */
+    public readonly glyph: InputSignal<string | null> = input<string | null>(null);
 
     /** ARIA-метка триггера (icon-only кнопка) + текст tooltip'а. */
     /** Пусто — берётся переведённая подпись по умолчанию */
@@ -255,6 +273,11 @@ export class RtMenuComponent {
             )
             .subscribe((): void => this.close());
         inject(DestroyRef).onDestroy((): void => this.#closeSheet());
+    }
+
+    /** Ставит кнопке меню вид места, куда меню попало, или снимает его (`null`). */
+    public setPlaceLook(look: IRtIconButton.PlaceLook | null): void {
+        this.placeLook.set(look);
     }
 
     protected toggle(event: MouseEvent): void {

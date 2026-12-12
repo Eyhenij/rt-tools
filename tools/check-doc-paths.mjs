@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.43.0 · checks/check-doc-paths.mjs · c795eaedfac0 · правится надстройкой, не здесь
+// rt-kit v0.52.0 · checks/check-doc-paths.mjs · c795eaedfac0 · правится надстройкой, не здесь
 /**
  * The check that the addresses named in the documentation exist.
  *

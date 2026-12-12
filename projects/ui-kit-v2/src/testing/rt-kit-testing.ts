@@ -1,8 +1,10 @@
+import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { DebugElement, EnvironmentProviders, Provider, Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { map, BehaviorSubject, Observable } from 'rxjs';
 
 import { provideRtIDBStorage, provideRtStorage, provideRtUtils } from '@rt-tools/core';
 
@@ -152,5 +154,24 @@ export function fileListOf(files: readonly File[]): FileList {
         ...files,
         length: files.length,
         item: (index: number): File | null => files[index] ?? null,
+    };
+}
+
+/**
+ * Окно заданной ширины для наблюдателя ширины: тестовая среда ничего не измеряет, и запросы
+ * `max-width` отвечают по этой ширине. Ширина-поток меняет окно на ходу: подписчики получают ответ
+ * на каждое её значение.
+ */
+export function rtViewportOf(width: number | BehaviorSubject<number>): Provider {
+    const width$: BehaviorSubject<number> = typeof width === 'number' ? new BehaviorSubject<number>(width) : width;
+    const matches: (query: string) => boolean = (query: string): boolean =>
+        width$.value <= Number(/max-width:\s*([\d.]+)px/.exec(query)?.[1] ?? 0);
+    return {
+        provide: BreakpointObserver,
+        useValue: {
+            isMatched: matches,
+            observe: (query: string): Observable<BreakpointState> =>
+                width$.pipe(map((): BreakpointState => ({ matches: matches(query), breakpoints: {} }))),
+        },
     };
 }

@@ -13,10 +13,11 @@
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { Refused, epicOf, recordOf } from './archive-record-text.mjs';
+import { pushVerdictFault } from './push-verdict.mjs';
 
 const OWN = ['grill.md', 'plan.md', 'progress.md', 'approvals.md'];
 
@@ -48,13 +49,18 @@ function folderFiles(root, folder) {
     if (loose.length > 0) throw new Refused(`the folder holds untracked files: ${loose.join(', ')}`);
     const edited = named(() => true);
     if (edited.length > 0) throw new Refused(`the folder holds edits past the commit: ${edited.join(', ')}`);
-    const planned = git(['log', '--diff-filter=A', '--format=%H', '--', `${folder}/plan.md`], root)
+    const plans = git(['log', '--diff-filter=AM', '--format=%H', '--', `${folder}/plan.md`], root)
         .trim()
-        .split('\n')
-        .at(-1);
+        .split('\n');
+    const planned = plans.at(-1);
     const foreign = files.filter((path) => !OWN.includes(path.slice(folder.length + 1)));
-    // A script of the plan is frozen by the engine and cannot leave by a commit of its own.
-    const ofPlan = (path) => !path.endsWith('.md') && answers(['cat-file', '-e', `${planned}:${path}`], root);
+    // A script of the plan is frozen by the engine and cannot leave by a commit of its own: the first
+    // commit of the plan holds it, or a later commit of the plan adds it together with the new version.
+    const broughtBy = (sha, path) =>
+        git(['diff-tree', '--no-commit-id', '-r', '--name-only', '--diff-filter=A', sha, '--', path], root).trim() === path;
+    const ofPlan = (path) =>
+        !path.endsWith('.md') &&
+        (answers(['cat-file', '-e', `${planned}:${path}`], root) || plans.slice(0, -1).some((sha) => broughtBy(sha, path)));
     const left = foreign.filter((path) => !ofPlan(path));
     if (left.length > 0) throw new Refused(`the folder holds files the record does not take: ${left.join(', ')}`);
     return { files, scripts: foreign, planned };
@@ -106,6 +112,25 @@ export function archive({ bodyPath, title, root, date }) {
     const record = `docs/archive/${branch}.md`;
     if (existsSync(join(root, record)) || answers(['cat-file', '-e', `HEAD:${record}`], root))
         throw new Refused(`the record already stands: ${record}`);
+    // The folder leaves for the PR only on the green verdict of the push set for what this commit holds.
+    const log = process.env.RT_PUSH_AHEAD_LOG || join(process.env.TMPDIR || '/tmp', `push-ahead-${basename(root)}.log`);
+    const quiet = (args) => (answers(args, root) ? git(args, root).trim() : null);
+    const unsure = pushVerdictFault({
+        log: existsSync(log) ? readFileSync(log, 'utf8') : null,
+        path: log,
+        folder,
+        git: {
+            tree: () => git(['rev-parse', 'HEAD^{tree}'], root).trim(),
+            changed: (tree) => quiet(['diff', '--no-renames', '--name-only', tree, 'HEAD^{tree}'])?.split('\n').filter(Boolean) ?? null,
+            dirty: () =>
+                git(['status', '--porcelain=v1', '-z', '-uall', '--no-renames'], root)
+                    .split('\0')
+                    .filter(Boolean)
+                    .map((entry) => entry.replace(/^.. /, '')),
+            sha: (ref) => quiet(['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]),
+        },
+    });
+    if (unsure) throw new Refused(unsure);
     const { files, scripts, planned } = folderFiles(root, folder);
     const read = (name) => readFileSync(join(root, folder, name), 'utf8');
     const plansDir = join(root, 'docs/plans');

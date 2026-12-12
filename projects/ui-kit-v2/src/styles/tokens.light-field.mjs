@@ -76,4 +76,13 @@ export const lightField = [
         name: `--rt-field-value-empty-color`,
         value: `var(--rt-color-text-muted)`,
     },
+    {
+        name: `--rt-field-icon-size`,
+        value: `var(--rt-size-4)`,
+    },
+    {
+        name: `--rt-field-icon-color`,
+        value: `var(--rt-neutral-600)`,
+        note: `rt-theme-shared: приглушённый значок кита один в обеих темах, как цвет muted у rt-icon`,
+    },
 ];

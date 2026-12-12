@@ -32,7 +32,7 @@ Given a done step 1.1 whose check runs longer than the limit, the limit set shor
 When the PR of the task is opened
 Then the opening is refused naming step 1.1 and that the limit ran out
 
-Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
+Covered: `projects/agent-kit/tests/task-flow-script-rerun.test.sh`.
 
 ### SC-AK-1705 — a check command that does not run refuses the PR
 
@@ -40,7 +40,7 @@ Given a done step 1.1 whose check command is not found, expected `exit 0`
 When the PR of the task is opened
 Then the opening is refused naming step 1.1, the expected `exit 0` and the code it got
 
-Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
+Covered: `projects/agent-kit/tests/task-flow-script-rerun.test.sh`.
 
 ### SC-AK-1706 — the refusal of the PR names every step that did not match
 
@@ -48,7 +48,7 @@ Given done steps 1.1 and 1.2, the check of 1.1 matching and the check of 1.2 not
 When the PR of the task is opened
 Then the opening is refused, and the refusal names step 1.2 and not step 1.1
 
-Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
+Covered: `projects/agent-kit/tests/task-flow-script-rerun.test.sh`.
 
 ### SC-AK-1707 — the final rerun runs a replaced check in its replaced form
 
@@ -56,29 +56,13 @@ Given a done step 1.1 whose check the plan wrote red, and a decision in the prog
 When the PR of the task is opened
 Then the opening is not refused for step 1.1
 
-Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
+Covered: `projects/agent-kit/tests/task-flow-script-rerun.test.sh`.
 
 ### SC-AK-1708 — an approval confirmed in the record lets an edit of the engine through
 
 Given an approved plan naming the engine in a footprint row marked «(правится)», and an approval mark naming the entry of a record where the owner chose «Одобряю план RT-2» after both roles
 When an edit of the engine is made
 Then it passes
-
-Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
-
-### SC-AK-1709 — an approval mark whose place holds no approving answer is refused
-
-Given the same plan, and an approval mark naming an entry where the owner chose «Переделай этап 1»
-When an edit of the engine is made
-Then it is refused naming that no approving answer stands at the place the mark names
-
-Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
-
-### SC-AK-1710 — an answer that can no longer be found is refused with the move
-
-Given the same plan, and an approval mark naming a record that lies on disk but no longer holds the entry of that `uuid`
-When an edit of the engine is made
-Then it is refused, and the refusal names the move: run `plan-red`, which finds the answer in the record
 
 Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
 
@@ -90,27 +74,19 @@ Then the edit is refused, as for a plan with checks
 
 Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
 
-### SC-AK-1718 — exit 5 confirms the approval at its place
+### SC-AK-1718 — exit 5 judges the approval mark as the guard does
 
-Given a plan with red checks and an approval mark whose answer text begins with «Одобряю» but whose place holds the answer «Переделай этап 1»
+Given a plan with red checks and an approval mark that names no place of the answer
 When exit 5 is measured
 Then it is unmet
 
 Covered: `projects/agent-kit/tests/task-flow-script.test.sh`.
 
-### SC-AK-1720 — a record outside the record directories gives no approval
+### SC-AK-1721 — an approval holds for the plan text, whatever commit carries it
 
-Given an approval mark whose place is a record outside the record directories, the one `RT_FLOW_TRANSCRIPT` named when `plan-red` ran, holding a well-formed approving answer
+Given an approval mark of the plan text, and the branch rewritten so that another commit adds the same plan
 When an edit of the engine is made
-Then it is refused as no approval
-
-Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
-
-### SC-AK-1721 — an approval for another plan commit counts as none
-
-Given an approval mark naming plan commit A with its answer in place, and the branch rewritten so that commit B adds the plan
-When an edit of the engine is made
-Then it is refused, and the refusal names the move: run `plan-red`, which finds the answer in the record
+Then it passes; an edit of plan.md would take the approval off
 
 Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
 
@@ -120,7 +96,7 @@ Given a done step 1.1 whose check edits a tracked file and then prints the expec
 When the PR of the task is opened
 Then the opening is refused naming step 1.1 and the changed file
 
-Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
+Covered: `projects/agent-kit/tests/task-flow-script-rerun.test.sh`.
 
 ### SC-AK-1725 — a check failing on the network names the network
 
@@ -128,11 +104,11 @@ Given a done step 1.1 whose check reads the hosting while the network is down
 When the PR of the task is opened
 Then the opening is refused naming step 1.1 and the network as the cause
 
-Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
+Covered: `projects/agent-kit/tests/task-flow-script-rerun.test.sh`.
 
-### SC-AK-1726 — a grill changed since the plan commit refuses the step
+### SC-AK-1726 — plan.md edited on the disk since its last commit refuses the step
 
-Given a check of step 1.1 that matches, and the grill changed since the commit of the plan
+Given a check of step 1.1 that matches, and plan.md edited on the disk since its last commit
 When `step 1.1` is run
 Then the step is refused with its reason, and the progress keeps step 1.1 not done
 
@@ -154,21 +130,13 @@ Then the mark of step 1.1 is gone, and exit 7 in the first copy is unmet
 
 Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
 
-### SC-AK-1730 — a record removed by retention cleanup is refused with the move
-
-Given an approved plan and an approval mark whose record the retention cleanup of the harness removed
-When an edit of the engine is made
-Then it is refused, and the refusal names the move: run `plan-red`, which finds the answer in the record
-
-Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
-
 ### SC-AK-1731 — a done mark and a forged mark written past the guard refuse the PR
 
 Given a progress that marks step 1.1 done, written by a script the guard does not see, a mark of step 1.1 written past the engine, and a check of step 1.1 that does not match
 When the PR of the task is opened
 Then the opening is refused naming step 1.1, its expected result and what it got
 
-Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
+Covered: `projects/agent-kit/tests/task-flow-script-rerun.test.sh`.
 
 ### SC-AK-1732 — every done step matching lets the PR open
 
@@ -176,7 +144,7 @@ Given a task whose every done step matches
 When the PR of the task is opened
 Then the opening is not refused by the final rerun
 
-Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
+Covered: `projects/agent-kit/tests/task-flow-script-rerun.test.sh`.
 
 ### SC-AK-1733 — the final rerun reads a taken-apart folder from the history
 
@@ -184,7 +152,7 @@ Given a task folder taken apart by its commit, its plan and progress in the hist
 When the PR of the task is opened
 Then the opening is refused naming step 1.1
 
-Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
+Covered: `projects/agent-kit/tests/task-flow-script-rerun.test.sh`.
 
 ### SC-AK-1734 — an approval given in another working copy is found
 
@@ -212,8 +180,8 @@ Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
 
 ### SC-AK-1738 — a plan in progress is approved again by the red output of its own mark
 
-Given a plan whose checks are green now, and an approval mark of the same commit and fingerprint with no place
-And a record where the owner chose «Одобряю plan.md RT-2» after both roles
+Given a plan whose checks are green now, and a ready record or an approval mark of the same fingerprint with no place
+And a record where the owner chose «Одобряю plan.md RT-2» after the roles of the path
 When `plan-red` runs
 Then it runs no check and writes the mark with the place of the new answer and the old red output
 And with a mark of another commit and the work committed after the plan it runs the checks on the tree of the plan commit and writes the mark
@@ -251,7 +219,26 @@ Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
 Given a step whose check counts the steps not begun in the progress, measured while one step was not begun
 And the task folder taken apart after every step was marked done
 When the final rerun runs
-Then the step matches: its check reads the progress before the commit that marked the step done
+Then the step matches: its check reads the marks as they stood before the commit that marked the step done
+
+Covered: `projects/agent-kit/tests/task-flow-script-recheck.test.sh`.
+
+### SC-AK-2560 — the rerun sees a line written in the commit of the mark
+
+Given a step whose check reads a line of the progress written in the commit that marks the step done
+And the task folder taken apart
+When the final rerun runs, and when `step` measures that step alone
+Then the step matches
+And a step that the progress before the mark lacks is read as not begun
+
+Covered: `projects/agent-kit/tests/task-flow-script-recheck.test.sh`.
+
+### SC-AK-2561 — the rerun reads the last form of a recorded line
+
+Given a step whose check reads a line of the progress
+And a commit after the mark that rewrites the line, or removes it
+When the final rerun runs on the folder taken apart
+Then the check reads the rewritten line, and a removed line is not brought back
 
 Covered: `projects/agent-kit/tests/task-flow-script-recheck.test.sh`.
 
@@ -288,7 +275,7 @@ Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
 
 Given a branch whose task folder is taken apart, and steps 1.1 and 1.2 the last progress marks done with no marks
 When `step 1.1` and `step 1.2` are run
-Then each matches and writes its mark, step 1.2 on the progress as it stood when it was measured
+Then each matches and writes its mark, step 1.2 on the marks as they stood before it was done
 And after each run the folder and the record of the run are gone, a file the check wrote into it included
 And `step --done` measures the done steps the same way
 And a file left where the folder is taken apart refuses the step by its name, and the mark stays
@@ -335,11 +322,11 @@ And on a taken-apart folder the second run of a group reads the progress of its 
 
 Covered: `projects/agent-kit/tests/task-flow-script-archive.test.sh`.
 
-### SC-AK-1950 — the tree names the roles a plan needs
+### SC-AK-1950 — the path of the plan names the roles it needs
 
-Given a tree whose `planRolesCommand` answers `none`, one without the settings, one without the key, one whose command fails, answers something else or lies in settings that do not parse
+Given a tree whose main branch `planRolesCommand` answers `none`, one without the settings, one without the key, one whose command fails, answers something else or lies in settings that do not parse
 When the roles of a plan are asked, and then an answer before the plan commit, after it and with no moment is read with no roles to wait for
-Then the first tree needs no role and every other needs both, and only the answer after the commit approves
+Then the first tree needs `qa-engineer` alone and every other the three roles of the full path, and only the answer after the commit approves; the others leave the ready record alone
 
 Covered: `projects/agent-kit/tests/flow-approval.test.sh`, `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
 
@@ -419,3 +406,21 @@ When `step <N.M>` and `step --done` run
 Then each prints and marks as it did
 
 Covered: `projects/agent-kit/tests/flow-stage.test.sh`.
+
+### SC-AK-2543 — a handover section in the progress refuses the step and the diff reading
+
+Given a progress on disk with the section «Handover of the session» or its Russian twin, then one at the head
+When `step <N.M>` runs, then `plan-diff-read`, and the question of the review path by `--base` or `--round-two`
+Then each is refused, names the section and says to remove it from the progress, commit and repeat
+And a progress without the section is measured and read as before, and the path by the plan, by the check and by the roles is answered as before
+
+Covered: `projects/agent-kit/tests/step-progress-miss.test.sh`, `tools/tests/review-path.test.sh`.
+
+### SC-AK-2544 — a step waits for a committed progress with one step going on
+
+Given a plan whose progress after it is not committed, or committed only with every step done or none begun
+When `step <N.M>` runs
+Then it is refused with the move: commit the progress with the first step at `[>]`, then measure
+And a history with one such version, later all done, a branch of `words.legacyBranches` and `step --done` go as before
+
+Covered: `projects/agent-kit/tests/step-progress-miss.test.sh`, `projects/agent-kit/tests/flow-stage.test.sh`, `projects/agent-kit/tests/task-flow-script-steps.test.sh`.

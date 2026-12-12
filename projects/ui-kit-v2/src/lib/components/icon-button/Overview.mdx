@@ -8,8 +8,8 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 элементом.
 
 ```html
-<rt-icon-button icon="ico-trash" ariaLabel="Удалить" variant="danger" (clicked)="remove()" />
-<rt-icon-button icon="ico-bell" ariaLabel="Уведомления" [indicator]="hasUnread()" />
+<rt-icon-button glyph="ico-trash" ariaLabel="Удалить" variant="danger" (clicked)="remove()" />
+<rt-icon-button glyph="ico-bell" ariaLabel="Уведомления" [indicator]="hasUnread()" />
 ```
 
 ## Когда применять
@@ -17,7 +17,7 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 - Действие, для которого нет места под подпись: панель инструментов, строка таблицы, угол
   карточки.
 - Кнопка-переключатель — тогда `active` превращается в `aria-pressed`.
-- Рисунок не из набора кита — `[icon]="null"` и рисунок внутри кнопки, история `Content`.
+- Рисунок не из набора кита — кнопка без `glyph` и рисунок внутри неё, история `Content`.
 - Переход на страницу приложения — вход `link`: кнопка рисуется ссылкой `<a href>` того же вида,
   её можно открыть в новой вкладке, история `Link`.
 
@@ -94,29 +94,29 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 
 ## Входы
 
-| вход                 | тип                                                                                         | умолчание                          |
-| -------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------- |
-| `icon`               | `IRtIcon.Name \| null` — нужен он или `glyph`; побеждает имя; без обоих — вложенное         | `null`                             |
-| `glyph`              | `string \| null` — имя Material, рисуется как `glyph` у `rt-icon`                           | `null`                             |
-| `ariaLabel`          | `string`                                                                                    | **обязателен**                     |
-| `variant`            | `'primary' \| 'secondary' \| 'ghost' \| 'danger' \| 'success' \| 'warning'`                 | `'ghost'`                          |
-| `size`               | `'2xs' \| 'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'`                                    | `'md'`                             |
-| `iconSize`           | `IRtIcon.Size \| null`                                                                      | `null` → от размера кнопки         |
-| `iconColor`          | `IRtIcon.Color`                                                                             | `'current'`                        |
-| `iconFill`           | `boolean`                                                                                   | `false`                            |
-| `radius`             | `TRtRadius \| null` — шаг общей шкалы                                                       | `null` → `md`                      |
-| `type`               | `'button' \| 'submit'`                                                                      | `'button'`                         |
-| `tooltip`            | `string`                                                                                    | `''` — пусто, подсказки нет        |
-| `tooltipHideOnClick` | `boolean` — `false` у переключателя: подсказка остаётся после клика и меняет текст на месте | из `provideRtKit`, без него `true` |
-| `tabIndex`           | `number`                                                                                    | `0`                                |
-| `loading`            | `boolean`                                                                                   | `false`                            |
-| `disabled`           | `boolean`                                                                                   | `false`                            |
-| `active`             | `boolean`                                                                                   | `false`                            |
-| `expanded`           | `boolean \| null` — раскрыта ли панель кнопки, пишется в `aria-expanded`                    | `null` — атрибута нет              |
-| `ariaHaspopup`       | `'menu' \| 'listbox' \| 'tree' \| 'grid' \| 'dialog' \| null` — пишется в `aria-haspopup`   | `null` — атрибута нет              |
-| `ariaDescribedby`    | `string \| null` — id поясняющего узла, пишется в `aria-describedby`                        | `null` — атрибута нет              |
-| `link`               | `RouterLink['routerLink']` — маршрут приложения: рисуется ссылка `<a href>` того же вида    | `null` — кнопка                    |
-| `indicator`          | `boolean`                                                                                   | `false`                            |
+| вход                 | тип                                                                                                     | умолчание                          |
+| -------------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| `glyph`              | `string \| null` — имя кита или Material, рисуется как `glyph` у `rt-icon`; без него — вложенное        | `null`                             |
+| `icon`               | `IRtIcon.Name \| null` — устарел: задайте `glyph`; снимается задачей RT-3836; рядом с `glyph` побеждает | `null`                             |
+| `ariaLabel`          | `string`                                                                                                | **обязателен**                     |
+| `variant`            | `'primary' \| 'secondary' \| 'ghost' \| 'danger' \| 'success' \| 'warning'`                             | `'ghost'`                          |
+| `size`               | `'2xs' \| 'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'`                                                | `'md'`                             |
+| `iconSize`           | `IRtIcon.Size \| null`                                                                                  | `null` → от размера кнопки         |
+| `iconColor`          | `IRtIcon.Color`                                                                                         | `'current'`                        |
+| `iconFill`           | `boolean`                                                                                               | `false`                            |
+| `radius`             | `TRtRadius \| null` — шаг общей шкалы                                                                   | `null` → `md`                      |
+| `type`               | `'button' \| 'submit'`                                                                                  | `'button'`                         |
+| `tooltip`            | `string`                                                                                                | `''` — пусто, подсказки нет        |
+| `tooltipHideOnClick` | `boolean` — `false` у переключателя: подсказка остаётся после клика и меняет текст на месте             | из `provideRtKit`, без него `true` |
+| `tabIndex`           | `number`                                                                                                | `0`                                |
+| `loading`            | `boolean`                                                                                               | `false`                            |
+| `disabled`           | `boolean`                                                                                               | `false`                            |
+| `active`             | `boolean`                                                                                               | `false`                            |
+| `expanded`           | `boolean \| null` — раскрыта ли панель кнопки, пишется в `aria-expanded`                                | `null` — атрибута нет              |
+| `ariaHaspopup`       | `'menu' \| 'listbox' \| 'tree' \| 'grid' \| 'dialog' \| null` — пишется в `aria-haspopup`               | `null` — атрибута нет              |
+| `ariaDescribedby`    | `string \| null` — id поясняющего узла, пишется в `aria-describedby`                                    | `null` — атрибута нет              |
+| `link`               | `RouterLink['routerLink']` — маршрут приложения: рисуется ссылка `<a href>` того же вида                | `null` — кнопка                    |
+| `indicator`          | `boolean`                                                                                               | `false`                            |
 
 ## Выходы
 

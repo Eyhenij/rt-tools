@@ -5,6 +5,12 @@ import { TRtAsideContentLayout } from '@rt-tools/ui-kit-v2/aside';
 export namespace IRtWorkspace {
     export type PanelKind = 'list' | 'aside';
 
+    /** Фон рабочего стола: `page` — подложка страницы, как раньше; `surface` — белый `bg/surface`. */
+    export type Background = 'page' | 'surface';
+
+    /** Что стоит в середине на узком месте (до 1080): разговор или сведения. */
+    export type NarrowView = 'center' | 'aside';
+
     export interface PanelApi {
         asideCollapsed: Signal<boolean>;
         asideOpen: Signal<boolean>;

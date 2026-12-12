@@ -1,6 +1,6 @@
 <ng-container rtBlock="rt-select">
     @if (isReadonly()) {
-        <span rtElem="readonly" [rtMod]="{ empty: !displayText() }">{{ displayText() || '—' }}</span>
+        <span rtElem="readonly" qa-dataid="select-readonly" [rtMod]="{ empty: !displayText() }">{{ displayText() || '—' }}</span>
     }
     <button
         #triggerEl
@@ -13,6 +13,8 @@
         [rtPopoverDisabled]="isDisabled()"
         [rtPopoverSheet]="sheet()"
         [rtPopoverSheetTitle]="sheetTitle()"
+        [rtPopoverSheetPrimary]="hasPrimary() ? primaryTpl : null"
+        [rtPopoverSheetUnsaved]="unsaved()"
         [attr.id]="effectiveControlId()"
         [attr.aria-label]="ariaLabel()"
         [attr.aria-labelledby]="labelledBy()"
@@ -24,7 +26,8 @@
         [disabled]="isDisabled()"
         (keydown)="onTriggerKeydown($event)"
         (rtPopoverOpened)="onOpened()"
-        (rtPopoverClosed)="onClosed()">
+        (rtPopoverClosed)="onClosed()"
+        (rtPopoverSheetApply)="applyPick()">
         <!--
             Разметка указателя: своя, если потребитель её объявил, иначе зашитая китом. Она встаёт
             внутрь кнопки, а не вместо неё: поведение — открытие панели, приметы доступности,
@@ -33,10 +36,10 @@
         @if (triggerTpl(); as tpl) {
             <ng-container [ngTemplateOutlet]="tpl.templateRef" [ngTemplateOutletContext]="{ $implicit: triggerState() }" />
         } @else {
-            @if (iconLeft(); as left) {
-                <rt-icon rtElem="icon-left" size="sm" color="muted" [name]="left" />
+            @if (startPlace(); as left) {
+                <rt-icon rtElem="icon-left" size="sm" color="muted" [name]="left.name" [glyph]="left.glyph" />
             }
-            <span rtElem="label" [id]="valueTextId" [rtMod]="{ placeholder: !selectedLabel() }">
+            <span rtElem="label" qa-dataid="select-label" [id]="valueTextId" [rtMod]="{ placeholder: !selectedLabel() }">
                 <!-- Шаблон строки рисует и выбранное значение: цветная метка из списка не пропадает в поле. -->
                 @if (chosenOwn(); as own) {
                     <span rtElem="option-content" qa-dataid="select-value-content">
@@ -49,10 +52,11 @@
             @if (showClearButton()) {
                 @if (clearTabbable()) {
                     <!-- Место крестика в строке: сам крестик в порядке Tab стоит рядом с кнопкой, ниже. -->
-                    <span rtElem="clear-slot" aria-hidden="true"></span>
+                    <span rtElem="clear-slot" qa-dataid="select-clear-slot" aria-hidden="true"></span>
                 } @else {
                     <rt-icon-button
                         rtElem="clear"
+                        qa-dataid="select-clear-inline"
                         icon="ico-close"
                         size="sm"
                         variant="ghost"
@@ -91,6 +95,13 @@
         </span>
     }
 
+    <!-- Главное действие шторки: записывает отметку. Без отметки записывать нечего — кнопка выключена. -->
+    <ng-template #primaryTpl>
+        <button rtButton type="button" qa-dataid="select-sheet-apply" [disabled]="shownValue() === null" (click)="applyPick()">
+            {{ t().uiApply }}
+        </button>
+    </ng-template>
+
     <ng-template #panelTpl>
         <div
             rtElem="panel"
@@ -126,11 +137,11 @@
                         [attr.aria-level]="isTree() ? row.level + 1 : null"
                         [style.--rt-select-tree-level]="row.level"
                         [rtMod]="{
-                            selected: row.option.value === value(),
+                            selected: row.option.value === shownValue(),
                             active: i === activeIndex(),
                             disabled: !!row.option.disabled,
                         }"
-                        [attr.aria-selected]="row.option.value === value()"
+                        [attr.aria-selected]="row.option.value === shownValue()"
                         [attr.aria-disabled]="!!row.option.disabled"
                         (click)="select(row.option)">
                         @if (isTree()) {
@@ -146,7 +157,7 @@
                                     <rt-icon size="sm" color="muted" [name]="row.open ? 'chevron-down' : 'chevron-right'" />
                                 </button>
                             } @else {
-                                <span rtElem="toggle-space"></span>
+                                <span rtElem="toggle-space" qa-dataid="select-toggle-space"></span>
                             }
                         }
                         <!-- Обёртка подписи и пояснения: у поля она прозрачна для раскладки, в карточке — столбец слева. -->
@@ -155,10 +166,13 @@
                                 <span rtElem="option-content" qa-dataid="select-option-content">
                                     <ng-container
                                         [ngTemplateOutlet]="tpl.templateRef"
-                                        [ngTemplateOutletContext]="{ $implicit: row.option, selected: row.option.value === value() }" />
+                                        [ngTemplateOutletContext]="{
+                                            $implicit: row.option,
+                                            selected: row.option.value === shownValue(),
+                                        }" />
                                 </span>
                             } @else {
-                                <span rtElem="option-label">{{ row.option.label }}</span>
+                                <span rtElem="option-label" qa-dataid="select-option-label">{{ row.option.label }}</span>
                             }
                             @if (cards() && row.option.description) {
                                 <span rtElem="option-description" qa-dataid="select-option-description">{{ row.option.description }}</span>
@@ -174,11 +188,11 @@
                                     aria-hidden="true"
                                     inert
                                     [value]="row.option.value"
-                                    [checked]="row.option.value === value()" />
+                                    [checked]="row.option.value === shownValue()" />
                             } @placeholder {
                                 <span rtElem="mark" aria-hidden="true" [rtMod]="{ pending: true }"></span>
                             }
-                        } @else if (row.option.value === value()) {
+                        } @else if (row.option.value === shownValue()) {
                             <rt-icon rtElem="check" name="check" size="sm" aria-hidden="true" />
                         }
                     </li>

@@ -31,7 +31,7 @@ export const PLACEHOLDER_MARK_TRIANGLE: IRtServiceLogo.ImageItem = {
 };
 
 /** Знак значком кита — способ без своей компании. */
-export const PLACEHOLDER_MARK_ICON: IRtServiceLogo.IconItem = { icon: 'wallet', label: 'Bank transfer' };
+export const PLACEHOLDER_MARK_ICON: IRtServiceLogo.IconItem = { glyph: 'wallet', label: 'Bank transfer' };
 
 /** Ряды в один, два и три знака — как в атоме. */
 export const PLACEHOLDER_ROWS: readonly (readonly IRtServiceLogo.Item[])[] = [

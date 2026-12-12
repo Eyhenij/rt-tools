@@ -5,10 +5,10 @@
 ```html
 <rt-menu ariaLabel="Действия со строкой" align="end">
     <ng-template rtMenuContent>
-        <rt-menu-item label="Открыть" icon="ico-eye" (selected)="open()" />
+        <rt-menu-item label="Открыть" glyph="ico-eye" (selected)="open()" />
         <rt-menu-item
             label="Удалить"
-            icon="ico-trash"
+            glyph="ico-trash"
             confirmMessage="Удалить запись? Действие необратимо."
             confirmTitle="Удаление"
             [danger]="true"
@@ -19,36 +19,40 @@
 
 ## `rt-menu`
 
-| вход          | тип                  | умолчание          |
-| ------------- | -------------------- | ------------------ |
-| `icon`        | `IRtIcon.Name`       | `'ellipsis-h'`     |
-| `ariaLabel`   | `string`             | `''` → `uiActions` |
-| `align`       | `'start' \| 'end'`   | `'end'`            |
-| `triggerSize` | `IRtIconButton.Size` | `'md'`             |
-| `disabled`    | `boolean`            | `false`            |
+| вход          | тип                                                                  | умолчание               |
+| ------------- | -------------------------------------------------------------------- | ----------------------- |
+| `glyph`       | `string \| null` — `''` считается незаданным                         | `null` → `'ellipsis-h'` |
+| `icon`        | `IRtIcon.Name` — устарел: задайте `glyph`; снимается задачей RT-3836 | `'ellipsis-h'`          |
+| `ariaLabel`   | `string`                                                             | `''` → `uiActions`      |
+| `align`       | `'start' \| 'end'`                                                   | `'end'`                 |
+| `triggerSize` | `IRtIconButton.Size`                                                 | `'md'`                  |
+| `disabled`    | `boolean`                                                            | `false`                 |
 
 | выход          | тип       |
 | -------------- | --------- |
 | `openedChange` | `boolean` |
+
+Кнопка меню в шапке асайда, открытого шторкой, получает вид «×»: шапка ставит его методом
+`setPlaceLook`, и он сильнее `triggerSize`.
 
 `openedChange` приходит, когда панель открылась или закрылась — нажатием, выбором пункта,
 щелчком мимо или клавишей Escape. По нему таблица отмечает строку, чьё меню открыто.
 
 ## `rt-menu-item`
 
-| вход                                  | тип                                  | умолчание                         |
-| ------------------------------------- | ------------------------------------ | --------------------------------- |
-| `label`                               | `string`                             | `''`                              |
-| `icon`                                | `IRtIcon.Name \| null`               | `null`                            |
-| `danger` / `disabled`                 | `boolean`                            | `false`                           |
-| `current`                             | `boolean`                            | `false`                           |
-| `tooltip`                             | `string`                             | — (через `[rtTooltip]` на host-е) |
-| `confirmMessage`                      | `string`                             | `''`                              |
-| `confirmTitle`                        | `string \| null`                     | `null`                            |
-| `confirmLabel` / `confirmCancelLabel` | `string`                             | `''` → словарь кита               |
-| `confirmTone`                         | `'danger' \| 'warning' \| 'primary'` | `'danger'`                        |
-| `link`                                | `RouterLink['routerLink']`           | `null`                            |
-| `fill`                                | `boolean`                            | `false`                           |
+| вход                                  | тип                                                                          | умолчание                         |
+| ------------------------------------- | ---------------------------------------------------------------------------- | --------------------------------- |
+| `label`                               | `string`                                                                     | `''`                              |
+| `icon`                                | `IRtIcon.Name \| null` — устарел: задайте `glyph`; снимается задачей RT-3836 | `null`                            |
+| `danger` / `disabled`                 | `boolean`                                                                    | `false`                           |
+| `current`                             | `boolean`                                                                    | `false`                           |
+| `tooltip`                             | `string`                                                                     | — (через `[rtTooltip]` на host-е) |
+| `confirmMessage`                      | `string`                                                                     | `''`                              |
+| `confirmTitle`                        | `string \| null`                                                             | `null`                            |
+| `confirmLabel` / `confirmCancelLabel` | `string`                                                                     | `''` → словарь кита               |
+| `confirmTone`                         | `'danger' \| 'warning' \| 'primary'`                                         | `'danger'`                        |
+| `link`                                | `RouterLink['routerLink']`                                                   | `null`                            |
+| `fill`                                | `boolean`                                                                    | `false`                           |
 
 | выход      | тип    |
 | ---------- | ------ |

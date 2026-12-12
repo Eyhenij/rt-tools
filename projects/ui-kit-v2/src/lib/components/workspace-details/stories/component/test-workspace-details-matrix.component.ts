@@ -27,12 +27,12 @@ const TOGGLES: readonly IRtWorkspaceDetails.Toggle[] = [
 ];
 
 const ACTIONS: readonly IRtWorkspaceDetails.Action[] = [
-    { id: 'save', label: 'Сохранить', icon: 'check' },
-    { id: 'send', label: 'Отправить', icon: 'arrow-right', appearance: 'outlined', loading: true },
+    { id: 'save', label: 'Сохранить', glyph: 'check' },
+    { id: 'send', label: 'Отправить', glyph: 'arrow-right', appearance: 'outlined', loading: true },
     {
         id: 'delete',
         label: 'Удалить',
-        icon: 'ico-trash',
+        glyph: 'ico-trash',
         theme: 'danger',
         confirm: { title: 'Удалить договор?', label: 'Удалить', tone: 'danger', text: 'Действие необратимо.' },
     },

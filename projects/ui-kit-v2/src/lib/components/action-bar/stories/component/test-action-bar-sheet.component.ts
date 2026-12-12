@@ -29,7 +29,7 @@ export class TestRtActionBarSheetComponent {
         actions: [
             {
                 label: 'Отправить',
-                icon: 'send',
+                glyph: 'send',
                 menu: [
                     { label: 'Письмом' },
                     { label: 'В чат' },
@@ -37,7 +37,7 @@ export class TestRtActionBarSheetComponent {
                     { label: 'Передать коллеге', look: 'danger' },
                 ],
             },
-            { label: 'Скачать', icon: 'ico-download' },
+            { label: 'Скачать', glyph: 'ico-download' },
         ],
     };
 

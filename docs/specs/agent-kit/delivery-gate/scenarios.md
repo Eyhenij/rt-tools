@@ -43,6 +43,8 @@ Given the pipeline file holds a step that has neither a set line nor an exceptio
 the tree
 When the check of the completeness of the gate set runs
 Then it names that step and gives back a non-zero code, and the guard refuses the push
+And one undeclared step beside one stale declaration is named by one line: the step is renamed, move its
+declaration or, if unrelated, declare the new one and drop the stale; any other count keeps a line per step
 
 Covered: `projects/agent-kit/tests/checks-push-gate.test.sh`.
 

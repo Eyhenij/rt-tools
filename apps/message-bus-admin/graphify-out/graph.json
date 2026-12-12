@@ -72,7 +72,7 @@
       "source_file": "project.json",
       "source_location": "L1",
       "id": "project_json",
-      "community": 4,
+      "community": 6,
       "norm_label": "project.json"
     },
     {
@@ -81,7 +81,7 @@
       "source_file": "project.json",
       "source_location": "L2",
       "id": "message_bus_admin_project_name",
-      "community": 4,
+      "community": 6,
       "norm_label": "name"
     },
     {
@@ -90,7 +90,7 @@
       "source_file": "project.json",
       "source_location": "L3",
       "id": "message_bus_admin_project_schema",
-      "community": 4,
+      "community": 6,
       "norm_label": "$schema"
     },
     {
@@ -99,7 +99,7 @@
       "source_file": "project.json",
       "source_location": "L4",
       "id": "message_bus_admin_project_projecttype",
-      "community": 4,
+      "community": 6,
       "norm_label": "projecttype"
     },
     {
@@ -108,7 +108,7 @@
       "source_file": "project.json",
       "source_location": "L5",
       "id": "message_bus_admin_project_prefix",
-      "community": 4,
+      "community": 6,
       "norm_label": "prefix"
     },
     {
@@ -117,7 +117,7 @@
       "source_file": "project.json",
       "source_location": "L6",
       "id": "message_bus_admin_project_sourceroot",
-      "community": 4,
+      "community": 6,
       "norm_label": "sourceroot"
     },
     {
@@ -126,7 +126,7 @@
       "source_file": "project.json",
       "source_location": "L7",
       "id": "message_bus_admin_project_tags",
-      "community": 4,
+      "community": 6,
       "norm_label": "tags"
     },
     {
@@ -135,14 +135,23 @@
       "source_file": "project.json",
       "source_location": "L8",
       "id": "message_bus_admin_project_targets",
-      "community": 6,
+      "community": 3,
       "norm_label": "targets"
+    },
+    {
+      "label": "lint-styles",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L9",
+      "id": "message_bus_admin_project_targets_lint_styles",
+      "community": 3,
+      "norm_label": "lint-styles"
     },
     {
       "label": "build",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L9",
+      "source_location": "L10",
       "id": "message_bus_admin_project_targets_build",
       "community": 3,
       "norm_label": "build"
@@ -151,7 +160,7 @@
       "label": "executor",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L10",
+      "source_location": "L11",
       "id": "message_bus_admin_project_build_executor",
       "community": 3,
       "norm_label": "executor"
@@ -160,7 +169,7 @@
       "label": "outputs",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L11",
+      "source_location": "L12",
       "id": "message_bus_admin_project_build_outputs",
       "community": 3,
       "norm_label": "outputs"
@@ -169,7 +178,7 @@
       "label": "defaultConfiguration",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L12",
+      "source_location": "L13",
       "id": "message_bus_admin_project_build_defaultconfiguration",
       "community": 3,
       "norm_label": "defaultconfiguration"
@@ -178,70 +187,70 @@
       "label": "options",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L13",
+      "source_location": "L14",
       "id": "message_bus_admin_project_build_options",
-      "community": 3,
+      "community": 5,
       "norm_label": "options"
     },
     {
       "label": "outputPath",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L14",
+      "source_location": "L15",
       "id": "message_bus_admin_project_options_outputpath",
-      "community": 3,
+      "community": 5,
       "norm_label": "outputpath"
     },
     {
       "label": "browser",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L15",
+      "source_location": "L16",
       "id": "message_bus_admin_project_options_browser",
-      "community": 3,
+      "community": 5,
       "norm_label": "browser"
     },
     {
       "label": "tsConfig",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L16",
+      "source_location": "L17",
       "id": "message_bus_admin_project_options_tsconfig",
-      "community": 3,
+      "community": 5,
       "norm_label": "tsconfig"
     },
     {
       "label": "inlineStyleLanguage",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L17",
+      "source_location": "L18",
       "id": "message_bus_admin_project_options_inlinestylelanguage",
-      "community": 3,
+      "community": 5,
       "norm_label": "inlinestylelanguage"
     },
     {
       "label": "assets",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L18",
+      "source_location": "L19",
       "id": "message_bus_admin_project_options_assets",
-      "community": 3,
+      "community": 5,
       "norm_label": "assets"
     },
     {
       "label": "styles",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L34",
+      "source_location": "L35",
       "id": "message_bus_admin_project_options_styles",
-      "community": 3,
+      "community": 5,
       "norm_label": "styles"
     },
     {
       "label": "configurations",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L36",
+      "source_location": "L37",
       "id": "message_bus_admin_project_build_configurations",
       "community": 0,
       "norm_label": "configurations"
@@ -250,7 +259,7 @@
       "label": "production",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L37",
+      "source_location": "L38",
       "id": "message_bus_admin_project_configurations_production",
       "community": 0,
       "norm_label": "production"
@@ -259,7 +268,7 @@
       "label": "budgets",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L38",
+      "source_location": "L39",
       "id": "message_bus_admin_project_production_budgets",
       "community": 0,
       "norm_label": "budgets"
@@ -268,7 +277,7 @@
       "label": "outputHashing",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L50",
+      "source_location": "L51",
       "id": "message_bus_admin_project_production_outputhashing",
       "community": 0,
       "norm_label": "outputhashing"
@@ -277,7 +286,7 @@
       "label": "development",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L52",
+      "source_location": "L53",
       "id": "message_bus_admin_project_configurations_development",
       "community": 0,
       "norm_label": "development"
@@ -286,7 +295,7 @@
       "label": "optimization",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L53",
+      "source_location": "L54",
       "id": "message_bus_admin_project_development_optimization",
       "community": 0,
       "norm_label": "optimization"
@@ -295,7 +304,7 @@
       "label": "extractLicenses",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L54",
+      "source_location": "L55",
       "id": "message_bus_admin_project_development_extractlicenses",
       "community": 0,
       "norm_label": "extractlicenses"
@@ -304,7 +313,7 @@
       "label": "sourceMap",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L55",
+      "source_location": "L56",
       "id": "message_bus_admin_project_development_sourcemap",
       "community": 0,
       "norm_label": "sourcemap"
@@ -313,7 +322,7 @@
       "label": "serve",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L59",
+      "source_location": "L60",
       "id": "message_bus_admin_project_targets_serve",
       "community": 0,
       "norm_label": "serve"
@@ -322,7 +331,7 @@
       "label": "continuous",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L60",
+      "source_location": "L61",
       "id": "message_bus_admin_project_serve_continuous",
       "community": 0,
       "norm_label": "continuous"
@@ -331,7 +340,7 @@
       "label": "executor",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L61",
+      "source_location": "L62",
       "id": "message_bus_admin_project_serve_executor",
       "community": 0,
       "norm_label": "executor"
@@ -340,7 +349,7 @@
       "label": "defaultConfiguration",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L62",
+      "source_location": "L63",
       "id": "message_bus_admin_project_serve_defaultconfiguration",
       "community": 0,
       "norm_label": "defaultconfiguration"
@@ -349,7 +358,7 @@
       "label": "options",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L63",
+      "source_location": "L64",
       "id": "message_bus_admin_project_serve_options",
       "community": 0,
       "norm_label": "options"
@@ -358,7 +367,7 @@
       "label": "proxyConfig",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L64",
+      "source_location": "L65",
       "id": "message_bus_admin_project_options_proxyconfig",
       "community": 0,
       "norm_label": "proxyconfig"
@@ -367,7 +376,7 @@
       "label": "configurations",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L66",
+      "source_location": "L67",
       "id": "message_bus_admin_project_serve_configurations",
       "community": 0,
       "norm_label": "configurations"
@@ -376,7 +385,7 @@
       "label": "buildTarget",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L68",
+      "source_location": "L69",
       "id": "message_bus_admin_project_production_buildtarget",
       "community": 0,
       "norm_label": "buildtarget"
@@ -385,7 +394,7 @@
       "label": "buildTarget",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L71",
+      "source_location": "L72",
       "id": "message_bus_admin_project_development_buildtarget",
       "community": 0,
       "norm_label": "buildtarget"
@@ -394,117 +403,117 @@
       "label": "lint",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L75",
+      "source_location": "L76",
       "id": "message_bus_admin_project_targets_lint",
-      "community": 6,
+      "community": 3,
       "norm_label": "lint"
     },
     {
       "label": "executor",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L76",
+      "source_location": "L77",
       "id": "message_bus_admin_project_lint_executor",
-      "community": 6,
+      "community": 3,
       "norm_label": "executor"
     },
     {
       "label": "test",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L78",
+      "source_location": "L79",
       "id": "message_bus_admin_project_targets_test",
-      "community": 6,
+      "community": 3,
       "norm_label": "test"
     },
     {
       "label": "executor",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L79",
+      "source_location": "L80",
       "id": "message_bus_admin_project_test_executor",
-      "community": 6,
+      "community": 3,
       "norm_label": "executor"
     },
     {
       "label": "options",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L80",
+      "source_location": "L81",
       "id": "message_bus_admin_project_test_options",
-      "community": 6,
+      "community": 3,
       "norm_label": "options"
     },
     {
       "label": "watch",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L81",
+      "source_location": "L82",
       "id": "message_bus_admin_project_options_watch",
-      "community": 6,
+      "community": 3,
       "norm_label": "watch"
     },
     {
       "label": "serve-static",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L84",
+      "source_location": "L85",
       "id": "message_bus_admin_project_targets_serve_static",
-      "community": 5,
+      "community": 4,
       "norm_label": "serve-static"
     },
     {
       "label": "continuous",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L85",
+      "source_location": "L86",
       "id": "message_bus_admin_project_serve_static_continuous",
-      "community": 5,
+      "community": 4,
       "norm_label": "continuous"
     },
     {
       "label": "executor",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L86",
+      "source_location": "L87",
       "id": "message_bus_admin_project_serve_static_executor",
-      "community": 5,
+      "community": 4,
       "norm_label": "executor"
     },
     {
       "label": "options",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L87",
+      "source_location": "L88",
       "id": "message_bus_admin_project_serve_static_options",
-      "community": 5,
+      "community": 4,
       "norm_label": "options"
     },
     {
       "label": "buildTarget",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L88",
+      "source_location": "L89",
       "id": "message_bus_admin_project_options_buildtarget",
-      "community": 5,
+      "community": 4,
       "norm_label": "buildtarget"
     },
     {
       "label": "staticFilePath",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L89",
+      "source_location": "L90",
       "id": "message_bus_admin_project_options_staticfilepath",
-      "community": 5,
+      "community": 4,
       "norm_label": "staticfilepath"
     },
     {
       "label": "spa",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L90",
+      "source_location": "L91",
       "id": "message_bus_admin_project_options_spa",
-      "community": 5,
+      "community": 4,
       "norm_label": "spa"
     },
     {
@@ -513,7 +522,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L1",
       "id": "tsconfig_json",
-      "community": 1,
+      "community": 2,
       "norm_label": "tsconfig.json"
     },
     {
@@ -522,7 +531,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L2",
       "id": "message_bus_admin_tsconfig_extends",
-      "community": 1,
+      "community": 2,
       "norm_label": "extends"
     },
     {
@@ -531,7 +540,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L3",
       "id": "message_bus_admin_tsconfig_compileroptions",
-      "community": 1,
+      "community": 2,
       "norm_label": "compileroptions"
     },
     {
@@ -540,7 +549,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L4",
       "id": "message_bus_admin_tsconfig_compileroptions_isolatedmodules",
-      "community": 1,
+      "community": 2,
       "norm_label": "isolatedmodules"
     },
     {
@@ -549,7 +558,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L5",
       "id": "message_bus_admin_tsconfig_compileroptions_module",
-      "community": 1,
+      "community": 2,
       "norm_label": "module"
     },
     {
@@ -558,7 +567,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L7",
       "id": "message_bus_admin_tsconfig_angularcompileroptions",
-      "community": 1,
+      "community": 2,
       "norm_label": "angularcompileroptions"
     },
     {
@@ -567,7 +576,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L8",
       "id": "message_bus_admin_tsconfig_angularcompileroptions_enablei18nlegacymessageidformat",
-      "community": 1,
+      "community": 2,
       "norm_label": "enablei18nlegacymessageidformat"
     },
     {
@@ -576,7 +585,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L9",
       "id": "message_bus_admin_tsconfig_angularcompileroptions_strictinjectionparameters",
-      "community": 1,
+      "community": 2,
       "norm_label": "strictinjectionparameters"
     },
     {
@@ -585,7 +594,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L10",
       "id": "message_bus_admin_tsconfig_angularcompileroptions_strictinputaccessmodifiers",
-      "community": 1,
+      "community": 2,
       "norm_label": "strictinputaccessmodifiers"
     },
     {
@@ -594,7 +603,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L11",
       "id": "message_bus_admin_tsconfig_angularcompileroptions_stricttemplates",
-      "community": 1,
+      "community": 2,
       "norm_label": "stricttemplates"
     },
     {
@@ -603,7 +612,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L13",
       "id": "message_bus_admin_tsconfig_files",
-      "community": 1,
+      "community": 2,
       "norm_label": "files"
     },
     {
@@ -612,7 +621,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L14",
       "id": "message_bus_admin_tsconfig_include",
-      "community": 1,
+      "community": 2,
       "norm_label": "include"
     },
     {
@@ -621,7 +630,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L15",
       "id": "message_bus_admin_tsconfig_references",
-      "community": 1,
+      "community": 2,
       "norm_label": "references"
     },
     {
@@ -738,7 +747,7 @@
       "source_file": "src/main.ts",
       "source_location": "L1",
       "id": "src_main_ts",
-      "community": 2,
+      "community": 1,
       "norm_label": "main.ts"
     },
     {
@@ -747,7 +756,7 @@
       "source_file": "src/main.ts",
       "source_location": "L15",
       "id": "src_main_start",
-      "community": 2,
+      "community": 1,
       "norm_label": "start()"
     },
     {
@@ -756,7 +765,7 @@
       "source_file": "src/app/app.spec.ts",
       "source_location": "L1",
       "id": "src_app_app_spec_ts",
-      "community": 2,
+      "community": 1,
       "norm_label": "app.spec.ts"
     },
     {
@@ -765,7 +774,7 @@
       "source_file": "src/app/app.spec.ts",
       "source_location": "L17",
       "id": "app_app_spec_fixture",
-      "community": 2,
+      "community": 1,
       "norm_label": "fixture"
     },
     {
@@ -774,7 +783,7 @@
       "source_file": "src/app/app.spec.ts",
       "source_location": "L20",
       "id": "app_app_spec_root",
-      "community": 2,
+      "community": 1,
       "norm_label": "root"
     },
     {
@@ -783,7 +792,7 @@
       "source_file": "src/app/app.routes.ts",
       "source_location": "L1",
       "id": "src_app_app_routes_ts",
-      "community": 2,
+      "community": 1,
       "norm_label": "app.routes.ts"
     },
     {
@@ -792,7 +801,7 @@
       "source_file": "src/app/app.routes.ts",
       "source_location": "L24",
       "id": "app_app_routes_columnsroute",
-      "community": 2,
+      "community": 1,
       "norm_label": "columnsroute()"
     },
     {
@@ -801,7 +810,7 @@
       "source_file": "src/app/app.routes.ts",
       "source_location": "L51",
       "id": "app_app_routes_approutes",
-      "community": 2,
+      "community": 1,
       "norm_label": "approutes"
     },
     {
@@ -810,7 +819,7 @@
       "source_file": "src/app/app.ts",
       "source_location": "L1",
       "id": "src_app_app_ts",
-      "community": 2,
+      "community": 1,
       "norm_label": "app.ts"
     },
     {
@@ -819,7 +828,7 @@
       "source_file": "src/app/app.ts",
       "source_location": "L13",
       "id": "app_app_app",
-      "community": 2,
+      "community": 1,
       "norm_label": "app"
     },
     {
@@ -828,7 +837,7 @@
       "source_file": "src/app/app.config.ts",
       "source_location": "L1",
       "id": "src_app_app_config_ts",
-      "community": 2,
+      "community": 1,
       "norm_label": "app.config.ts"
     },
     {
@@ -837,7 +846,7 @@
       "source_file": "src/app/app.config.ts",
       "source_location": "L18",
       "id": "app_app_config_ientrysettings",
-      "community": 2,
+      "community": 1,
       "norm_label": "ientrysettings"
     },
     {
@@ -846,7 +855,7 @@
       "source_file": "src/app/app.config.ts",
       "source_location": "L54",
       "id": "app_app_config_appconfig",
-      "community": 2,
+      "community": 1,
       "norm_label": "appconfig()"
     }
   ],
@@ -988,6 +997,16 @@
       "source_location": "L9",
       "weight": 1.0,
       "source": "message_bus_admin_project_targets",
+      "target": "message_bus_admin_project_targets_lint_styles",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "message_bus_admin_project_targets",
       "target": "message_bus_admin_project_targets_build",
       "confidence_score": 1.0
     },
@@ -995,7 +1014,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L59",
+      "source_location": "L60",
       "weight": 1.0,
       "source": "message_bus_admin_project_targets",
       "target": "message_bus_admin_project_targets_serve",
@@ -1005,7 +1024,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L75",
+      "source_location": "L76",
       "weight": 1.0,
       "source": "message_bus_admin_project_targets",
       "target": "message_bus_admin_project_targets_lint",
@@ -1015,7 +1034,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L78",
+      "source_location": "L79",
       "weight": 1.0,
       "source": "message_bus_admin_project_targets",
       "target": "message_bus_admin_project_targets_test",
@@ -1025,7 +1044,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L84",
+      "source_location": "L85",
       "weight": 1.0,
       "source": "message_bus_admin_project_targets",
       "target": "message_bus_admin_project_targets_serve_static",
@@ -1035,7 +1054,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L10",
+      "source_location": "L11",
       "weight": 1.0,
       "source": "message_bus_admin_project_targets_build",
       "target": "message_bus_admin_project_build_executor",
@@ -1045,7 +1064,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L11",
+      "source_location": "L12",
       "weight": 1.0,
       "source": "message_bus_admin_project_targets_build",
       "target": "message_bus_admin_project_build_outputs",
@@ -1055,7 +1074,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L12",
+      "source_location": "L13",
       "weight": 1.0,
       "source": "message_bus_admin_project_targets_build",
       "target": "message_bus_admin_project_build_defaultconfiguration",
@@ -1065,7 +1084,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L13",
+      "source_location": "L14",
       "weight": 1.0,
       "source": "message_bus_admin_project_targets_build",
       "target": "message_bus_admin_project_build_options",
@@ -1075,7 +1094,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L36",
+      "source_location": "L37",
       "weight": 1.0,
       "source": "message_bus_admin_project_targets_build",
       "target": "message_bus_admin_project_build_configurations",
@@ -1085,7 +1104,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L14",
+      "source_location": "L15",
       "weight": 1.0,
       "source": "message_bus_admin_project_build_options",
       "target": "message_bus_admin_project_options_outputpath",
@@ -1095,7 +1114,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L15",
+      "source_location": "L16",
       "weight": 1.0,
       "source": "message_bus_admin_project_build_options",
       "target": "message_bus_admin_project_options_browser",
@@ -1105,7 +1124,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L16",
+      "source_location": "L17",
       "weight": 1.0,
       "source": "message_bus_admin_project_build_options",
       "target": "message_bus_admin_project_options_tsconfig",
@@ -1115,7 +1134,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L17",
+      "source_location": "L18",
       "weight": 1.0,
       "source": "message_bus_admin_project_build_options",
       "target": "message_bus_admin_project_options_inlinestylelanguage",
@@ -1125,7 +1144,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L18",
+      "source_location": "L19",
       "weight": 1.0,
       "source": "message_bus_admin_project_build_options",
       "target": "message_bus_admin_project_options_assets",
@@ -1135,7 +1154,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L34",
+      "source_location": "L35",
       "weight": 1.0,
       "source": "message_bus_admin_project_build_options",
       "target": "message_bus_admin_project_options_styles",
@@ -1145,7 +1164,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L37",
+      "source_location": "L38",
       "weight": 1.0,
       "source": "message_bus_admin_project_build_configurations",
       "target": "message_bus_admin_project_configurations_production",
@@ -1155,7 +1174,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L52",
+      "source_location": "L53",
       "weight": 1.0,
       "source": "message_bus_admin_project_build_configurations",
       "target": "message_bus_admin_project_configurations_development",
@@ -1165,7 +1184,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L38",
+      "source_location": "L39",
       "weight": 1.0,
       "source": "message_bus_admin_project_configurations_production",
       "target": "message_bus_admin_project_production_budgets",
@@ -1175,7 +1194,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L50",
+      "source_location": "L51",
       "weight": 1.0,
       "source": "message_bus_admin_project_configurations_production",
       "target": "message_bus_admin_project_production_outputhashing",
@@ -1185,7 +1204,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L67",
+      "source_location": "L68",
       "weight": 1.0,
       "source": "message_bus_admin_project_serve_configurations",
       "target": "message_bus_admin_project_configurations_production",
@@ -1195,7 +1214,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L68",
+      "source_location": "L69",
       "weight": 1.0,
       "source": "message_bus_admin_project_configurations_production",
       "target": "message_bus_admin_project_production_buildtarget",
@@ -1205,7 +1224,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L53",
+      "source_location": "L54",
       "weight": 1.0,
       "source": "message_bus_admin_project_configurations_development",
       "target": "message_bus_admin_project_development_optimization",
@@ -1215,7 +1234,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L54",
+      "source_location": "L55",
       "weight": 1.0,
       "source": "message_bus_admin_project_configurations_development",
       "target": "message_bus_admin_project_development_extractlicenses",
@@ -1225,7 +1244,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L55",
+      "source_location": "L56",
       "weight": 1.0,
       "source": "message_bus_admin_project_configurations_development",
       "target": "message_bus_admin_project_development_sourcemap",
@@ -1235,7 +1254,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L70",
+      "source_location": "L71",
       "weight": 1.0,
       "source": "message_bus_admin_project_serve_configurations",
       "target": "message_bus_admin_project_configurations_development",
@@ -1245,7 +1264,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L71",
+      "source_location": "L72",
       "weight": 1.0,
       "source": "message_bus_admin_project_configurations_development",
       "target": "message_bus_admin_project_development_buildtarget",
@@ -1255,7 +1274,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L60",
+      "source_location": "L61",
       "weight": 1.0,
       "source": "message_bus_admin_project_targets_serve",
       "target": "message_bus_admin_project_serve_continuous",
@@ -1265,7 +1284,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L61",
+      "source_location": "L62",
       "weight": 1.0,
       "source": "message_bus_admin_project_targets_serve",
       "target": "message_bus_admin_project_serve_executor",
@@ -1275,7 +1294,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L62",
+      "source_location": "L63",
       "weight": 1.0,
       "source": "message_bus_admin_project_targets_serve",
       "target": "message_bus_admin_project_serve_defaultconfiguration",
@@ -1285,7 +1304,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L63",
+      "source_location": "L64",
       "weight": 1.0,
       "source": "message_bus_admin_project_targets_serve",
       "target": "message_bus_admin_project_serve_options",
@@ -1295,7 +1314,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L66",
+      "source_location": "L67",
       "weight": 1.0,
       "source": "message_bus_admin_project_targets_serve",
       "target": "message_bus_admin_project_serve_configurations",
@@ -1305,7 +1324,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L64",
+      "source_location": "L65",
       "weight": 1.0,
       "source": "message_bus_admin_project_serve_options",
       "target": "message_bus_admin_project_options_proxyconfig",
@@ -1315,7 +1334,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L76",
+      "source_location": "L77",
       "weight": 1.0,
       "source": "message_bus_admin_project_targets_lint",
       "target": "message_bus_admin_project_lint_executor",
@@ -1325,7 +1344,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L79",
+      "source_location": "L80",
       "weight": 1.0,
       "source": "message_bus_admin_project_targets_test",
       "target": "message_bus_admin_project_test_executor",
@@ -1335,7 +1354,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L80",
+      "source_location": "L81",
       "weight": 1.0,
       "source": "message_bus_admin_project_targets_test",
       "target": "message_bus_admin_project_test_options",
@@ -1345,7 +1364,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L81",
+      "source_location": "L82",
       "weight": 1.0,
       "source": "message_bus_admin_project_test_options",
       "target": "message_bus_admin_project_options_watch",
@@ -1355,7 +1374,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L85",
+      "source_location": "L86",
       "weight": 1.0,
       "source": "message_bus_admin_project_targets_serve_static",
       "target": "message_bus_admin_project_serve_static_continuous",
@@ -1365,7 +1384,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L86",
+      "source_location": "L87",
       "weight": 1.0,
       "source": "message_bus_admin_project_targets_serve_static",
       "target": "message_bus_admin_project_serve_static_executor",
@@ -1375,7 +1394,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L87",
+      "source_location": "L88",
       "weight": 1.0,
       "source": "message_bus_admin_project_targets_serve_static",
       "target": "message_bus_admin_project_serve_static_options",
@@ -1385,7 +1404,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L88",
+      "source_location": "L89",
       "weight": 1.0,
       "source": "message_bus_admin_project_serve_static_options",
       "target": "message_bus_admin_project_options_buildtarget",
@@ -1395,7 +1414,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L89",
+      "source_location": "L90",
       "weight": 1.0,
       "source": "message_bus_admin_project_serve_static_options",
       "target": "message_bus_admin_project_options_staticfilepath",
@@ -1405,7 +1424,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L90",
+      "source_location": "L91",
       "weight": 1.0,
       "source": "message_bus_admin_project_serve_static_options",
       "target": "message_bus_admin_project_options_spa",
@@ -1835,5 +1854,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "75a2b88d5ccea8f412dc77132386460ab96ba72a"
+  "built_at_commit": "59c86879d0841217ec0a56258f06edf2c9815bd3"
 }

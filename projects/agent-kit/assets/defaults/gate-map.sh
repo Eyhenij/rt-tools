@@ -29,7 +29,13 @@
 # The search parses a multi-line command line by line, so the start of the line is the start of each
 # one.
 rt_gate_invokes() {
+    # Adapter, once at the entry: a client named by a variable with GH in its name, after `command` or
+    # after a prefix assigned by `$(…)` is judged as the bare call, for every pattern below. Two lines go
+    # on: one with the assigned `$(…)` erased, one with every `$(` opening a command, so a call inside it stays a call.
     printf '%s\n' "$1" \
+        | sed -E 's/"?\$\{?(GH|gh|[A-Za-z0-9_]*_GH)(_BIN|_CLI)?(:-[^}]*)?\}?"?/gh/g' \
+        | sed -E 'h; s/="\$\([^)]*\)"/=x/g; s/=\$\([^)]*\)/=x/g; p; g; s/\$\(/; /g; s/`/ ; /g; s/\)/ )/g' \
+        | sed -E 's/(^|[;&|(])([[:space:]]*)command[[:space:]]+/\1\2/g' \
         | grep -qE "(^|[;&|(])[[:space:]]*([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*((npx|pnpm|yarn|bun|npm)([[:space:]]+(exec|run|dlx))?[[:space:]]+)?([^[:space:]]*/)?$2([[:space:]]|$)"
 }
 

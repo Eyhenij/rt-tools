@@ -173,7 +173,11 @@ export const TabsPanelOpen: TStory = {
 };
 
 /** Страница на телефоне целиком: бургер открывает меню, пункты переходят, отборы и действия работают. */
-export const PhonePage: TStory = { globals: PHONE, parameters: PHONE_SHOT, args: { bar: true, tabs: 5 } };
+/** Всё прочитано: у кнопки меню точки нет — пара к `PhoneMenuUnread`. */
+export const PhonePage: TStory = { globals: PHONE, parameters: PHONE_SHOT, args: { bar: true, tabs: 5, allRead: true } };
+
+/** В свёрнутом меню непрочитанный раздел «Гости»: у кнопки меню точка 4, как у колокольчика. */
+export const PhoneMenuUnread: TStory = { globals: PHONE, parameters: PHONE_SHOT, args: { bar: true, tabs: 5 } };
 
 export const PhoneWithoutTabs: TStory = { globals: PHONE, parameters: PHONE_SHOT, args: { bar: true } };
 
@@ -211,6 +215,31 @@ export const PhoneFilters: TStory = {
     parameters: openedAt('[qa-dataid="page-bar-sheet"]', PHONE_VIEW),
     args: { bar: true, tabs: 5, overlay: true },
     play: openOn(FILTERS),
+};
+
+/** Отборы с отбором второго экрана: в шапке шторки «⋮» левее значка «Сбросить», «Применить» в подвале. */
+export const PhoneFiltersMore: TStory = {
+    globals: PHONE,
+    // Кадра 768 нет: шире телефона шторки отборов нет, и «⋮» показывать нечем.
+    parameters: { snapshot: { ...openedAt('[qa-dataid="page-bar-sheet"]', PHONE_VIEW).snapshot, widths: [] } },
+    args: { bar: true, tabs: 5, overlay: true, secondFilter: true },
+    play: openOn(FILTERS),
+};
+
+/** Второй экран отборов: «Назад» в шапке, переключатель «Свободные»; «Применить» пишет оба экрана. */
+export const PhoneFiltersSecond: TStory = {
+    globals: PHONE,
+    // Кадра 768 нет: шире телефона шторки отборов нет, и второго экрана тоже.
+    parameters: { snapshot: { ...openedAt('[qa-dataid="page-bar-sheet-more"]', PHONE_VIEW).snapshot, widths: [] } },
+    args: { bar: true, tabs: 5, overlay: true, secondFilter: true },
+    play: async ({ canvasElement }: { canvasElement: HTMLElement }): Promise<void> => {
+        await openStoryOverlay(canvasElement, { within: FILTERS, wait: 200 });
+        // «⋮» стоит в шапке шторки, а шторка — в оверлее вне корня истории: жест истории её не достаёт.
+        document.querySelector<HTMLElement>('.rt-bottom-sheet--open [qa-dataid="bottom-sheet-more"] button')?.click();
+        await new Promise<void>((done: () => void): void => {
+            setTimeout(done, 400);
+        });
+    },
 };
 
 /** Окно кадра планшета: узкий вид шапки, но шире телефона. */

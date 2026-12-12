@@ -60,18 +60,21 @@ silent about.
   they may not be moved to ordinary ones.
 - Every package has `"sideEffects": false`. A module-level side effect in a barrel silently
   breaks dead-code elimination at the consumer.
-- The cargo shape known to both sides of the intake is declared in the package and taken from
-  the source by the subpath `@rt-tools/agent-kit/cargo`. There is deliberately no re-export of it
-  from the receiver lib: a symbol is imported where it is declared, and the permission for that
-  subpath is written out as a line in the root linter config.
+- The cargo shape known to both sides of the intake is declared in the package, in the nx project
+  `agent-kit-cargo`, and the receiver takes it from the source by the alias
+  `@rt-tools/agent-kit-cargo`; the published "./cargo" export of the package stays for outside
+  consumers. There is deliberately no re-export of it from the receiver lib: a symbol is imported
+  where it is declared, and the permission for that alias is written out as a line in the root
+  linter config.
 - Removing or renaming an export, narrowing a type and removing a public styling token are a
-  breaking edit for a published package: the version is bumped, the unreleased section of the
-  changelog is appended, and this is named in the PR description.
+  breaking edit for a published package: the version is bumped, the commit carries `!` or
+  `BREAKING CHANGE` so the changelog line of the task gets its ⚠, and the PR description names
+  the move for a consumer.
 
 ## What this is checked by
 
 - `pnpm run build:all` — every package must build from its own entry point.
 - `pnpm exec nx run-many -t verify --all` — the contents of the utility package and the audit of
   the overview pages.
-- `pnpm run check:affected` — lint, types, specs and build over the affected packages; the
-  boundaries rule lives in the lint.
+- `pnpm run test:affected` — lint, types, specs, build and the heavy targets over the affected
+  projects; the boundaries rule lives in the lint.

@@ -56,7 +56,7 @@ export class TestRtServiceBlockPanelComponent {
     /**
      * Знак — значок карты из кита, а не знак самой службы: чужих товарных знаков витрина не рисует.
      */
-    public readonly logos: readonly IRtServiceLogo.Item[] = [{ icon: 'credit-card', label: 'Stripe' }];
+    public readonly logos: readonly IRtServiceLogo.Item[] = [{ glyph: 'credit-card', label: 'Stripe' }];
 
     public readonly fields: readonly IServiceBlockPanelField[] = [
         {

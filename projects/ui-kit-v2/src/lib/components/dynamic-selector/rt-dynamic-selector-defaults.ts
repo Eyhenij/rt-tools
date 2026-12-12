@@ -4,8 +4,10 @@ import { IRtDynamicSelector } from './rt-dynamic-selector.model';
 /** Умолчания входов динамического селектора, взятые из настроек кита. */
 export interface IRtDynamicSelectorDefaults {
     readonly invitationButtonIcon: IRtIcon.Name | null;
+    readonly invitationButtonGlyph: string | null;
     readonly invitationButtonAppearance: IButton.Appearance;
     readonly clearIcon: IRtIcon.Name;
+    readonly clearGlyph: string | null;
     readonly titleWrap: boolean;
     readonly searchAppearance: IRtInput.Appearance;
     readonly searchRadius: TRtRadius | null;
@@ -24,7 +26,13 @@ export function rtDynamicSelectorDefaults(): IRtDynamicSelectorDefaults {
     return {
         invitationButtonIcon: rtKitDefault(
             'dynamicSelector',
+            // eslint-disable-next-line sonarjs/deprecation -- устаревшее поле рисует, пока его не сняли после выпуска с RT-3872
             (it: IRtKitConfig.DynamicSelector): IRtIcon.Name | null | undefined => it.invitationButtonIcon,
+            null
+        ),
+        invitationButtonGlyph: rtKitDefault(
+            'dynamicSelector',
+            (it: IRtKitConfig.DynamicSelector): string | undefined => it.invitationButtonGlyph,
             null
         ),
         invitationButtonAppearance: rtKitDefault(
@@ -32,7 +40,9 @@ export function rtDynamicSelectorDefaults(): IRtDynamicSelectorDefaults {
             (it: IRtKitConfig.DynamicSelector): IButton.Appearance | undefined => it.invitationButtonAppearance,
             'outlined'
         ),
+        // eslint-disable-next-line sonarjs/deprecation -- устаревшее поле рисует, пока его не сняли после выпуска с RT-3872
         clearIcon: rtKitDefault('dynamicSelector', (it: IRtKitConfig.DynamicSelector): IRtIcon.Name | undefined => it.clearIcon, 'close'),
+        clearGlyph: rtKitDefault('dynamicSelector', (it: IRtKitConfig.DynamicSelector): string | undefined => it.clearGlyph, null),
         titleWrap: rtKitDefault('dynamicSelector', (it: IRtKitConfig.DynamicSelector): boolean | undefined => it.titleWrap, true),
         searchAppearance: rtKitDefault(
             'dynamicSelector',

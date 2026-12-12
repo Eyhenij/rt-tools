@@ -22,10 +22,8 @@
 
 rt_delivery_identity() {
     local pull_reviewer token_login substituted=''
-    # The value is taken as one word up to the next space: a login has no spaces in it, and an alphabet
-    # listed by ranges would silently not recognise a neighbouring one — the value then reads as absent,
-    # and the clash with the reviewer goes unnoticed.
-    pull_reviewer="$(printf '%s' "$cmd" | sed -n "s/.*--reviewer[= ]\{1,\}['\"]\{0,1\}\([^[:space:]'\"]\{1,\}\).*/\1/p" | head -1)"
+    # The reviewers are read by the PR call reader, every one named: a clash with any of them is the clash.
+    command -v rt_pr_call >/dev/null 2>&1 && rt_pr_call "$cmd" open && pull_reviewer="$pr_reviewers"
     # The same words in quotes, in a comment and in a heredoc are text: the body of a request names the
     # variable and substitutes nothing. A script may substitute it on a line of its own.
     command -v rt_bare >/dev/null 2>&1 || rt_bare() { cat; }
@@ -41,7 +39,7 @@ rt_delivery_identity() {
     command -v rt_pull_token_login >/dev/null 2>&1 && token_login="$(rt_pull_token_login 2>/dev/null)"
 
     if [ -n "$token_login" ]; then
-        if [ -n "$pull_reviewer" ] && [ "$token_login" = "$pull_reviewer" ]; then
+        if [ -n "$pull_reviewer" ] && case " $pull_reviewer " in *" $token_login "*) true ;; *) false ;; esac; then
             unmet_class pr_create_self_review "the request would be opened by the account «${token_login}», and the same one is named as its reviewer. The hosting accepts such a review request and silently does not create it, and the author of a request cannot be changed — it is fixed only by reopening. Open it by another account${pull_token_hint:+, substituting the token: ${pull_token_hint} …}, or name another reviewer."
         elif [ -n "$task_bot" ] && [ "$token_login" != "$task_bot" ] && [ -n "$substituted" ]; then
             unmet_class pr_create_self_review "the command substitutes «${pull_token_var}», and the hosting answers as «${token_login}», not as the machine account «${task_bot}»: the substitution came out empty or carries a foreign token. The author of a request cannot be changed — it is fixed only by reopening. Check the file the token is read from and repeat${pull_token_hint:+: ${pull_token_hint} …}"

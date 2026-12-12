@@ -4,7 +4,7 @@ import { StoryPresetsComponent } from '../../../../../showcase/story-presets.com
 import { StoryRowComponent } from '../../../../../showcase/story-row.component';
 import { StoryThemesComponent } from '../../../../../showcase/story-themes.component';
 import { RtActionBarComponent } from '../../rt-action-bar.component';
-import { IRtIcon } from '../../../icon/rt-icon.model';
+import { IRtIcon } from '../../../../models';
 import { IRtActionBar } from '../../rt-action-bar.model';
 
 /** Какую матрицу рисовать: у каждой оси своя история, и выбирает её этот вход. */
@@ -29,7 +29,7 @@ interface ICase {
 }
 
 /** Действие «Скачать» со значком — стоит в нескольких показах. */
-const DOWNLOAD: IRtActionBar.Action = { label: 'Скачать', icon: 'ico-download' };
+const DOWNLOAD: IRtActionBar.Action = { label: 'Скачать', glyph: 'ico-download' };
 
 const PLAIN_ACTIONS: readonly IRtActionBar.Action[] = [{ label: 'Скачать' }, { label: 'Перенести' }];
 
@@ -99,7 +99,7 @@ function config(selected: number, total: number, actions: readonly IRtActionBar.
                             <ng-template let-item>
                                 <!-- Обёртка без коробки: ячейка ряда отдаёт ширину полосе, а свойства предка наследуются. -->
                                 <div style="display: contents" [style]="item.ancestorStyle ?? {}">
-                                    <rt-action-bar [config]="fullConfig" [style]="item.style" [closeIcon]="item.closeIcon ?? 'close'" />
+                                    <rt-action-bar [config]="fullConfig" [style]="item.style" [closeGlyph]="item.closeIcon ?? 'close'" />
                                 </div>
                             </ng-template>
                         </app-story-row>
@@ -146,12 +146,12 @@ export class TestRtActionBarMatrixComponent {
         { label: 'обычные', config: config(3, 128) },
         {
             label: 'со значком',
-            config: config(3, 128, [DOWNLOAD, { label: 'Удалить', icon: 'trash' }]),
+            config: config(3, 128, [DOWNLOAD, { label: 'Удалить', glyph: 'trash' }]),
         },
-        { label: 'опасное', config: config(3, 128, [{ label: 'Скачать' }, { label: 'Удалить', icon: 'trash', look: 'danger' }]) },
+        { label: 'опасное', config: config(3, 128, [{ label: 'Скачать' }, { label: 'Удалить', glyph: 'trash', look: 'danger' }]) },
         {
             label: 'с вложенным списком',
-            config: config(3, 128, [{ label: 'Отправить', icon: 'send', menu: [{ label: 'Письмом' }, { label: 'В чат' }] }]),
+            config: config(3, 128, [{ label: 'Отправить', glyph: 'send', menu: [{ label: 'Письмом' }, { label: 'В чат' }] }]),
         },
         {
             label: 'имя Material',
@@ -170,15 +170,15 @@ export class TestRtActionBarMatrixComponent {
 
     public readonly fullConfig: IRtActionBar.Config = config(3, 128, [
         DOWNLOAD,
-        { label: 'Отправить', icon: 'send', menu: [{ label: 'Письмом' }, { label: 'В чат' }] },
-        { label: 'Удалить', icon: 'trash', look: 'danger' },
+        { label: 'Отправить', glyph: 'send', menu: [{ label: 'Письмом' }, { label: 'В чат' }] },
+        { label: 'Удалить', glyph: 'trash', look: 'danger' },
     ]);
 
     /** Первым стоит действие со списком: его кнопку история и нажимает. */
     public readonly menuConfig: IRtActionBar.Config = config(3, 128, [
         {
             label: 'Отправить',
-            icon: 'send',
+            glyph: 'send',
             menu: [{ label: 'Письмом' }, { label: 'В чат' }, { label: 'Удалить из рассылки', look: 'danger' }],
         },
         DOWNLOAD,

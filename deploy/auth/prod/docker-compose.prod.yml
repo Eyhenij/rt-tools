@@ -1,4 +1,4 @@
-# Состав прода общего Keycloak: свой узел, своя база, своя дорога.
+# Состав прода общего Keycloak: своя машина Google `vm-auth`, своя база Cloud SQL, своя дорога.
 #
 # Keycloak — вход всех продуктов, поэтому он живёт не на узле одного из них: сбой или выкатка
 # продукта не уносит вход остальных. Каждый продукт держит файл своей области у себя и кладёт
@@ -19,22 +19,14 @@ x-logging: &logging
         max-file: '5'
 
 services:
-    db:
-        image: postgres:18.3-alpine
+    # База узла — экземпляр Cloud SQL `vm-auth-db`, Postgres на машине нет. Keycloak ходит в него через
+    # прокси: строку подключения называет `CLOUD_SQL_INSTANCE`, а пускает машину её служебная учётная
+    # запись, ключа на диске нет. Порт прокси открыт только внутри сети состава.
+    cloud-sql-proxy:
+        image: gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.18.2@sha256:fc224915ef435afeb5b2a9421260a0d31986d5c8b7c7f5783c7f5d5885700cd2
+        command: ['--address', '0.0.0.0', '--port', '5432', '${CLOUD_SQL_INSTANCE:?set in .env.prod}']
         restart: unless-stopped
         logging: *logging
-        environment:
-            POSTGRES_USER: ${POSTGRES_USER:?set in .env.prod}
-            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env.prod}
-            POSTGRES_DB: ${POSTGRES_DB:?set in .env.prod}
-        volumes:
-            # Восемнадцатый Postgres ждёт одну точку монтирования на весь каталог.
-            - db:/var/lib/postgresql
-        healthcheck:
-            test: ['CMD-SHELL', 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
-            interval: 5s
-            timeout: 3s
-            retries: 10
 
     keycloak:
         # Версия названа вместе с суммой образа: метка в реестре переставляется, сумма — нет.
@@ -44,9 +36,12 @@ services:
         command: ['start', '--http-enabled=true', '--http-port=8080']
         environment:
             KC_DB: postgres
-            KC_DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
+            KC_DB_URL: jdbc:postgresql://cloud-sql-proxy:5432/${POSTGRES_DB}
             KC_DB_USERNAME: ${POSTGRES_USER}
             KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
+            # У db-f1-micro 25 соединений на всех, три из них за суперпользователем: пул 20 оставляет
+            # место клиенту копии и сверки людей.
+            KC_DB_POOL_MAX_SIZE: '20'
             # TLS снимает дорога. Адрес области берётся из запроса: у каждого продукта своё имя
             # входа, и выдавший в токене — то имя, по которому пришёл браузер.
             KC_PROXY_HEADERS: xforwarded
@@ -57,17 +52,21 @@ services:
             KC_FEATURES_DISABLED: scim-api,client-secret-rotation
             KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_ADMIN_USER:?set in .env.prod}
             KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD:?set in .env.prod}
-            # Узлу 2 ГБ на Keycloak и базу: без потолка куча растёт и вытесняет базу.
+            # Машине 4 ГБ на Keycloak, прокси и дорогу: без потолка куча растёт и вытесняет соседей.
             JAVA_OPTS_KC_HEAP: -Xms256m -Xmx768m
             # Номера счётчиков страниц входа по продуктам: `область=ga:метрика` через запятую. Тема
             # читает их свойством из окружения Keycloak; у области без записи счётчики не грузятся.
             COUNTERS_BY_REALM: ${COUNTERS_BY_REALM:-}
+            # Чат поддержки страниц входа по продуктам: `область=адрес сервиса` и `область=ключ проверки`
+            # через запятую. У области без любого из двух чата нет.
+            SUPPORT_API_BY_REALM: ${SUPPORT_API_BY_REALM:-}
+            SUPPORT_CAPTCHA_BY_REALM: ${SUPPORT_CAPTCHA_BY_REALM:-}
         volumes:
             # Тема входа: файл кладёт выкатка рядом с составом.
             - ./providers:/opt/keycloak/providers:ro
         depends_on:
-            db:
-                condition: service_healthy
+            cloud-sql-proxy:
+                condition: service_started
         expose:
             - '8080'
         healthcheck:
@@ -126,6 +125,5 @@ services:
             - keycloak
 
 volumes:
-    db:
     caddy-data:
     caddy-config:

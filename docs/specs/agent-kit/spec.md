@@ -2,7 +2,7 @@
 
 **Status:** in force · **Revision:** 2026-08-17 · **Scenario prefix:** `SC-AK`
 **Depends on:** none
-**Laws:** `verifiability`, `project-documentation`, `delivery`, `work-conduct`, `reuse-first`,
+**Laws:** `verifiability`, `project-documentation`, `delivery`, `work-conduct`, `epics`, `reuse-first`,
 `observability`
 **Procedures:** none
 
@@ -63,12 +63,14 @@ subdomains are the ones the rule groups had already drawn.
 | [The edit guards](guards/spec.md)                                        | the plan behind an edit, missing profile functions, the refusal tail                              |
 | [The rules gate](rule-gate/spec.md)                                      | picking a rule by path and by layers, what counts as a write, taking a shell command apart        |
 | [The rules gate delivers the rule](rule-gate-delivery/spec.md)           | the rule put into the session, the host limit, the remaining refusal, the record                  |
+| [The rules gate demands the start rules](rule-gate-start/spec.md)        | the first call on a task branch, what passes it, the record, the names and the main branch        |
 | [The exam on the rules](exam/spec.md)                                    | when it is asked, what counts as passing, what switches the role off                              |
 | [The place of an edit](edit-place/spec.md)                               | where a rules-layer text is fixed, what is refused on a laid-out copy and on an override          |
 | [The state mark of a cargo record](cargo-mark/spec.md)                   | what moves the state of a record, what is refused before the network, how the intake answers      |
 | [The applicability sign of a rule article](rule-article/spec.md)         | the shape of the sign at an article, picking the article that fits, its text in the refusal       |
 | [The turn-closing guards](turn-guards/spec.md)                           | the exits of a turn, the work watchman, the conversation guard, windows, incidents, proposals     |
 | [The handover and the entry](turn-entry/spec.md)                         | the handover written before the compaction, the flow map and what a session gets at the start     |
+| [The start output and the compaction instructions](start-output/spec.md) | the order line, the order and ceilings of the start parts, the instructions for the summary       |
 | [The state boundary in texts](state-boundary/spec.md)                    | the next-move line in the section, the law article, the flow map and the check over them          |
 | [The prose guard](prose-guard/spec.md)                                   | officialese and words from the left column of the glossary, a finding with its replacement        |
 | [The checks of the tree](checks/spec.md)                                 | file length, uniformity, declarations of markup classes, repeats                                  |
@@ -79,6 +81,7 @@ subdomains are the ones the rule groups had already drawn.
 | [The push set from its marks and ahead](push-gate-ahead/spec.md)         | the base the set is counted against, green marks by tree, heavy steps run outside the hook limit  |
 | [The run ahead and its copy](push-ahead-copy/spec.md)                    | a copy that changed under the run, a run that was stopped                                         |
 | [A PR asked about before the set](push-ready/spec.md)                    | what would refuse a PR and is named before the first step of the set                              |
+| [The tree profile of the task flow](tree-profile/spec.md)                | the base, the branch form, work without epics and Azure DevOps, named by fields of the config     |
 | [The guard scenarios in the push set](push-gate-hooks/spec.md)           | a push editing the guards in a tree without a run file names the missing file                     |
 | [An unmerged agreement at opening a PR](delivery-agreement/spec.md)      | a PR does not open while the draft the plan named lies in the branch                              |
 | [The epic in the delivery guards](delivery-epic/spec.md)                 | the base of a task branch and of its request, the declaration of an epic, the request of the epic |
@@ -86,12 +89,17 @@ subdomains are the ones the rule groups had already drawn.
 | [Observations and cargo outward](observations/spec.md)                   | an observation and a digest, proposals and blocks, the send, the snapshot of overrides            |
 | [The product metrics](metrics/spec.md)                                   | first-pass acceptance, what a tree counts and sends by itself, the loop from a report to an edit  |
 | [The metrics of the work result](work-result/spec.md)                    | merges and releases, epic windows, refusals per hundred calls, re-asks, the milestone by day      |
+| [The refusal line](refusal-line/spec.md)                                  | one definition of a refusal, the form of its line and the count of refusals by branch             |
+| [The report of the series](series-report/spec.md)                        | the four numbers of the milestone with their thresholds, a line per branch and the base           |
 | [The usefulness of the push set checks](push-set-usefulness/spec.md)     | false refusals, idle runs and the price of a defect per check of the set                          |
 | [The boundary of the package](package-boundary/spec.md)                  | what is carried to a consumer and what stays with the package's own tree, the sign and check      |
 | [The cost of context](context-cost/spec.md)                              | what the weight of the input, of a rule and of the layer is counted by; why on the spot           |
 | [The publish checks](publish-checks/spec.md)                             | imports from neighbours against the published version of the neighbour, the lock after publish    |
 | [The entry into the specs by a resource name](specs-entry/spec.md)       | by the name of a resource the spec about it is found; the resources no spec speaks of             |
 | [The judgement of a proposal against the spec](proposal-verdict/spec.md) | the comparison of a proposal with the spec, the three outcomes and the trace of the comparison    |
+| [The fast binary of the kit](rust-binary/spec.md)                        | the Rust build and its pin, four platform packages, the layout and the refusal without a binary   |
+| [The dispatcher in the binary](dispatch-binary/spec.md)                  | `rt-kit dispatch`, the map of branches, the probe store, the command line and `check:kit-speed`   |
+| [The decider in the binary](decide-binary/spec.md)                       | `rt-kit decide`, `stop` and `guard`, their hand-offs to the engine on node                        |
 
 ## What is out of scope
 

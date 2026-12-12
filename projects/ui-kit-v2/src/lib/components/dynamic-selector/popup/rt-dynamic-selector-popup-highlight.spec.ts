@@ -27,9 +27,7 @@ function setup(inputs: Readonly<Record<string, unknown>> = {}): TPopupFixture {
 
 function marks(fixture: TPopupFixture): string[][] {
     return qaAll(fixture, 'dynamic-selector-option-label').map((label: DebugElement): string[] =>
-        Array.from((label.nativeElement as HTMLElement).querySelectorAll('.rt-dynamic-selector-popup__match')).map(
-            (mark: Element): string => mark.textContent ?? ''
-        )
+        Array.from((label.nativeElement as HTMLElement).querySelectorAll('mark')).map((mark: Element): string => mark.textContent ?? '')
     );
 }
 
@@ -52,6 +50,6 @@ describe('RtDynamicSelectorPopupComponent — подсветка совпаде�
         const fixture: TPopupFixture = setup();
 
         expect(marks(fixture).flat()).toEqual([]);
-        expect(fixture.nativeElement.querySelectorAll('.rt-dynamic-selector-popup__option').length).toBe(2);
+        expect(qaAll(fixture, 'dynamic-selector-option').length).toBe(2);
     });
 });

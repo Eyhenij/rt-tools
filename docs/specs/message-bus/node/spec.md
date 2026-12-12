@@ -93,6 +93,10 @@ containers and by the answer of the browser to the name.
   stays silent until somebody notices.
 - **The dump is taken and loaded by one command each.** An unloading put together from four calls by
   memory is taken on the day it is written, and never again.
+- **The dump of the intake goes into the database service of its composition.** The same command
+  takes the database of the entry node through the Cloud SQL proxy. A composition that does not read
+  stops the command with its name: a silent answer would send the dump of the intake past its
+  database.
 - **A loaded dump brings back both the digest and the validity of the issued tokens.** The token of a
   tree lives in the same storage: a dump that brought the cargo back without the tokens leaves the
   trees without the right to send.

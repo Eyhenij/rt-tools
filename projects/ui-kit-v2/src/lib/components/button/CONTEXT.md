@@ -4,24 +4,26 @@
 
 ```html
 <button rtButton label="Войти" theme="primary"></button>
-<button rtButton label="Скачать" icon="ico-download" iconPos="left" theme="success"></button>
-<button rtButton icon="ico-pencil" appearance="text"></button>
+<button rtButton label="Скачать" glyph="ico-download" iconPos="left" theme="success"></button>
+<button rtButton glyph="ico-pencil" appearance="text"></button>
 <button rtButton label="Сохранение…" [loading]="saving()" [disabled]="saving()"></button>
 <a rtButton label="На главную" [routerLink]="'/'"></a>
 ```
 
-| вход           | тип                                                                        | умолчание                          |
-| -------------- | -------------------------------------------------------------------------- | ---------------------------------- |
-| `label`        | `string \| null`                                                           | `null`                             |
-| `icon`         | `string \| null` (имя из набора `rt-icon`)                                 | `null`                             |
-| `iconPos`      | `'left' \| 'right'`                                                        | `'left'`                           |
-| `theme`        | `'primary' \| 'secondary' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `'primary'`                        |
-| `appearance`   | `'filled' \| 'outlined' \| 'text'`                                         | настройки кита или `'filled'`      |
-| `size`         | `'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'` (30 / 40 / 50 / 60 / 70 px)        | настройки кита или `'md'`          |
-| `radius`       | `TRtRadius \| null` — шаг общей шкалы                                      | настройки кита или `null`          |
-| `loading`      | `boolean`                                                                  | `false`                            |
-| `loadingIcon`  | `string \| null`                                                           | `null` → встроенное кольцо         |
-| `loadingLabel` | `'keep' \| 'hide'`                                                         | `'keep'` — кольцо рядом с подписью |
+| вход           | тип                                                                           | умолчание                          |
+| -------------- | ----------------------------------------------------------------------------- | ---------------------------------- |
+| `label`        | `string \| null`                                                              | `null`                             |
+| `glyph`        | `string \| null` — имя кита или Material; `''` убирает значок                 | `null`                             |
+| `icon`         | `string \| null` — устарел: задайте `glyph`; снимается задачей RT-3836        | `null`                             |
+| `iconPos`      | `'left' \| 'right'`                                                           | `'left'`                           |
+| `theme`        | `'primary' \| 'secondary' \| 'success' \| 'warning' \| 'danger' \| 'info'`    | `'primary'`                        |
+| `appearance`   | `'filled' \| 'outlined' \| 'text'`                                            | настройки кита или `'filled'`      |
+| `size`         | `'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'` (30 / 40 / 50 / 60 / 70 px)           | настройки кита или `'md'`          |
+| `radius`       | `TRtRadius \| null` — шаг общей шкалы                                         | настройки кита или `null`          |
+| `loading`      | `boolean`                                                                     | `false`                            |
+| `loadingGlyph` | `string \| null` — `''` оставляет встроенное кольцо                           | `null`                             |
+| `loadingIcon`  | `string \| null` — устарел: задайте `loadingGlyph`; снимается задачей RT-3836 | `null` → встроенное кольцо         |
+| `loadingLabel` | `'keep' \| 'hide'`                                                            | `'keep'` — кольцо рядом с подписью |
 
 Своего выхода нет — клик слушается нативным `(click)` на самом элементе.
 
@@ -31,8 +33,25 @@
 Поэтому `<button rtButton label="…"></button>` пишется с пустым телом: всё, что положить внутрь
 руками, будет соседствовать с дорисованным, а не заменять его.
 
+**Знак клавиши — `rt-kbd` внутри кнопки, единственное, что кладётся в тело.** Он встаёт справа
+от подписи через тот же зазор и берёт цвет подписи; на устройстве с грубым указателем не
+рисуется. Сочетание читалке называет атрибут `aria-keyshortcuts` самой кнопки:
+
+```html
+<button rtButton label="Отмена" theme="secondary" size="sm" aria-keyshortcuts="Escape">
+    <rt-kbd key="Esc" />
+</button>
+<button rtButton label="Сохранить" size="sm" aria-keyshortcuts="Enter"><rt-kbd glyph="enter" /></button>
+```
+
 **Класс выводится только на отличие от умолчания.** `theme="primary"`, `appearance="filled"` и
 `size="md"` не дают ни одного класса — стиль по умолчанию живёт на самом блоке `rt-button`.
+
+**Вид кнопке может задать её место, а не разметка.** `placeLook` ставит подвал панели или шторка:
+тема, вид, размер, подпись и значок места перекрывают входы. Вид `iconOnly` рисует круг 40 со
+значком 20, как «×» шторки: подпись не видна и становится именем для скринридера, если у кнопки
+нет своего (`rt-button-place-look.ts`); в ожидании спиннер встаёт на место значка. Ожидание любой
+кнопки блокирует нажатие и с клавиатуры (`rt-button-loading.ts`).
 
 ## Края
 

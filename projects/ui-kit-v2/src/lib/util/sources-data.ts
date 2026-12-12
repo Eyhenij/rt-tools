@@ -14,6 +14,8 @@ export interface IRtSourceItem {
     readonly detail: string | null;
     /** Имя значка кита; без присланного — `file`. */
     readonly icon: string;
+    /** Значок строкой; сильнее `icon`. Не строка или пустая строка — `null`: рисует `icon`. */
+    readonly glyph: string | null;
     /** Адрес, который открывает приложение. `null` — строка не нажимается. */
     readonly url: string | null;
 }
@@ -58,6 +60,7 @@ export function rtSourceItem(value: unknown): IRtSourceItem | null {
         title,
         detail: text(value['detail']),
         icon: text(value['icon']) ?? DEFAULT_ICON,
+        glyph: text(value['glyph']),
         url: text(value['url']),
     };
 }

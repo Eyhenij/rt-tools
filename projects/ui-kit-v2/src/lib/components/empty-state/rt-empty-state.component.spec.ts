@@ -96,6 +96,20 @@ describe('RtEmptyStateComponent', (): void => {
         });
     });
 
+    it('SC-UKV-2167 — заглушка ошибки красит значок в danger, без входа он приглушён', (): void => {
+        const plain: ComponentFixture<RtEmptyStateComponent> = setup({ icon: 'ico-alert' });
+        const danger: ComponentFixture<RtEmptyStateComponent> = setup({ icon: 'ico-alert', danger: true });
+
+        expect(hostClasses(plain)).not.toContain('rt-empty-state--danger');
+        expect(hostClasses(danger)).toContain('rt-empty-state--danger');
+        const colorOf: (fixture: ComponentFixture<RtEmptyStateComponent>) => string = (
+            fixture: ComponentFixture<RtEmptyStateComponent>
+        ): string => (el(fixture, '[qa-dataid="empty-state-icon"] rt-icon')?.nativeElement as HTMLElement).style.color;
+
+        expect(colorOf(plain)).not.toContain('state-danger');
+        expect(colorOf(danger)).toContain('--rt-color-state-danger');
+    });
+
     it('SC-UKV-558 — глиф вне имён кита рисует у заглушки лигатуру', (): void => {
         const fixture: ComponentFixture<RtEmptyStateComponent> = setup({ glyph: 'pets' });
 

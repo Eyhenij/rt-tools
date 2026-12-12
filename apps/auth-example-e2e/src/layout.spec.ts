@@ -147,6 +147,40 @@ test.describe('the correspondence of the records screen', () => {
         await expect(send).toBeVisible();
     });
 
+    test('SC-UKV-2108 — without a queue the reply frame draws no queue strip, and the field stands at its top', async ({ page }) => {
+        await signIn(page, 'reader');
+        const box: Locator = page.getByTestId('records-chat').getByTestId('ai-prompt-input-box');
+        const field: Locator = page.getByTestId('chat-composer-prompt').locator('textarea');
+
+        // the positive pair of the absence: the frame and its field are drawn
+        await expect(box).toBeVisible();
+        await expect(field).toBeVisible();
+        await expect(box.getByTestId('ai-prompt-input-queue')).toHaveCount(0);
+        expect((await boxOf(field)).y - (await boxOf(box)).y).toBeLessThan(24);
+    });
+
+    test('SC-UKV-2248 — on a phone a long reply of the messenger correspondence takes 85% of the thread', async ({ page }) => {
+        await page.setViewportSize({ width: 320, height: 800 });
+        await signIn(page, 'reader');
+        // The scheduled reply is longer than one line of a phone: the limit of the bubble decides its width.
+        const reply: Locator = page.getByTestId('chat-message').filter({ hasText: 'Yes, a late check-out is confirmed.' });
+        await expect(reply).toBeVisible();
+
+        const widths: { line: number; row: number; bubble: number } = await reply.evaluate((row: Element) => {
+            const thread: Element = row.parentElement ?? row;
+            const style: CSSStyleDeclaration = getComputedStyle(thread);
+
+            return {
+                line: thread.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+                row: row.getBoundingClientRect().width,
+                bubble: row.querySelector('.rt-chat__message')?.getBoundingClientRect().width ?? 0,
+            };
+        });
+        expect(widths.line).toBeGreaterThan(100);
+        expect(Math.abs(widths.row - widths.line)).toBeLessThan(1);
+        expect(Math.abs(widths.bubble - widths.line * 0.85)).toBeLessThan(1);
+    });
+
     test('SC-AUTH-106 — a scheduled reply shows its label, and the bar repeats the draft above the field', async ({ page }) => {
         await signIn(page, 'reader');
         const field: Locator = page.getByTestId('chat-composer-prompt').locator('textarea');

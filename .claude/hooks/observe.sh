@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/observe.sh · b3763066c5a9 · правится надстройкой, не здесь
+# rt-kit v0.52.0 · hooks/observe.sh · 9b8d2a3bed45 · правится надстройкой, не здесь
 # Recording observations about the rules layer. NOT a guard: it has no `rt-hook:` declaration and it
 # hooks into no agent event. The guards source it — the same way the gate sources the map.
 #
@@ -21,13 +21,16 @@
 
 # A value fit for recording. A path is not carried out under any circumstances, the rest is cleaned
 # down to a name and trimmed: a long value in an observation means nothing but a leak.
-. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/utf8.sh" 2>/dev/null || true
+. "$(case ${BASH_SOURCE[0]} in (*/*) cd "${BASH_SOURCE[0]%/*}" ;; esac && pwd)/utf8.sh" 2>/dev/null || true
 
 rt_observe_clean() {
     case "$1" in
         */*) return 0 ;;
     esac
-    printf '%s' "$1" | LC_ALL=C tr -cd 'A-Za-z0-9._:-' | cut -c1-48
+    # By bytes: under UTF-8 the range of letters takes the ones with marks too.
+    local LC_ALL=C value
+    value="${1//[^A-Za-z0-9._:-]/}"
+    printf '%s' "${value:0:48}"
 }
 
 # The sign of a session: it is computed from the session name and cannot be restored back. It is
@@ -71,8 +74,8 @@ rt_note() {
     [ -n "$dir" ] || return 0
     mkdir -p "$dir" 2>/dev/null || return 0
 
-    day="$(date -u +%Y-%m-%d 2>/dev/null)" || return 0
     stamp="$(date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null)" || return 0
+    day="${stamp%%T*}"
     [ -n "$day" ] || return 0
 
     line="{\"t\":\"$stamp\",\"ev\":\"$(rt_observe_clean "$kind")\""

@@ -1,3 +1,4 @@
+import { TRtIconBy } from '@rt-tools/ui-kit-v2/icon';
 import { IRtIconButton } from '@rt-tools/ui-kit-v2/icon-button';
 
 /**
@@ -13,15 +14,17 @@ export namespace IRtSpeedMenu {
     /** Палитра кнопки меню. */
     export type Variant = IRtIconButton.Variant;
 
-    /** Одно действие меню. */
-    export interface Action {
+    /**
+     * Одно действие меню. Значок задаётся `icon` или строкой `glyph`; строка сильнее, пустая
+     * снимает значок. Имя кита рисуется рисунком, другое — лигатурой шрифта Material.
+     * Поле `icon` устарело: метка `@deprecated` стоит у него в `TRtIconBy`, замена — `glyph`.
+     */
+    export type Action = TRtIconBy<string> & {
         /** Что уходит выходом `actionSelect` при выборе. */
         value: string;
-        /** Значок действия: имя кита рисуется рисунком, другое — лигатурой шрифта Material. */
-        icon: string;
         /** Имя действия: подсказка и доступное имя кнопки. */
         label: string;
         /** Недоступное действие видно, но не нажимается. */
         disabled?: boolean;
-    }
+    };
 }

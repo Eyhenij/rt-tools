@@ -104,3 +104,38 @@ holds most stems of the line; a line without such a quotation is refused; an irr
 postponed.
 
 Covered: `projects/agent-kit/tests/fork.test.sh`.
+
+### SC-AK-2742 — after the plan a refusal names the fork decider
+
+Given the plan of the branch is approved and no night runs
+When a check refuses a call with the common closing words, on the path of the binary or of node
+Then the text of the refusal names the fork decider instead of the owner, and the move of the decider
+neither postpones nor marks a step of the plan.
+
+Covered: `projects/agent-kit/tests/after-plan-refusal.test.sh`.
+
+### SC-AK-2743 — before the plan, at night and with a broken engine the text stays
+
+Given the plan of the branch is not approved, or a night runs, or the engine is broken
+When a check refuses a call
+Then the text of the refusal keeps its words, the call of the owner included.
+
+Covered: `projects/agent-kit/tests/after-plan-refusal.test.sh`.
+
+### SC-AK-2744 — no refusal of the table calls the owner after the plan
+
+Given every row of the table of decisions with the decision `deny`, its own text, the text the check
+puts in and the common closing words
+When the text goes through the words after the plan
+Then none of them holds a phrase of the list that calls the owner, while without it they do; a ground
+`--by owner` stays as it was.
+
+Covered: `projects/agent-kit/tests/after-plan-refusal.test.sh`.
+
+### SC-AK-2745 — one answer about the approved plan
+
+Given the guard of questions after the plan and the text of a refusal
+When either needs to know whether the plan of the branch is approved by day
+Then both take the answer of `after-plan-call.sh`, and no other hook asks the engine about it.
+
+Covered: `projects/agent-kit/tests/after-plan-refusal.test.sh`.

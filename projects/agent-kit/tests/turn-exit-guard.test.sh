@@ -261,7 +261,7 @@ const ciHost = ({ pulls = [PR], runs = {}, bases = ['main'], silent = false, iss
 const EPIC_PLAN = '# Эпик\n\n**Эпик:** RT-3471\n**Ветка эпика:** `RT-3471-rework`\n\n| # | Задача | Состояние |\n| --- | --- | --- |\n| 1 | RT-3467 — CI | идёт |\n';
 const ciTree = (plans = {}) => ({ copyEpic: () => null, list: () => Object.keys(plans), read: (p) => plans[p.split('/').pop()] ?? null });
 const holdOf = ({ branch = PR.head, host = ciHost(), events = [], now = END + 60_000, word = null, plans = {} } = {}) =>
-    ci.hold({ git: { branch: () => branch }, host, tree: ciTree(plans), session: { events: () => events, now: () => now }, owner: { last: () => word } })(data);
+    ci.hold({ git: { branch: () => branch, taskOf: (name) => Number(name.match(/^[A-Z]+-(\d+)-/)?.[1]) || null }, host, tree: ciTree(plans), session: { events: () => events, now: () => now }, owner: { last: () => word } })(data);
 const kindOf = (h) => (h ? `${h.kind} ${h.run?.id ?? '-'}` : 'none');
 const runOf = (over) => ({ id: RUN, attempt: 1, status: 'completed', conclusion: 'failure', endedAt: END, ...over });
 const goingRun = runOf({ status: 'in_progress', conclusion: null, endedAt: null });
@@ -450,7 +450,7 @@ report "end: SC-AK-1438 — движок не вызван — тот же ис�
 # Следующий ход начинается строкой о сбое: диспетчер на UserPromptSubmit читает журнал один раз.
 # Диспетчер зовётся из своего каталога, без соседних хуков: его ветки здесь не нужны.
 DISPATCH_ONLY="$(mktemp -d)"
-cp "$HOOKS/dispatch.sh" "$HOOKS/hook-input.sh" "$HOOKS/utf8.sh" "$HOOKS/time-limit.sh" "$HOOKS/facts.sh" "$HOOKS/answers.sh" "$DISPATCH_ONLY/" 2>/dev/null
+cp "$HOOKS/dispatch.sh" "$HOOKS/hook-input.sh" "$HOOKS/utf8.sh" "$HOOKS/time-limit.sh" "$HOOKS/facts.sh" "$HOOKS/binary.sh" "$DISPATCH_ONLY/" 2>/dev/null
 next_prompt() { jq -n --arg d "$REPO" '{session_id:"tests",prompt:"дальше",cwd:$d}' | CLAUDE_PROJECT_DIR="$REPO" bash "$DISPATCH_ONLY/dispatch.sh" UserPromptSubmit 2>/dev/null; }
 report "end: SC-AK-1464 — после сбоя движка следующий ход начинается строкой о сбое" "$(next_prompt | grep -c 'released by a failure of the exit check')" "1"
 report "end: SC-AK-1464 — строка о сбое приходит один раз" "$(next_prompt | grep -c 'released by a failure of the exit check')" "0"

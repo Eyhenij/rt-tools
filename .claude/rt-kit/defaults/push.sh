@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · defaults/push.sh · 880d0ce52424 · правится надстройкой, не здесь
+# rt-kit v0.52.0 · defaults/push.sh · 249e3be5c54d · правится надстройкой, не здесь
 # The push set: what runs before a push, which of it is heavy, and whether the branch touched only
 # texts.
 #
@@ -87,6 +87,9 @@ rt_push_checks_default() {
 
     # The coupling is judged against the base: growth is counted from the point the branch left it.
     [ -f "$root/$RT_CHECKS_DIR/check-coupling.mjs" ] && printf '%s\n' "node $RT_CHECKS_DIR/check-coupling.mjs${1:+ --base=$1}"
+    # Every file of the branch is named by its approved plan, and qa-engineer checked the result against it.
+    [ -f "$root/$RT_CHECKS_DIR/plan-drift.mjs" ] && [ -f "$root/$RT_CHECKS_DIR/task-flow-script.mjs" ] &&
+        printf '%s\n' "node $RT_CHECKS_DIR/task-flow-script.mjs plan-drift-call --push"
 
     # The table of what each step reads against what the steps read now. The selection starts it
     # only when a step or the table itself is touched: a step's reads change with its code.

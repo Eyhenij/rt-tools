@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 import { RtIconButtonComponent } from '../../rt-icon-button.component';
-import { IRtIcon } from '../../../icon/rt-icon.model';
-import { TRtRadius } from '../../../radius/rt-radius.model';
+import { IRtIcon, TRtRadius } from '../../../../models';
 import { IRtIconButton } from '../../rt-icon-button.model';
 
 /**
@@ -14,7 +13,7 @@ import { IRtIconButton } from '../../rt-icon-button.model';
     selector: 'app-icon-button',
     template: `
         <rt-icon-button
-            [icon]="icon"
+            [glyph]="icon"
             [ariaLabel]="ariaLabel"
             [variant]="variant"
             [iconColor]="iconColor"

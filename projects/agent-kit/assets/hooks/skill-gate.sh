@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
-# rt-hook: PreToolUse Edit|Write|MultiEdit|Bash|mcp__webstorm__create_new_file|mcp__webstorm__execute_terminal_command|mcp__webstorm__execute_tool|mcp__claude-in-chrome__.*|mcp__figma__use_figma
-# Requires: checks/decide.mjs, hooks/decide.sh, hooks/deny-tail.sh, hooks/write-targets.sh
+# rt-hook: PreToolUse .*
+# Requires: checks/decide.mjs, hooks/decide.sh, hooks/deny-tail.sh, hooks/write-targets.sh, hooks/skill-gate-start.sh
 # The rules gate: it does not let a file be edited until the rule it falls under has been loaded.
 #
 # A law and a rule nobody opens do not act. A reminder in the prompt helps right up to the first
 # rush, so the requirement is held by a hook: an edit is refused ONCE per session for each area,
-# and after the rule is loaded the same area passes silently — there are no repeats, and it costs
-# almost nothing.
+# and after the rule is loaded the same area passes silently, at almost no cost.
 #
 # One thing does cancel the mark, and on purpose: compaction or clearing of the session window.
 # `hooks/skill-gate-rearm.sh` removes the record then, and every area asks for its rule once more.
@@ -30,8 +29,7 @@
 # the files but the stand and the coordinates, or the sheet of mockups. A rule the tree lacks is not
 # demanded, so the design kind costs a tree without mockups nothing.
 #
-# FAIL-OPEN: any error and any unrecognised path let the edit through (exit 0). A broken gate has
-# no right to stop the work altogether.
+# FAIL-OPEN: any error and any unrecognised path let the edit through (exit 0).
 
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/utf8.sh" 2>/dev/null || true
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/hook-input.sh" 2>/dev/null || true
@@ -42,6 +40,10 @@ input="$RT_HOOK_INPUT"
 
 sid="$(printf '%s' "$input" | jq -r '.session_id // "nosession"' 2>/dev/null)"
 tool="$(rt_hook_tool)"
+# An edit meets the start requirement first; past it only the tools of an area go on.
+# shellcheck disable=SC1091
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/skill-gate-start.sh" 2>/dev/null
+command -v rt_gate_start >/dev/null 2>&1 && { rt_gate_start || ! rt_gate_area_tool "$tool"; } && exit 0
 
 # The default map is looked for next to the hook itself too: they travel together.
 rt_hooks_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -188,7 +190,8 @@ case "$kind" in
         ;;
 esac
 
-[ -z "$req" ] && exit 0
+[ -n "$req" ] || exit 0
+command -v rt_gate_start >/dev/null 2>&1 && rt_gate_start area && exit 0
 
 # The map may name several rules: the domain rule and the one that acts as a second layer. The
 # first unloaded one is demanded, not all at once: a refusal listing three rules reads as "load

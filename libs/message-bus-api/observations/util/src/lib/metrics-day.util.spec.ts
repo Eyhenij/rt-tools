@@ -1,4 +1,4 @@
-import { METRIC_KEYS, METRIC_KEYS_CAP, METRIC_RESOURCE_KEYS } from '@rt-tools/agent-kit/cargo';
+import { METRIC_KEYS, METRIC_KEYS_CAP, METRIC_RESOURCE_KEYS } from '@rt-tools/agent-kit-cargo';
 import { TCargoBody } from '@rt/message-bus-common';
 import { describe, expect, it } from 'vitest';
 

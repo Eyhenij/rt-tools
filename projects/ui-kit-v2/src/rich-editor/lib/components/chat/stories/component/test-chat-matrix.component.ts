@@ -157,7 +157,7 @@ function dayAt(daysAgo: number, hours: number, minutes: number): string {
                                         [messageHasActions]="item.predicate">
                                         @if (item.declared) {
                                             <ng-template rtChatMessageActions let-message>
-                                                <rt-menu-item icon="link" [label]="'Ссылка на ' + message.text" />
+                                                <rt-menu-item glyph="link" [label]="'Ссылка на ' + message.text" />
                                             </ng-template>
                                         }
                                     </rt-chat>
@@ -283,7 +283,7 @@ function dayAt(daysAgo: number, hours: number, minutes: number): string {
                                         [sign]="signCases[1].sign">
                                         <ng-template rtChatComposerTools>
                                             <rt-icon-button
-                                                icon="bolt"
+                                                glyph="bolt"
                                                 variant="ghost"
                                                 size="sm"
                                                 iconColor="muted"
@@ -291,7 +291,7 @@ function dayAt(daysAgo: number, hours: number, minutes: number): string {
                                         </ng-template>
                                         <ng-template rtChatComposerTools>
                                             <rt-icon-button
-                                                icon="clock"
+                                                glyph="clock"
                                                 variant="ghost"
                                                 size="sm"
                                                 iconColor="muted"
@@ -478,7 +478,7 @@ export class TestRtChatMatrixComponent {
             own: true,
             text: 'Ключи оставлю у охраны на въезде.',
             createdAt: dayAt(0, 13, 2),
-            status: ERtChatMessageStatus.Read,
+            status: ERtChatMessageStatus.Failed,
         },
         { id: 5, author: 'Анна', own: false, text: 'Спасибо, отлично!', createdAt: dayAt(0, 13, 5) },
     ];
@@ -486,7 +486,7 @@ export class TestRtChatMatrixComponent {
     public readonly signCases: readonly { name: string; sign: IRtServiceLogo.Item | null; subtitle: string }[] = [
         { name: 'без знака', sign: null, subtitle: '' },
         { name: 'знак картинкой', sign: PLACEHOLDER_MARK_BLOCK, subtitle: '' },
-        { name: 'сайт — значок кита', sign: { icon: 'globe', label: 'Сайт' }, subtitle: '' },
+        { name: 'сайт — значок кита', sign: { glyph: 'globe', label: 'Сайт' }, subtitle: '' },
         { name: 'строка под заголовком', sign: PLACEHOLDER_MARK_BLOCK, subtitle: 'WhatsApp · +66 81 234 5678' },
     ];
 

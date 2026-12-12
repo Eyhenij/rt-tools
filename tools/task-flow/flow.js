@@ -1,8 +1,9 @@
-// rt-kit v0.43.0 · task-flow/flow.js · dea967cd8809 · правится надстройкой, не здесь
+// rt-kit v0.52.0 · task-flow/flow.js · 10a76ff52e74 · правится надстройкой, не здесь
 // The task flow as an executable scenario: the data language of `flow-syntax.mjs`, nothing here runs.
 // A state is left when its exit is measured; the first state whose exit is unmet is where the work
 // stands. A release case says when a turn may end before the scenario does. A new fact is a new
 // measurer in `measure/`; a new combination of facts is a line here.
+// The `rules` of a state are what its action cannot be done without, beyond its pattern.
 ({
   source: {
     git: { open: {} },
@@ -16,30 +17,31 @@
     design: { open: {} },
     coupling: { open: {} },
     night: { open: {} },
+    folder: { open: {} },
   },
 
   measure: {
-    grill: { written: { git: source.git, tree: source.tree } },
+    grill: { written: { git: source.git, folder: source.folder } },
     epic: {
       declared: { git: source.git, host: source.host, tree: source.tree },
       nextTaken: { git: source.git, host: source.host, tree: source.tree },
       mergedMarked: { git: source.git, host: source.host, tree: source.tree },
       finished: { git: source.git, host: source.host, tree: source.tree },
     },
-    agreement: { named: { git: source.git, tree: source.tree } },
-    task: { taken: { git: source.git, host: source.host } },
-    plan: { approved: { git: source.git, marks: source.marks, steps: source.steps, records: source.records } },
+    agreement: { named: { git: source.git, tree: source.tree, folder: source.folder } },
+    task: { taken: { git: source.git, host: source.host, folder: source.folder } },
+    plan: { approved: { git: source.git, marks: source.marks, steps: source.steps, records: source.records, folder: source.folder } },
     progress: {
-      mirrors: { git: source.git, steps: source.steps },
-      done: { git: source.git, tree: source.tree, marks: source.marks, steps: source.steps },
+      mirrors: { git: source.git, steps: source.steps, folder: source.folder },
+      done: { git: source.git, marks: source.marks, steps: source.steps, folder: source.folder },
     },
-    footprint: { touched: { git: source.git } },
+    footprint: { touched: { git: source.git, design: source.design, folder: source.folder } },
     design: {
-      held: { git: source.git, design: source.design, coupling: source.coupling },
-      gaps: { git: source.git, design: source.design, coupling: source.coupling },
+      held: { git: source.git, design: source.design, coupling: source.coupling, folder: source.folder },
+      gaps: { git: source.git, design: source.design, coupling: source.coupling, folder: source.folder },
     },
-    folder: { archived: { git: source.git } },
-    pr: { handed: { git: source.git, host: source.host } },
+    folder: { archived: { git: source.git, folder: source.folder } },
+    pr: { handed: { git: source.git, host: source.host, folder: source.folder } },
     copy: {
       outsideEpic: { git: source.git, host: source.host, tree: source.tree },
       outOfScenario: { git: source.git, host: source.host, tree: source.tree },
@@ -77,18 +79,21 @@
       action: 'explore the tree, then ask the questions',
       night: 'explore the tree; each question goes as a line into the morning list with the default taken, and a task only the owner can answer is postponed',
       pattern: 'task-flow-start',
+      rules: ['code-design'],
       exit: measure.grill.written,
     },
     epic: {
       title: 'эпик-заведён',
       action: 'take the epic branch from the main branch; the epic card moves with the first task',
       pattern: 'epic-flow-declare',
+      rules: ['epic-flow'],
       exit: measure.epic.declared,
     },
     grill: {
       title: 'разбор-закрыт',
       action: 'write the product agreement, or the reason there is none',
       pattern: 'task-flow-start',
+      rules: ['spec-driven'],
       exit: measure.agreement.named,
     },
     agreement: {
@@ -99,21 +104,24 @@
     },
     taken: {
       title: 'задача-взята',
-      action: 'write the plan; once the owner approves it, run plan-red',
+      action: 'write the plan; the roles read it, then plan-red and the window, and plan-red again marks the answer',
       night: 'write the plan; its approval waits for the owner, so the task is postponed with a line in the morning list, and the next work is taken',
       pattern: 'task-flow-start',
+      rules: ['task-flow-plan', 'code-design', 'code-design-choose'],
       exit: measure.plan.approved,
     },
     planned: {
       title: 'замысел-записан',
       action: 'do the first stage',
       pattern: 'task-flow-start',
+      rules: ['task-flow-plan'],
       exit: measure.progress.mirrors,
     },
     stage: {
       title: 'этап-идёт',
       action: 'finish the stage: `step N.M` measures each step and marks it done',
       pattern: 'task-flow-resume',
+      rules: ['task-flow-plan'],
       exit: measure.progress.done,
     },
     stagesOver: {
@@ -125,6 +133,7 @@
     reviewOver: {
       title: 'разбор-кончился',
       action: 'take the folder apart by the last commit',
+      workcopy: 'remove the folder from disk: its frozen copy keeps the plan',
       pattern: 'task-flow-archive',
       exit: measure.folder.archived,
     },
@@ -132,12 +141,14 @@
       title: 'папка-разобрана',
       action: 'the work queue audit, then open the PR',
       pattern: 'task-flow-close',
+      rules: ['git-workflow-hosting', 'git-workflow-pr-body'],
       exit: measure.pr.handed,
     },
     handed: {
       title: 'работа-отдана',
       action: 'send the rules review to the background, then take the next task of the epic',
       pattern: 'task-flow-archive',
+      rules: ['task-flow-handover'],
       exit: measure.epic.nextTaken,
     },
     merged: {
@@ -150,6 +161,7 @@
       title: 'задачи-эпика-кончились',
       action: 'open the PR of the epic into the main branch',
       pattern: 'task-flow-close',
+      rules: ['epic-flow'],
       exit: measure.epic.finished,
       end: true,
     },
@@ -223,8 +235,9 @@
     stay: ['без предпочтения', 'инцидент', 'разбор', 'приёмник', 'приемник'],
     nudge: '(?<![\\p{L}])(?<!не )(продолжай|доделывай|работай|делай дальше|работаешь)(?![\\p{L}])|почему (ты )?(стоишь|встал|остановил)|что дальше|дальше\\?|^(ну )?(и )?что там|^ну и\\s*[?!.]|какого .*останов|(?<!не )(не останавливай(ся|тесь)|(запрещаю( тебе| вам)?|запрещено|не смей|не вздумай) (останавливаться|останавливать работу|стоять))(?! на )',
     write: [
-      'git commit', 'git push', 'git add', 'git merge', 'git rm', 'git mv', 'sed -i', 'perl -pi', 'gh pr', 'npm run task:new', 'pnpm run task:new', 'npm run task:move',
+      'git commit', 'git push', 'git add', 'git merge', 'git rm', 'git mv', 'sed -i', 'perl -pi', 'npm run task:new', 'pnpm run task:new', 'npm run task:move',
       'pnpm run task:move', 'npm run agent-kit:sync', 'pnpm run agent-kit:sync',
+      'gh pr create', 'gh pr merge', 'gh pr edit', 'gh pr ready', 'gh pr close', 'gh pr comment', 'gh pr review', 'gh pr checkout', 'gh pr reopen', 'gh pr revert', 'gh pr update-branch', 'gh pr lock', 'gh pr unlock',
     ],
     menu: ['отложить RT-N', 'подскажу путь'],
     legacyBranches: ['RT-3276-conversation-checks', 'RT-3329-task-flow-scenario'],

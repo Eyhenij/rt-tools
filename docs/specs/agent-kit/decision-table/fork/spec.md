@@ -55,6 +55,25 @@ the mark `(fork.mjs)`.
   on without it, and the question is not asked as text in the chat. Before the approval the window
   passes: planning is the place for questions. At night the night check judges the window, and a
   broken engine lets it pass.
+- **After the plan of the branch is approved, the text of a refusal names the fork decider, not the
+  owner.** By day, while the plan of the branch the session works in is approved, every phrase of the
+  list below in the text of a refusal gives way to the move of the decider, which picks a way and
+  neither postpones nor marks a step of the plan: «bring the owner the price of a bypass and wait for
+  their word», «show the analysis to the owner and correct the check», «ask the owner, do not bypass it
+  yourself», «tell the owner instead of launching a second one», «name the repeat to the owner in
+  words», «then say so to the owner:», «where the work stands on the owner's word, wait for the word»,
+  «the way out is to name the change to the owner:», «are created only with the explicit approval of the
+  owner, and it is asked before the first file is written», «and give the owner the path to it», «a read
+  of any file, a question to the owner;»; the last two speak of the threshold of the window, where the
+  decider is not let through, so they name no move of it. Texts that the code of a check assembles off
+  the table are the task RT-4191. The text the check itself puts in counts the same. The options
+  of the decider are ways to do what the check names; a bypass of the check is never one of them. A
+  phrase off the list stays: a ground `--by owner` and the owner's word as a fact. A question window
+  and a pass are not rewritten, and the decision of the check does not change. Before the approval and
+  at night the text stays as it was, and so it does when the engine is broken or runs past its limit.
+  The engine is asked only when git shows the approval mark of the branch, no night is given and the
+  list changes the text: a refusal before the mark starts no node. One answer about the approved plan
+  serves this text and the guard of questions after the plan, asked once per call.
 - **Every word of the owner lies verbatim in the knowledge base of the repository, and the decider
   reads it there.** A typed message and an answer in a window are written under their date into the
   file of a task branch. A word off a task branch, or while git is busy, waits outside the working
@@ -131,3 +150,5 @@ None.
   `SC-AK-2115`, `SC-AK-2116`.
 - 2026-12-02 — the knowledge base and the direction of the product (RT-3876); scenarios `SC-AK-2117`
   to `SC-AK-2119`.
+- 2026-12-12 — after the plan the text of a refusal names the decider (RT-3866); scenarios `SC-AK-2742`
+  to `SC-AK-2745`.

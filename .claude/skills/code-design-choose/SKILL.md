@@ -4,7 +4,7 @@ kind: pattern
 rule: code-design
 description: Pattern of rule code-design. Load when a request is taken apart, a plan is written or a module is split — the table from the problem to the technique and its check, coupling, cohesion and isolation, the rows of the decision in the plan. Names and types — rule typescript-conventions.
 ---
-<!-- rt-kit v0.43.0 · patterns/code-design-choose.md · 24cec7a415de · правится надстройкой, не здесь -->
+<!-- rt-kit v0.52.0 · patterns/code-design-choose.md · 681e7c84da8e · правится надстройкой, не здесь -->
 
 # Choosing the design
 
@@ -74,14 +74,20 @@ folder is named by one number, the path with a slash at the end: what it imports
 folder that stood before every module is named by itself. Growth named nowhere refuses the push; an
 overrun is the same line with the word «overrun» or «превышение» and its reason after the numbers —
 among the decisions of the progress or, once the folder of the task is taken apart, in the text of a
-commit.
+commit. A `workcopy` tree (`flow.taskFolder`) reads the progress on disk and the plan of its frozen copy.
+An overrun of lines names its file in backticks with both counts, and every other path of the
+line goes bare: a number after a path in backticks becomes the budget of that path.
+
+```markdown
+- **Превышение:** `mail/reader.ts` 65 → 77 строк — разбор письма несёт случай без вложения, которого план не знал.
+```
 
 At the end of the stages the engine compares the code of the head with the decision as the commit of
 the plan wrote it: every place, suite, new file, budget and promised decrease of links. Each mismatch
 holds the state and is named. A line of the decisions with the path or the place, «превышение» or
 «отказ от» and the reason lifts it; a mismatch of links takes the line with its numbers. A refusal of
 the coupling command is lifted only as the command lifts it, a new cycle and an import past an entry
-never.
+never. In a `workcopy` tree the decision is the one the frozen copy of the plan holds.
 
 | Row | Example |
 | --- | --- |
@@ -90,10 +96,10 @@ never.
 | Coupling | `mail/reader.ts` incoming 1 → 1, outgoing 2 → 3; cycles none; imports past the entry none |
 | Patterns | Adapter — `mail/reader.ts:readMail`; the mail format leaks into three callers; dropped: a cast at each |
 | Terms | letter — what came by mail; record — what the domain keeps; both stand in the glossary |
-| Input | from the mail server: a letter with a file, a letter without one, a broken header — refused. SC-MA-12, `mail/reader.spec.ts` |
+| Input | from the mail server: a letter with a file, a letter without one, a broken header — refused. new: SC-MA-12…SC-MA-14; SC-MA-3 as a reference; `mail/reader.spec.ts` |
 | Bounds | the record keeps its fields; the old letters are read; no new network address |
 | Priority | reliability over speed: a lost letter costs more than a second; a letter in under 2 s, 50 MB |
-| Budget | `mail/reader.ts` up to 120 lines; `mail/index.ts` plus 2; new code files: 1; new dependencies: 0 |
+| Budget | `mail/reader.ts` up to 120 lines; `mail/index.ts` plus 2; new code files: 1 — a test suite is not counted; new dependencies: 0 |
 
 ## Common misses
 

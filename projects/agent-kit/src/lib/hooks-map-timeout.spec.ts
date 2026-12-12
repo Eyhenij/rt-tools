@@ -15,6 +15,17 @@ import { bindingsOf, DISPATCH_PATH, hooksSection, IHookBinding, SETTINGS_PATH, s
 
 const ASSETS: string = join(__dirname, '..', '..', 'assets');
 
+// Бинарник диспетчера — заглушка с версией фикстуры: спекам не нужен `cargo` (SC-AK-2506).
+const STUB_DIR: string = mkdtempSync(join(tmpdir(), 'rt-kit-stub-'));
+beforeAll(() => {
+    writeFileSync(join(STUB_DIR, 'rt-kit'), '#!/bin/sh\necho "rt-kit 0.1.0"\n', { mode: 0o755 });
+    process.env['RT_KIT_BIN'] = join(STUB_DIR, 'rt-kit');
+});
+afterAll(() => {
+    delete process.env['RT_KIT_BIN'];
+    rmSync(STUB_DIR, { recursive: true, force: true });
+});
+
 /** Гард с объявленным пределом на названном событии; `0` — предел не объявлен. */
 const guard: (name: string, event: string, timeout?: number) => readonly IHookBinding[] = (
     name: string,
@@ -110,17 +121,17 @@ describe('предел записи диспетчера', () => {
             const vars: Record<string, string> = Object.fromEntries(ports.map((name: string): [string, string] => [`${name}Port`, '4900']));
             writeFileSync(join(root, CONFIG_PATH), JSON.stringify({ ...config, vars }));
             expect(sync(env, false).code).toBe(0);
-            // Проверка отправки 1800 с, проверка доставки 3600 с и 600 с самого приложения.
-            expect(read()).toContain('"timeout": 6000');
+            // Проверка отправки 1800 с, проверка доставки 3600 с, окно плана 120 с и 600 с самого приложения.
+            expect(read()).toContain('"timeout": 6120');
 
             const before: IOutcomeOfCommand = sync(env, true);
-            writeFileSync(join(root, SETTINGS_PATH), read().replace('"timeout": 6000', '"timeout": 1800'));
+            writeFileSync(join(root, SETTINGS_PATH), read().replace('"timeout": 6120', '"timeout": 1800'));
             const after: IOutcomeOfCommand = sync(env, true);
 
             expect(before.lines.join('\n')).not.toContain('запись диспетчера');
             expect(after.code).toBe(1);
             expect(after.lines.join('\n')).toContain(
-                `запись диспетчера PreToolUse в \`${SETTINGS_PATH}\`: предел 1800 с, нужно 6000 с — это число ставится рукой в поле timeout этой записи`
+                `запись диспетчера PreToolUse в \`${SETTINGS_PATH}\`: предел 1800 с, нужно 6120 с — это число ставится рукой в поле timeout этой записи`
             );
         } finally {
             rmSync(root, { recursive: true, force: true });

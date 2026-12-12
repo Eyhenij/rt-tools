@@ -7,7 +7,7 @@ import { StoryRowComponent } from '../../../../../showcase/story-row.component';
 import { IStoryState, STORY_FIELD_STATES, storyStateLabel } from '../../../../../showcase/story-states';
 import { StoryThemesComponent } from '../../../../../showcase/story-themes.component';
 import { RtFieldComponent } from '../../../field/rt-field.component';
-import { IRtInput } from '../../../input/rt-input.model';
+import { IRtInput } from '../../../../models';
 import { RtDateRangeComponent } from '../../rt-date-range.component';
 import { IRtDateRange } from '../../rt-date-range.model';
 

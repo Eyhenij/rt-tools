@@ -13,7 +13,7 @@
 import { createHmac } from 'node:crypto';
 import { createReadStream, existsSync, readFile, statSync } from 'node:fs';
 import { createServer, request as httpRequest } from 'node:http';
-import { extname, join, normalize } from 'node:path';
+import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { ADMIN_PAGE_ORIGIN, ADMIN_PORT, API_PORT, CHAT, FOREIGN_PORT } from './stand.mjs';
@@ -47,6 +47,15 @@ const TALKS_ADMIN_PAGE = fileURLToPath(new URL('./talks-admin-page.html', import
 
 /** Путь, по которому у стенда лежит страница переписок. Тот же, что у скрипта установки умолчанием. */
 const TALKS_PATH = '/talks/';
+
+/**
+ * Страница с очередью вопросов чата ассистента набора. Сервера у неё нет: стенд только отдаёт её
+ * файлы, а сквозной набор проверяет на ней очередь так, как её видит человек.
+ */
+const KIT_QUEUE_DIR = join(ROOT, 'dist/apps/kit-ai-queue-page/browser');
+
+/** Путь, по которому у стенда лежит страница с очередью. С ним же она собирается. */
+const KIT_QUEUE_PATH = '/kit-queue/';
 
 /** Адрес админки потребителя на чужом порту: на ней стоит встроенный раздел переписок. */
 const EMBED_PAGE_PATH = '/embedded-talks';
@@ -121,12 +130,12 @@ function sendFile(response, path) {
     createReadStream(path).pipe(response);
 }
 
-/** Файл страницы переписок по адресу запроса; пусто — такого файла нет, и адрес ведёт в страницу. */
-function talksFileOf(url) {
-    const tail = normalize(decodeURIComponent(new URL(url, 'http://localhost').pathname.slice(TALKS_PATH.length)));
-    const path = join(TALKS_DIR, tail);
+/** Файл страницы, отданной стендом из подпути, по адресу запроса; пусто — такого файла нет, и адрес ведёт в страницу. */
+function pageFileOf(dir, prefix, url) {
+    const tail = normalize(decodeURIComponent(new URL(url, 'http://localhost').pathname.slice(prefix.length)));
+    const path = join(dir, tail);
 
-    if (!path.startsWith(TALKS_DIR) || !existsSync(path) || !statSync(path).isFile()) {
+    if (!path.startsWith(dir + sep) || !existsSync(path) || !statSync(path).isFile()) {
         return '';
     }
 
@@ -214,7 +223,13 @@ createServer((request, response) => {
     }
 
     if (url.startsWith(TALKS_PATH)) {
-        sendFile(response, talksFileOf(url) || join(TALKS_DIR, 'index.html'));
+        sendFile(response, pageFileOf(TALKS_DIR, TALKS_PATH, url) || join(TALKS_DIR, 'index.html'));
+
+        return;
+    }
+
+    if (url.startsWith(KIT_QUEUE_PATH)) {
+        sendFile(response, pageFileOf(KIT_QUEUE_DIR, KIT_QUEUE_PATH, url) || join(KIT_QUEUE_DIR, 'index.html'));
 
         return;
     }

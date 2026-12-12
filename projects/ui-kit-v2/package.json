@@ -1,13 +1,13 @@
 {
   "name": "@rt-tools/ui-kit-v2",
-  "version": "0.56.0",
+  "version": "0.62.0",
   "license": "Apache-2.0",
   "author": "Yauheni Krumin",
   "type": "module",
   "dependencies": {
     "tslib": "^2.8.0",
-    "@rt-tools/core": "^0.5.1",
-    "@rt-tools/utils": "^0.4.1"
+    "@rt-tools/core": "^0.5.2",
+    "@rt-tools/utils": "^0.4.2"
   },
   "devDependencies": {
     "@types/d3-hierarchy": "3.1.7",
@@ -16,8 +16,8 @@
     "d3-shape": "3.2.1"
   },
   "peerDependencies": {
-    "@rt-tools/core": "^0.5.1",
-    "@rt-tools/utils": "^0.4.1",
+    "@rt-tools/core": "^0.5.2",
+    "@rt-tools/utils": "^0.4.2",
     "@angular/cdk": "^22.0.0",
     "@angular/common": "^22.0.0",
     "@angular/compiler": "^22.0.0",

@@ -99,7 +99,7 @@ export function chatTalkActions(talk: IChat.Talk.State | null, words: IChatTalkW
         {
             id: closed ? EChatTalkAction.Reopen : EChatTalkAction.Close,
             label: closed ? words.reopen : words.close,
-            icon: closed ? 'refresh' : 'check',
+            glyph: closed ? 'refresh' : 'check',
             appearance: 'outlined',
         },
     ];

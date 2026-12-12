@@ -9,7 +9,7 @@ import { RtIconComponent } from '../../icon/rt-icon.component';
 import { RtTooltipDirective } from '../../tooltip/rt-tooltip.directive';
 import { RtDataTableIconDirective } from '../rt-data-table-icon.directive';
 import { IRtDataTableRowHost, RT_DATA_TABLE_ROW_HOST, RtDataTableRowClickDirective } from '../rt-data-table-row-click.directive';
-import { ERtDataTableColumnType, IRtDataTable } from '../rt-data-table.model';
+import { ERtDataTableColumnType, IRtDataTable } from '../../data-table-model';
 import { RtDataTableCellComponent } from './rt-data-table-cell.component';
 
 interface IEntity extends Record<string, unknown> {

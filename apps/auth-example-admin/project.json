@@ -6,6 +6,7 @@
   "sourceRoot": "apps/auth-example-admin/src",
   "tags": ["scope:auth-example-admin-app"],
   "targets": {
+    "lint-styles": {},
     "build": {
       "executor": "@angular/build:application",
       "outputs": ["{options.outputPath}"],

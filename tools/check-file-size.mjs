@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.43.0 · checks/check-file-size.mjs · 429e1b9eb0d3 · правится надстройкой, не здесь
+// rt-kit v0.52.0 · checks/check-file-size.mjs · 429e1b9eb0d3 · правится надстройкой, не здесь
 /**
  * The check that a file is no longer than the limit.
  *

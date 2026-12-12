@@ -394,8 +394,6 @@ Given the limiter file is missing, does not parse, does not load to its end or i
 When a tool call or the end of a turn is dispatched
 Then it is refused by the code 2 with the way out, and no branch is called
 And during a merge the command that undoes it passes
-And a limiter that lacks a function the dispatcher calls, or a missing file of the answers, is
-refused by a decision that names the file
 
 Covered: `projects/agent-kit/tests/hooks-silent-pass.test.sh`,
 `projects/agent-kit/tests/hooks-branch-limit.test.sh`.
@@ -426,14 +424,12 @@ Covered: `projects/agent-kit/tests/hooks-branch-limit.test.sh`.
 
 ### SC-AK-2067 — a command that does not answer is refused, probe and parse alike
 
-Given a perl, a jq, both of them or a node that does not answer, or a jq that hangs only on the input
+Given a perl, a jq, both of them or a node that does not answer
 When a tool call is dispatched
 Then it is refused, naming the command and `RT_HOOK_LIMIT_PROBE`, and no process of the call is left
 And a slow node passes within a raised limit and is refused without it
 And a hung node of PATH is started once, and the probes of the nodes share what the record leaves
 And with nothing left of the record after them the refusal names its `timeout` field and no command
-And with no file of the facts the parse of the input still runs under the limit of a probe
-And a jq that hangs on the answer of a branch refuses the call, naming jq and the branch
 
 Covered: `projects/agent-kit/tests/hooks-branch-limit.test.sh`.
 
@@ -459,8 +455,7 @@ Covered: `projects/agent-kit/src/lib/hooks-map-timeout.spec.ts`.
 
 Given the dispatcher on the event of the permission window
 When a branch runs past its limit, fails with a code or does not parse, a command or node is unusable,
-a file next to the dispatcher is lost or of another version, no temporary file can be written, or jq
-hangs on an answer
+a file next to the dispatcher is lost or of another version, or no temporary file can be written
 Then the window is refused by the decision of the host with the code 0
 And the way out of a merge and the install of node pass, while another command during a merge is refused
 

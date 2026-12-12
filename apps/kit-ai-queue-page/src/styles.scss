@@ -1,0 +1,14 @@
+/**
+ * Оформление набора берётся исходником, как у страницы переписок: пакет и страница живут в одном
+ * дереве, и сборка набора ради стилей страницы держала бы порядок сборок памятью.
+ */
+@use '../../../projects/ui-kit-v2/src/styles/index';
+
+html,
+body {
+    height: 100%;
+    margin: 0;
+    background-color: var(--rt-color-bg-page);
+    color: var(--rt-color-text-primary);
+    font-family: var(--rt-font-family-sans);
+}

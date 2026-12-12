@@ -1,4 +1,5 @@
 import { APIRequestContext, APIResponse, expect, test } from '@playwright/test';
+import { CARGO_SCHEMA_VERSION } from '@rt-tools/agent-kit-cargo';
 import { readFileSync } from 'node:fs';
 
 import { metricsDayRows } from '../stand/metrics-day-rows.mjs';
@@ -19,7 +20,8 @@ interface IDayLine {
 function send(request: APIRequestContext, origin: string, line: IDayLine): Promise<APIResponse> {
     return request.post(`${API_ORIGIN}/api/intake/metrics`, {
         headers: { 'x-tree-token': readFileSync(STAND_TREE_TOKEN_FILE, 'utf8').trim() },
-        data: { schema: '2', tree: TREES[0].slug, origin, day: '2026-11-07', version: '0.35.0', ...line },
+        // Версия формата — та, что объявляет пакет: приёмник принимает её по тому же псевдониму.
+        data: { schema: CARGO_SCHEMA_VERSION, tree: TREES[0].slug, origin, day: '2026-11-07', version: '0.35.0', ...line },
     });
 }
 

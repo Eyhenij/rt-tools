@@ -5,7 +5,7 @@ import { provideRouter, Router } from '@angular/router';
 import { WINDOW } from '@rt-tools/core';
 
 import { BreakpointsService } from '../../platform';
-import { createRtFixture, el, hostClasses, qa, qaAll, textOf } from '../../../testing/rt-kit-testing';
+import { createRtFixture, hostClasses, qa, qaAll, textOf } from '../../../testing/rt-kit-testing';
 import { IRtPageHeader } from './rt-page-header.model';
 import { RtCompactCenterDirective, RtCompactLeftDirective, RtCompactRightDirective } from './rt-page-header-slots.directive';
 import { RtPageHeaderComponent } from './rt-page-header.component';
@@ -160,6 +160,27 @@ function scrollPastHeader(fixture: ComponentFixture<RtPageHeaderComponent>): voi
 }
 
 describe('RtPageHeaderComponent', (): void => {
+    it('SC-UKV-2180 —the phone menu button carries a dot while a section of the menu is unread, a panel item included', (): void => {
+        const plain: ReadonlyArray<IRtPageHeader.Item> = ITEMS.map((item: IRtPageHeader.Item): IRtPageHeader.Item => ({
+            ...item,
+            unread: false,
+        }));
+        const nested: ReadonlyArray<IRtPageHeader.Item> = [
+            plain[0],
+            {
+                id: 'mail',
+                label: 'Почта',
+                columns: [{ id: 'c', groups: [{ id: 'g', items: [{ id: 'in', label: 'Входящие', unread: true }] }] }],
+            },
+        ];
+
+        expect(qaAll(setup(), 'header-nav-burger-marker')).toHaveLength(1);
+        expect(qa(setup(), 'header-nav-burger')?.attributes['aria-label']).toBe('Navigation menu, Unread');
+        expect(qa(setup({ items: plain }), 'header-nav-burger')?.attributes['aria-label']).toBe('Navigation menu');
+        expect(qaAll(setup({ items: plain }), 'header-nav-burger-marker')).toHaveLength(0);
+        expect(qaAll(setup({ items: nested }), 'header-nav-burger-marker')).toHaveLength(1);
+    });
+
     it('несёт свой BEM-блок', (): void => {
         expect(hostClasses(setup())).toContain('rt-page-header');
     });
@@ -205,35 +226,6 @@ describe('RtPageHeaderComponent', (): void => {
 
             expect(document.querySelector('[qa-dataid="header-nav-column"]')).not.toBeNull();
             expect(document.querySelector('[qa-dataid="header-nav-subitem"]')?.textContent?.trim()).toContain('Продажи');
-        });
-    });
-
-    describe('пользователь', (): void => {
-        it('без данных блока пользователя нет', (): void => {
-            expect(el(setup(), '.rt-page-header__user')).toBeNull();
-        });
-
-        it('с данными рисуется имя', (): void => {
-            const fixture: ComponentFixture<RtPageHeaderComponent> = setup({ user: { name: 'Иванов И.' } });
-
-            expect(textOf(el(fixture, '.rt-page-header__user'))).toContain('Иванов И.');
-        });
-
-        it('блок пользователя — кнопка, и нажатие поднимает событие ровно один раз', (): void => {
-            // Без выпадающего меню блок сам и есть кнопка. Считаем именно один
-            // вызов: «не больше одного» проходило бы и на нуле, то есть и при
-            // снятом обработчике.
-            const fixture: ComponentFixture<RtPageHeaderComponent> = setup({ user: { name: 'Иванов И.' } });
-            const clicks: jest.Mock = jest.fn();
-            fixture.componentInstance.userClick.subscribe(clicks);
-            const userButton: HTMLElement = el(fixture, '.rt-page-header__user')?.nativeElement as HTMLElement;
-
-            expect(userButton.tagName).toBe('BUTTON');
-
-            userButton.click();
-            fixture.detectChanges();
-
-            expect(clicks).toHaveBeenCalledTimes(1);
         });
     });
 

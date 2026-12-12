@@ -139,5 +139,11 @@
         &--card.rt-checkbox--checked {
             border-color: var(--rt-color-action-primary);
         }
+
+        /* Негодный стоит ниже выбранного и смешанного: ошибка видна и на отмеченном квадрате. */
+        &--invalid .rt-checkbox__box,
+        &--card.rt-checkbox--invalid {
+            border-color: var(--rt-input-color-border-error);
+        }
     }
 }

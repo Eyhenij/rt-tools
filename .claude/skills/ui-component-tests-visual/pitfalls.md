@@ -21,7 +21,7 @@ The snapshot of every story is matched against the reference in
 The comparison threshold is held at zero, so that a small edit does not pass silently.
 
 The frames are taken by a browser raised in an image, and the showcase is built and served as
-files: `node tools/visual-gate.mjs ui-kit-v2`, a re-take
+files: `node tools/visual/visual-gate.mjs ui-kit-v2`, a re-take
 by the same command with `--update`, the stories a branch touched — with `--affected <base>`. A pointed match passes a piece of the story file path after the
 kit, a pointed re-take after the flag, not the frame name: a frame name matches no file, and the run reports no tests. The image
 is one on any machine, so the references are matched
@@ -187,6 +187,9 @@ something else.
   `test-storybook` builds the Jest command as a string, so an unquoted sample with brackets or a bar
   dropped the launch (`syntax error near unexpected token`). The sample is passed bare —
   `'components/(tag|badge)/stories/'` — and not wrapped in a second pair of quotes.
+  Jest compares it with the whole path of the file, the folder of the working copy included. In the copy
+  `rt-chat-quote` the sample `chat-quote` matched every story, and the re-take shot the whole showcase.
+  The folder of the kit before the sample keeps it to the stories: `'ui-kit-v2/.*chat-page'`.
 - **A missing reference is not taken up silently.** The harness refuses: the
   comparison library would by default append the file and pass green, that is, the run would be green
   exactly because there was nothing to compare with.

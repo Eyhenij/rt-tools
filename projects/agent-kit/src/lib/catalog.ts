@@ -295,7 +295,11 @@ function closedBySelection(entries: readonly IEntryOfCatalog[], selection: ISele
     return restricted && !entries.some((entry: IEntryOfCatalog): boolean => selection.only.includes(entry.id));
 }
 
-export function variantGaps(catalog: readonly IEntryOfCatalog[], selection: ISelection): readonly IGapOfVariant[] {
+export function variantGaps(
+    catalog: readonly IEntryOfCatalog[],
+    selection: ISelection,
+    silent: ReadonlySet<string> = new Set()
+): readonly IGapOfVariant[] {
     const groups: Map<string, IEntryOfCatalog[]> = new Map();
     for (const entry of catalog) {
         if (entry.variant === null) {
@@ -306,7 +310,11 @@ export function variantGaps(catalog: readonly IEntryOfCatalog[], selection: ISel
     }
 
     const gaps: IGapOfVariant[] = [];
-    for (const entries of [...groups.values()].filter((one: IEntryOfCatalog[]): boolean => !closedBySelection(one, selection))) {
+    // Ресурс, объявленный молчащим на выбранном виде, закрыт пакетом: дереву нечего называть в skip.
+    const open: IEntryOfCatalog[][] = [...groups.values()].filter(
+        (one: IEntryOfCatalog[]): boolean => !silent.has(`${one[0].kind}/${one[0].name}`) && !closedBySelection(one, selection)
+    );
+    for (const entries of open) {
         const axis: string = entries[0].variant?.axis ?? '';
         gaps.push({
             axis,
@@ -339,8 +347,18 @@ export interface IBrokenLink {
  * бы законную раскладку, а молчание оставляет дерево исправным на вид — сверка зелена на любом
  * подмножестве, сколько бы связок ни было разорвано.
  */
-export function brokenLinks(catalog: readonly IEntryOfCatalog[], selection: ISelection): readonly IBrokenLink[] {
+export function brokenLinks(
+    catalog: readonly IEntryOfCatalog[],
+    selection: ISelection,
+    silent: ReadonlySet<string> = new Set()
+): readonly IBrokenLink[] {
     const known: ReadonlySet<string> = new Set(catalog.map((entry: IEntryOfCatalog): string => entry.id));
+    // Требование к ресурсу, молчащему на выбранном виде, закрыто: его вызывающий молчит без него.
+    const quiet: ReadonlySet<string> = new Set(
+        catalog
+            .filter((entry: IEntryOfCatalog): boolean => silent.has(`${entry.kind}/${entry.name}`))
+            .map((entry: IEntryOfCatalog): string => entry.id)
+    );
     const chosen: ReadonlySet<string> = new Set(
         catalog.filter((entry: IEntryOfCatalog): boolean => isChosen(entry, selection)).map((entry: IEntryOfCatalog): string => entry.id)
     );
@@ -351,7 +369,7 @@ export function brokenLinks(catalog: readonly IEntryOfCatalog[], selection: ISel
             continue;
         }
         for (const required of entry.requires) {
-            if (chosen.has(required)) {
+            if (chosen.has(required) || quiet.has(required)) {
                 continue;
             }
             broken.push({ id: entry.id, requires: required, unknown: !known.has(required) });

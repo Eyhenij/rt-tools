@@ -13,7 +13,7 @@ pnpm exec nx run message-bus-admin-e2e:e2e
 Один файл — из каталога набора, и тоже через образ:
 
 ```bash
-node ../../tools/shot-browser.mjs npx playwright test --project=chromium sign-in
+node ../../tools/shot/shot-browser.mjs npx playwright test --project=chromium sign-in
 ```
 
 Стенд поднимается сам и целиком — `apps/message-bus-admin-e2e/stand/up.mjs`: прод-сборки
@@ -27,7 +27,7 @@ node ../../tools/shot-browser.mjs npx playwright test --project=chromium sign-in
 
 ## Браузер приезжает из образа
 
-Кадры экранов снимает браузер, поднятый в образе, — `tools/shot-browser.mjs`.
+Кадры экранов снимает браузер, поднятый в образе, — `tools/shot/shot-browser.mjs`.
 Своего браузера у набора нет: растр знаков считает та машина, что рисует, и у двух машин он
 разный при одном и том же коде — эталон, снятый у разработчика, ронял конвейер, а снятый под
 конвейер ронял проверку перед отправкой. Образ один на любой машине.
@@ -40,13 +40,13 @@ node ../../tools/shot-browser.mjs npx playwright test --project=chromium sign-in
 
 Имя поднятого образа и порт, на котором он отвечает, читаются из окружения — `E2E_SHOT_CONTAINER`
 и `E2E_SHOT_PORT`. Умолчания свои у каждой рабочей копии: имя `rt-tools-shot-<метка>` и порт из
-диапазона 44000–44999 выводятся из пути копии (`tools/shot-browser-name.mjs`). Так две копии на одной
+диапазона 44000–44999 выводятся из пути копии (`tools/shot/shot-browser-name.mjs`). Так две копии на одной
 машине не перезапускают браузер друг друга.
 
 Переснять эталоны:
 
 ```bash
-node ../../tools/shot-browser.mjs npx playwright test --update-snapshots
+node ../../tools/shot/shot-browser.mjs npx playwright test --update-snapshots
 ```
 
 Пересня́тый кадр смотрят глазами: обновление «на всякий случай» стирает разницу между исправленным

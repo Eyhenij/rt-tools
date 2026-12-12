@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.43.0 · checks/check-glossary.mjs · c77a191ff323 · правится надстройкой, не здесь
+// rt-kit v0.52.0 · checks/check-glossary.mjs · c77a191ff323 · правится надстройкой, не здесь
 /**
  * The words not written here: the section «Not written here» of the glossary against the tree.
  *

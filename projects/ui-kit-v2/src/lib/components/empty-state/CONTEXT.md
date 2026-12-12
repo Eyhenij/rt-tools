@@ -1,18 +1,20 @@
 # `rt-empty-state`
 
 ```html
-<rt-empty-state icon="folder" title="Файлов нет" description="Прикрепите первый документ">
+<rt-empty-state glyph="folder" title="Файлов нет" description="Прикрепите первый документ">
     <img rtEmptyIllustration src="/img/empty.svg" alt="" />
     <button rtButton (click)="attach()">Прикрепить</button>
 </rt-empty-state>
 ```
 
-| вход          | тип                    | умолчание |
-| ------------- | ---------------------- | --------- |
-| `icon`        | `IRtIcon.Name \| null` | `null`    |
-| `title`       | `string`               | `''`      |
-| `description` | `string \| null`       | `null`    |
-| `framed`      | `boolean`              | `false`   |
+| вход          | тип                                                                          | умолчание |
+| ------------- | ---------------------------------------------------------------------------- | --------- |
+| `glyph`       | `string \| null` — имя кита или Material                                     | `null`    |
+| `icon`        | `IRtIcon.Name \| null` — устарел: задайте `glyph`; снимается задачей RT-3836 | `null`    |
+| `title`       | `string`                                                                     | `''`      |
+| `description` | `string \| null`                                                             | `null`    |
+| `framed`      | `boolean`                                                                    | `false`   |
+| `danger`      | `boolean`                                                                    | `false`   |
 
 Выходов нет. Два слота проекции:
 
@@ -31,6 +33,9 @@
   должно быть проецируемое действие.
 - `framed` обводит заглушку пунктиром: так она читается как зона, куда бросают файл. Сам приём
   файла даёт обёртка [`rt-file-drop`](../file-drop/CONTEXT.md), заглушка только рисует приглашение.
+- `danger` превращает заглушку в заглушку ошибки: значок красится в `state-danger`, подложка
+  становится `state-danger-bg`. На ней стоят ошибки `rt-chat`, `rt-thread-list` и вид «переписка не
+  загрузилась» виджета чата.
 - Слот действия существует всегда, даже пустым; прячет его `:empty` в стилях.
 - Размеры и подложка — свойства блока: `--rt-empty-state-icon-wrap-size`,
   `--rt-empty-state-icon-wrap-bg`, `--rt-empty-state-icon-size`, `--rt-empty-state-title-size`,

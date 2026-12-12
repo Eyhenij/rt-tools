@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-import { IRtIcon } from '../../../icon/rt-icon.model';
+import { IRtIcon } from '../../../../models';
 import { RtMenuItemComponent } from '../../rt-menu-item.component';
 import { RtMenuContentDirective } from '../../rt-menu-content.directive';
 import { RtMenuComponent } from '../../rt-menu.component';
@@ -17,14 +17,14 @@ import { IRtMenu } from '../../rt-menu.model';
 @Component({
     selector: 'app-menu',
     template: `
-        <rt-menu [icon]="icon" [ariaLabel]="ariaLabel" [align]="align" [disabled]="disabled" [sheet]="sheet">
+        <rt-menu [glyph]="icon" [ariaLabel]="ariaLabel" [align]="align" [disabled]="disabled" [sheet]="sheet">
             <ng-template rtMenuContent>
-                <rt-menu-item label="Открыть" icon="ico-eye" />
-                <rt-menu-item label="Изменить" icon="ico-edit" />
-                <rt-menu-item label="Скопировать" icon="ico-copy" [disabled]="true" />
+                <rt-menu-item label="Открыть" glyph="ico-eye" />
+                <rt-menu-item label="Изменить" glyph="ico-edit" />
+                <rt-menu-item label="Скопировать" glyph="ico-copy" [disabled]="true" />
                 <rt-menu-item
                     label="Удалить"
-                    icon="ico-trash"
+                    glyph="ico-trash"
                     confirmMessage="Удалить запись? Действие необратимо."
                     confirmTitle="Удаление"
                     [danger]="true" />

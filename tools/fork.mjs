@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.43.0 · checks/fork.mjs · 0a28982ef245 · правится надстройкой, не здесь
+// rt-kit v0.52.0 · checks/fork.mjs · 0a28982ef245 · правится надстройкой, не здесь
 /**
  * The fork decider: a choice the executor would otherwise bring to the owner is closed by written
  * rules, and the line of the decision goes into the decisions of the progress.

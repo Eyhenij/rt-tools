@@ -154,6 +154,14 @@ describe('RtAiChatSourcesComponent', (): void => {
         expect(iconOf(rows(own)[0])).not.toBe(fallback);
     });
 
+    it('SC-UKV-2237 — строка значка от модели вне набора и не вида лигатуры не берётся, рисуется замена file', async (): Promise<void> => {
+        const fixture: ComponentFixture<RtAiChatSourcesComponent> = setup([{ title: 'Прочее', glyph: 'no-such-icon-name' }]);
+
+        await toggle(fixture);
+
+        expect(iconOf(rows(fixture)[0])).toBe('#rt-icon-file');
+    });
+
     it('SC-UKV-1554 — тело списка — область с именем заголовка, строки — пункты списка, значок скрыт, уточнение описывает кнопку', async (): Promise<void> => {
         const fixture: ComponentFixture<RtAiChatSourcesComponent> = setup(FIVE);
 

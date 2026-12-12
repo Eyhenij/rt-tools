@@ -106,6 +106,32 @@ rt_judged_part() {
     printf 'The call is refused whole: none of the %d parts of the command ran, send the others as calls of their own.' "$_jp_count"
 }
 
+# The text of a refusal by day after the plan of the branch is approved: every phrase of the list that
+# calls the owner gives way to the move of the fork decider, which picks a way and neither postpones
+# nor marks a step of the plan. The list is the article of the spec of the decider; a phrase off it —
+# a ground `--by owner`, the owner's word as a fact — stays.
+#   text="$(rt_after_plan_text "$text")"
+rt_after_plan_text() {
+    local t="$1" m='close the choice by the fork decider: node tools/fork.mjs --question <the choice> --option <a> --option <b> (--reversible | --kind irreversible|outward|payment) --undo <a>=<minutes> --undo <b>=<minutes>, with a ground also --by owner|law|mission|direction <quotation> --pick <a>, picks a way by the written rules and writes the line into the progress; the options are ways to do what the check names, a bypass of the check is never one of them; it neither postpones nor marks a step of the plan, and after the plan the owner is not asked'
+    _rt_said() {
+        # A quoted replacement keeps its quotes in bash 3.2: the replacement goes bare, the pattern quoted.
+        local r="$2"
+        t=${t//"$1"/$r}
+    }
+    _rt_said "bring the owner the price of a bypass and wait for their word" "$m"
+    _rt_said "show the analysis to the owner and correct the check" "write the analysis into the progress and correct the check"
+    _rt_said "ask the owner, do not bypass it yourself" "$m; do not bypass it yourself"
+    _rt_said "tell the owner instead of launching a second one" "write it into the progress and $m, instead of launching a second one"
+    _rt_said "name the repeat to the owner in words" "write the repeat into the progress in words"
+    _rt_said "then say so to the owner:" "then write it off with its reason in the progress:"
+    _rt_said "where the work stands on the owner's word, wait for the word" "where the work stands on a choice, $m"
+    _rt_said "the way out is to name the change to the owner:" "the way out is to $m:"
+    _rt_said "are created only with the explicit approval of the owner, and it is asked before the first file is written" "are approved only at planning; after the plan, reuse what exists and write the need for one of one's own into the progress"
+    _rt_said "and give the owner the path to it" "and write its path into the progress"
+    _rt_said "a read of any file, a question to the owner;" "a read of any file;"
+    printf '%s' "$t"
+}
+
 rt_deny_tail() {
     if [ -n "$1" ]; then
         printf 'Two moves from here: fix what is named and repeat the call, or bring the owner the price of a bypass and wait for their word. The lawful form of bypass: %s. An edit is not laid past the guard in silence: it refuses one call, and a bypassed one lifts the requirement from the whole tree and says nothing about it.' "$1"

@@ -1,4 +1,4 @@
-<!-- rt-kit v0.43.0 · pitfalls/git-workflow-commit.github.md · 677e4c8ad838 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.52.0 · pitfalls/git-workflow-commit.github.md · 0c4b17a0c490 · правится надстройкой, не здесь -->
 # Task, branch and commit — cold part
 
 The pattern `git-workflow-commit` whole: every section with its code and its reasons. Its hot part names the sections and the opening of each.
@@ -68,12 +68,12 @@ npm run task:new -- --epic-of <номер эпика> --title 'Письма вл
     --label bug --label area:api --slug mail-owner-silence < описание.md
 ```
 
-The body is read from standard input, `--slug` is optional and goes only into the hint with the
-branch name. The epic is named by `--epic-of`, and the command writes the line about it into the
-body itself and prints the branch line from the branch of the epic. Where the grill gave one task,
-`--single` takes it from the main branch; other work outside an epic goes by `--outside-epic '<слово
-владельца>'`. Without one of the three the call is refused before the card is created. The epic itself
-is created with `--epic`. Author and assignee — the machine account, its token read from a file.
+The body is read from standard input, `--slug` is optional and goes into the hint with the branch name. With it the
+command also makes the task folder, from the draft or the sample, in the copy it runs in: a call from a
+copy of another branch leaves it there, to be moved by hand. The epic is named by `--epic-of`, the command writes the line about it into
+the body and prints the branch line from the epic branch. Where the grill gave one task, `--single` takes it from the main
+branch; other work outside an epic goes by `--outside-epic '<слово владельца>'`. Without one of the three the call is
+refused before the card is created; `--epic` creates the epic. Author, assignee — the machine account, token from a file.
 
 A task created under an epic that has closed since is taken outside the epic, not by reviving
 the epic branch. The delivery guard reads the epic from the line in the task body, and for a closed
@@ -233,6 +233,7 @@ a draft left behind, an edit of a neighbouring session. A directory added whole 
 and what this work never asked for leaves for the main branch.
 
 ```bash
+# a workcopy tree (flow.taskFolder) never adds its task folder: it names the files of the code
 git add docs/tasks/<КЛЮЧ>-<номер>-<slug>/plan.md docs/tasks/<КЛЮЧ>-<номер>-<slug>/progress.md
 git diff --cached --name-only     # what actually got into the index
 ```
@@ -296,7 +297,8 @@ as in `git commit -F -` with the text after it.
 - Two commits chained in one call: a commit refused by the message check leaves its files in the
   index, and the next `git commit` takes them under its own subject. One commit is one call, and
   its outcome is read before the next; a swallowed one is split by `git reset --soft HEAD~1` and two
-  commits anew.
+  commits anew. A push chained after a commit under `RT_PUSH_HEAVY_AHEAD=1` is refused whole: the
+  guard reads the copy dirty at the launch of the line, and the commit never runs.
 - The push set listed by hand without the package defaults: the tree profile extends the package
   one through the default function, and sourced alone it calls an undefined function. The error
   goes to a stream nobody reads, and the list loses lint, unit tests, the build and the spec audit

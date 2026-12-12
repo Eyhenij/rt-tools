@@ -13,8 +13,8 @@
             [rtTooltip]="placement() === 'rail' ? item.label : ''"
             (click)="item.disabled || itemClick.emit(item.id)">
             <span rtElem="plate">
-                @if (item.icon; as icon) {
-                    <rt-icon size="sm" [name]="icon" />
+                @if (item.icon | rtIconPlace: item.glyph; as place) {
+                    <rt-icon size="sm" [name]="place.name" [glyph]="place.glyph" />
                 }
                 @if (item.unread) {
                     <span rtElem="marker" qa-dataid="page-action-marker"></span>

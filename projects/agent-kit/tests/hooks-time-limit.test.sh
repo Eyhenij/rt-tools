@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# rt-suite-waits: спит на пределах времени, которые проверяет; процессора берёт четверть своего времени
 # Сценарии SC-AK-2045: хуки, которые зовут движок под пределом, по пределу снимают вызов вместе с
 # потомками. Поддельный движок запускает потомка, который через 8 с пишет файл, и зависает. Хук с
 # пределом 3 с отдаёт ход быстрее 7 с, и файла потомка после этого нет. Голый `alarm` перед `exec`
@@ -92,7 +93,7 @@ done
 # --- ветка диспетчера с пределом 3 с ------------------------------------------------------------
 DISP="$TMP/dispatch"
 mkdir -p "$DISP"
-cp "$HOOKS/dispatch.sh" "$HOOKS/hook-input.sh" "$HOOKS/utf8.sh" "$HOOKS/time-limit.sh" "$HOOKS/facts.sh" "$HOOKS/answers.sh" "$DISP/" 2>/dev/null
+cp "$HOOKS/dispatch.sh" "$HOOKS/hook-input.sh" "$HOOKS/utf8.sh" "$HOOKS/time-limit.sh" "$HOOKS/facts.sh" "$HOOKS/binary.sh" "$DISP/" 2>/dev/null
 printf '#!/usr/bin/env bash\n# rt-hook: PreToolUse .*\n# rt-hook-timeout: 3\n( sleep 8; touch "%s" ) &\nsleep 20\n' "$TMP/child" >"$DISP/zz_hang.sh"
 rm -f "$TMP/child"
 start="$(date +%s)"

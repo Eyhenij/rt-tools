@@ -11,6 +11,17 @@ cd "$(dirname "${BASH_SOURCE[0]}")" || exit 1
 # run from a terminal was green.
 export LC_ALL=C.UTF-8
 
+# The system git config is not read: the sets make repositories of their own, and the system config
+# belongs to the git binary — Apple git of the terminal and Homebrew git of the pipeline runner read
+# different ones (on 04.12.2026 the Xcode file of the first named the first branch `main`, the second
+# named none, and git made `master`).
+export GIT_CONFIG_NOSYSTEM=1
+
+# nx forces colours, and node paints a value it prints: every set compares plain output. The sets
+# run under nx as the target `test-hooks` of the root, and twenty-five scenarios failed on colour.
+unset FORCE_COLOR
+export NO_COLOR=1
+
 # A push from a linked working copy gives the hook `GIT_DIR` of the shared repository: a set that
 # makes a repository of its own would write its settings there.
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
@@ -20,8 +31,13 @@ unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OB
 unset ${!RT_HOOK_@} CLAUDE_PROJECT_DIR
 
 suites="$(ls *.test.sh)"
+if [ -n "${RT_SUITES_BASE:-}" ] && ! git rev-parse -q --verify "$RT_SUITES_BASE^{commit}" >/dev/null 2>&1; then
+    # A base this copy cannot read selects nothing; an empty pick would pass the step without a set.
+    echo "the base $RT_SUITES_BASE is not readable here: every set runs"
+    RT_SUITES_BASE=''
+fi
 if [ -n "${RT_SUITES_BASE:-}" ]; then
-    picked="$(git diff --name-only --no-renames "$RT_SUITES_BASE...HEAD" 2>/dev/null | bash ./select.sh)"
+    picked="$(git diff --name-only --no-renames "$RT_SUITES_BASE...${RT_AFFECTED_HEAD:-HEAD}" 2>/dev/null | bash ./select.sh)"
     case "$picked" in
         all) ;;
         '')

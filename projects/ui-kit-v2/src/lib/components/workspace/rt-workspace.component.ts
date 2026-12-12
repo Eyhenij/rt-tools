@@ -44,22 +44,13 @@ import {
 } from '@rt-tools/ui-kit-v2/core';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { RtWorkspaceAsideOverlayComponent } from './rt-workspace-aside-overlay.component';
+import { RT_WORKSPACE_SINGLE_WIDTH, rtWorkspaceThreshold, TRtWorkspaceThresholdInput } from './rt-workspace-threshold.logic';
 import { RtWorkspaceAsideDirective, RtWorkspaceCenterDirective, RtWorkspaceListDirective } from './rt-workspace.directives';
 import { IRtWorkspace } from './rt-workspace.model';
 
 const BEM_BLOCK: string = 'rt-workspace';
 const KEYBOARD_STEP: number = 16;
 const ASIDE_OVERLAY_PANE: string = 'rt-workspace-aside-pane';
-/** Порог одной колонки стилей без входа, пиксели места страницы: то же число стоит в `.scss` */
-const RT_WORKSPACE_SINGLE_WIDTH: number = 768;
-
-/** Что принимает вход порога: число, строка атрибута или `null` */
-type TBreakpointInput = number | string | null;
-
-/** Порог одной колонки из входа: пустое значение оставляет порог стилей. */
-function breakpointAttribute(value: TBreakpointInput): number | null {
-    return value === null || value === '' ? null : numberAttribute(value);
-}
 
 interface IDragState {
     kind: IRtWorkspace.PanelKind;
@@ -87,6 +78,7 @@ interface IDragState {
         class: BEM_BLOCK,
         '[class.rt-workspace--has-active]': 'hasActive()',
         '[class.rt-workspace--cards]': 'cards()',
+        '[class.rt-workspace--surface]': "background() === 'surface'",
         '[class.rt-workspace--breakpoint]': 'singleColumnBreakpoint() !== null',
         '[class.rt-workspace--single]': 'singleColumn()',
         '[class.rt-workspace--aside-collapsed]': 'asideCollapsed()',
@@ -176,6 +168,11 @@ export class RtWorkspaceComponent implements IRtWorkspace.PanelApi {
 
     protected readonly slotContext: IRtWorkspace.SlotContext = { $implicit: this };
 
+    /** На узком месте середина переключается между разговором и сведениями без панели поверх окна */
+    protected readonly narrowCenterMode: Signal<boolean> = computed(
+        (): boolean => this.narrowView() !== null && this.asideSlot() !== undefined && (this.#breakpoints.narrow() || this.#stacked())
+    );
+
     /** Одна колонка по порогу из входа; без входа вид держат стили, и здесь всегда `false` */
     protected readonly singleColumn: Signal<boolean> = computed((): boolean => this.singleColumnBreakpoint() !== null && this.#stacked());
 
@@ -189,6 +186,12 @@ export class RtWorkspaceComponent implements IRtWorkspace.PanelApi {
     public readonly cards: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
         transform: booleanAttribute,
     });
+
+    /**
+     * Фон под колонками: `surface` ставит белый `bg/surface` вместо подложки страницы. Уже 768 карточки
+     * и так лежат плоско на белом, вход решает фон на планшете и шире.
+     */
+    public readonly background: InputSignal<IRtWorkspace.Background> = input<IRtWorkspace.Background>('page');
 
     public readonly listMinWidth: InputSignalWithTransform<number, number | string> = input<number, number | string>(240, {
         transform: numberAttribute,
@@ -224,10 +227,13 @@ export class RtWorkspaceComponent implements IRtWorkspace.PanelApi {
      * третьей колонкой, открывается поверх окна — и в одной колонке тоже, во всю ширину окна.
      * Порог выше 1080 смысла не имеет.
      */
-    public readonly singleColumnBreakpoint: InputSignalWithTransform<number | null, TBreakpointInput> = input<
+    public readonly singleColumnBreakpoint: InputSignalWithTransform<number | null, TRtWorkspaceThresholdInput> = input<
         number | null,
-        TBreakpointInput
-    >(null, { transform: breakpointAttribute });
+        TRtWorkspaceThresholdInput
+    >(null, { transform: rtWorkspaceThreshold });
+
+    /** Вид середины на узком месте (до 1080): `center` — разговор, `aside` — сведения, `null` — как раньше */
+    public readonly narrowView: InputSignal<IRtWorkspace.NarrowView | null> = input<IRtWorkspace.NarrowView | null>(null);
 
     /** Ширина панели сведений, открытой поверх окна */
     public readonly asideOverlayWidth: InputSignalWithTransform<number, number | string> = input<number, number | string>(540, {
@@ -258,16 +264,14 @@ export class RtWorkspaceComponent implements IRtWorkspace.PanelApi {
     public readonly backClicked: OutputEmitterRef<void> = output<void>();
 
     public readonly asideOverlay: Signal<boolean> = computed(
-        (): boolean => this.singleColumnBreakpoint() !== null && (this.#breakpoints.narrow() || this.singleColumn())
+        (): boolean =>
+            !this.narrowCenterMode() && this.singleColumnBreakpoint() !== null && (this.#breakpoints.narrow() || this.singleColumn())
     );
 
-    /**
-     * Содержимое взяло кнопку сведений на себя (`detailsInHeader`), панель сведений объявлена и
-     * спрятана, а список стоит рядом с серединой (место от 768 до 1080): своей полосы с «назад» и
-     * «Сведения» рабочий стол здесь не рисует, и кнопку сведений содержимое ставит в шапку середины
-     * рядом с её действиями, вызывая `openAside()`.
-     */
-    public readonly asideButtonInHeader: Signal<boolean> = computed((): boolean => this.detailsInHeader() && this.#listBesideHiddenAside());
+    /** Кнопку сведений ставит шапка середины: при `narrowView` или при `detailsInHeader` рядом со списком */
+    public readonly asideButtonInHeader: Signal<boolean> = computed(
+        (): boolean => this.narrowCenterMode() || (this.detailsInHeader() && this.#listBesideHiddenAside())
+    );
 
     public readonly listWidth: Signal<number> = computed((): number => this.#listWidthOverride() ?? this.listDefaultWidth());
 

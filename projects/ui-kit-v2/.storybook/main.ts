@@ -13,7 +13,7 @@ import type { StorybookConfig } from '@storybook/angular';
 //
 // Аддон нужен витрине, а не прогону: состояния рисуются в браузере, на уже поднятой витрине,
 // а прогон только ходит к ней по адресу. Поэтому в заходе снимков аддон не подключается.
-// Переменную ставит `tools/visual-snapshots-v2.mjs`; поднимать витрину с ней нельзя — тогда
+// Переменную ставит `tools/visual/visual-snapshots-v2.mjs`; поднимать витрину с ней нельзя — тогда
 // hover, focus и active пропадут из кадра и эталон закрепит не то состояние.
 const isSnapshotRun: boolean = process.env['RT_SNAPSHOT_RUN'] === '1';
 

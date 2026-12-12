@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 import { RtToggleSwitchComponent } from '../../rt-toggle-switch.component';
 import { IRtToggleSwitch } from '../../rt-toggle-switch.model';
-import { IRtIcon } from '../../../icon/rt-icon.model';
+import { IRtIcon } from '../../../../models';
 
 /**
  * Демонстрационная обёртка для витрины: держит изменяемое состояние, на которое
@@ -17,8 +17,8 @@ import { IRtIcon } from '../../../icon/rt-icon.model';
             [ariaLabel]="ariaLabel"
             [label]="label"
             [size]="size"
-            [iconOff]="iconOff"
-            [iconOn]="iconOn"
+            [offGlyph]="iconOff"
+            [onGlyph]="iconOn"
             [disabled]="disabled" />
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,

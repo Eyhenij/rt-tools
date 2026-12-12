@@ -52,6 +52,14 @@ the permission window of the host.
   `GITHUB_ACTIONS`, do not reach the hook: a hook that passes everything on the pipeline would make
   the sweep there disagree with the table. Today only `CI` is read by a hook; `GITHUB_ACTIONS` is
   dropped with it so that a hook that starts to read it is still judged as the session sees it.
+- **The answer of a probe is kept for half an hour by the texts it runs.** The key is the digest of
+  every file of the hooks, the checks, the defaults, the engine, the harness, the table and the native
+  binary. A second mode in one check reads the kept answers and runs no probe; an edit of any of those
+  files changes the digest, and the probes run anew. The run of the suites names one place of the
+  answers for all its suites, `KIT_PROBES_DIR`; a sweep over hooks of its own does not write there.
+  The half hour counts from the first answer of the file, and a new key does not prolong it. A sweep
+  that names no binary in `RT_KIT_BIN` keeps nothing: its digest would not see a rebuilt one. The
+  answer of a hook that ended by a code other than 0 and 2, or by a signal, is given once and not kept.
 - **No state is dead.** In every state of every area at least one action is allowed.
 - **A refusal names a move the table allows in the same state.** A refusal whose named move is
   denied there is a chain, and a chain is a defect, not a description.
@@ -62,7 +70,8 @@ the permission window of the host.
 - **An edit of any hook selects the test of the table before a push.**
 - **The decider answers as the table says.** It takes the hook, the action and the facts, and gives
   the decision, the named move and the refusal text of the matching row. A decider that fails or is
-  absent lets the action through.
+  absent lets the action through. The decider runs in the binary, `rt-kit decide`, and on node with
+  no binary: subdomain `decide-binary`.
 - **The action of a call is computed in one place.** A hook that judges every edit names no action;
   the decider takes the first class of the call the hook has a row for, or the hook's own action
   when no class fits.
@@ -118,7 +127,7 @@ a hook with a decision, and marks a context hook and a git-side hook as helpers.
 | `git-guard-delivery-conflict.sh` | — (tier of delivery) | helper | takes_new_work, own_pr_conflicting, neighbour_pr_conflicting | Bash:task-new, Bash:task-move-in-progress, Bash:git-branch-create, Bash:gh-pr-create | deny / context (via git-guard-delivery) |
 | `git-guard-delivery-draft.sh` | — (tier of delivery) | helper | pr_reviewed, pr_conflicting, task_folder_in_branch | Bash:gh-pr-ready | deny (via git-guard-delivery) |
 | `git-guard-delivery-epic.sh` | — (tier of delivery) | helper | task_in_epic, epic_branch_unique_remote, base_has_epic_tip, epic_has_main_tip, pr_base_is_epic, branch_has_epic_tip, epic_folders_left | Bash:git-branch-create, Bash:gh-pr-create | deny (via git-guard-delivery) |
-| `git-guard-delivery-folder.sh` | — (tier of delivery) | helper | task_folder_in_branch, archive_gained, draft_spec_merged, folder_skip_declared | Bash:gh-pr-create, Bash:gh-pr-ready, Bash:gh-pr-merge | deny (via git-guard-delivery) |
+| `git-guard-delivery-folder.sh` | — (tier of delivery) | helper | task_folder_in_branch, archive_gained, task_folder_on_disk, task_folder_added, draft_spec_merged, folder_skip_declared | Bash:gh-pr-create, Bash:gh-pr-ready, Bash:gh-pr-merge | deny (via git-guard-delivery) |
 | `git-guard-delivery-identity.sh` | — (tier of delivery) | helper | pr_author_is_reviewer, token_answers_foreign | Bash:gh-pr-create | deny (via git-guard-delivery) |
 | `git-guard-delivery-merge.sh` | — (tier of delivery) | helper | pr_tip_run_green | Bash:gh-pr-merge | deny (via git-guard-delivery) |
 | `git-guard-delivery-merged.sh` | — (tier of delivery) | helper | branch_pr_merged | Bash:git-push | deny (via git-guard-delivery) |
@@ -127,18 +136,18 @@ a hook with a decision, and marks a context hook and a git-side hook as helpers.
 | `git-guard-delivery-task.sh` | — (tier of delivery) | helper | task_exists, task_open, task_on_board, task_assigned, task_numbered, task_column | Bash:git-branch-create, Bash:git-push, Bash:gh-pr-create | deny (via git-guard-delivery) |
 | `git-guard-delivery-tree.sh` | — (tier of delivery) | helper | command_in_foreign_tree | — | — |
 | `git-guard-delivery.sh` | PreToolUse Bash\|webstorm terminal/tool | guard | branch_is_task_branch, task_exists, task_open, task_on_board, task_assigned, task_column_taken, base_has_main_tip, branch_has_main_tip, pr_title_numbered, pr_author_not_reviewer; the tier facts above | Bash: branch, commit, push, PR create/ready/merge, task:new, task:move | deny / context |
-| `git-guard-discard.sh` | PreToolUse Bash\|webstorm | guard | tree_dirty, discard_declared | Bash:git-reset-hard, Bash:git-checkout--, Bash:git-restore, Bash:git-clean-f | deny |
+| `git-guard-discard.sh` | PreToolUse Bash\|webstorm | guard | tree_dirty, task_folder_on_disk, discard_declared | Bash:git-reset-hard, Bash:git-checkout--, Bash:git-restore, Bash:git-clean-f | deny |
 | `git-guard-main.sh` | PreToolUse Bash\|webstorm | guard | branch_is_main | Bash:git-commit | deny |
 | `git-guard-no-verify.sh` | PreToolUse Bash\|webstorm | guard | hooks_skipped | Bash:git-commit, Bash:git-push | deny |
 | `git-guard-push-ahead.sh` | — (run by hand/agent) | helper | tree_dirty, push_adds_commits, push_node_pinned; writes push_marks_green | — | — (exit codes to its caller) |
 | `git-guard-push-marks.sh` | — | helper | push_marks_green, tree_dirty, push_adds_commits | — | — |
-| `git-guard-push-ready.sh` | — (sourced by the run ahead) | helper | branch_has_epic_tip, branch_has_main_tip, epic_folders_left | — | — (lines to its caller) |
+| `git-guard-push-ready.sh` | — (sourced by the run ahead) | helper | branch_has_epic_tip, branch_has_main_tip, epic_folders_left, task_folder_added | — | — (lines to its caller) |
 | `git-guard-push-tests.sh` | PreToolUse Bash\|webstorm\|mcp__terminal__run_in_terminal | guard | push_plain_single, push_from_session_copy, push_adds_commits, push_node_pinned, push_marks_green, tree_dirty | Bash:git-push, mcp:terminal-push | deny |
 | `git-guard-tree-assignment.sh` | — (tier of delivery) | helper | copy_assignment_ok, assigned_epic_open | Bash:git-branch-create | deny (via git-guard-delivery) |
-| `glossary-load.sh` | SessionStart startup\|resume\|compact\|clear | guard·ctx | glossary_present | SessionStart | context-only |
+| `glossary-load.sh` | SessionStart startup\|resume\|compact\|clear | guard·ctx | glossary_present, banned_section_present | SessionStart (the path and one section, within its ceiling) | context-only |
 | `guard-note.sh` | — | helper | — | — | — |
-| `handoff-entry-guard.sh` | PreToolUse Edit\|Write\|MultiEdit\|Bash\|webstorm | guard | session_from_handoff, rule_loaded (task-flow, read from the transcript) | Edit:any, Bash:file-write | deny |
-| `handoff-write.sh` | PreCompact .* | helper (no decision) | — (writes the handover) | — | — |
+| `handoff-entry-guard.sh` | PreToolUse Edit\|Write\|MultiEdit\|Bash\|webstorm | guard | session_from_handoff, rule_loaded (every start rule, read from the record of the gate) | Edit:any, Bash:file-write | deny |
+| `handoff-write.sh` | PreCompact .* | helper (no decision) | — (writes the handover; answers with the compaction instructions) | — | — |
 | `handover-mark.sh` | PostToolUse Bash | helper (no decision) | — | — | — |
 | `hook-input.sh` | — | helper | — | — | — |
 | `lint-after-edit.sh` | PostToolUse Edit\|Write\|MultiEdit\|Bash\|create_new_file | guard·ctx | lint_findings | Edit:any, Bash:file-write | context-only |
@@ -146,18 +155,21 @@ a hook with a decision, and marks a context hook and a git-side hook as helpers.
 | `metric-marks.sh` | — | helper | — | — | — |
 | `metric-send-start.sh` | SessionStart / Stop / SessionEnd | helper (no decision) | — | — | — |
 | `monitor-stream-guard.sh` | PreToolUse Monitor | guard | monitor_stream (engine `task-flow-script.mjs monitor-call`) | Monitor:line on every step of own background | deny |
+| `plan-ask-guard.sh` | PreToolUse AskUserQuestion, ExitPlanMode | guard | plan_unread (engine `task-flow-script.mjs plan-ask-call`) | the roles of the path run `plan-read`/`plan-run` on the current fingerprint | deny |
+| `plan-drift-stop.sh` | Stop | guard | plan_drift (engine `task-flow-script.mjs plan-drift-call`) | a file of the branch outside its approved plan, or the engine broken | deny |
 | `night-ask-guard.sh` | PreToolUse AskUserQuestion\|EnterPlanMode | guard | night_ask, night_plan_mode (engine `task-flow-script.mjs night-call`) | AskUserQuestion:night runs, EnterPlanMode:night runs | deny |
 | `night-call.sh` | — | helper | night runs (engine `task-flow-script.mjs night-call`) | — | — |
 | `night-permission-guard.sh` | PermissionRequest | guard | night_permission (engine `task-flow-script.mjs night-call`) | PermissionRequest:night runs, but the plan exit, the question and the morning list | deny |
 | `observe.sh` | — | helper | — | — | — |
 | `override-write-guard.sh` | PreToolUse Write\|Bash\|webstorm | guard | override_exists_nonempty | Write:override, Bash:overwrite (>, tee, cp, mv) | deny |
 | `owner-corrections.sh` | UserPromptSubmit | helper (no decision) | — | — | — |
-| `owner-stop-call-guard.sh` | UserPromptSubmit; PreToolUse .* | guard | owner_stop_call (engine `task-flow-script.mjs stop-call`) | any call but the take-down | deny |
+| `owner-stop-call-guard.sh` | UserPromptSubmit; PreToolUse .* | guard | owner_stop_call (engine `task-flow-script.mjs stop-call`) | any call but the take-down (the shared list of `facts-start.sh`) | deny |
 | `pre-push.sh` | git pre-push hook (no rt-hook) | guard·git | push_sends_head_commit, push_node_pinned, push_marks_green, push_adds_commits | git:push | block (exit 1) |
 | `profile-check.sh` | — | helper | — | — | — |
 | `prose-style-guard.sh` | PreToolUse Edit\|Write\|MultiEdit\|Bash\|webstorm | guard | prose_clean (only .md in the tree, not docs/tasks, not docs/archive) | Edit:md, Bash:md-write | deny |
 | `pull-outcomes.sh` | — | helper | — | — | — |
 | `push-ahead-call-guard.sh` | PreToolUse Bash (run_in_background) | guard | push_ahead_code_visible | Bash:push-ahead-run | deny |
+| `push-ahead-edit-guard.sh` | PreToolUse Edit, MultiEdit, Write, NotebookEdit, create_new_file | guard | push_ahead_running | Edit:edit-under-set | deny |
 | `push-set.sh` | — | helper | push_node_pinned, push_marks_green | — | — |
 | `push-sign.sh` | — | helper | push_plain_single | — | — |
 | `qa-dataid-guard.sh` | PreToolUse Edit\|Write\|MultiEdit\|create_new_file\|Bash\|webstorm | guard | edit_is_app_code, qa_anchors_present | Edit:html, Bash:html-write | deny |
@@ -169,14 +181,16 @@ a hook with a decision, and marks a context hook and a git-side hook as helpers.
 | `rule-source-guard.sh` | PreToolUse Edit\|Write\|MultiEdit\|Bash\|create_new_file\|webstorm | guard | path_laid_out, package_source_present, observations_path, rtkit_send_observe_key | Edit:laid-out, Edit:observations, Edit:rt-kit.json | deny |
 | `skill-gate-layers.sh` | — | helper | (adds rule_loaded requirements by path/payload) | — | — |
 | `skill-gate-rearm.sh` | SessionStart compact\|clear | guard·ctx | — (clears rule_loaded) | SessionStart | context-only |
-| `skill-gate.sh` | PreToolUse Edit\|Write\|MultiEdit\|Bash\|create_new_file\|webstorm\|mcp__claude-in-chrome__.*\|mcp__figma__use_figma | guard | rule_loaded | Edit:any, Bash:any, mcp:browser, mcp:figma | deny |
+| `skill-gate.sh` | PreToolUse .* | guard | rule_loaded; the start requirement first: branch_is_task_branch, start_rules_loaded, session_id, agent_id | on a task branch an edit and a call with an area; Edit:any, Bash:any, mcp:browser, mcp:figma | deny |
 | `skill-loaded.sh` | PostToolUse Skill | helper (no decision) | — (writes rule_loaded) | — | — |
 | `sql-guard-parse.sh` | — (tier of sql) | helper | — | — | — |
 | `sql-guard-request.sh` | — (tier of sql) | helper | — | — | — |
 | `sql-guard-target.sh` | — (tier of sql) | helper | target_is_prod, target_is_scratch, conn_known, prod_read_proven | — | deny (via sql-guard) |
 | `sql-guard-write.sh` | — (tier of sql) | helper | sql_is_write, write_destructive, destructive_ok_marker, migration_target_known, addressed_by_pk | — | deny / ask (via sql-guard) |
 | `sql-guard.sh` | PreToolUse Bash\|mcp__webstorm__execute_sql_query\|webstorm | guard | sql_is_write, target_is_prod, target_is_scratch, conn_known, write_destructive, destructive_ok_marker, migration_target_known, addressed_by_pk, prod_read_proven | Bash:psql/prisma/pg_*, mcp:sql | deny / ask |
-| `task-context-load.sh` | SessionStart startup\|resume\|compact\|clear | guard·ctx | branch_is_task_branch, task_folder_exists, task_folder_archived | SessionStart | context-only |
+| `start-order.sh` | SessionStart startup\|resume\|compact\|clear | guard·ctx | branch_is_task_branch, start_rules_laid_out, record_unwritten | SessionStart (the order line, first) | context-only |
+| `step-rules.sh` | PostToolUse .* | helper (no decision) | — (writes rule_loaded) | — | — |
+| `task-context-load.sh` | SessionStart startup\|resume\|compact\|clear | guard·ctx | branch_is_task_branch, task_folder_exists, task_folder_archived | SessionStart (paths and "Where we stand", within its ceiling) | context-only |
 | `task-flow-context.sh` | — | helper | edit_is_app_code, path_laid_out | — | — |
 | `task-flow-draft-guard.sh` | PreToolUse Edit\|Write\|MultiEdit\|Bash\|create_new_file\|webstorm | guard | edit_is_app_code, plan_exists, behaviour_unchanged_declared, agreement_named, agreement_exists | Edit:app-code, Bash:app-code-write | deny |
 | `task-flow-guard.sh` | PreToolUse Edit\|Write\|MultiEdit\|Bash\|create_new_file\|webstorm | guard | edit_is_app_code, merge_conflict_only, branch_is_task_branch, task_folder_archived, plan_exists, progress_exists, flow_state_known, flow_state_allows_code, task_folder_committed | Edit:app-code, Edit:laid-out, Bash:app-code-write | deny |
@@ -258,6 +272,10 @@ None.
 
 ## History of changes
 
+- 2026-12-06 — the hook of the order line got its mark, and the rows of the gate, the guard of a
+  session from a handover, the hook before compaction, the stop guard and the start hooks name what
+  the start requirement and the start ceilings changed (RT-3965).
+
 - 2026-11-16 — the subdomain was created: the hooks of the package refused one another's named
   moves, and nothing counted such pairs before a session walked into them.
 - 2026-11-16 — past the stop threshold the exam and the documents guard named moves the window fill
@@ -265,3 +283,10 @@ None.
   «delivery» too.
 - 2026-11-17 — the hooks decide by the table through one decider; the reverse probe and the rows of
   the two hooks of git closed both open questions.
+- 2026-12-03 — the facts `task_folder_on_disk` and `task_folder_added` of a tree whose task folder
+  lives in the working copy: the delivery helper, the discard guard and the check before a push.
+- 2026-12-04 — the answers of the probes are kept by the digest of the texts: a check that compares
+  with the snapshot and then conforms ran a thousand probes twice, about 16 minutes, past the limit
+  of a step.
+- 2026-12-11 — the kept answers outlive one run of the suites, and the binary joined their digest
+  (RT-3923).

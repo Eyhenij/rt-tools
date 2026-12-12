@@ -1,0 +1,13 @@
+{
+  "source": "docs/plans/fast-kit-engine.md, section «Как измеряется»: the thresholds are changed by a hand edit under a plan the owner approved, never by the command",
+  "rows": [
+    { "id": "overhead", "title": "overhead of the dispatcher (the event minus its branches)", "threshold": 0.02, "unit": "s" },
+    { "id": "bash", "title": "PreToolUse on Bash, all branches of the tree", "threshold": 0.05, "unit": "s" },
+    { "id": "edit", "title": "PreToolUse on Edit, all branches of the tree", "threshold": 0.05, "unit": "s" },
+    { "id": "stop", "title": "Stop, all branches of the tree", "threshold": 0.05, "unit": "s" },
+    { "id": "count", "title": "node, jq and sed processes of an event, the branches of the tree", "threshold": 0, "unit": "processes" },
+    { "id": "push", "title": "branches of the tree on the push and release commands", "threshold": 0.3, "unit": "s" },
+    { "id": "suites-package", "title": "hook suites of the package, 10 cores", "threshold": 120, "unit": "s" },
+    { "id": "suites-tree", "title": "hook suites of the tree, 10 cores", "threshold": 40, "unit": "s" }
+  ]
+}

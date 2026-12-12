@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 import { RtButtonDirective } from '../../rt-button.directive';
-import { TRtRadius } from '../../../radius/rt-radius.model';
-import { IButton } from '../../rt-button.model';
+import { IButton, TRtRadius } from '../../../../models';
 
 /**
  * Демонстрационная обёртка для витрины: держит изменяемое состояние, на которое
@@ -19,14 +18,14 @@ import { IButton } from '../../rt-button.model';
             rtButton
             aria-label="Кнопка витрины"
             [label]="label"
-            [icon]="icon"
+            [glyph]="icon"
             [iconPos]="iconPos"
             [theme]="theme"
             [appearance]="appearance"
             [size]="size"
             [radius]="radius"
             [loading]="loading"
-            [loadingIcon]="loadingIcon"
+            [loadingGlyph]="loadingIcon"
             [loadingLabel]="loadingLabel"></button>
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,

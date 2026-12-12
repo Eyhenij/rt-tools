@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/facts.sh · dd94bfa4a4fa · правится надстройкой, не здесь
+# rt-kit v0.52.0 · hooks/facts.sh · 6d806eb63440 · правится надстройкой, не здесь
 # The facts of the state the guards decide by, each computed in one place. NOT a guard: it has no
 # `rt-hook:` declaration and hooks into no agent event. A guard sources it and calls `rt_fact_*`.
 #
@@ -26,6 +26,7 @@
 #   rt_fact_move_gate_rule <tool> <tool input> <sid>
 #                                    the first rule the gate waits for before that move, or nothing
 #   rt_fact_from_handoff <record>    yes when the session began from a handover
+#   RT_HANDOFF_UNDER_SET             the first line of a handover file written while a push set ran
 #   rt_move_rules <tool> <input>     the rules the rules gate wants for a move, one per line
 #   rt_fact_rule_loaded <rule> <sid> yes when the rule is loaded or absent from the tree
 #   rt_fact_move <tool> <tool input> <hook input>
@@ -41,7 +42,6 @@
 #   rt_node_installed                the versions of nvm with an executable node, the highest first
 #   rt_node_installed_serving <pin> [floor]  the highest of them that serves the pin or the floor
 #   rt_node_pinned_dir [root]        the bin directory of the node `.nvmrc` pins, installed by nvm
-#   rt_node_newest_dir <floor>       the bin directory of the highest node of nvm not under the floor
 #   rt_node_pin_mismatch [root]      one line when the pin is too old, or when no installed node
 #                                    serves it and the node of PATH does not either; empty otherwise
 #   rt_hook_needs [root]             what a hook of git judges with: puts the pinned node first in
@@ -146,6 +146,9 @@ rt_fact_exam() {
 ' "$1" 2>/dev/null
 }
 
+# The hook of the handover writes it, the entry reads it: a file that opens with it beats the section.
+RT_HANDOFF_UNDER_SET='<!-- rt-handoff: written while a push set ran -->'
+
 # Whether the session began from a handover: a word of the owner names it. yes or no.
 rt_fact_from_handoff() {
     [ -f "$1" ] || { printf 'no'; return 0; }
@@ -212,7 +215,7 @@ rt_fact_window_fill() {
 rt_fact_window_over_stop() {
     if rt_fact_window_stop_live "$1" "${2:-}"; then printf 'yes'; return 0; fi
     (
-        _rt_here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+        _rt_here="$(case ${BASH_SOURCE[0]} in (*/*) cd "${BASH_SOURCE[0]%/*}" ;; esac && pwd)"
         for _rt_p in "$_rt_here/../rt-kit/defaults/project.sh" "$_rt_here/../defaults/project.sh" \
             "${CLAUDE_PROJECT_DIR:-.}/.claude/rt-kit/defaults/project.sh" "${CLAUDE_PROJECT_DIR:-.}/.claude/rt-kit/project.sh"; do
             # shellcheck disable=SC1090
@@ -230,7 +233,7 @@ rt_fact_window_over_stop() {
 # directories that stay open. JSON for the slots of the decision table.
 rt_fact_window_params() {
     (
-        _rt_here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+        _rt_here="$(case ${BASH_SOURCE[0]} in (*/*) cd "${BASH_SOURCE[0]%/*}" ;; esac && pwd)"
         for _rt_p in "$_rt_here/../rt-kit/defaults/project.sh" "$_rt_here/../defaults/project.sh" \
             "${CLAUDE_PROJECT_DIR:-.}/.claude/rt-kit/defaults/project.sh" "${CLAUDE_PROJECT_DIR:-.}/.claude/rt-kit/project.sh"; do
             # shellcheck disable=SC1090
@@ -254,7 +257,7 @@ rt_fact_window_params() {
 rt_fact_exam_holds() {
     # No record of the conversation: the exam guard has nothing to judge by and lets the call through.
     [ -f "${1:-}" ] || { printf 'passed'; return 0; }
-    _rt_here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    _rt_here="$(case ${BASH_SOURCE[0]} in (*/*) cd "${BASH_SOURCE[0]%/*}" ;; esac && pwd)"
     # shellcheck disable=SC1091
     if [ -f "$_rt_here/roles.sh" ] && . "$_rt_here/roles.sh" 2>/dev/null && rt_role_off strict-teacher; then
         printf 'passed'
@@ -302,7 +305,7 @@ rt_fact_move() {
 # with the files it writes. Parameters: the tool of the move, the whole input of the move.
 rt_move_rules() {
     local mr_dir mr_root mr_map mr_profile mr_target mr_path
-    mr_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    mr_dir="$(case ${BASH_SOURCE[0]} in (*/*) cd "${BASH_SOURCE[0]%/*}" ;; esac && pwd)"
     mr_root="${CLAUDE_PROJECT_DIR:-.}"
     (
         for mr_map in "$mr_dir/../rt-kit/defaults/gate-map.sh" "$mr_dir/../defaults/gate-map.sh" "$mr_root/.claude/rt-kit/defaults/gate-map.sh" "$mr_root/.claude/rt-kit/gate-map.sh"; do
@@ -380,7 +383,7 @@ rt_command_starts() {
     esac
     # No input is handed over: a git hook reads its own input after this call.
     if [ -n "${rt_probe_limit:-}" ]; then
-        said="$(rt_probe_run "$rt_probe_limit" "$@" </dev/null 2>/dev/null)"
+        said="$(rt_limited "$rt_probe_limit" "$@" </dev/null 2>/dev/null)"
     else
         said="$("$@" </dev/null 2>/dev/null)"
     fi
@@ -425,16 +428,6 @@ rt_node_pinned_dir() {
     rt_node_installed | while IFS= read -r version; do
         rt_node_serves "$version" "$pin" && rt_command_starts "$base/v$version/bin/node" >/dev/null &&
             printf '%s' "$base/v$version/bin" && break
-    done || true
-    return 0
-}
-
-# The bin directory of the highest node under nvm that runs code and is not lower than $1.
-rt_node_newest_dir() {
-    local base="${NVM_DIR:-${HOME:-}/.nvm}/versions/node" version
-    rt_node_installed | while IFS= read -r version; do
-        rt_node_at_least "$version" "$1" || break
-        rt_command_starts "$base/v$version/bin/node" >/dev/null && printf '%s' "$base/v$version/bin" && break
     done || true
     return 0
 }

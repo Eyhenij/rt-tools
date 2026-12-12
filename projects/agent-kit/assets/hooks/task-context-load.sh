@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # rt-hook: SessionStart startup|resume|compact|clear
-# Requires: hooks/profile-check.sh
+# rt-start: 20 1000
+# Requires: hooks/profile-check.sh, hooks/start-fit.sh, hooks/facts-flow.sh
 # SessionStart: the state of unfinished work goes into the context at every start of a session.
 #
 # It is not held by memory for the same reason as the glossary: the plan is read before a file is
@@ -8,8 +9,8 @@
 # knowing that the work is already half done. Here the plan and the progress arrive before the first
 # reply, and the owner does not have to retell what is already written down.
 #
-# The grill (`grill.md`) is given as a path, not as text: it does not change, it is bulky and it is
-# needed less often than the rest.
+# The plan, the progress and the grill are given as paths and «Where we stand» as text, within the
+# ceiling of the part: the start output of the host has a limit.
 #
 # FAIL-OPEN: not a git repository, no task folder — we exit silently. The session matters more
 # than the context.
@@ -24,6 +25,8 @@ git rev-parse --is-inside-work-tree >/dev/null 2>&1 || exit 0
 
 # shellcheck disable=SC1091
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/facts.sh" 2>/dev/null
+# shellcheck disable=SC1091
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/facts-flow.sh" 2>/dev/null
 branch="$(rt_fact_branch)"
 [ -z "$branch" ] && exit 0
 
@@ -64,6 +67,22 @@ if [ ! -d "$DIR" ]; then
     # The branch history tells them apart: the folder removed by a commit of the branch after the
     # common ancestor with the main one. The progress by that minute has gone with the folder, and
     # the state is held by the PR and the session handover.
+    # A folder of the working copy leaves no commit: its frozen copy tells a removed folder from one
+    # never made, and the green marks of every step of the frozen plan tell taken apart from lost.
+    frozen="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/rt-kit/approval/$branch"
+    if command -v rt_flow_field >/dev/null 2>&1 && [ "$(rt_flow_field taskFolder history)" = workcopy ] && [ -f "$frozen/plan.md" ]; then
+        # Each step of the frozen plan by its number, as the engine parses it: a mark left from another
+        # plan of the branch is not counted.
+        counts="$(rt_frozen_steps "$(git rev-parse --show-toplevel 2>/dev/null)" "$branch")"
+        green="${counts% *}" planned="${counts#* }"
+        [ -n "$counts" ] || green=0 planned=0
+        if [ "$planned" -gt 0 ] && [ "$green" -ge "$planned" ]; then
+            printf 'WORK IS CLOSING — the task folder of the working copy is removed from disk, every step is green.\n\nThe state is held by the marks and the PR; the folder is not rebuilt. The order — skill `task-flow`, pattern `task-flow-close`.\n' | emit
+        else
+            printf 'THE TASK FOLDER IS LOST — %s/ is not on disk, and %s of %s steps are green.\n\nPut it back from the frozen copy of the approval, the progress written from the green marks:\n\n    node tools/task-flow-script.mjs restore\n\nA copy by a shell command is refused by guard `flow-step-guard`.\n' "$DIR" "$green" "$planned" | emit
+        fi
+        exit 0
+    fi
     main_branch="${RT_MAIN_BRANCH:-main}"
     base="$(git merge-base "origin/${main_branch}" HEAD 2>/dev/null || git merge-base "$main_branch" HEAD 2>/dev/null)"
     dropped=''
@@ -91,7 +110,10 @@ if [ ! -d "$DIR" ]; then
             # thing by which the session will find it; otherwise it reads the refusal as "there are
             # no records" and answers the owner from the code, bypassing everything decided in those
             # records.
-            others="$(find "$TASKS_DIR" -mindepth 1 -maxdepth 1 -type d ! -name '_template' 2>/dev/null | sort)"
+            others="$(find "$TASKS_DIR" -mindepth 1 -maxdepth 1 -type d ! -name '_template' 2>/dev/null | LC_ALL=C sort)"
+            total="$(printf '%s' "$others" | grep -c .)"
+            [ "$total" -gt 5 ] && others="$(printf '%s' "$others" | head -n 5)
+… and $((total - 5)) more: ls $TASKS_DIR"
             if [ -n "$others" ]; then
                 printf 'The tasks directory meanwhile holds:\n\n%s\n\n' "$others"
                 printf 'Stages of one task go as separate branches with a shared folder: before\n'
@@ -111,46 +133,23 @@ if [ ! -d "$DIR" ]; then
     exit 0
 fi
 
-# The size threshold. The progress grows with every session, and by the tenth session it costs more
-# in full than it gives. Past the threshold we give "Where we stand" and the latest entries.
-LIMIT=40000
-size=0
-for file in "$PLAN" "$PROGRESS"; do
-    [ -f "$file" ] || continue
-    size=$((size + $(wc -c <"$file" 2>/dev/null || echo 0)))
-done
-
+# The start output keeps within the limit of the host, so this part keeps within its ceiling: «Where we
+# stand» goes as text, and the plan, the progress and the grill as paths the session reads whole.
+# shellcheck disable=SC1091
+. "$rt_hooks_dir/start-fit.sh" 2>/dev/null || exit 0
+ceiling="$(rt_start_ceiling "${BASH_SOURCE[0]}")"
+head_text="$(
+    printf 'WORK STATE — folder `%s/`, written by previous sessions: the owner is not asked about it.\n' "$DIR"
+    printf 'Read whole before work:'
+    [ -f "$PLAN" ] && printf ' `plan.md`'
+    [ -f "$PROGRESS" ] && printf ' `progress.md`'
+    [ -f "$GRILL" ] && printf ' `grill.md`'
+    printf ' of the folder; rule `task-flow`, pattern `task-flow-resume`.'
+)"
+where=""
+[ -f "$PROGRESS" ] && where="$(LC_ALL=C awk '/^## (Where we stand|Где стоим)/{f=1} f&&/^## /&&!/^## (Where we stand|Где стоим)/{exit} f' "$PROGRESS")"
+room=$((ceiling - $(rt_start_length "$head_text") - 2))
 {
-    printf 'WORK STATE — branch `%s`, folder `%s/`.\n\n' "$branch" "$DIR"
-    printf 'This was written by previous sessions. The owner is not asked about what is here.\n'
-    printf 'Done work is marked only in `progress.md`; `plan.md` is not edited along the way.\n'
-    printf 'How work is conducted — rule `task-flow`; returning to it — pattern `task-flow-resume`.\n\n'
-
-    if [ -f "$GRILL" ]; then
-        printf 'The grill of the owner'"'"'s request — `%s`, read when needed.\n\n' "$GRILL"
-    fi
-
-    if [ -f "$PLAN" ]; then
-        printf -- '--- PLAN (`%s`) ---\n\n' "$PLAN"
-        if [ "$size" -le "$LIMIT" ]; then
-            cat "$PLAN"
-        else
-            sed -n '1,60p' "$PLAN"
-            printf '\n<cut for size — read in full: %s>\n' "$PLAN"
-        fi
-        printf '\n'
-    fi
-
-    if [ -f "$PROGRESS" ]; then
-        printf -- '--- PROGRESS (`%s`) ---\n\n' "$PROGRESS"
-        if [ "$size" -le "$LIMIT" ]; then
-            cat "$PROGRESS"
-        else
-            # The "Where we stand" section is rewritten by every session and survives any size.
-            LC_ALL=C awk '/^## (Where we stand|Где стоим)/{f=1} f&&/^## /&&!/^## (Where we stand|Где стоим)/{exit} f' "$PROGRESS"
-            printf '\n<cut for size. The latest entries:>\n\n'
-            tail -40 "$PROGRESS"
-            printf '\n<read in full: %s>\n' "$PROGRESS"
-        fi
-    fi
+    printf '%s' "$head_text"
+    [ -n "$where" ] && printf '\n\n%s' "$(rt_start_fit "$room" '«Where we stand»' "$where" "$PROGRESS")"
 } | emit

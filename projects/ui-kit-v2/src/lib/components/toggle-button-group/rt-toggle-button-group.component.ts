@@ -26,7 +26,7 @@ import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/f
 
 import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
-import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
+import { RtIconComponent, RtIconPlacePipe } from '@rt-tools/ui-kit-v2/icon';
 import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
 import { RtMultiselectComponent } from '@rt-tools/ui-kit-v2/multiselect';
 import { RtRadiusDirective } from '@rt-tools/ui-kit-v2/radius';
@@ -88,6 +88,7 @@ function isMany<T>(value: IRtToggleButtonGroup.FormValue<T>): value is ReadonlyA
 
         // standalone components / directives
         RtIconComponent,
+        RtIconPlacePipe,
         RtMultiselectComponent,
         RtSelectComponent,
         RtTooltipDirective,

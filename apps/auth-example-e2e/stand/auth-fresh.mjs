@@ -28,6 +28,8 @@ export const STAND_FILES = ['deploy/auth/compose.yml', 'deploy/auth/realm/rt.jso
  */
 export const STAND_ENV = [
     { name: 'COUNTERS_BY_REALM', container: 'keycloak', inside: 'COUNTERS_BY_REALM', fallback: '' },
+    { name: 'SUPPORT_API_BY_REALM', container: 'keycloak', inside: 'SUPPORT_API_BY_REALM', fallback: '' },
+    { name: 'SUPPORT_CAPTCHA_BY_REALM', container: 'keycloak', inside: 'SUPPORT_CAPTCHA_BY_REALM', fallback: '' },
     { name: 'E2E_ADMIN_PORT', container: 'config', inside: 'RT_E2E_ADMIN_PORT', fallback: '4310' },
     { name: 'RT_GOOGLE_ENABLED', container: 'config', inside: 'RT_GOOGLE_ENABLED', fallback: 'false' },
     { name: 'RT_GOOGLE_CLIENT_ID', container: 'config', inside: 'RT_GOOGLE_CLIENT_ID', fallback: 'not-set' },

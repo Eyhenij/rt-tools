@@ -45,7 +45,8 @@ Then the heading block is as high as the back button and centres the title verti
 
 Given an aside footer with `phoneCloseLabel` set to `false` and a dismiss button «Сбросить»
 When the screen is a phone
-Then the button reads «Сбросить», not «Закрыть»
+Then the button is named «Сбросить», not «Закрыть»: at the side it reads «Сбросить», and in the
+sheet it shows no label as the reset icon, its accessible name «Сбросить»
 
 ### SC-UKV-1093 — the filters panel closes with its toolbar and on a wide screen
 

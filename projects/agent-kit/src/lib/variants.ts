@@ -22,6 +22,11 @@ export interface IOptionOfAxis {
     readonly value: string;
     /** Чем этот вид отличается от соседнего — им человек и выбирает. */
     readonly title: string;
+    /**
+     * Ресурсы без вида под это значение, объявленные молчащими на нём: `checks/main-run`. Раскладка
+     * не кладёт их и не отказывает за них, а те, кто их зовёт, молчат.
+     */
+    readonly silent?: readonly string[];
 }
 
 export interface IAxis {
@@ -105,6 +110,16 @@ export function withoutVariant(file: string, variant: IVariant | null): string {
  */
 export function matchesVariant(variant: IVariant | null, chosen: Readonly<Record<string, string>>): boolean {
     return variant === null || chosen[variant.axis] === variant.value;
+}
+
+/** Ресурсы `род/имя`, объявленные молчащими на выбранных видах: пробела вида у них нет. */
+export function silentOn(axes: readonly IAxis[], chosen: Readonly<Record<string, string>>): ReadonlySet<string> {
+    return new Set(
+        axes.flatMap(
+            (axis: IAxis): readonly string[] =>
+                axis.options.find((option: IOptionOfAxis): boolean => option.value === chosen[axis.name])?.silent ?? []
+        )
+    );
 }
 
 /** Оси, о которых проект молчит, хотя пакет их объявил, — по ним раскладка не полна. */

@@ -89,6 +89,7 @@ articles of the rule have no bindings — that is the debt that lay here before 
 
 - **A refusal by state names the mandatory action of that state.** — `.claude/hooks/facts-flow.sh:rt_flow_state_action` — the mandatory action of every pre-transition state
 - **Only a word from the list counts as a state name.** — `.claude/hooks/facts-flow.sh:rt_flow_state_action` — a word outside the list is refused with a reason of its own
+- **The grill names the cause and its source, the plan carries them, and every later state checks its work against them.** — `tools/flow-decision.mjs:causeProblem` — the plan is not written without the line; a stage and a review check the work against it through the roles `.claude/agents/product-strategist.md` and `.claude/agents/goal-critic.md`
 - **A state line never stands ahead of the measured state.** — `tools/flow-guard.mjs:judgeProgress` — an edit of the progress whose state line is ahead of the state measured by `tools/task-flow-script.mjs measure` is refused by `.claude/hooks/flow-step-guard.sh`
 
 ## What of the law is not here
