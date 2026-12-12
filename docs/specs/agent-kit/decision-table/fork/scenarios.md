@@ -81,7 +81,8 @@ Then the word lies verbatim under its date in the file of the branch, a pasted b
 The question of the window stands apart. On a task branch the file is committed by its path alone,
 the copy is clean and a passed push set stays in force. Off a task branch, on a detached head and while
 git is busy the word waits outside the working tree, and the next word on a task branch commits it.
-A message of the application, a block it appends and a tree without the setting write nothing.
+A message of the application, a report of a role or of a session, a block it appends and a tree
+without the setting write nothing.
 
 Covered: `projects/agent-kit/tests/owner-words.test.sh`.
 

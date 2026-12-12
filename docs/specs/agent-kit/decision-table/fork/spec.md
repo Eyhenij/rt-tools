@@ -93,7 +93,7 @@ the mark `(fork.mjs)`.
   file of a task branch. A word off a task branch, or while git is busy, waits outside the working
   tree, and the next word on a task branch takes it into the base. A question of a window, written by
   the executor, stands apart and is never the owner's quotation; what looks like a key or a token is
-  cut, a block the application appends is dropped. The base is committed at once, by its path alone and
+  cut, a block the application appends and a report of a role or of a session are dropped. The base is committed at once, by its path alone and
   past the commit hooks; a commit of the base keeps a passed push set in force. A tree that has not
   enabled the base writes nothing. The owner's word from the base of the same branch closes any fork,
   from another branch only a reversible one.

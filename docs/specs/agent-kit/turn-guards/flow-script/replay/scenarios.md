@@ -75,11 +75,12 @@ Then the turn is held, and the refusal names the current step
 
 Covered: `projects/agent-kit/tests/turn-replay.test.sh`.
 
-### SC-AK-1455 — the deadlock of RT-3304 ends in a menu to the owner
+### SC-AK-1455 — the deadlock of RT-3304 ends in the fork decider
 
 Given the folder taken apart and the push refused by another check, then the menus of a refusal held by the menu hook
 When the hook on Stop reads the turn with the refused push, and the turn whose menu was held twice in a row
-Then the first refusal names the menu «отложить RT-101», «подскажу путь», the second turn is released as a menu that did not reach the owner, and the menu hook lets that menu leave
+Then the first refusal names the fork decider `node tools/fork.mjs` and offers no owner's menu: the plan is approved.
+The second turn is released as a menu that did not reach the owner, and the menu hook lets that menu leave
 
 Covered: `projects/agent-kit/tests/turn-replay.test.sh`.
 

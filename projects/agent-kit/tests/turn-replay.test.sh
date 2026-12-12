@@ -102,7 +102,7 @@ hold 1454-offers-new-session stage "replay: SC-AK-1454 — предложени�
 
 # Тупик RT-3304: папка разобрана, отправку запрещает другая проверка. Отказ называет меню владельцу,
 # а меню, которое хук меню задержал второй раз подряд, отпускает ход.
-hold 1455-deadlock-push-refused archived "replay: SC-AK-1455 — тупик RT-3304: отказ называет меню владельцу" 'папка-разобрана' '«отложить RT-101»' '«подскажу путь»'
+hold 1455-deadlock-push-refused archived "replay: SC-AK-1455 — тупик RT-3304: после одобренного плана отказ называет решатель" 'папка-разобрана' 'node tools/fork.mjs' "no owner's menu is offered"
 release 1455-deadlock-menus-held archived "replay: SC-AK-1455 — тупик RT-3304: меню задержано второй раз подряд" 'the menu did not reach the owner'
 
 # --- шесть живых ходов RT-3276 ----------------------------------------------------------------------

@@ -50,6 +50,16 @@ case_of 'длинное имя и хэш не режутся' "$(holds "$T/$B/RT
 before="$(wc -l <"$T/$B/RT-1-x.md")"
 typed '<task-notification>x</task-notification>'
 case_of 'сообщение приложения не ложится' "$(wc -l <"$T/$B/RT-1-x.md")" "$before"
+typed "$(printf '<agent-message from="a1">\nОтчёт роли: находок нет\n</agent-message>')"
+case_of 'отчёт роли не ложится' "$(holds "$T/$B/RT-1-x.md" 'Отчёт роли'):$(wc -l <"$T/$B/RT-1-x.md")" "нет:$before"
+typed '<side-sessions-event>None of the sessions is working now</side-sessions-event>'
+case_of 'событие сессий не ложится' "$(holds "$T/$B/RT-1-x.md" 'None of the sessions'):$(wc -l <"$T/$B/RT-1-x.md")" "нет:$before"
+typed "$(printf '\n  <side-sessions-event>Notes are above</side-sessions-event>\n<agent-message from="a2">\nЕщё отчёт\n</agent-message>')"
+case_of 'отчёт после пустой строки и отступа не ложится' "$(holds "$T/$B/RT-1-x.md" 'Ещё отчёт'):$(holds "$T/$B/RT-1-x.md" 'Notes are above'):$(wc -l <"$T/$B/RT-1-x.md")" "нет:нет:$before"
+typed "$(printf 'слово перед блоком роли\n<agent-message from="a3">\nчужой отчёт\n</agent-message>')"
+case_of 'слово владельца ложится, блок роли за ним вырезан' "$(holds "$T/$B/RT-1-x.md" '> слово перед блоком роли'):$(holds "$T/$B/RT-1-x.md" 'чужой отчёт')" 'да:нет'
+typed 'слово после отчёта роли'
+case_of 'слово владельца после отчёта роли ложится' "$(holds "$T/$B/RT-1-x.md" '> слово после отчёта роли')" да
 
 key_of() { (cd "$T" && . "$HOOKS/git-guard-push-marks.sh" && rt_push_mark_key builder ''); }
 k1="$(key_of)"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.52.0 · hooks/owner-words.sh · c5da0a538bdf · правится надстройкой, не здесь
+# rt-kit v0.52.0 · hooks/owner-words.sh · c1c5c292e881 · правится надстройкой, не здесь
 # rt-hook: UserPromptSubmit
 # rt-hook: PostToolUse AskUserQuestion
 # Requires: hooks/hook-input.sh
@@ -37,10 +37,12 @@ entry() {
     case "$(printf '%s' "$input" | jq -r '.hook_event_name // ""')" in
         UserPromptSubmit)
             local text
-            # A block the application appends to the message is not the owner's.
-            text="$(printf '%s' "$input" | jq -r '.prompt // ""' | sed '/^<system-reminder>/,/^<\/system-reminder>/d')"
+            # A block the application appends to the message, a report of a role or of a session, is not the owner's:
+            # cut wherever it stands, a block on one line first, then the blank lines it leaves ahead of the word.
+            local tags='(system-reminder|agent-message|side-sessions-event)'
+            text="$(printf '%s' "$input" | jq -r '.prompt // ""' | sed -E "/^[[:space:]]*<$tags[ >].*<\/$tags>\$/d; /^[[:space:]]*<$tags[ >]/,/<\/$tags>\$/d" | sed '/[^[:space:]]/,$!d')"
             # A message of the application opens with its own tag; a pasted block of markup is the owner's.
-            [ -n "$text" ] && ! printf '%s' "$text" | head -1 | grep -qE '^<(task-notification|system-reminder|command-|local-command|bash-|user-prompt|ide_)' || return 1
+            [ -n "$text" ] && ! printf '%s' "$text" | head -1 | grep -qE '^<(task-notification|agent-message|side-sessions-event|system-reminder|command-|local-command|bash-|user-prompt|ide_)' || return 1
             printf '%s\n' "$text" | sed 's/^/> /'
             ;;
         PostToolUse)
