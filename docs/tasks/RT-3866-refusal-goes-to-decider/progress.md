@@ -19,7 +19,7 @@
 - [x] 3.1 Признак «план одобрен днём» в одном месте
 - [x] 3.2 Текст отказа после плана называет решатель
 - [x] 3.3 Случаи задачи зелёные на пути node и бинарника
-- [>] 4.1 Разложенные копии сходятся с источником
+- [x] 4.1 Разложенные копии сходятся с источником
 
 ## Decisions along the way
 
@@ -34,6 +34,9 @@
   `tools/spec-common.mjs:SCENARIO_HEADING` берёт номер до четырёх цифр; `spec:next-id` назвал 90010, считая
   занятыми строки фикстур `SC-AK-90001…90200` в `projects/agent-kit/tests/flow-decision.test.sh`. Предмет
   шага 2.2 тот же — четыре сценария задачи. Затронутый этап плана: 2.
+- **Отказ от номеров SC-AK-90010…SC-AK-90013 в строке «Данные» решения плана для набора
+  `projects/agent-kit/tests/after-plan-refusal.test.sh`** — набор несёт те же четыре случая под номерами
+  SC-AK-2742…SC-AK-2745: причина в пункте выше. Затронутый этап плана: 2.
 - **Check of step 2.2 replaced:** `set -o pipefail; grep -c '^### SC-AK-274[2-5]' docs/specs/agent-kit/decision-table/fork/scenarios.md` → = 4
 - **Помощник `after-plan-call.sh` записан в список хуков таблицы решений** — `projects/agent-kit/assets/checks/decision-table.json`,
   раздел `hooks`, вид `helper`, как `night-call.sh`. Строки решений таблицы не менялись. Затронутый этап плана: 3.
