@@ -1,6 +1,6 @@
 # A drag hint of the second kit's empty state
 
-**Status:** proposed · **Revision:** 12 December 2026 · **Scenario prefix:** `SC-UKV`
+**Status:** in force · **Revision:** 12 December 2026 · **Scenario prefix:** `SC-UKV`
 **Depends on:** the second kit's empty state `rt-empty-state`; its file drop zone `rt-file-drop`; the image upload `rt-image-upload`
 **Laws:** `frontend-application`, `verifiability`, `reuse-first`
 **Procedures:** none
@@ -37,13 +37,8 @@ The person sees no label of the mark: only the title present with a mouse and ab
 
 ## Contract
 
-A new input of `rt-empty-state`:
-
-| Input | Type | Default | What it does |
-| --- | --- | --- | --- |
-| `dragHint` | `boolean` | `false` | the title is a drag hint and is not shown on a touch device |
-
-The host gets the class `rt-empty-state--drag-hint`. No output changes.
+Not applicable: the surface is one boolean input of `rt-empty-state`, listed under «Screens and
+states». The subdomain serves no procedures.
 
 ## Data
 
@@ -55,6 +50,9 @@ Not applicable: nothing is stored.
 | --- | --- | --- |
 | no mark | icon, title, action | icon, title, action |
 | marked as a drag hint | icon, title, action | icon, action |
+
+The mark is the boolean input `dragHint` of `rt-empty-state`, `false` by default; with it the host
+carries the class `rt-empty-state--drag-hint`. No output changes.
 
 ## Cross-cutting requirements
 
