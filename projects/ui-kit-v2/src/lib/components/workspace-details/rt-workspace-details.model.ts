@@ -3,6 +3,7 @@ import { IRtConfirmPopover } from '@rt-tools/ui-kit-v2/confirm-popover';
 import { TRtIconBy } from '@rt-tools/ui-kit-v2/icon';
 import { IRtSelect } from '@rt-tools/ui-kit-v2/select';
 import { IRtServiceLogo } from '@rt-tools/ui-kit-v2/service-logo';
+import { IRtTag } from '@rt-tools/ui-kit-v2/tag';
 import { IRtTimeline } from '@rt-tools/ui-kit-v2/timeline';
 
 export namespace IRtWorkspaceDetails {
@@ -13,10 +14,18 @@ export namespace IRtWorkspaceDetails {
         contact: string;
     }
 
+    /** Плашка под верхом карточки человека, над строками сведений */
+    export interface Notice {
+        severity: IRtTag.Severity;
+        text: string;
+    }
+
     export interface Row {
         label: string;
         value: string;
         agent?: boolean;
+        /** Цвет метки для значения строки; без него значение рисуется текстом */
+        tag?: IRtTag.Severity;
     }
 
     export interface AgentEdit {

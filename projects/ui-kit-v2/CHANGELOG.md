@@ -1,3 +1,7 @@
+# [0.62.0](https://github.com/Eyhenij/rt-tools/compare/rt-ui-kit-v2%400.61.0...rt-ui-kit-v2%400.62.0) (2026-12-11)
+
+- **RT-4140** Рабочий стол оператора на планшете и телефоне и карточка человека ([#4171](https://github.com/Eyhenij/rt-tools/pull/4171))
+
 # [0.61.0](https://github.com/Eyhenij/rt-tools/compare/rt-ui-kit-v2%400.60.0...rt-ui-kit-v2%400.61.0) (2026-12-11)
 
 - **RT-2880** флажок, переключатель, счётчик и радиокнопка показывают ошибку поля по входу choiceState ([#3833](https://github.com/Eyhenij/rt-tools/pull/3833))

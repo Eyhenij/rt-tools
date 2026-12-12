@@ -20,7 +20,7 @@
             (keydown)="onHandleKeydown($event, 'list')"></div>
     }
 
-    <section rtElem="center" qa-dataid="workspace-center">
+    <section rtElem="center" qa-dataid="workspace-center" [rtMod]="{ stacked: narrowCenterMode() }">
         <!-- Список рядом с серединой: «назад» вести некуда, кнопку сведений ставит шапка середины -->
         @if (hasActive() && !asideButtonInHeader()) {
             <div rtElem="mobile-toolbar">
@@ -40,10 +40,25 @@
                     (clicked)="openAside()" />
             </div>
         }
-        <ng-container [ngTemplateOutlet]="centerSlot()?.templateRef ?? null" [ngTemplateOutletContext]="slotContext" />
+        @if (narrowCenterMode()) {
+            <div
+                rtElem="view"
+                [rtMod]="{ hidden: narrowView() === 'aside' }"
+                [attr.inert]="narrowView() === 'aside' ? '' : null"
+                [attr.aria-hidden]="narrowView() === 'aside' ? 'true' : null">
+                <ng-container [ngTemplateOutlet]="centerSlot()?.templateRef ?? null" [ngTemplateOutletContext]="slotContext" />
+            </div>
+            @if (narrowView() === 'aside') {
+                <div rtElem="view">
+                    <ng-container [ngTemplateOutlet]="asideSlot()?.templateRef ?? null" [ngTemplateOutletContext]="slotContext" />
+                </div>
+            }
+        } @else {
+            <ng-container [ngTemplateOutlet]="centerSlot()?.templateRef ?? null" [ngTemplateOutletContext]="slotContext" />
+        }
     </section>
 
-    @if (asideSlot()) {
+    @if (asideSlot() && !narrowCenterMode()) {
         <div
             rtElem="handle"
             qa-dataid="workspace-handle-aside"
