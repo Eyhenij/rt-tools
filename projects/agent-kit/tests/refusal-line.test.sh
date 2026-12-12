@@ -43,7 +43,7 @@ report "SC-AK-2720 — каждый источник даёт строку" "$(r
     "RT-1-a: 5 — hook 1, permission 1, stop 1, result 2, orchestrator 0"
 report "SC-AK-2720 — строка несёт версию, время, сессию, ветку, источник и проверку" \
     "$(read_at --lines "$WORK/all.jsonl" | tail -1)" \
-    '{"v":1,"at":"2026-12-10T10:00:00.000Z","session":"s1","branch":"RT-1-a","source":"result","check":"push-set"}'
+    '{"v":2,"at":"2026-12-10T10:00:00.000Z","session":"s1","branch":"RT-1-a","source":"result","check":"push-set"}'
 report "SC-AK-2720 — набор, красный на переднем плане, тоже отказ" \
     "$(call f1 'bash .claude/hooks/git-guard-push-ahead.sh' 'Exit code 1
 red' true > "$WORK/front.jsonl"; read_at --lines "$WORK/front.jsonl" | jq -r .check)" "push-set"
@@ -118,7 +118,7 @@ call l3 'ls' "$HOOK" true | jq -c 'del(.gitBranch)' >> "$WORK/one.jsonl"
 report "SC-AK-2722 — запись без ветки считается отдельной строкой" "$(read_at "$WORK/one.jsonl")" \
     "нет ветки: 2 — hook 2, permission 0, stop 0, result 0, orchestrator 0"
 
-GOOD='{"v":1,"at":"2026-12-10T11:00:00Z","session":"s9","branch":"RT-1-a","source":"orchestrator","check":"stage"}'
+GOOD='{"v":2,"at":"2026-12-10T11:00:00Z","session":"s9","branch":"RT-1-a","source":"orchestrator","check":"stage"}'
 printf '%s\n' "$GOOD" > "$WORK/good.jsonl"
 report "SC-AK-2724 — строка по схеме прибавлена" "$(read_at --written "$WORK/good.jsonl" "$WORK/all.jsonl")" \
     "RT-1-a: 6 — hook 1, permission 1, stop 1, result 2, orchestrator 1"
@@ -133,7 +133,7 @@ refused() {
 }
 refused "без поля" "$(jq -c 'del(.branch)' <<< "$GOOD")" 'lacks «branch»'
 refused "чужой источник" "$(jq -c '.source="other"' <<< "$GOOD")" 'holds a wrong «source»: "other"'
-refused "другая версия" "$(jq -c '.v=2' <<< "$GOOD")" 'holds a wrong «v»: 2'
+refused "другая версия" "$(jq -c '.v=1' <<< "$GOOD")" 'holds a wrong «v»: 1'
 refused "незнакомое поле" "$(jq -c '.text="x"' <<< "$GOOD")" 'holds an unknown «text»'
 refused "не JSON" '{"v":1' 'is not JSON'
 
@@ -161,5 +161,64 @@ call three 'node tools/task-flow-script.mjs step 1.1; node tools/task-flow-scrip
 1.2 ожидалось = 1 · получено 1 · совпало
 1.3 ожидалось = 3 · получено 2 · не совпало" > "$WORK/three.jsonl"
 report "SC-AK-2727 — один вызов — один отказ" "$(read_at --lines "$WORK/three.jsonl" | wc -l | tr -d ' ')" "1"
+
+stop_of() { entry user "$1" "$(printf 'Stop hook feedback:\n%s' "$2" | jq -Rs .)"; }
+{
+    call d1 'ls' 'PreToolUse:Edit hook error: BLOCKED by flow-step-guard: x' true
+    call d2 'ls' "$HOOK" true
+    stop_of d3 'BLOCKED by plan-drift-stop: x'
+    call d4 'ls' 'PreToolUse:Edit hook error: Refused by the rules gate: x' true
+    stop_of d5 'BLOCKED by turn-exit-guard: x'
+    stop_of d6 '/x/.claude/hooks/dispatch.sh: line 3: syntax error'
+    call d7 'ls' 'PreToolUse:Edit hook error: BLOCKED by prose-style-guard: x' true
+    call d8 'node tools/task-flow-script.mjs step 1.1' "$MISS"
+} > "$WORK/series.jsonl"
+sources() { read_at --sources "$WORK/series.jsonl" | sed -n "$1p"; }
+report "SC-AK-2742 — дрейф плана: проверки плана любого поля источника" "$(sources 1)" \
+    "plan-drift: 3 — flow-step-guard 1, plan-drift-stop 1, task-flow 1"
+report "SC-AK-2742 — вход из передачи: шлюз правил" "$(sources 2)" "handover-entry: 1 — skill-gate 1"
+report "SC-AK-2742 — стоп-вызовы: прочие отказы конца хода" "$(sources 3)" \
+    "stop-calls: 2 — dispatch-broken 1, turn-exit-guard 1"
+report "SC-AK-2742 — отказы вне трёх источников и итог на ветку" "$(read_at --sources "$WORK/series.jsonl" | tail -2 | paste -sd'|' -)" \
+    "other: 2 on 1 branches, 2.00 per branch|three sources: 6 on 1 branches, 6.00 per branch"
+
+at_of() { call "$1" 'ls' "$HOOK" true | jq -c --arg t "$2" '.timestamp=$t'; }
+{ at_of t1 2026-12-09T18:00:00.000Z; at_of t2 2026-12-11T18:00:00.000Z; at_of t3 2026-12-11T16:00:00.000Z; } > "$WORK/days.jsonl"
+local_days() { (export TZ=Asia/Novosibirsk; read_at --since 2026-12-10 --until 2026-12-11 "$@" "$WORK/days.jsonl"); }
+report "SC-AK-2743 — окно по местным суткам режет строки с обоих концов" "$(local_days --lines | jq -r .at | paste -sd' ' -)" \
+    "2026-12-09T18:00:00.000Z 2026-12-11T16:00:00.000Z"
+report "SC-AK-2743 — печать по веткам отбирает те же сутки" "$(local_days)" "RT-1-a: 2 — hook 2, permission 0, stop 0, result 0, orchestrator 0"
+report "SC-AK-2743 — три источника отбирают те же сутки" "$(local_days --sources | tail -1)" "three sources: 2 on 1 branches, 2.00 per branch"
+
+report "SC-AK-2744 — названная ветка без отказов в знаменателе" \
+    "$(read_at --sources --branches RT-1-a,RT-7-q "$WORK/all.jsonl" | tail -3 | sed -n '1p;3p' | paste -sd'|' -)" \
+    "without refusals: RT-7-q|three sources: 2 on 2 branches, 1.00 per branch"
+report "SC-AK-2744 — без списка веток знаменатель — ветки со строками окна" "$(read_at --sources "$WORK/all.jsonl" "$WORK/dir" | tail -1)" \
+    "three sources: 3 on 2 branches, 1.50 per branch"
+report "SC-AK-2744 — пустое окно даёт ноль" "$(read_at --sources --since 2027-01-01 "$WORK/all.jsonl" | tail -1)" \
+    "three sources: 0 on 0 branches, 0.00 per branch"
+
+denied() {
+    read_at "$@" "$WORK/all.jsonl" > "$WORK/out"
+    printf '%s:%s:%s' "$?" "$(wc -c < "$WORK/out" | tr -d ' ')" "$(grep -c '^refusal-read: ' "$WORK/err")"
+}
+report "SC-AK-2745 — неверная дата отказана" "$(denied --sources --since 12.10)" "1:0:1"
+report "SC-AK-2745 — начало позже конца отказано" "$(denied --sources --since 2026-12-11 --until 2026-12-10)" "1:0:1"
+report "SC-AK-2745 — пустой список веток отказан" "$(denied --sources --branches '')" "1:0:1"
+report "SC-AK-2745 — повтор ветки отказан" "$(denied --sources --branches RT-1-a,RT-1-a)" "1:0:1"
+report "SC-AK-2745 — три источника и строки вместе отказаны" "$(denied --sources --lines)" "1:0:1"
+report "SC-AK-2745 — пробелы вокруг имени снимаются" "$(read_at --sources --branches ' RT-1-a , RT-7-q ' "$WORK/all.jsonl" | tail -1)" \
+    "three sources: 2 on 2 branches, 1.00 per branch"
+
+# Слова превышения срока и требования начала берутся у самих хуков: сменят они их — набор покраснеет,
+# а не отказы в журналах снова станут безымянными.
+limit_text() { (. "$HOOKS/time-limit.sh"; rt_refusal_answer() { printf '%s' "$2"; }; rt_limit_refused "$@"); }
+START_TEXT="$(sed -n 's/.*reason="\(Refused by the start requirement:[^"]*\)".*/\1/p' "$HOOKS/skill-gate-start.sh")"
+named() { call n1 'ls' "PreToolUse:Edit hook error: $1" true > "$WORK/one.jsonl"; read_at --lines "$WORK/one.jsonl" | jq -r "$2"; }
+report "SC-AK-2746 — превышение срока названо хуком" "$(named "$(limit_text PreToolUse flow-step-guard.sh 60 RT_X)" .check)" "flow-step-guard"
+report "SC-AK-2746 — исчерпанный срок записи назван хуком" "$(named "$(limit_text PreToolUse flow-step-guard.sh 12 RT_X '' 75)" .check)" "flow-step-guard"
+report "SC-AK-2746 — превышение срока окна названо его хуком" "$(named "$(limit_text PreToolUse plan-ask-guard.sh 75 RT_X)" .check)" "plan-ask-guard"
+report "SC-AK-2746 — требование начала — шлюз правил" "$(named "$START_TEXT" .check)" "skill-gate"
+report "SC-AK-2746 — строка несёт версию 2" "$(named "$START_TEXT" .v)" "2"
 
 suite_result "строка отказа"

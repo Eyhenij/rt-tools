@@ -109,7 +109,10 @@ const CHECK_TABLE = [
     // error in it: no guard ran, and the text is the error of the shell. A guard that named itself
     // above keeps its name even when a line of the dispatcher stands in its text.
     [/\/hooks\/dispatch\.sh: line \d+: /, () => 'dispatch-broken'],
-    [/Refused by the rules gate/, () => 'skill-gate'],
+    [/Refused by the rules gate|Refused by the start requirement/, () => 'skill-gate'],
+    // A check past its limit judged nothing, and the agent paid the refusal on that check: both forms
+    // name it by its file, the engine of the night by the hook that called it.
+    [/BLOCKED: ([a-z0-9][a-z0-9-]*)\.sh (?:ran past its limit|got \d+ s, all that was left of the timeout)/, (m) => m[1]],
     [/Refused: the epic is over/, () => 'epic-over'],
     // The guards below name no check in their texts; each is told by the opening of its own text.
     [
