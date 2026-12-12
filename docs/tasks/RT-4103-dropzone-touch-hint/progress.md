@@ -4,7 +4,7 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `договорённость-записана`
+- **State:** `задача-взята`
 - **Stage:** 1 of 3 — the mockup
 - **Done:** разбор закрыт ответом владельца «Скрыть подсказку», договорённость `docs/specs/ui-kit-v2/proposed/empty-state-drag-hint/` и план записаны
 - **Next step:** одобрение плана, затем макет в Figma

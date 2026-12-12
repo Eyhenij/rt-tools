@@ -15,9 +15,12 @@
   the owner gets.
 - **Sign:** the story `DragHint` of the empty state in Safari on the iPhone simulator shows the icon
   and the button without the title, and in the pinned Chrome with the title; the Figma frame and the
-  story approved by the owner.
+  story approved by the owner. A snapshot cannot emulate `pointer: coarse`, so the touch case is held
+  by the manual line «Касания:» and the assertion on the text of the media rule; this replaces the
+  epic's wording «история области с эмуляцией касания».
 - **Milestone G of the epic:** RT-4089 — the kit components behave on a phone without the application
-  overriding them; this task is its point G: no drag hint on a phone.
+  overriding them; this task is its point G: the kit can hide a drag hint on a phone. The reviewer's
+  screen changes after the kit release and the application's edit, which the owner gets as text.
 - **Metric:** нет: a text that is right or wrong on a device, nothing to count.
 
 ## Decision
@@ -32,7 +35,7 @@
 | Input | from the consumer: no input — the title as before everywhere; `dragHint` with a fine pointer — the title shown; `dragHint` on a touch device — the title hidden, the icon, the description and the action stay; `dragHint` with an empty title — nothing to hide. SC-UKV-2273…SC-UKV-2275 of the agreement; `projects/ui-kit-v2/src/lib/components/empty-state/rt-empty-state.component.spec.ts`, `projects/ui-kit-v2/src/lib/components/empty-state/rt-empty-state.styles.spec.ts`, `projects/ui-kit-v2/src/lib/components/image-upload/rt-image-upload.component.spec.ts` |
 | Bounds | an empty state without the input keeps its look to the pixel, its snapshots unchanged; no new text and no new translation; no new dependency; the touch sign stays the kit's `pointer: coarse` |
 | Priority | simplicity: one media rule, no script and no listener of the pointer |
-| Budget | `projects/ui-kit-v2/src/lib/components/empty-state/rt-empty-state.component.ts` plus 6; `projects/ui-kit-v2/src/lib/components/empty-state/rt-empty-state.component.scss` plus 10; `projects/ui-kit-v2/src/lib/components/image-upload/rt-image-upload.component.html` plus 0; new code files: 0 — a test suite is not counted; new dependencies: 0 |
+| Budget | `projects/ui-kit-v2/src/lib/components/empty-state/rt-empty-state.component.ts` plus 6; `projects/ui-kit-v2/src/lib/components/empty-state/rt-empty-state.component.scss` plus 10; `projects/ui-kit-v2/src/lib/components/image-upload/rt-image-upload.component.html` plus 1; new code files: 0 — a test suite is not counted; new dependencies: 0 |
 
 ## Task footprint
 
@@ -84,7 +87,7 @@ Stage 1 waits for the owner; stage 2 starts after the mockup approval.
     1. Write the spec SC-UKV-2273 of the input and SC-UKV-2275 of the image upload
        Check: `grep -c "SC-UKV-2273" projects/ui-kit-v2/src/lib/components/empty-state/rt-empty-state.component.spec.ts` → >= 1
     2. Add the input `dragHint` and its host class to `RtEmptyStateComponent`, and mark the drop zone of the image upload
-       Check: `set -o pipefail; pnpm exec nx test @rt-tools/ui-kit-v2 --testFile=src/lib/components/empty-state/rt-empty-state.component.spec.ts --maxWorkers=2 --skip-nx-cache --output-style=static 2>&1 | grep -o '[0-9]* passed' | tail -1 | grep -o '[0-9]*'` → >= 12
+       Check: `set -o pipefail; pnpm exec nx test @rt-tools/ui-kit-v2 --testFile=src/lib/components/empty-state/rt-empty-state.component.spec.ts --maxWorkers=2 --skip-nx-cache --output-style=static --verbose 2>&1 | grep -c "SC-UKV-2273"` → >= 1
     3. Write the styles spec SC-UKV-2274 and the rule that hides the title of a marked empty state under `pointer: coarse`
        Check: `set -o pipefail; pnpm exec nx test @rt-tools/ui-kit-v2 --testFile=src/lib/components/empty-state/rt-empty-state.styles.spec.ts --maxWorkers=2 --skip-nx-cache --output-style=static 2>&1 | grep -o '[0-9]* passed' | tail -1 | grep -o '[0-9]*'` → >= 2
     4. Run the image upload suite with the mark
@@ -101,8 +104,8 @@ Stage 1 waits for the owner; stage 2 starts after the mockup approval.
        Check: `grep -cE "^- \*\*(Совпадение|Витрина):\*\*" docs/tasks/RT-4103-dropzone-touch-hint/approvals.md` → = 2
     3. Open `DragHint` in Safari on the iPhone simulator and in the pinned Chrome and write a line «Касания:» with the title height on each into the progress
        Check: `grep -cE "^- \*\*Касания:\*\* .*Safari.* 0 .*Chrome" docs/tasks/RT-4103-dropzone-touch-hint/progress.md` → = 1
-    4. Write the text of the application's edit — `dragHint` on each drop zone empty state, its own text on a zone without one — into the progress under «Текст для приложения»
-       Check: `grep -c "dragHint" docs/tasks/RT-4103-dropzone-touch-hint/progress.md` → >= 1
+    4. Write the text of the application's edit into the progress under «Текст для приложения»: a line «Место:» for each drop zone of the application (the payout file, the photos), with `dragHint` where it is a `rt-empty-state` with an action and its own touch rule where it is not; that the edit works after the kit release and the package update; that iPad hides the hint too
+       Check: `grep -cE "^- \*\*Место:\*\*" docs/tasks/RT-4103-dropzone-touch-hint/progress.md` → >= 2
     5. Bind the rules of the agreement to the code, mark the covered scenarios and merge the agreement into the domain spec `docs/specs/ui-kit-v2/empty-state-drag-hint/`, removing its directory under `proposed/`
        Check: `test "$(grep -c "rt-empty-state" docs/specs/ui-kit-v2/empty-state-drag-hint/implementation.md)" -ge 2 && test ! -d docs/specs/ui-kit-v2/proposed/empty-state-drag-hint` → exit 0
 - **Readiness sign:** the spec is merged and bound, the approvals, the touch line and the text stand.

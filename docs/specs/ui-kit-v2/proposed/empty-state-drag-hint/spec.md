@@ -84,6 +84,13 @@ One media rule; no script runs.
 
 ## Decisions
 
+- **The mark is meant for a zone with an action.** On a touch device the title leaves the page and
+  the accessibility tree; the action button names itself by its label. Rejected: hiding visually
+  only — a screen reader would still read a move the person cannot make.
+- **An iPad whose main pointer is coarse hides the hint too.** Files can be dragged there from
+  another app, and the choose button still works: the owner's choice holds for every coarse pointer.
+  The image upload's other sign `hover: none` is not used for the title.
+
 - **The mark belongs to the empty state, not to the drop zone.** The title is printed by the empty
   state, and the drop zone cannot reach it. Rejected: hiding every empty state title inside
   `rt-file-drop` — a title such as «no file yet» is no drag hint.
