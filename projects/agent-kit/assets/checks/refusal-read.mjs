@@ -5,6 +5,12 @@
  *   node refusal-read.mjs <journal.jsonl or directory>...      one line per branch
  *   node refusal-read.mjs --lines <journal>...                 the refusal lines, one JSON object each
  *   node refusal-read.mjs --written <lines.jsonl> <journal>... with the lines another place wrote
+ *   node refusal-read.mjs --sources <journal>...               the three sources of the series and the rest
+ *
+ * `--branches a,b` keeps the lines of the named branches, `--since` and `--until` the local days of the
+ * machine between them, both included, as the report of the series cuts them; each mode reads the same
+ * lines. With `--sources` a branch is counted per branch as named, one without refusals too; without
+ * `--branches`, every branch with a line of the window.
  *
  * A directory gives every journal in it; the journals of the roles of a session are read with it. What
  * counts is said in `refusal-line.mjs`, the form of a line in `refusal-line.json`. Only numbers and the names
@@ -16,6 +22,7 @@ import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 
 import { problemsOf, refusalCounter } from './refusal-line.mjs';
+import { sourcesOf } from './refusal-sources.mjs';
 
 /** The schema next to the command; the layout heads the file with a line of its own. */
 const SCHEMA = JSON.parse(readFileSync(new URL('./refusal-line.json', import.meta.url), 'utf8').replace(/^#.*\n/, ''));
@@ -68,13 +75,57 @@ function tableOf(lines) {
     return totals.map(({ branch, counts, total }) => `${branch}: ${total} — ${SOURCES.map((name) => `${name} ${counts[name]}`).join(', ')}`);
 }
 
+/** The start or end of the local day named; another form, or a day past its month's end, ends the command. */
+function dayOf(text, flag, end) {
+    const at = /^\d{4}-\d{2}-\d{2}$/.test(text ?? '') ? Date.parse(`${text}T${end ? '23:59:59.999' : '00:00:00'}`) : NaN;
+    if (Number.isNaN(at) || new Date(at).toLocaleDateString('sv') !== text) throw new Error(`${flag} takes a day as YYYY-MM-DD, not «${text ?? ''}»`);
+    return at;
+}
+
+function branchesOf(text) {
+    const names = (text ?? '').split(',').map((name) => name.trim()).filter(Boolean);
+    if (names.length === 0) throw new Error('--branches names no branch');
+    const twice = names.find((name, at) => names.indexOf(name) !== at);
+    if (twice) throw new Error(`--branches names ${twice} twice`);
+    return names;
+}
+
+/** The lines of the named branches and of the days of the window. */
+const windowOf = (lines, { branches, from, to }) =>
+    lines.filter((line) => (!branches || branches.includes(line.branch)) && Date.parse(line.at) >= from && Date.parse(line.at) <= to);
+
+const per = (n, of) => (of === 0 ? 0 : n / of).toFixed(2);
+
+/** The text of the three sources: a line each, the branches without refusals, the rest, the sum. */
+function sourcesTableOf(lines, named) {
+    const branches = named ?? [...new Set(lines.map((line) => line.branch))];
+    const { sources, other } = sourcesOf(lines);
+    const text = sources.map(({ name, total, checks }) => `${name}: ${total}${checks.length ? ` — ${checks.map(([check, n]) => `${check} ${n}`).join(', ')}` : ''}`);
+    const without = (named ?? []).filter((branch) => !lines.some((line) => line.branch === branch));
+    if (without.length > 0) text.push(`without refusals: ${without.join(', ')}`);
+    const three = sources.reduce((sum, { total }) => sum + total, 0);
+    const on = `on ${branches.length} branches`;
+    text.push(`other: ${other} ${on}, ${per(other, branches.length)} per branch`, `three sources: ${three} ${on}, ${per(three, branches.length)} per branch`);
+    return text;
+}
+
 async function main(argv) {
-    const args = { lines: false, written: [], paths: [] };
+    const args = { lines: false, sources: false, written: [], paths: [], branches: null, from: -Infinity, to: Infinity };
+    const once = new Set();
     for (let i = 0; i < argv.length; i += 1) {
+        // A key in the place of a value is left a key, and a key of the window named twice is refused.
+        const value = () => (argv[i + 1]?.startsWith('--') ? undefined : argv[(i += 1)]);
+        if (/^--(branches|since|until)$/.test(argv[i]) && once.size === once.add(argv[i]).size) throw new Error(`${argv[i]} is named twice`);
         if (argv[i] === '--lines') args.lines = true;
-        else if (argv[i] === '--written') args.written.push(argv[(i += 1)] ?? '');
+        else if (argv[i] === '--sources') args.sources = true;
+        else if (argv[i] === '--written') args.written.push(value() ?? '');
+        else if (argv[i] === '--branches') args.branches = branchesOf(value());
+        else if (argv[i] === '--since') args.from = dayOf(value(), '--since', false);
+        else if (argv[i] === '--until') args.to = dayOf(value(), '--until', true);
         else args.paths.push(argv[i]);
     }
+    if (args.lines && args.sources) throw new Error('--lines and --sources print different things: name one');
+    if (args.from > args.to) throw new Error('--since names a day after --until');
     const files = [...new Set(args.paths.flatMap(journalsOf))];
     if (files.length === 0) throw new Error('name a journal of a session or a directory of them');
     const counter = refusalCounter(SCHEMA.properties.v.const);
@@ -87,8 +138,9 @@ async function main(argv) {
         }
     }
     for (const file of args.written) for await (const { number, value } of rowsOf(file)) lines.push(judged(value, `${file}:${number}`));
-    lines.sort((a, b) => a.at.localeCompare(b.at));
-    for (const text of args.lines ? lines.map((line) => JSON.stringify(line)) : tableOf(lines)) console.log(text);
+    const kept = windowOf(lines, args).sort((a, b) => a.at.localeCompare(b.at));
+    const text = args.lines ? kept.map((line) => JSON.stringify(line)) : args.sources ? sourcesTableOf(kept, args.branches) : tableOf(kept);
+    for (const row of text) console.log(row);
     if (broken > 0) console.error(`refusal-read: journal lines that are not JSON: ${broken}`);
 }
 
