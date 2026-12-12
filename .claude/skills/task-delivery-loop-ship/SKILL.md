@@ -36,7 +36,11 @@ removals would leave in the commit of the merge. The same block asks the base ag
 ```bash
 git fetch -q origin; git log --oneline HEAD..origin/<base>   # not empty: the base moved, the block above
 test -e "$(git rev-parse --git-path MERGE_HEAD)" || node tools/archive-prune.mjs --apply   # its own commit
+node tools/check-doc-paths.mjs   # after the pruning: a live text that linked a removed record
 ```
+
+The address check follows the pruning: a plan or a companion that linked a removed record turns red only
+there, and the link gives way to the decision in words in the pruning's own commit.
 
 A merged base is seen by the list of merged PRs, not by `git ls-remote`; a re-signing amend goes by a call of
 its own; the own showcase and stand stop before the run ahead. Why: the same section of

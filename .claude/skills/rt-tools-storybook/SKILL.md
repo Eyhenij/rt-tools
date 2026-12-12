@@ -20,6 +20,11 @@ every section and article with its reasons, what `preview.ts` gives, the gotchas
 - **A component is counted apart from its family; one shown in a neighbour's story is named.**
   One without a story gets a story or a reason, and a story brings a snapshot reference; a plan that
   keeps the references names the component with its reason, and its story is work of its own.
+- **A story step checks its references; a showcase stage, the frames it reaches.** A count of
+  `export const` passes a story with no reference and no frame root: the step counts its files in
+  `projects/ui-kit-v2/.storybook/__snapshots__/`. «Former stories unchanged» is written after
+  `node tools/visual/affected-stories.mjs --base <base>`, a former frame moved on purpose named; the
+  stage ends on `node tools/visual/visual-gate.mjs ui-kit-v2 --affected <base>`, code 0, in the background.
 - **A styling preset wraps the matrix as a pair of halves, never an axis.** Every story it touches
   gets the pair; halves wrap by content width; a one-instance showing asks for its half's width; a
   showing with no pair says why.
