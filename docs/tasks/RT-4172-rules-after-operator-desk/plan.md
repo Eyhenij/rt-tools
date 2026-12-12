@@ -28,6 +28,7 @@ No decision: правятся тексты правил, планов и одн�
 | Rules (правится) | `.claude/skills/rt-tools-storybook/implementation.md` |
 | Rules (правится) | `.claude/skills/rt-tools-storybook/pitfalls.md` |
 | Code (правится) | `.claude/rt-kit/gate-map.sh` |
+| Tests (правится) | `tools/tests/gate-map-loop.test.sh` |
 | Plan (правится) | `docs/plans/plan-approval-from-main.md` |
 | Plan (правится) | `docs/plans/plan-approval-finish.md` |
 | Plan (правится) | `docs/plans/plan-approval-once.md` |
@@ -69,11 +70,13 @@ No decision: правятся тексты правил, планов и одн�
     4. Правило витрины, привязка и холодная часть называют эталоны шага
        Check: `set -o pipefail; grep -l 'A story step checks its references' .claude/skills/rt-tools-storybook/SKILL.md .claude/skills/rt-tools-storybook/implementation.md .claude/skills/rt-tools-storybook/pitfalls.md | wc -l | tr -d ' '` → = 3
     5. Правило витрины называет признак по `affected-stories` и сверку этапа
-       Check: `grep -cE 'affected-stories.mjs --base|visual-gate.mjs ui-kit-v2 --affected' .claude/skills/rt-tools-storybook/SKILL.md` → = 2
+       Check: `grep -q 'affected-stories.mjs --base' .claude/skills/rt-tools-storybook/SKILL.md && grep -c 'visual-gate.mjs ui-kit-v2 --affected' .claude/skills/rt-tools-storybook/SKILL.md` → = 1
     6. План с историями загружает правило витрины
        Check: `grep -cF "grep -qF '.stories.ts'" .claude/rt-kit/gate-map.sh` → = 1
+    7. Сценарии карты правил проверяют ветку историй по тексту правки, по плану на диске и отказ для хода работы
+       Check: `set -o pipefail; bash tools/tests/gate-map-loop.test.sh 2>&1 | tail -1` → `gate-map-loop: 178 ok, 0 failures`
 - **Readiness sign:** проверки текстов и хуков зелёные.
-- **Verified by:** `node tools/check-specs.mjs && node tools/check-file-size.mjs && node tools/check-doc-paths.mjs && bash -n .claude/rt-kit/gate-map.sh` — код 0.
+- **Verified by:** `node tools/check-specs.mjs && node tools/check-file-size.mjs && node tools/check-doc-paths.mjs && bash tools/tests/gate-map-loop.test.sh` — код 0.
 
 ## Чего эта работа не делает
 
