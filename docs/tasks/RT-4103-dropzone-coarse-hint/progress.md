@@ -4,18 +4,18 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `задача-взята`
-- **Stage:** 1 of 3 — the mockup
-- **Done:** разбор закрыт ответом владельца «Скрыть подсказку», договорённость `docs/specs/ui-kit-v2/proposed/empty-state-drag-hint/` и план записаны, роли плана ответили ok
-- **Next step:** роли перечитывают план по новому пути, plan-red, окно одобрения плана, затем макет в Figma
+- **State:** `этап-идёт`
+- **Stage:** 2 of 3 — the mark and its styles
+- **Done:** план одобрен (отметка поставлена скриптом владельца), макет одобрен «Одобряю» — кадр 9259-84272
+- **Next step:** тесты SC-UKV-2273 и SC-UKV-2275, затем вход `dragHint`
 - **PR:** not open yet
 
 ## Steps
 
 - `[x]` done · `[>]` going on right now · `[ ]` not begun
 
-- [>] 1.1 Draw at the width 375 the framed drop zone with the icon and the choose button and without the title, next to the same zone at the desktop width with the title, in the Figma file of the second kit, measure it and record the owner's approval with the frame link in the approvals of the task
-- [ ] 2.1 Write the spec SC-UKV-2273 of the input and SC-UKV-2275 of the image upload
+- [x] 1.1 Draw at the width 375 the framed drop zone with the icon and the choose button and without the title, next to the same zone at the desktop width with the title, in the Figma file of the second kit, measure it and record the owner's approval with the frame link in the approvals of the task
+- [>] 2.1 Write the spec SC-UKV-2273 of the input and SC-UKV-2275 of the image upload
 - [ ] 2.2 Add the input `dragHint` and its host class to `RtEmptyStateComponent`, and mark the drop zone of the image upload
 - [ ] 2.3 Write the styles spec SC-UKV-2274 and the rule that hides the title of a marked empty state under `pointer: coarse`
 - [ ] 2.4 Run the image upload suite with the mark
