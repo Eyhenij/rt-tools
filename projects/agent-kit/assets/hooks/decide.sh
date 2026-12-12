@@ -5,7 +5,7 @@
 #
 # One call keeps the decision in one place: a row edited in the table is what the guard does.
 #
-# Requires: hooks/night-call.sh, hooks/binary.sh
+# Requires: hooks/night-call.sh, hooks/binary.sh, hooks/after-plan-call.sh
 #
 #   rt_decide <hook> <action> <facts JSON> [params JSON] [event] [hook input JSON]
 #
@@ -101,9 +101,25 @@ rt_decide_bin() {
             body="${body%%$'\x1f'*}$tail${body#*$'\x1f'}"
             ;;
     esac
+    [ "$_decision" = deny ] && rt_decide_after_plan "$body" && body="$_rt_after"
     rt_decide_note
     if [ "$code" = 2 ]; then printf '%s\n' "$body" >&2; else [ -z "$body" ] || printf '%s\n' "$body"; fi
     return "$code"
+}
+
+# The text of a refusal by day after the plan: a text that names the owner, while the plan of the branch
+# is approved and no night runs, goes through `rt_after_plan_text` into `_rt_after`; returns 1 otherwise.
+# The engine is asked only on that path, and a broken one leaves the text as it was.
+rt_decide_after_plan() {
+    local here="${BASH_SOURCE[0]%/*}"
+    [ "$here" != "${BASH_SOURCE[0]}" ] || here=.
+    case "$1" in *owner*) ;; *) return 1 ;; esac
+    # shellcheck disable=SC1090
+    command -v rt_after_plan >/dev/null 2>&1 || . "$here/after-plan-call.sh" 2>/dev/null
+    command -v rt_after_plan_text >/dev/null 2>&1 || . "$here/deny-tail.sh" 2>/dev/null
+    command -v rt_after_plan >/dev/null 2>&1 && command -v rt_after_plan_text >/dev/null 2>&1 || return 1
+    rt_after_plan "$([ "$_input" = null ] || printf '%s' "$_input")" || return 1
+    _rt_after="$(rt_after_plan_text "$1")"
 }
 
 # The record of the decision: every refusal and every question of a guard passes through here, and
@@ -206,6 +222,7 @@ rt_decide() {
 $(rt_deny_tail "$_bypass")"
     fi
 
+    [ "$_decision" = deny ] && rt_decide_after_plan "$_text" && _text="$_rt_after"
     rt_decide_note
     [ -n "$_after" ] && _text="$_text
 

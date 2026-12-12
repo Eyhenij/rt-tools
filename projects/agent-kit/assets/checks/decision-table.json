@@ -882,6 +882,11 @@
             "reason": "asks the engine whether the night runs; hooks and the decider source it"
         },
         {
+            "file": "after-plan-call.sh",
+            "kind": "helper",
+            "reason": "asks the engine whether the plan of the branch is approved by day; the guard of questions and the decider source it"
+        },
+        {
             "file": "night-permission-guard.sh",
             "kind": "guard"
         },

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # rt-hook: PreToolUse AskUserQuestion
-# Requires: checks/task-flow-script.mjs, checks/fork.mjs, hooks/decide.sh, hooks/hook-input.sh, hooks/time-limit.sh
+# Requires: hooks/after-plan-call.sh, checks/fork.mjs, hooks/decide.sh, hooks/hook-input.sh
 #
 # The guard of questions after the plan. By day, once the plan of the branch is approved, a window
 # asking the owner is refused, and the refusal hands every question of the window to the fork decider
@@ -28,22 +28,12 @@ input="$RT_HOOK_INPUT"
 command -v jq >/dev/null 2>&1 && command -v node >/dev/null 2>&1 || exit 0
 [ "$(printf '%s' "$input" | jq -r '.tool_name // ""' 2>/dev/null)" = AskUserQuestion ] || exit 0
 
-root="${CLAUDE_PROJECT_DIR:-$(pwd)}"
-# The branch is judged where the session works: a second working copy of the same repository has a
-# branch of its own. Any other directory — outside the repository, another one, unreadable — is not it.
-copy="$(printf '%s' "$input" | jq -r '.cwd // ""' 2>/dev/null)"
-common() { git -C "$1" rev-parse --path-format=absolute --git-common-dir 2>/dev/null; }
-[ -n "$copy" ] && [ "$(common "$copy")" = "$(common "$root")" ] || copy="$root"
-engine="${RT_FLOW_ENGINE:-}"
-[ -n "$engine" ] || for candidate in "$here/../checks/task-flow-script.mjs" "$here/../../tools/task-flow-script.mjs" "$root/tools/task-flow-script.mjs"; do
-    [ -f "$candidate" ] && engine="$candidate" && break
-done
-[ -f "$engine" ] || exit 0
+# The plan of the branch the session works in is approved and no night runs: one answer for this guard
+# and for the text of every refusal, `after-plan-call.sh`.
 # shellcheck disable=SC1091
-command -v rt_limited >/dev/null 2>&1 || . "$here/time-limit.sh" 2>/dev/null
-command -v rt_limited >/dev/null 2>&1 || rt_limited() { shift; "$@"; }
-answer="$(printf '%s' "$input" | (cd "$copy" && rt_limited 10 node "$engine" ask-call 2>/dev/null))" || exit 0
-printf '%s' "$answer" | jq -e '.refuse == true' >/dev/null 2>&1 || exit 0
+. "$here/after-plan-call.sh" 2>/dev/null
+command -v rt_after_plan >/dev/null 2>&1 || exit 0
+rt_after_plan "$input" || exit 0
 
 # One ready call of the decider per question of the window, quoted for the shell.
 forks="$(printf '%s' "$input" | jq -r '[.tool_input.questions // [] | .[]
