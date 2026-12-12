@@ -4,10 +4,10 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `этап-идёт`
-- **Stage:** 3 of 3 — showcase, live check and texts
-- **Done:** план и макет одобрены, вход `dragHint` и история `DragHint` в ките, снимки совпали, совпадение 19 из 19, касания измерены
-- **Next step:** одобрение витрины владельцем (3.2), затем текст для приложения (3.4) и слияние договорённости (3.5)
+- **State:** `этапы-кончились`
+- **Stage:** 3 of 3 — все шаги измерены
+- **Done:** макет и витрина одобрены, совпадение 19 из 19, касания измерены, текст для приложения записан, договорённость влита в `docs/specs/ui-kit-v2/empty-state-drag-hint/`
+- **Next step:** круг ревью (полный путь: три роли), затем набор push, разбор папки и PR в `RT-4089-phone-review-fixes`
 - **PR:** not open yet
 
 ## Steps
@@ -22,8 +22,8 @@ Rewritten by every session, not appended to.
 - [x] 3.1 Add the story `DragHint` of the empty state, framed with an icon, a title and a choose button, write the input into the overview, take its snapshot, and shoot the touched story files against their references: the old stories of the empty state stay unchanged
 - [x] 3.2 Measure `DragHint` against the frame, show the story to the owner and record the match and the showcase approval
 - [x] 3.3 Open `DragHint` in Safari on the iPhone simulator and in the pinned Chrome and write a line «Касания:» with the title height on each into the progress, in the form «Safari 0 px, Chrome N px»
-- [>] 3.4 Write the text of the application's edit into the progress under «Текст для приложения»: a line «Место:» for each drop zone of the application (the payout file, the photos), with `dragHint` where it is a `rt-empty-state` with an action and its own touch rule where it is not; that the edit works after the kit release and the package update; that iPad hides the hint too
-- [ ] 3.5 Bind the rules of the agreement to the code, mark the covered scenarios and merge the agreement into the domain spec `docs/specs/ui-kit-v2/empty-state-drag-hint/`, removing its directory under `proposed/`
+- [x] 3.4 Write the text of the application's edit into the progress under «Текст для приложения»: a line «Место:» for each drop zone of the application (the payout file, the photos), with `dragHint` where it is a `rt-empty-state` with an action and its own touch rule where it is not; that the edit works after the kit release and the package update; that iPad hides the hint too
+- [x] 3.5 Bind the rules of the agreement to the code, mark the covered scenarios and merge the agreement into the domain spec `docs/specs/ui-kit-v2/empty-state-drag-hint/`, removing its directory under `proposed/`
 
 ## Decisions along the way
 
