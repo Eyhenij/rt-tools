@@ -22,7 +22,7 @@
   (находка `goal-critic`); строка или массив в поле — не разговор, а чужой ответ. Тест SC-AUTH-160
   с `{"conversation":"text"}`. Affected stage of the plan: 1.
 - **Файл добавлен:** `apps/auth-example-e2e/src/support-chat.spec.ts` — правило `testing` закрывает «Then» с тем, что видит человек, сквозным тестом: сценарий SC-AUTH-164 получает тест набора входа с ответом сервиса `{}`; он же — живая проверка на стенде.
-- **Помощник `kc-support-api.ts:isRecord`** — одна проверка «объект JSON» для тела и для поля; файл
+- **Помощник `kc-support-api.ts:isJsonObject`** — одна проверка «объект JSON» для тела и для поля; файл
   140 строк в бюджете «до 140». Affected stage of the plan: 1.
 
 ## Sessions

@@ -31,7 +31,7 @@ async function bodyOf(answer: Response): Promise<unknown> {
     }
 }
 
-function isRecord(value: unknown): value is object {
+function isJsonObject(value: unknown): value is object {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
@@ -66,11 +66,11 @@ export class KcSupportApi {
     /** The field is optional: an answer without it says the browser has no conversation, as `not_found` does. */
     public async load(): Promise<IKcSupport.Conversation> {
         const read: unknown = await this.#call('GetSupportConversation', {});
-        const conversation: unknown = isRecord(read) ? (Reflect.get(read, 'conversation') ?? null) : undefined;
-        if (conversation === null) {
+        const conversation: unknown = isJsonObject(read) ? Reflect.get(read, 'conversation') : read;
+        if (isJsonObject(read) && (conversation === undefined || conversation === null)) {
             throw new KcSupportFailure(EKcSupportRefusal.NoConversation);
         }
-        if (!isRecord(conversation)) {
+        if (!isJsonObject(conversation)) {
             throw new KcSupportFailure(EKcSupportRefusal.Failed);
         }
 

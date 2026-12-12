@@ -95,7 +95,8 @@ and leaves an empty value out of an answer.
   answers with `conversation`: `email`, `emailConfirmed`, `visitorReadAt` and `messages`, each with
   `id`, `fromSupport`, `text` and `createdAt`.
 - `GetSupportConversation` takes nothing and answers with the same `conversation`, or
-  without `conversation` when the browser has none. An answer that is not a JSON object is a failure.
+  without `conversation` when the browser has none; `conversation` set to `null` means the same. An
+  answer that is not a JSON object, or whose `conversation` is not one, is a failure.
 - `SendSupportMessage` takes `text` and `locale` and answers with `message`.
 - `MarkSupportRead` takes and answers nothing.
 - `StreamSupportConversation` is the feed: its content type is the `connect+json` one, and a frame is a
