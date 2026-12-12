@@ -84,7 +84,7 @@ the mark `(fork.mjs)`.
   nothing; a green run clears the count. The decider writes the record of deferral among the marks of
   the steps, where no shell command writes, only when it picks that option, the approval mark stands
   and the count is two under the approved plan; a postponement writes none. The step
-  command, the rerun, the rerun before a pull request and the stage accept a step with a record of its
+  command, the rerun, the rerun before a PR and the stage accept a step with a record of its
   plan as done, with «отложен решателем» in its line. A line `(fork.mjs)` in the progress without a
   record closes nothing, nor does a record of an earlier plan. Before the approval and at night the
   owner's menu and the night default stay; a deferral of a task in the epic plan stays the owner's word.
