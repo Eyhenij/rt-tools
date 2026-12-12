@@ -28,8 +28,8 @@
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { dirname, join, relative } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const SIGNS = ['reversible', 'irreversible', 'outward', 'payment'];
 const RECOMMENDED = /\(Recommended\)/i;
@@ -192,7 +192,26 @@ function parse(argv) {
     return { fork, opts };
 }
 
-function main(argv) {
+const DEFER = /^отложить шаг (\d+\.\d+)(?: \(Recommended\))?$/;
+
+/**
+ * The deferral of a step the decider picked: null for another answer, `{ refuse }` before the approval
+ * mark of the plan or two red commits of the step, else `{ marks, number, plan }` to write the record.
+ * The record lies beside the marks of the engine, where no shell command and no edit writes.
+ */
+async function deferralOf(answer, branch) {
+    const number = answer.decision === 'pick' ? answer.option.match(DEFER)?.[1] : null;
+    if (!number) return null;
+    const here = dirname(fileURLToPath(import.meta.url));
+    const path = [join(here, 'task-flow/source/marks.mjs'), join(here, '..', 'task-flow/source/marks.mjs')].find((one) => existsSync(one));
+    const marks = path ? (await import(pathToFileURL(path).href)).open() : null;
+    if (!marks?.approval(branch)) return { refuse: `a deferral of step ${number} waits for the approval mark of the plan` };
+    const heads = marks.red(branch, number)?.heads ?? [];
+    if (heads.length < 2) return { refuse: `the engine measured step ${number} red at ${heads.length} commits of this plan, and a deferral takes two` };
+    return { marks, number, plan: marks.red(branch, number).plan };
+}
+
+async function main(argv) {
     const { fork, opts } = parse(argv);
     const git = (args) => spawnSync('git', args, { encoding: 'utf8' }).stdout?.trim() ?? '';
     // The tree and the branch are taken from git; a stand-in is read only under the test harness.
@@ -211,12 +230,19 @@ function main(argv) {
         console.error(`fork: no decision — needed: ${answer.missing}; no line is written`);
         return 2;
     }
+    const deferral = await deferralOf(answer, branch);
+    if (deferral?.refuse) {
+        console.log(JSON.stringify({ decision: 'refuse', missing: deferral.refuse }));
+        console.error(`fork: no decision — ${deferral.refuse}; no line is written`);
+        return 2;
+    }
     const now = new Date();
     const day = `${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}`;
     const line = lineOf(fork, answer, day);
+    if (!opts.dry && deferral) deferral.marks.writeDeferral(branch, deferral.number, { plan: deferral.plan, line });
     if (!opts.dry) writeFileSync(progress, insert(readFileSync(progress, 'utf8'), line));
     console.log(JSON.stringify({ ...answer, line }));
     return 0;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) process.exit(main(process.argv.slice(2)));
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main(process.argv.slice(2)).then((code) => process.exit(code));

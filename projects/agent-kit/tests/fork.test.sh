@@ -125,4 +125,29 @@ report "SC-AK-2119 — строка без цитаты владельца от�
 out="$(run --question 'Делать выпуск пакета после ревью?' --option выпустить --option ждать --kind irreversible --by direction 'Выпуск пакета идёт сразу после ревью' --pick выпустить --undo выпустить=10)"
 report "SC-AK-2119 — необратимое направлением не закрывается" "$(printf '%s' "$out" | field decision)" "postpone"
 
+# SC-AK-2747 — отсрочка шага: запись рядом с отметками движка только за меткой одобрения и двумя красными
+# коммитами одного плана. Решатель идёт во временном репозитории: метки ложатся в его каталог git.
+git -C "$TMP" init -q
+MK="$TMP/.git/rt-kit"
+defer() {
+    fresh
+    (cd "$TMP" && RT_KIT_TEST=1 RT_FORK_ROOT="$TMP" RT_FORK_BRANCH=RT-1-x node "$FORK" --question 'Как закончить шаг 2.1?' --option 'починить проверку' --option "отложить шаг 2.1$1" --reversible --undo "починить проверку=${2:-30}" --undo "отложить шаг 2.1$1=5" >/dev/null 2>&1)
+    printf '%s' "$?"
+}
+record() { if [ -f "$MK/deferred/RT-1-x/2.1.json" ]; then node -p 'require(process.argv[1]).plan' "$MK/deferred/RT-1-x/2.1.json"; else echo нет; fi; }
+report "SC-AK-2747 — без метки одобрения отсрочки нет" "$(defer ''):$(record):$(lines)" "2:нет:0"
+mkdir -p "$MK/approval" "$MK/red/RT-1-x"
+printf '{"answer":"Одобряю план RT-1"}\n' >"$MK/approval/RT-1-x.json"
+printf '{"plan":"p1","heads":["a"]}\n' >"$MK/red/RT-1-x/2.1.json"
+report "SC-AK-2747 — один красный коммит — отсрочки нет" "$(defer ''):$(record):$(lines)" "2:нет:0"
+printf '{"plan":"p1","heads":["a","b"]}\n' >"$MK/red/RT-1-x/2.1.json"
+report "SC-AK-2747 — два красных коммита — запись с отпечатком плана и строка" "$(defer ''):$(record):$(lines)" "0:p1:1"
+rm -rf "$MK/deferred"
+report "SC-AK-2747 — пометка рекомендуемого не мешает" "$(defer ' (Recommended)'):$(record)" "0:p1"
+rm -rf "$MK/deferred"
+report "SC-AK-2747 — выбран путь — записи нет" "$(defer '' 1):$(record)" "0:нет"
+fresh
+(cd "$TMP" && RT_KIT_TEST=1 RT_FORK_ROOT="$TMP" RT_FORK_BRANCH=RT-1-x node "$FORK" --question 'Как закончить шаг 2.1?' --option 'отложить шаг 2.1' --option ждать --kind irreversible >/dev/null 2>&1)
+report "SC-AK-2747 — отсрочка развилки (postpone) записи не пишет" "$(record):$(lines)" "нет:1"
+
 suite_result fork
