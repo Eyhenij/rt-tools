@@ -312,6 +312,16 @@ export function holdReason(model, result, step, menu = null) {
             // An idle stop has a move of its own below; a step refused twice is the one the default replaces.
             return menu.cause.idle ? withNextMove(lines, step, state, menu.night) : lines.join('\n');
         }
+        // After the approved plan the owner is not asked: an idle stop takes the move of the state, a step
+        // refused twice the fork decider; a step goes off only after two red commits of its own check.
+        if (menu.afterPlan && menu.cause.idle) return withNextMove([...lines, "After the approved plan no owner's menu is offered: make the move the refusal named, or the move below."], step, state);
+        if (menu.afterPlan) {
+            const n = step?.number ?? 'N.M';
+            const off = menu.red >= 2 ? ` --option 'отложить шаг ${n}' --undo 'отложить шаг ${n}=<minutes>'` : '';
+            lines.push(`After the approved plan no owner's menu is offered: the one move is the fork decider — \`node tools/fork.mjs --question 'Как закончить шаг ${n}: ${menu.cause.by}?' --option '<a way to do what the check names>' --option '<another way>'${off} --reversible --undo '<a way>=<minutes>' --undo '<another way>=<minutes>'\` — it picks by the written rules and writes the line into the progress; take the picked way in the same turn.`);
+            lines.push(menu.red >= 2 ? `The engine measured the check of step ${n} red at two commits: the option «отложить шаг ${n}» puts the step off, and \`node tools/task-flow-script.mjs step ${n}\` then marks it «отложен решателем».` : 'A step is put off only after the engine measured its own check red at two commits: until then the options are ways to do what the check names.');
+            return lines.join('\n');
+        }
         const options = menuOptions(model.words, menu.task);
         lines.push(`The one move is the owner's menu: ask through the question tool with exactly these options — ${options.map((o) => `«${o}»`).join(', ')} — and say in the question that the way goes into its free field. The window is one question with no preview, not multi-select, the labels without quotes (a « (Recommended)» tail allowed), its question stays within 400 characters and asks nothing about the content of the plan, each description within 160.`);
         lines.push('Then do what the owner chose: a deferral marks the task «отложено» in the plan of the epic and takes the next unblocked task; a way written by the owner is taken in the same step. A bare «подскажу путь» with no text is followed by the same menu again: its free field takes the way.');

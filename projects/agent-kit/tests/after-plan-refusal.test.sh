@@ -70,7 +70,9 @@ for path in node binary; do
     report "SC-AK-2743 — $path: сломанный движок оставляет текст" "$(verdict "$(refusal broken "$bin")")" 'зовёт владельца'
 done
 said="$(refusal approved "$TMP/no-binary")"
-report "SC-AK-2742 — ход решателя не откладывает шаг плана" "$(printf '%s' "$said" | grep -cF 'it neither postpones nor marks a step of the plan')" 1
+report "SC-AK-2742 — ход решателя не отмечает шаг рукой" "$(printf '%s' "$said" | grep -cF 'it marks no step by hand')" 1
+report "SC-AK-2742 — шаг откладывает только вариант решателя за двумя красными коммитами" "$(printf '%s' "$said" | grep -cF 'a step is put off only by the option «отложить шаг N.M» after the engine measured its check red at two commits')" 1
+report "SC-AK-2742 — прежней фразы «не откладывает шаг» нет" "$(printf '%s' "$said" | grep -cF 'neither postpones nor marks a step of the plan')" 0
 report "SC-AK-2742 — обход проверки не вариант решателя" "$(printf '%s' "$said" | grep -cF 'a bypass of the check is never one of them')" 1
 report "SC-AK-2742 — форма вызова решателя полная" "$(printf '%s' "$said" | grep -cF "with a ground also --by owner|law|mission|direction <quotation> --pick <a>,")" 1
 # До метки одобрения и при данной ночи движок не запускается: отказ не платит за node.
