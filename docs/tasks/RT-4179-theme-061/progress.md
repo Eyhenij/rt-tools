@@ -23,19 +23,11 @@ reworded: a check matches the two lists, and the turn exit guard counts what is 
 
 ## Decisions along the way
 
-- **Файл добавлен:** `.claude/rt-kit/gate-map.sh` — коммит RT-4172 под каскадом, ветка от RT-4172, PR #4177
-- **Файл добавлен:** `.claude/skills/archive-record/SKILL.md` — коммит RT-4172 под каскадом, ветка от RT-4172, PR #4177
-- **Файл добавлен:** `.claude/skills/rt-tools-storybook/SKILL.md` — коммит RT-4172 под каскадом, ветка от RT-4172, PR #4177
-- **Файл добавлен:** `.claude/skills/rt-tools-storybook/implementation.md` — коммит RT-4172 под каскадом, ветка от RT-4172, PR #4177
-- **Файл добавлен:** `.claude/skills/rt-tools-storybook/pitfalls.md` — коммит RT-4172 под каскадом, ветка от RT-4172, PR #4177
-- **Файл добавлен:** `.claude/skills/task-delivery-loop-ship/SKILL.md` — коммит RT-4172 под каскадом, ветка от RT-4172, PR #4177
-- **Файл добавлен:** `.claude/skills/task-delivery-loop/pitfalls.md` — коммит RT-4172 под каскадом, ветка от RT-4172, PR #4177
-- **Файл добавлен:** `tools/tests/gate-map-loop.test.sh` — коммит RT-4172 под каскадом, ветка от RT-4172, PR #4177
+- **База PR — `main`** — владелец влил #4177 12.12 («влил твой пр»), каскад от RT-4172 кончился; файлы RT-4172 в дифф задачи больше не входят. Affected stage of the plan: 1.
+- **Шесть истёкших записей архива сняты отдельным коммитом** — шаг чистки шаблона сдачи; в RT-4172 он был пропущен. Проверка адресов после чистки зелёная. Affected stage of the plan: 1.
 
-<!-- «Цена» and «Отменено» are written before the set: `npm run task:archive` refuses without them. -->
-
-- **Цена:** <what was paid for the decision and how it came out>
-- **Отменено:** <each decision of the grill or of the progress the work cancelled and what replaced it, or «нет»>
+- **Цена:** план читался тремя ролями два раза: первая редакция не знала, что узел входа закреплён на теме 0.5.0. Выкатка вынесена в RT-4180.
+- **Отменено:** ветка от RT-4172 и PR в её ветку — после слияния #4177 PR идёт в `main`.
 
 ## Sessions
 
