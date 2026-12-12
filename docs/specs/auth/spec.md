@@ -1,6 +1,6 @@
 # The entry module
 
-**Status:** in force · **Revision:** 2026-12-01 · **Scenario prefix:** `SC-AUTH`
+**Status:** in force · **Revision:** 2026-12-12 · **Scenario prefix:** `SC-AUTH`
 **Depends on:** none
 **Laws:** `verifiability`, `delivery`
 **Procedures:** none
@@ -78,6 +78,17 @@ Not applicable: the stand has no screens of its own. The entry screens belong to
 - **The copy, its check and the way back reach the database of the node by one client.** In a
   composition with a database service the client goes into it, otherwise into the network of the
   Cloud SQL proxy; the password of the database is in no argument.
+- **A production rollout writes the secrets `auth-node-*` of Secret Manager into the environment file
+  of the node before the composition is raised.** The owner sets a value in the console of Google, and
+  a line without a secret stays as it was. A closed Secret Manager leaves the file with a warning; a
+  value the file cannot hold stops the rollout before the restart and names the secret, not the value.
+- **The cloud part of the node is set up by one command from Cloud Shell, repeated without harm.** It
+  moves the values of the file into secrets and lets the machine read only those, under an own
+  account of the node: a former one with the scope of the whole cloud could reach the whole
+  project. It keeps the address of the machine,
+  collects the logs, takes nightly snapshots and checks the login with a letter. The machine is
+  stopped for its scope only after the owner's «да», and it is started again whatever fails; a run
+  that left something undone ends with code 1 and names it.
 - **A person has a day to follow the letter of a reset and half an hour for a step of the sign-in.**
   The link of an address check lives six months. The pages of a message, an error and a logout lead
   back to the admin. The whole sign-in and the letter of an administrator keep their own limits. The
@@ -145,6 +156,9 @@ One realm for all admin applications, a client per application.
   and each adds an open interface. Rejected: the defaults of Keycloak 26.8.
 - **The version of Keycloak is named with the sum of its image, and the volume of the stand database
   carries the version.** A newer version moves the schema, and a former one on it creates nobody.
+- **A secret of the node is named by its variable with the prefix `auth-node-`.** One IAM condition
+  on the prefix lets the machine read a secret the owner creates later. Rejected: the secrets of
+  GitHub — the console of Google does not see them; a label — an IAM condition does not read it.
 
 ## Open questions
 
@@ -162,3 +176,5 @@ One realm for all admin applications, a client per application.
   admin, task RT-3825.
 - 2026-12-06 — the node in Cloud SQL through the proxy, the count of people in the rollout, task
   RT-3989.
+- 2026-12-12 — the values of the node from Secret Manager and its cloud part from Cloud Shell, task
+  RT-4197.

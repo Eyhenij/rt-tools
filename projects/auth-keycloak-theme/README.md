@@ -89,7 +89,9 @@ The theme adds the name of a call to the address: `<address>/StartSupportConvers
 that is neither `https` nor local counts as absent. A realm without either of the two draws the page
 without a chat and sends no request. Three conditions switch the chat on:
 
-1. both variables hold an entry of the realm, and Keycloak was restarted after that;
+1. both variables hold an entry of the realm, and Keycloak was restarted after that; on the shared
+   node they are the secrets `auth-node-SUPPORT_API_BY_REALM` and `auth-node-SUPPORT_CAPTCHA_BY_REALM`
+   of Secret Manager, written into the node by the next rollout;
 2. the security policy of the realm lists `https://challenges.cloudflare.com` in `frame-src`: without
    it the robot check draws nothing and a first letter cannot go;
 3. the support service lets the origin of the entry host in with credentials, and its cookie lives on
