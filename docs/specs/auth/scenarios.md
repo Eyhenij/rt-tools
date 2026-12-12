@@ -147,3 +147,48 @@ refused
 Given the stand is raised with its people
 When the realm loader runs again, as the rollout runs it after the restart of Keycloak
 Then the realm holds the same people
+
+### SC-AUTH-164 — the rollout writes the secrets of the node into its environment file
+
+Given secrets of Secret Manager named `auth-node-<VARIABLE>`, over several pages of the list, and an
+environment file of the node with other lines
+When the rollout takes the values before the composition is raised
+Then each value stands in single quotes on the line of its variable, a new variable is added, the
+other lines and a secret without the prefix stay as they were, the file is readable by its owner
+only, the log names the variables and no value, and a second call leaves the file untouched
+
+### SC-AUTH-165 — a closed Secret Manager leaves the environment file and the rollout goes on
+
+Given the list of secrets answers 401 or 403
+When the rollout takes the values
+Then the file stays as it was, the call ends with code 0, and the log carries a warning that Secret
+Manager is closed
+
+### SC-AUTH-166 — a value the environment file cannot hold stops the rollout and names the secret
+
+Given a secret whose value holds a line break, a single quote or a double quote at its edge, a name
+that is no variable, or no readable version
+When the rollout takes the values
+Then the call ends with code 1 before Keycloak is restarted, names the secret and the reason and not
+the value, and writes nothing, the good values neither; a value with spaces, `$`, `&`, `#` and a
+backslash is read the same by compose, by `bash .` and by the admin scope command
+
+### SC-AUTH-167 — the cloud part of the node is set up by one command from Cloud Shell
+
+Given the environment file of the node and a project without the setup
+When the owner runs the setup command with an address for the letters
+Then the values both readers agree on become secrets with the prefix without their quotes, the last
+of a repeated variable wins, any other line is named and not moved, no value is printed; the machine
+may list secrets without a condition and read only those of the prefix by the number of the project;
+an ephemeral address is kept before the machine is stopped for the scope `cloud-platform`; the
+snapshot schedule, the check of the login with a letter and the collection of logs are made, and the
+command ends with the line `узел входа настроен`; without the address it changes nothing
+
+### SC-AUTH-168 — the setup command repeated creates nothing and keeps the machine running
+
+Given a project the setup command has already set up
+When the command runs again, after a variable was added to the file, after a run broken between the
+stop and the start, or with the answer «нет» to the change of the scope
+Then only the secret of the added variable is created, a stopped machine is started, a failed change
+of the scope still starts the machine, and with «нет» the machine is not stopped and the command says
+what the rollout will print
