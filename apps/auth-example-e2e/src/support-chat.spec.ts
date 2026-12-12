@@ -48,8 +48,8 @@ async function configure(page: Page): Promise<void> {
     }, SERVICE);
 }
 
-/** Answers the support service and the robot check on the page. */
-async function raiseService(page: Page, messages: unknown[] = []): Promise<IService> {
+/** Answers the support service and the robot check on the page; a browser without a conversation is refused or answered empty. */
+async function raiseService(page: Page, messages: unknown[] = [], none: 'refused' | 'empty' = 'refused'): Promise<IService> {
     const service: IService = { calls: [], messages, started: messages.length > 0 };
     const headers: Record<string, string> = {
         'access-control-allow-origin': KEYCLOAK_ORIGIN,
@@ -79,7 +79,9 @@ async function raiseService(page: Page, messages: unknown[] = []): Promise<IServ
             });
         }
         if (!service.started) {
-            return route.fulfill({ status: 401, headers, json: { code: 'unauthenticated' } });
+            return none === 'empty'
+                ? route.fulfill({ headers, json: {} })
+                : route.fulfill({ status: 401, headers, json: { code: 'unauthenticated' } });
         }
 
         return route.fulfill({ headers, json: method === 'MarkSupportRead' ? {} : conversation() });
@@ -205,5 +207,16 @@ test.describe('the support chat of the entry screens', () => {
 
         await expect(page.getByTestId('chat-widget-name')).toBeVisible();
         await expect(page.getByTestId('chat-widget-sign-in')).toHaveCount(0);
+    });
+
+    test('SC-AUTH-164 — a service that answers without a conversation gives the form, not a refusal', async ({ page }) => {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        const service: IService = await raiseService(page, [], 'empty');
+        await openEntry(page);
+        await page.getByTestId('chat-widget-launcher').click();
+
+        await expect(page.getByTestId('chat-widget-name')).toBeVisible();
+        await expect(page.getByTestId('chat-widget-retry')).toHaveCount(0);
+        expect(service.calls.map((call: { method: string }): string => call.method)).toContain('GetSupportConversation');
     });
 });
