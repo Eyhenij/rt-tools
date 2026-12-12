@@ -68,7 +68,10 @@ export class RtEmptyStateComponent {
         transform: booleanAttribute,
     });
 
-    /** Заголовок просит перетащить файл: на касании (`pointer: coarse`) он скрыт, остаются значок и действие. */
+    /**
+     * Заголовок просит перетащить файл: на касании (`pointer: coarse`) он скрыт, остаются значок и действие.
+     * Только для зоны с действием выбора файла: без него на касании останется один значок.
+     */
     public readonly dragHint: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
         transform: booleanAttribute,
     });

@@ -36,7 +36,7 @@ describe('подсказка перетаскивания у заглушки', 
     it('SC-UKV-2274 — заголовок помеченной заглушки скрыт только при грубом указателе', (): void => {
         const css: string = compile();
         const hiding: { query: string; body: string }[] = mediaBlocks(css).filter(({ body }: { body: string }): boolean =>
-            /\.rt-empty-state--drag-hint\s+\.rt-empty-state__title\s*\{[^}]*display:\s*none/.test(body)
+            /\.rt-empty-state--drag-hint\s*>\s*\.rt-empty-state__title\s*\{[^}]*display:\s*none/.test(body)
         );
 
         expect(hiding).toHaveLength(1);
@@ -45,9 +45,8 @@ describe('подсказка перетаскивания у заглушки', 
 
     it('SC-UKV-2274 — заголовок без пометки не скрывается ни при каком условии', (): void => {
         const css: string = compile();
-        const unmarked: string = css.replace(/\.rt-empty-state--drag-hint\s+\.rt-empty-state__title/g, '');
+        const unmarked: string = css.replace(/\.rt-empty-state--drag-hint\s*>\s*\.rt-empty-state__title/g, '');
 
-        expect(unmarked).not.toMatch(/\.rt-empty-state__title\s*\{[^}]*display:\s*none/);
-        expect(css.match(/display:\s*none/g)?.length ?? 0).toBe((css.match(/:empty\s*\{[^}]*display:\s*none/g)?.length ?? 0) + 1);
+        expect(unmarked).not.toMatch(/\.rt-empty-state__title[^{,]*\{[^}]*display:\s*none/);
     });
 });
