@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.52.0 · hooks/deny-tail.sh · 1f23225d651e · правится надстройкой, не здесь
+# rt-kit v0.52.0 · hooks/deny-tail.sh · 7574b7d8fb4b · правится надстройкой, не здесь
 # The shared deny tail. NOT a guard: it has no `rt-hook:` declaration and hooks into no agent event.
 # The guards source it themselves — the same way they source the observation record and the word
 # about a missing profile function.
@@ -127,9 +127,9 @@ rt_after_plan_text() {
     _rt_said "then say so to the owner:" "then write it off with its reason in the progress:"
     _rt_said "where the work stands on the owner's word, wait for the word" "where the work stands on a choice, $m"
     _rt_said "the way out is to name the change to the owner:" "the way out is to $m:"
-    _rt_said "are created only with the explicit approval of the owner, and it is asked before the first file is written" "are created only where the approved plan names them; elsewhere, before the first file is written, $m"
+    _rt_said "are created only with the explicit approval of the owner, and it is asked before the first file is written" "are approved only at planning; after the plan, reuse what exists and write the need for one of one's own into the progress"
     _rt_said "and give the owner the path to it" "and write its path into the progress"
-    _rt_said "a read of any file, a question to the owner;" "a read of any file, a call of the fork decider;"
+    _rt_said "a read of any file, a question to the owner;" "a read of any file;"
     printf '%s' "$t"
 }
 

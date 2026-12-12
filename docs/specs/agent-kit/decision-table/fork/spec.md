@@ -64,7 +64,9 @@ the mark `(fork.mjs)`.
   words», «then say so to the owner:», «where the work stands on the owner's word, wait for the word»,
   «the way out is to name the change to the owner:», «are created only with the explicit approval of the
   owner, and it is asked before the first file is written», «and give the owner the path to it», «a read
-  of any file, a question to the owner;». The text the check itself puts in counts the same. The options
+  of any file, a question to the owner;»; the last two speak of the threshold of the window, where the
+  decider is not let through, so they name no move of it. Texts that the code of a check assembles off
+  the table are the task RT-4191. The text the check itself puts in counts the same. The options
   of the decider are ways to do what the check names; a bypass of the check is never one of them. A
   phrase off the list stays: a ground `--by owner` and the owner's word as a fact. A question window
   and a pass are not rewritten, and the decision of the check does not change. Before the approval and

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.52.0 · hooks/after-plan-call.sh · 36f929f0406e · правится надстройкой, не здесь
+# rt-kit v0.52.0 · hooks/after-plan-call.sh · 1936e1da929a · правится надстройкой, не здесь
 # Requires: hooks/time-limit.sh, checks/task-flow-script.mjs
 # Whether the plan of the branch is approved and no night runs, asked of the engine. NOT a guard: it
 # has no `rt-hook:` declaration and hooks into no agent event. A caller sources it and reads its code.
@@ -25,12 +25,11 @@ command -v rt_limited >/dev/null 2>&1 || { rt_limited() { shift; "$@"; }; rt_lim
 
 #
 # The engine costs a second of node, so it is asked only when git shows the approval mark `plan-red`
-# writes for the branch and no night is given, and once per shell: a refusal before that mark, at a
-# given night or on a second question of the same call starts no node and no jq.
+# writes for the branch and no night is given: a refusal before that mark or at a given night starts no
+# node and no jq. Only «after the plan» is kept for the shell — a mark written later is still seen.
 rt_after_plan() {
     local here root copy engine candidate common branch input="${1:-}"
-    [ -z "${_rt_after_plan_known:-}" ] || return "$_rt_after_plan_known"
-    _rt_after_plan_known=1
+    [ "${_rt_after_plan_known:-}" != 0 ] || return 0
     case "${RT_DECIDE_NIGHT:-null}" in null | '') ;; *) return 1 ;; esac
     [ -n "$input" ] && [ "$input" != null ] || input='{}'
     here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
