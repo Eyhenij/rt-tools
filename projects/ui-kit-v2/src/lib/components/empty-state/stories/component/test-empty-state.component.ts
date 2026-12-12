@@ -23,8 +23,8 @@ import { IRtIcon } from '../../../../models';
                 <button
                     rtButton
                     type="button"
-                    appearance="outline"
-                    icon="plus"
+                    appearance="outlined"
+                    icon="ico-plus"
                     qa-dataid="empty-state-story-action"
                     [label]="action"></button>
             }

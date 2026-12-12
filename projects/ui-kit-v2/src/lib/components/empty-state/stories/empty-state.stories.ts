@@ -45,6 +45,7 @@ export const Danger: TStory = {
  * указатель не воспроизводит.
  */
 export const DragHint: TStory = {
+    parameters: { snapshot: { fullPage: true } },
     args: {
         icon: 'cloud-upload',
         title: 'Перетащите изображение сюда или',
