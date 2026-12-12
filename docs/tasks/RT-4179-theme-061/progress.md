@@ -25,7 +25,14 @@ reworded: a check matches the two lists, and the turn exit guard counts what is 
 
 ## Decisions along the way
 
-- **<decision>** — <reason>. Affected stage of the plan: <number>.
+- **Файл добавлен:** `.claude/rt-kit/gate-map.sh` — коммит RT-4172 под каскадом, ветка от RT-4172, PR #4177
+- **Файл добавлен:** `.claude/skills/archive-record/SKILL.md` — коммит RT-4172 под каскадом, ветка от RT-4172, PR #4177
+- **Файл добавлен:** `.claude/skills/rt-tools-storybook/SKILL.md` — коммит RT-4172 под каскадом, ветка от RT-4172, PR #4177
+- **Файл добавлен:** `.claude/skills/rt-tools-storybook/implementation.md` — коммит RT-4172 под каскадом, ветка от RT-4172, PR #4177
+- **Файл добавлен:** `.claude/skills/rt-tools-storybook/pitfalls.md` — коммит RT-4172 под каскадом, ветка от RT-4172, PR #4177
+- **Файл добавлен:** `.claude/skills/task-delivery-loop-ship/SKILL.md` — коммит RT-4172 под каскадом, ветка от RT-4172, PR #4177
+- **Файл добавлен:** `.claude/skills/task-delivery-loop/pitfalls.md` — коммит RT-4172 под каскадом, ветка от RT-4172, PR #4177
+- **Файл добавлен:** `tools/tests/gate-map-loop.test.sh` — коммит RT-4172 под каскадом, ветка от RT-4172, PR #4177
 
 <!-- «Цена» and «Отменено» are written before the set: `npm run task:archive` refuses without them. -->
 
