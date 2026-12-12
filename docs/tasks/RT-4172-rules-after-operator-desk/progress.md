@@ -27,16 +27,14 @@ reworded: a check matches the two lists, and the turn exit guard counts what is 
 - [x] 2.4 Правило витрины, привязка и холодная часть называют эталоны шага
 - [x] 2.5 Правило витрины называет признак по `affected-stories` и сверку этапа
 - [x] 2.6 План с историями загружает правило витрины
-- [>] 2.7 Сценарии карты правил проверяют ветку историй по тексту правки, по плану на диске и отказ для хода работы
+- [x] 2.7 Сценарии карты правил проверяют ветку историй по тексту правки, по плану на диске и отказ для хода работы
 
 ## Decisions along the way
 
-- **<decision>** — <reason>. Affected stage of the plan: <number>.
+- **Проверка пакета на ссылку в архив заведена задачей RT-4176** — правка пакета и его выпуск шире правки правил дерева. Affected stage of the plan: 2.
 
-<!-- «Цена» and «Отменено» are written before the set: `npm run task:archive` refuses without them. -->
-
-- **Цена:** <what was paid for the decision and how it came out>
-- **Отменено:** <each decision of the grill or of the progress the work cancelled and what replaced it, or «нет»>
+- **Цена:** два коммита плана и одна правка этапа; шаг 2.2 был красным (2 из 3) из-за фразы, разорванной переносом строки, и шаг 2.7 — из-за пути истории внутри `ui-kit-v2/src`, который тянул и `kit-approval`. Метрика — ни одного красного набора из-за снятой записи архива или эталона истории в следующей задаче ui-kit-v2; ближайшая чистка снимет шесть записей.
+- **Отменено:** нет
 
 ## Sessions
 
