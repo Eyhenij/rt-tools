@@ -40,6 +40,16 @@ describe('RtEmptyStateComponent', (): void => {
         expect(hostClasses(setup({ framed: true }))).toContain('rt-empty-state--framed');
     });
 
+    it('SC-UKV-2273 — пометка подсказки перетаскивания стоит только со входом dragHint', (): void => {
+        const marked: ComponentFixture<RtEmptyStateComponent> = setup({ title: 'Перетащите файл сюда', dragHint: true });
+
+        expect(hostClasses(setup({ title: 'Перетащите файл сюда' }))).not.toContain('rt-empty-state--drag-hint');
+        expect(hostClasses(marked)).toContain('rt-empty-state--drag-hint');
+        expect(textOf(qa(marked, 'empty-state-title'))).toBe('Перетащите файл сюда');
+        // Правило скрытия берёт заголовок дочерним селектором: заголовок должен остаться прямым потомком хоста.
+        expect((marked.nativeElement as HTMLElement).querySelector(':scope > .rt-empty-state__title')).not.toBeNull();
+    });
+
     describe('заголовок и описание', (): void => {
         it('заголовок рисуется, когда он задан', (): void => {
             expect(textOf(qa(setup({ title: 'Файлов нет' }), 'empty-state-title'))).toBe('Файлов нет');

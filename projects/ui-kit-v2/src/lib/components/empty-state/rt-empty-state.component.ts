@@ -44,6 +44,7 @@ const BEM_BLOCK: string = 'rt-empty-state';
         class: BEM_BLOCK,
         '[class.rt-empty-state--framed]': 'framed()',
         '[class.rt-empty-state--danger]': 'danger()',
+        '[class.rt-empty-state--drag-hint]': 'dragHint()',
     },
 })
 export class RtEmptyStateComponent {
@@ -64,6 +65,11 @@ export class RtEmptyStateComponent {
 
     /** Заглушка ошибки: значок цвета danger на подложке danger. Чат, список и виджет включают её этим входом. */
     public readonly danger: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
+        transform: booleanAttribute,
+    });
+
+    /** Заголовок просит перетащить файл: на касании (`pointer: coarse`) скрыт; только для зоны с действием выбора. */
+    public readonly dragHint: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
         transform: booleanAttribute,
     });
 }

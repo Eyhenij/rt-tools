@@ -97,7 +97,7 @@
         }
         @default {
             <rt-file-drop accept="image/*" qa-dataid="image-upload-drop" [disabled]="disabled()" (filesDropped)="choose($event[0])">
-                <rt-empty-state framed icon="cloud-upload" [title]="t().uiImageUploadDrop">
+                <rt-empty-state framed dragHint icon="cloud-upload" [title]="t().uiImageUploadDrop">
                     <button
                         rtButton
                         type="button"
