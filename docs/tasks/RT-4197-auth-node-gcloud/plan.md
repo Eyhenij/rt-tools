@@ -80,8 +80,8 @@
        Check: `node tools/check-specs.mjs > /dev/null && grep -cE '^### SC-AUTH-16[4-8] ' docs/specs/auth/scenarios.md` → = 5
     2. `docs/PROD.md` и README темы говорят, как задать значение из консоли
        Check: `set -o pipefail; grep -l 'auth-node-' docs/PROD.md projects/auth-keycloak-theme/README.md | wc -l | tr -d ' '` → = 2
-    3. Пути в текстах существуют
-       Check: `node tools/check-doc-paths.mjs` → exit 0
+    3. Пути в текстах существуют, строки признака на проде стоят в коде дословно
+       Check: `set -o pipefail; node tools/check-doc-paths.mjs > /dev/null && cat deploy/auth/prod/env-sync.py deploy/auth/prod/gcloud-setup.sh | grep -cE "из Secret Manager вписаны: |из Secret Manager без изменений: секретов |::warning::Secret Manager закрыт|узел входа настроен"` → = 4
     4. Запуск «Deploy Auth» с ветки на коммите правки зелёный (тема, область, раскладка `out/`)
        Check: `S=$(gh run list --workflow deploy-auth.yml --branch RT-4197-auth-node-gcloud --limit 1 --json headSha --jq '.[0].headSha'); test -n "$S" && git diff --quiet "$S" HEAD -- .github/workflows/deploy-auth.yml deploy/auth/prod && gh run list --workflow deploy-auth.yml --branch RT-4197-auth-node-gcloud --limit 1 --json conclusion --jq '.[0].conclusion'` → `success`
 - **Readiness sign:** спек и тексты согласны с кодом, выкатка с ветки зелёная.
