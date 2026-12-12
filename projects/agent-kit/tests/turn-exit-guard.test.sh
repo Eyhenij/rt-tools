@@ -128,24 +128,6 @@ out('menu: SC-AK-1701 — вызов после отказа — не прост
 out('menu: SC-AK-1701 — первая остановка — не простой', idles([called('Edit')]), 'false');
 const idleMenu = holdReason(model, stage, null, { ...HOLD_MENU, cause: menuCause((name) => name === 'measure.session.idle') });
 out('menu: SC-AK-1701 — простой называет меню владельцу', String(idleMenu.includes('no call followed it') && idleMenu.includes("owner's menu")), 'true');
-
-// SC-AK-2746 — днём после одобрения плана вердикт хода называет решатель, а не меню владельцу.
-const ASKS = "The one move is the owner's menu:";
-const STEP = { number: '2.1', name: 'Два' };
-const after = (cause, more = {}) => holdReason(model, stage, STEP, { ...HOLD_MENU, cause: menuCause(cause), afterPlan: true, red: 0, ...more });
-const afterBy = after(forbiddenBy);
-out('menu: SC-AK-2746 — после плана дважды отказанный шаг называет решатель без меню', String(afterBy.includes('node tools/fork.mjs') && !afterBy.includes(ASKS)), 'true');
-out('menu: SC-AK-2746 — без двух красных коммитов шага варианта отсрочки нет', String(afterBy.includes("--option 'отложить шаг")), 'false');
-const afterRed = after(forbiddenBy, { red: 2 });
-out('menu: SC-AK-2746 — два красных коммита дают вариант «отложить шаг 2.1»', String(afterRed.includes("--option 'отложить шаг 2.1'") && afterRed.includes('отложен решателем')), 'true');
-const afterIdle = after((name) => name === 'measure.session.idle');
-out('menu: SC-AK-2746 — простой после плана ведёт к ходу состояния без меню', String(!afterIdle.includes(ASKS) && !afterIdle.includes('fork.mjs') && afterIdle.includes('task-flow-script.mjs step 2.1')), 'true');
-const afterNight = after(forbiddenBy, { night: { list: 'L.md', end: 'утро', until: '07:00' } });
-out('menu: SC-AK-2746 — ночью после плана остаётся путь ночи', String(afterNight.includes('autonomous session') && !afterNight.includes('fork.mjs')), 'true');
-out('menu: SC-AK-2746 — до плана меню владельцу прежнее', String(checkMenu.includes(ASKS) && !checkMenu.includes('fork.mjs')), 'true');
-const afterNoStep = holdReason(model, stage, null, { ...HOLD_MENU, cause: menuCause(forbiddenBy), afterPlan: true, red: 0 });
-out('menu: SC-AK-2746 — шаг не известен — вопрос о шаге N.M', String(afterNoStep.includes('шаг N.M') && !afterNoStep.includes(ASKS)), 'true');
-
 // --- ожидание своей фоновой задачи -----------------------------------------------------------------
 const NOW = Date.parse('2026-11-19T12:00:00Z');
 const minutesAgo = (m) => NOW - m * 60_000;
@@ -512,5 +494,6 @@ expect_stop "end: SC-AK-1434 — сессия роли отпускает ход
 . "$TESTS/turn-exit-guard-foreign.test.sh"
 . "$TESTS/turn-exit-guard-wait.test.sh"
 . "$TESTS/turn-exit-guard-night.test.sh"
+. "$TESTS/turn-exit-guard-after-plan.test.sh" # SC-AK-2746 — после одобрения плана вердикт называет решатель
 
 suite_result "проверка выхода из хода"

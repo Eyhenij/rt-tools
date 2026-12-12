@@ -110,7 +110,7 @@ Covered: `projects/agent-kit/tests/fork.test.sh`.
 Given the plan of the branch is approved and no night runs
 When a check refuses a call with the common closing words, on the path of the binary or of node
 Then the text of the refusal names the fork decider instead of the owner, and the move of the decider
-neither postpones nor marks a step of the plan.
+marks no step by hand and puts a step off only by the option «отложить шаг N.M» after two red commits.
 
 Covered: `projects/agent-kit/tests/after-plan-refusal.test.sh`.
 
@@ -139,3 +139,41 @@ When either needs to know whether the plan of the branch is approved by day
 Then both take the answer of `after-plan-call.sh`, and no other hook asks the engine about it.
 
 Covered: `projects/agent-kit/tests/after-plan-refusal.test.sh`.
+
+### SC-AK-2746 — after the plan the verdict of the turn names the fork decider
+
+Given the plan of the branch is approved and no night runs
+When the turn stops on a step a check refused twice, or idle after a refusal
+Then the verdict names `fork.mjs` with ways to do what the check names, the option «отложить шаг N.M»
+only for a step whose own check the engine measured red at two commits, or the move of the state for an
+idle stop; it holds no owner's menu. Before the approval and at night the text stays as it was.
+
+Covered: `projects/agent-kit/tests/turn-exit-guard.test.sh`.
+
+### SC-AK-2747 — the decider writes a deferral only after two red commits
+
+Given a step of the approved plan and the record of its red runs
+When `fork.mjs` picks the option «отложить шаг N.M»
+Then the record of deferral is written with the fingerprint of the plan only while the approval mark
+stands and the step was red at two commits; a postponement, another option, one red commit or no
+approval mark writes none.
+
+Covered: `projects/agent-kit/tests/fork.test.sh`.
+
+### SC-AK-2748 — the engine accepts a step the decider put off
+
+Given a step whose check is red and a record of deferral
+When `step N.M`, `step --done`, `step --done --pr` or the stage measures it
+Then the step is marked done with «отложен решателем» in its line when the record is of this plan; a
+record of an earlier plan, a line `(fork.mjs)` in the progress without a record, or no record leaves it
+red. Two runs at one commit count one red run.
+
+Covered: `projects/agent-kit/tests/flow-stage.test.sh`.
+
+### SC-AK-2749 — the exit of the turn with the decider's text calls no owner
+
+Given the verdict of the turn after the approved plan names the fork decider
+When `turn-exit-guard.sh` hands it to the table of decisions, on the path of the binary and of node
+Then the refusal names the decider and calls no owner.
+
+Covered: `projects/agent-kit/tests/decide-binary.test.sh`.

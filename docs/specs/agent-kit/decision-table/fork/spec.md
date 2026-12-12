@@ -58,7 +58,7 @@ the mark `(fork.mjs)`.
 - **After the plan of the branch is approved, the text of a refusal names the fork decider, not the
   owner.** By day, while the plan of the branch the session works in is approved, every phrase of the
   list below in the text of a refusal gives way to the move of the decider, which picks a way and
-  neither postpones nor marks a step of the plan: «bring the owner the price of a bypass and wait for
+  marks no step by hand; a step is put off only after two red commits of its check: «bring the owner the price of a bypass and wait for
   their word», «show the analysis to the owner and correct the check», «ask the owner, do not bypass it
   yourself», «tell the owner instead of launching a second one», «name the repeat to the owner in
   words», «then say so to the owner:», «where the work stands on the owner's word, wait for the word»,
@@ -74,6 +74,18 @@ the mark `(fork.mjs)`.
   The engine is asked only when git shows the approval mark of the branch, no night is given and the
   list changes the text: a refusal before the mark starts no node. One answer about the approved plan
   serves this text and the guard of questions after the plan, asked once per call.
+- **After the plan of the branch is approved, a step the engine measured red at two commits is closed
+  by the fork decider, and the engine accepts its end.** By day after the approval the verdict of the
+  turn names the decider instead of the owner's menu: for a step a check refused twice it calls
+  `fork.mjs` with ways to do what the check names, and with the option «отложить шаг N.M» only for a
+  step whose own check the engine measured red at two commits of one plan; an idle stop takes the move
+  of the state. The engine counts the red runs of a step once per commit, and a green run clears the
+  count. The decider writes the record of deferral beside the marks of the engine only when it picks
+  that option, the approval mark stands and the count is two; a postponement writes none. The step
+  command, the rerun, the rerun before a pull request and the stage accept a step with a record of its
+  plan as done, with «отложен решателем» in its line. A line `(fork.mjs)` in the progress without a
+  record closes nothing, nor does a record of an earlier plan. Before the approval and at night the
+  owner's menu and the night default stay; a deferral of a task in the epic plan stays the owner's word.
 - **Every word of the owner lies verbatim in the knowledge base of the repository, and the decider
   reads it there.** A typed message and an answer in a window are written under their date into the
   file of a task branch. A word off a task branch, or while git is busy, waits outside the working
@@ -152,3 +164,5 @@ None.
   to `SC-AK-2119`.
 - 2026-12-12 — after the plan the text of a refusal names the decider (RT-3866); scenarios `SC-AK-2742`
   to `SC-AK-2745`.
+- 2026-12-12 — a stuck step after the plan is closed by the decider, and the engine accepts its end
+  (RT-4188); scenarios `SC-AK-2746` to `SC-AK-2749`, `SC-AK-2742` changes with the text of the move.
